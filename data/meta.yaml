@@ -5,5 +5,11 @@ as_of: 2026-11-27
 spec_versions: [2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05]
 # MCP issues opened on or after this date count toward "MCP bugs fixed". Set to the release date of the current spec.
 bug_window_start: 2026-07-28
+# Every change to the tier rules, newest last. The changelog lists each one and ties the tier moves of that day to it.
+rubric_changes:
+  - date: 2026-11-27
+    change: S tier needs 60% of the feature columns (6 of 10) on the current spec or one behind, instead of a fixed 5.
+    why: Skills and Events added two columns, which made a fixed bar of 5 easier to reach. A share of the columns rises with each new one.
+    source: https://github.com/StackOneHQ/mcp-clients-scorecard/pull/23
 # Footnote printed under assets/matrix.png
 image_note: opencode rated on 1.19.6, the npm latest; the V2 build adds code mode, search, CIMD, elicitation and, from v2.4.0, MCP events. *Speaks both 2026-07-28 and 2025-11-25; Hermes Agent tries 2025-11-25 first, the others try 2026-07-28 first.
