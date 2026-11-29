@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, COLUMNS, SCORED, S_SHARE, rubricTier } from './data.mjs';
+import { load, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier } from './data.mjs';
 import { buildSite } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 
@@ -330,4 +330,54 @@ test('S tier needs S_SHARE of the feature columns on the current spec or one beh
   assert.equal(rubricTier(client(bar, behind), data.spec_versions), 'S');
   assert.equal(rubricTier(client(bar - 1, current, true), data.spec_versions), 'A');
   assert.equal(rubricTier(client(bar, older), data.spec_versions), 'A');
+});
+
+test('every client page says which rubric rule placed it, and asks why in its FAQ', () => {
+  for (const c of data.clients) {
+    const page = read(`clients/${c.slug}/index.html`);
+    assert.match(page, new RegExp(`<strong>Why ${c.tier} tier:</strong> \\w`), c.name);
+    const faq = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(n => n['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity[0].name, `Why is ${c.name} in ${c.tier} tier?`);
+    assert.ok(page.includes('<section id="faq"'), `${c.name}: the FAQ is visible`);
+  }
+  assert.match(read('index.html'), /How are the tiers calculated\?/);
+});
+
+test('rubric names the rule that set the tier', () => {
+  const client = (yes, protocol, fix = { kind: 'none' }, extra = {}) => ({
+    fix, ...extra,
+    cells: { protocol: { value: protocol }, ...Object.fromEntries(SCORED.map((k, i) => [k, { value: i < yes ? 'y' : 'n' }])) },
+  });
+  const [current, , older] = data.spec_versions;
+  const low = { kind: 'rate', ratio: 0.1 };
+  const cases = [
+    [client(8, current, low, { unmaintained: true }), 'inactive', 'D'],
+    [client(1, older), 'inactive', 'D'],
+    [client(6, current), 'top', 'S'],
+    [client(4, older, low), 'lagging', 'C'],
+    [client(4, 'not published'), 'unverified', 'B'],
+    [client(4, older), 'solid', 'A'],
+    [client(2, current), 'some', 'B'],
+    [client(1, current), 'few', 'C'],
+  ];
+  for (const [c, rule, tier] of cases) assert.deepEqual([rubric(c, data.spec_versions).rule, rubricTier(c, data.spec_versions)], [rule, tier], rule);
+});
+
+test('rubricLifts names only changes that really lift a client, and the tier each reaches', () => {
+  const client = (yes, protocol, fix = { kind: 'none' }) => ({
+    fix, cells: { protocol: { value: protocol }, ...Object.fromEntries(SCORED.map((k, i) => [k, { value: i < yes ? 'y' : 'n' }])) },
+  });
+  const [current, , older, oldest] = data.spec_versions;
+  const low = { kind: 'rate', ratio: 0.149 };
+  const lifts = (c) => rubricLifts(rubric(c, data.spec_versions));
+  // more points on an older spec with a low fix rate only reach C, so points are not offered
+  assert.deepEqual(lifts(client(4, older, low)), [{ change: 'spec', tier: 'A' }, { change: 'fix', tier: 'A' }]);
+  // at 2 points on an older spec with a low fix rate, one more point would be C, not A: nothing single lifts it
+  assert.deepEqual(lifts(client(2, older, low)), []);
+  // a move between two older versions is not a lift; the spec step means one behind or newer
+  assert.equal(rubric(client(1, oldest), data.spec_versions).tier, 'D');
+  assert.deepEqual(lifts(client(1, oldest)), [{ change: 'score', by: 0.5, tier: 'C' }, { change: 'spec', tier: 'C' }]);
+  // unpublished spec and no tracker stays B however many points it adds; publishing either reaches A
+  assert.deepEqual(lifts(client(3, 'not published')), [{ change: 'spec', tier: 'A' }, { change: 'tracker', tier: 'A' }]);
+  assert.deepEqual(lifts(client(Math.ceil(S_SHARE * SCORED.length), current)), []);
 });

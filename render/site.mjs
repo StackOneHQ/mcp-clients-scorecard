@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, COLUMNS, HARNESS, TIERS, GROUPS, load, protocolGrade, formatDate, featureScore } from './data.mjs';
+import { ROOT, COLUMNS, HARNESS, TIERS, GROUPS, SCORED, S_SHARE, load, protocolGrade, formatDate, featureScore, rubric, rubricLifts } from './data.mjs';
 import { TIER_COLOR, logo, esc, attr } from './images.mjs';
 import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
@@ -66,7 +66,7 @@ export function buildSite(out) {
       modified: data.as_of,
       jsonld: clientJsonld(data, c, qa),
       markdown: `${clientUrl(c)}index.md`,
-      body: clientPage(data, c, data.clients[i - 1], data.clients[i + 1]),
+      body: clientPage(data, c, qa, data.clients[i - 1], data.clients[i + 1]),
     }, clientMarkdown(data, c, qa));
   });
   for (const f of data.features.filter(f => f.id !== 'protocol')) {
@@ -82,7 +82,7 @@ export function buildSite(out) {
       jsonld: featureJsonld(data, f, qa),
       markdown: `${dir}index.md`,
       feeds: [[`${dir}changelog.xml`, `${f.label} changes`]],
-      body: featurePage(data, f, own),
+      body: featurePage(data, f, own, qa),
     }, featureMarkdown(data, f, qa, own));
     write(`${dir.slice(1)}changelog.json`, JSON.stringify(changelogJson(data, own, { feature: f.id, label: f.label, url: SITE + dir }), null, 2) + '\n');
     write(`${dir.slice(1)}changelog.xml`, atom(data, own, { self: `${SITE + dir}changelog.xml`, alternate: SITE + dir, title: `${TITLE}: ${f.label}`, subtitle: `${f.label} in MCP clients: the spec milestone, clients shipping it and every recheck that moved it` }));
@@ -217,7 +217,7 @@ ${TIERS.map(t => `<div class="trow t-${t}"><div class="tlabel"><b>${t}</b><small
 <section class="wrap sec"><h2>Adoption over time</h2><div class="charts"><img class="chart" src="/assets/history-features.png" alt="Which MCP clients shipped each feature, and when" loading="lazy" width="1200" height="700">
 <img class="chart" src="/assets/history-clients.png" alt="Features supported per client over time" loading="lazy" width="1200" height="700"></div></section>
 
-<section id="faq" class="wrap sec"><h2>Questions</h2><div class="faq">${faq.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('')}</div></section>
+${faqSection(faq, 'wrap sec')}
 </main>
 <div class="tray" id="tray" aria-live="polite"><span class="lgs"></span><span class="txt"></span><button type="button" class="btn sm primary" id="tray-go" disabled>Compare</button><button type="button" class="xbtn" id="tray-clear" aria-label="Clear the selection">×</button></div>
 <dialog class="dlg" id="compare" aria-label="Compare clients"><div class="dlg-hd"><h3>Compare</h3><label class="toggle"><input type="checkbox" id="cmp-diff">Only differences</label><button type="button" class="btn sm" id="cmp-share" data-copy="">Copy link</button><button type="button" class="xbtn" data-close aria-label="Close">×</button></div>
@@ -250,7 +250,7 @@ function matrix(data) {
   return `<table class="matrix"><thead>${head}</thead>${bodies}</table>`;
 }
 
-function clientPage(data, c, prev, next) {
+function clientPage(data, c, qa, prev, next) {
   const pageUrl = SITE + clientUrl(c);
   const badge = `${SITE}/badges/${c.slug}.svg`;
   const md = `[![MCP clients scorecard: tier ${c.tier}](${badge})](${pageUrl})`;
@@ -288,6 +288,7 @@ ${s ? `<dt>Shipped</dt><dd><a href="${attr(s.source)}" rel="nofollow">${formatDa
 <div class="scorebox"><div class="ring" title="Feature score: yes counts 1, partly counts half"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="trk" cx="56" cy="56" r="${R}" fill="none" stroke-width="9"/><circle class="val" cx="56" cy="56" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><b>${score}</b><span>of ${FEATURES.length}</span></div></div>
 <div class="tierbig" title="Tier ${c.tier}">${c.tier}</div></div></section>
 <p class="summary">${esc(summary(data, c))}</p>
+<p class="summary"><strong>Why ${c.tier} tier:</strong> ${esc(tierWhy(data, c))}</p>
 ${c.tier_note ? `<p class="callout">${inlineHtml(c.tier_note)}</p>` : ''}${c.note ? `<p class="callout">${inlineHtml(c.note)}</p>` : ''}
 <div class="ctas"><a class="btn" href="/#compare=${attr(c.slug)}">Compare with another client</a><a class="btn" href="${REPO}/edit/main/data/clients/${c.slug}.yaml">${GITHUB}Wrong? Edit ${esc(c.slug)}.yaml</a><p class="share-line">Share ${share(`${c.name} is ${c.tier} tier on the MCP clients scorecard`, pageUrl)}</p></div>
 <h2 class="checks-hd">Every check, with its source</h2>
@@ -297,6 +298,7 @@ ${SO_GUIDE[c.slug] ? `<p class="so-note">Connect ${esc(c.name)} to the business 
 <p class="muted">Add the badge to a README. It updates when the tier does.</p>
 <div class="code"><pre>${esc(md)}</pre><button type="button" class="btn" data-copy="${attr(md)}">Copy Markdown</button></div>
 <div class="code"><pre>${esc(html)}</pre><button type="button" class="btn" data-copy="${attr(html)}">Copy HTML</button></div></section>
+${faqSection(qa, 'sec')}
 <nav class="pager" aria-label="Other clients">${prev ? pagerLink(prev, 'prev', '← previous') : ''}${next ? pagerLink(next, 'next', 'next →') : ''}</nav>
 </main>
 <dialog class="dlg drawer" id="proof" aria-labelledby="proof-title"><div class="dlg-hd"><h3 id="proof-title"></h3><button type="button" class="xbtn" data-close aria-label="Close">×</button></div><div class="drawer-body"></div></dialog>`;
@@ -313,7 +315,7 @@ function countLine(data, k, short = false) {
 // Yes, Partial and No in rank order. Yes always shows, so an empty one says nobody supports it yet
 const valueGroups = (data, k) => ['y', 'p', 'n', 'na'].map(v => [v, withValue(data, k, v)]).filter(([v, list]) => list.length || v === 'y');
 
-function featurePage(data, f, own) {
+function featurePage(data, f, own, qa) {
   const k = f.id, dir = featureUrl(k);
   const y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length, na = withValue(data, k, 'na').length;
   const ship = s => `${formatDate(s.date)}${s.version ? ` in ${esc(s.version)}` : ''}`;
@@ -341,6 +343,7 @@ ${groups}
 <section class="fgroup" id="history"><h2>Changes</h2><p class="note">The spec milestone, each client shipping ${esc(f.label)} and every weekly recheck that moved it. <a href="${dir}changelog.xml">Atom feed</a> · <a href="${dir}changelog.json">JSON</a></p>
 ${own.length ? `<ol class="cl">${own.map(eventLi).join('')}</ol>` : '<p class="note">No dated changes yet.</p>'}</section>
 <p class="so-note">A cell wrong or out of date? <a href="${REPO}/blob/main/CONTRIBUTING.md">Send a fix with a source</a>.</p>
+${faqSection(qa, 'sec')}
 </main>`;
 }
 
@@ -379,6 +382,7 @@ function homeFaq(data) {
   const current = byRank(data).filter(c => protocolGrade(c.cells.protocol.value, data.spec_versions) === 'g').map(c => c.name);
   return [
     ['What is the best MCP client?', `As of ${formatDate(data.as_of)}, the highest ranked MCP clients, in ${top[0]} tier, are ${list(tier(top[0]))}${top[1] ? `, followed in ${top[1]} tier by ${list(tier(top[1]))}` : ''}. Tiers come from ${COLUMNS.length} checks: the MCP spec version and features such as MCP Apps, Tasks, CIMD and elicitation, plus how the client handles tools (code mode, tool search). Every cell links to a dated source.`],
+    ['How are the tiers calculated?', `Each client gets a point for each of the ${SCORED.length} feature columns it supports and half a point for partial support. S needs ${S_PCT}% of the points (${points(S_POINTS)}) on the current MCP spec or the one before it, A needs 3, B needs 2 and the rest is C. A client with 3 points or more on an older spec (two or more versions behind) that fixes under 15% of its MCP issues is C, one that publishes neither a spec version nor an issue tracker is B at most, and a client that is unmaintained, or scores 1 point or less on an older spec, is D. The full rules and the reasons for them: ${REPO}/blob/main/methodology/RUBRIC.md`],
     ...FEATURES.map(([k, l]) => [`Which MCP clients support ${l}?`, featureAnswer(data, k, l)]),
     ['Which MCP clients support the latest MCP spec?', current.length ? `${current.length} of ${n} clients speak the current MCP spec, ${latest}: ${list(current)}.` : `None of the ${n} clients speaks the current MCP spec, ${latest}, yet.`],
     ['How often is the MCP clients scorecard updated?', `Every Monday. Each cell records the date it was last checked and links to its source: a live probe, the client's source code, its docs or a changelog. The last refresh was on ${formatDate(data.as_of)}.`],
@@ -400,7 +404,7 @@ function featureFaq(data, f) {
 }
 
 function clientFaq(data, c) {
-  return COLUMNS.map(([k, l]) => {
+  return [[`Why is ${c.name} in ${c.tier} tier?`, tierWhy(data, c)], ...COLUMNS.map(([k, l]) => {
     const cell = c.cells[k];
     const s = cell.since;
     const when = `Checked ${formatDate(cell.checked)}${s ? `, shipped ${formatDate(s.date)}${s.version ? ` in ${s.version}` : ''}` : ''}.`;
@@ -409,11 +413,46 @@ function clientFaq(data, c) {
       return [`Which MCP spec version does ${c.name} support?`, `${g === 'x' ? `${c.name} has not published it` : `${cell.value} (${GRADE[g]})`}. ${sentence(cell.evidence)} ${when}`];
     }
     return [`Does ${c.name} support ${l}?`, `${MARK[cell.value]}. ${sentence(cell.evidence)} ${when}`];
-  });
+  })];
+}
+
+const points = n => `${n} point${n === 1 ? '' : 's'}`;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const another = n => (n === 1 ? 'one more point' : `another ${points(n)}`);
+// The S bar as a reader sees it: scores move in half points, so a fractional bar rounds up to the next half
+const S_POINTS = Math.ceil(S_SHARE * SCORED.length * 2) / 2;
+const S_PCT = Math.round(S_SHARE * 100);
+
+// Which rubric rule placed the client, in the words of methodology/RUBRIC.md, and what would move it up
+function tierWhy(data, c) {
+  if (c.tier_note) return inlinePlain(c.tier_note);
+  const r = rubric(c, data.spec_versions);
+  if (r.unmaintained) return `${c.name} is no longer maintained, which puts a client in D whatever it supports. It moves up only if it is maintained again.`;
+  const has = `It scores ${r.score} of ${SCORED.length} feature points and ${r.spec === 'x' ? 'publishes no MCP spec version' : `speaks MCP spec ${c.cells.protocol.value}, ${{ g: 'the current spec', a: 'one version behind', rd: 'an older spec' }[r.spec]}`}`;
+  const WHY = {
+    inactive: `${has}. One point or less on an older spec is D.`,
+    top: `${has}. S needs ${points(S_POINTS)} (${S_PCT}% of the feature columns) on the current spec or the one before it, and it meets both.`,
+    // the rubric's 15% applies to the exact ratio, so the rate is floored, never rounded up to 15
+    lagging: `${has}, and closes ${Math.floor(c.fix.ratio * 1000) / 10}% of its MCP issues. Three points or more on an older spec with under 15% of MCP issues fixed is C.`,
+    unverified: `${has} and has no public issue tracker. A client that publishes neither is B at most, since nothing about its MCP support can be checked.`,
+    solid: `${has}. Three points or more is A.`,
+    some: `${has}. Two points or more is B.`,
+    few: `${has}. Under two points is C.`,
+  };
+  const STEP = {
+    score: by => another(by),
+    spec: () => `speaking spec ${data.spec_versions[1]} or newer`,
+    fix: () => 'fixing 15% or more of its MCP issues',
+    tracker: () => 'a public issue tracker',
+  };
+  const up = rubricLifts(r).map(l => `${cap(STEP[l.change](l.by))} would put it in ${l.tier}.`);
+  return [WHY[r.rule], ...(up.length ? up : [r.tier === 'S' ? 'It stays in S while that holds.' : 'No single change would lift it.'])].join(' ');
 }
 
 const ORG = { '@type': 'Organization', '@id': `${SO}/#organization`, name: 'StackOne', url: `${SO}/`, logo: `${SO}/stackone-logo.svg`, sameAs: ['https://github.com/StackOneHQ', 'https://x.com/StackOneHQ'] };
 const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: TITLE, inLanguage: 'en', publisher: { '@id': ORG['@id'] } };
+// The questions the FAQPage JSON-LD carries, shown on the page as well, since search engines only accept visible ones
+const faqSection = (faq, cls) => `<section id="faq" class="${cls}"><h2>Questions</h2><div class="faq">${faq.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('')}</div></section>`;
 const faqLd = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 function homeJsonld(data, faq) {
