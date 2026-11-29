@@ -59,7 +59,7 @@ function tierDetail(prev, cur, was, c, moved, rubricChange) {
   const cells = moved.filter(k => k !== 'protocol');
   lines.push(cells.length ? `Cells that changed: ${cells.map(k => flip(k, was[k], c[k])).join(', ')}.` : 'No feature cell changed.');
   if (rubricChange) lines.push(`The rubric changed that day: ${rubricChange.change}`);
-  if (sameInputs(prev, cur, was, c) && !rubricChange) lines.push('Its score, its spec grade and the rubric are unchanged, so the move comes from its MCP bug fix rate or maintenance status, which the weekly snapshots do not keep.');
+  if (sameInputs(prev, cur, was, c) && !rubricChange) lines.push('Its score, its spec grade and the rubric are unchanged, so the move comes from something the weekly snapshots do not keep: its MCP bug fix rate, its maintenance status, or a tier set by hand with a tier_note.');
   return lines;
 }
 

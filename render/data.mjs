@@ -79,7 +79,8 @@ function validate(data, bugs) {
   if (!versions.length || !descending || versions[0] > asOf) errs.push('data/meta.yaml: spec_versions must list distinct YYYY-MM-DD revisions, newest first, none after as_of');
   if (!isDate(data.bug_window_start)) errs.push('data/meta.yaml: bug_window_start must be YYYY-MM-DD');
   const ruleDates = new Set();
-  for (const r of data.rubric_changes ?? []) {
+  if (data.rubric_changes !== undefined && !Array.isArray(data.rubric_changes)) errs.push('data/meta.yaml: rubric_changes must be a list');
+  for (const r of Array.isArray(data.rubric_changes) ? data.rubric_changes : []) {
     const at = `data/meta.yaml rubric_changes ${r?.date ?? '(no date)'}`;
     for (const k of Object.keys(r || {})) if (!RUBRIC_CHANGE_KEYS.has(k)) errs.push(`${at}: unknown key ${k}`);
     if (!isDate(r?.date) || String(r.date) > asOf) errs.push(`${at}: date must be YYYY-MM-DD, not after as_of`);

@@ -563,14 +563,14 @@ function changesSection(data, events) {
   const count = (list, k) => list.filter(e => e.kind === k).length;
   const tabs = [['all', 'All', recent.length], ...KINDS.map(([k, l]) => [k, l, count(recent, k)])];
   return `<section id="changes" class="wrap sec" data-f="all" data-page="${CHANGES_PAGE}"><div class="sec-hd"><h2>Recent changes</h2><p class="note">The last ${RECENT_DAYS} days to ${formatDate(data.as_of)}. Board changes carry the date of the weekly check, shipped features the date of their release note. Open an entry for the reason behind it.</p></div>
-<p class="note cl-feeds">Follow in a feed reader: <a href="/changelog.xml">everything</a>${KINDS.map(([k, l]) => ` · <a href="${kindFeed(k)}.xml">${esc(l.toLowerCase())}</a>`).join('')}. Each also as <a href="/changelog.json">JSON</a>.</p>
+<p class="note cl-feeds">Follow in a feed reader: <a href="/changelog.xml">everything</a>${KINDS.map(([k, l]) => ` · <a href="${kindFeed(k)}.xml">${esc(l.toLowerCase())}</a>`).join('')}. As JSON: <a href="/changelog.json">everything</a>${KINDS.map(([k, l]) => ` · <a href="${kindFeed(k)}.json">${esc(l.toLowerCase())}</a>`).join('')}.</p>
 <div class="seg cl-tabs" role="group" aria-label="Show changes of one kind">${tabs.map(([k, l, n], i) => `<button type="button" data-cl="${k}" aria-pressed="${i === 0}">${esc(l)}<span class="n">${n}</span></button>`).join('')}</div>
 ${recent.length ? `<ol class="cl" id="cl-recent">${recent.map((e, i) => eventLi(e, { over: i >= CHANGES_PAGE })).join('')}</ol>` : ''}<p class="note cl-empty"${recent.length ? ' hidden' : ''}>Nothing like this in the last ${RECENT_DAYS} days.</p>
 ${recent.length > CHANGES_PAGE ? `<a class="btn sm cl-load" href="#cl-recent"><span class="cl-load-t">Show all</span><span class="n">${recent.length}</span></a>` : ''}
 ${older.length ? `<details class="cl-more"><summary>Show <span class="cl-n">${older.length}</span> older change${older.length === 1 ? '' : 's'}</summary><ol class="cl">${older.map(e => eventLi(e)).join('')}</ol></details>` : ''}</section>`;
 }
 
-const mdEvent = e => `- ${e.date} · ${KIND_LABEL[e.kind]} · ${e.client?.slug ? `[${escText(e.client.name)}](${SITE}/clients/${e.client.slug}/) ${escText(e.text)}` : escText(plainEvent(e))}${e.source ? ` ([source](${encUrl(e.source)}))` : ''}${e.kind === 'tier' || e.kind === 'rubric' ? (e.detail || []).map(d => `\n  - ${escText(d)}`).join('') : ''}`;
+const mdEvent = e => `- ${e.date} · ${KIND_LABEL[e.kind]} · ${e.client?.slug ? `[${escText(e.client.name)}](${SITE}/clients/${e.client.slug}/) ${escText(e.text)}` : escText(plainEvent(e))}${e.source ? ` ([source](${encUrl(e.source)}))` : ''}${(e.detail || []).map(d => `\n  - ${escText(d)}`).join('')}`;
 
 function changesMd(data, events) {
   const { recent } = splitRecent(events, String(data.as_of));
