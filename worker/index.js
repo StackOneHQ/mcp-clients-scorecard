@@ -2,6 +2,8 @@
 // Cloudflare does not apply _headers to responses that pass through a Worker.
 // AI agents get each page's Markdown copy (index.md): when they ask with `Accept: text/markdown`,
 // when their User-Agent names a known AI fetcher, or when they add .md to a page URL (/clients/codex.md).
+// The canonical host, also for copies served from the workers.dev address
+const SITE = 'https://mcpclients.dev';
 const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 // Data other sites may fetch from the browser: badges in READMEs, the JSON, the feeds (site-wide and per feature), the text copies
 const OPEN = /^\/(badges\/.*|data\.json|((features\/[\w-]+\/)?changelog|changelog\/[\w-]+)\.(json|xml)|llms(-full)?\.txt|sitemap\.md|(.*\/)?index\.md)$/;
@@ -11,6 +13,9 @@ const AGENT_UA = /ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|GPTBot|Cha
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // One canonical address with permanent redirects (Cloudflare's own slash redirect is a 307); https on the domain only, for wrangler dev
+    if (url.protocol === 'http:' && /(^|\.)mcpclients\.dev$/.test(url.hostname)) { url.protocol = 'https:'; return Response.redirect(url.toString(), 301); }
+    if (url.pathname !== '/' && !url.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(url.pathname)) { url.pathname += '/'; return Response.redirect(url.toString(), 301); }
     const local = `/${url.pathname.replace(/^\/+/, '')}`; // never //host, which would point at another site
     const isPage = url.pathname.endsWith('/');
     const markdown = isPage && (/\btext\/markdown\b/.test(request.headers.get('Accept') || '') || AGENT_UA.test(request.headers.get('User-Agent') || ''));
@@ -25,7 +30,12 @@ export default {
     h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     h.set('Content-Security-Policy', CSP);
     h.set('Strict-Transport-Security', 'max-age=31536000');
-    if (asset.ok && (target || url.pathname.endsWith('.md'))) h.set('Content-Type', 'text/markdown; charset=utf-8');
+    if (asset.ok && (target || url.pathname.endsWith('.md'))) {
+      h.set('Content-Type', 'text/markdown; charset=utf-8');
+      // A Markdown copy points search engines at its HTML page, so the two are never indexed as duplicates
+      const page = target ? target.replace(/index\.md$/, '') : url.pathname.replace(/(^|\/)index\.md$/, '$1');
+      if (page.endsWith('/')) h.set('Link', `<${SITE}${page}>; rel="canonical"`);
+    }
     if (isPage) {
       h.append('Vary', 'Accept, User-Agent');
       if (asset.ok && !markdown) h.set('Link', `<${local}index.md>; rel="alternate"; type="text/markdown"`);

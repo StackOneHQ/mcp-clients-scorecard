@@ -47,7 +47,7 @@ export function buildSite(out) {
   };
 
   both('', {
-    title: `MCP clients ranked: which support MCP Apps, Tasks, CIMD and more (${formatDate(data.as_of)})`,
+    title: 'MCP clients ranked: who supports MCP Apps, Tasks and more',
     description: `${data.clients.length} MCP clients ranked S to D on ${COLUMNS.length} checks, with a linked, dated source for every cell. ${(s => (s.length ? `S tier: ${s.join(', ')}.` : 'No client is S tier yet.'))(byRank(data).filter(c => c.tier === 'S').map(c => c.name))}`,
     path: '/',
     image: ogImage('index'),
@@ -64,7 +64,7 @@ export function buildSite(out) {
       path: clientUrl(c),
       image: ogImage(c.slug),
       modified: data.as_of,
-      jsonld: clientJsonld(data, c, qa),
+      jsonld: clientJsonld(data, c, qa, events),
       markdown: `${clientUrl(c)}index.md`,
       body: clientPage(data, c, qa, data.clients[i - 1], data.clients[i + 1]),
     }, clientMarkdown(data, c, qa));
@@ -79,7 +79,7 @@ export function buildSite(out) {
       path: dir,
       image: ogImage('index'),
       modified: data.as_of,
-      jsonld: featureJsonld(data, f, qa),
+      jsonld: featureJsonld(data, f, qa, events),
       markdown: `${dir}index.md`,
       feeds: [[`${dir}changelog.xml`, `${f.label} changes`]],
       body: featurePage(data, f, own, qa),
@@ -94,7 +94,7 @@ export function buildSite(out) {
   write('llms.txt', llms(data));
   write('llms-full.txt', llmsFull(data, events));
   write('robots.txt', ROBOTS);
-  write('sitemap.xml', sitemap(data));
+  write('sitemap.xml', sitemap(data, events));
   write('sitemap.md', sitemapMd(data));
   write('changelog.json', JSON.stringify(changelogJson(data, events), null, 2) + '\n');
   write('changelog.xml', atom(data, events));
@@ -289,7 +289,7 @@ ${s ? `<dt>Shipped</dt><dd><a href="${attr(s.source)}" rel="nofollow">${formatDa
   return `<main class="wrap t-${c.tier}">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>${esc(c.name)}</nav>
 <section class="chero">${`<div class="big lg"><img src="/assets/logos/${attr(c.logo)}" alt="" width="76" height="76"></div>`}
-<div><h1>${esc(c.name)}</h1><div class="metas"><span class="meta">${groupLabel(c.group)}</span><span class="meta">${c.version_checked ? `v${esc(c.version_checked)}` : 'hosted'}</span><span class="meta">MCP bugs fixed: ${esc(fixText(c.fix))}</span></div>
+<div><p class="meta-line"><i class="bdot"></i><span>Last checked <time datetime="${lastChecked(c)}">${formatDate(lastChecked(c))}</time>, rechecked every Monday</span></p><h1>${esc(c.name)} <span class="h1-sub">MCP support</span></h1><div class="metas"><span class="meta">${groupLabel(c.group)}</span><span class="meta">${c.version_checked ? `v${esc(c.version_checked)}` : 'hosted'}</span><span class="meta">MCP bugs fixed: ${esc(fixText(c.fix))}</span></div>
 <p class="links">${links.map(([l, u]) => `<a href="${attr(u)}">${l} ↗</a>`).join('')}</p></div>
 <div class="scorebox"><div class="ring" title="Feature score: yes counts 1, partly counts half"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="trk" cx="56" cy="56" r="${R}" fill="none" stroke-width="9"/><circle class="val" cx="56" cy="56" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><b>${score}</b><span>of ${FEATURES.length}</span></div></div>
 <div class="tierbig" title="Tier ${c.tier}">${c.tier}</div></div></section>
@@ -338,6 +338,7 @@ ${list.length ? `<div class="fcells">${list.map(row).join('\n')}</div>` : `<p cl
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>${esc(f.label)}</nav>
 <section class="fhero"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday${HARNESS.has(k) ? ' <span class="tag">harness</span>' : ''}</p>
 <h1>Which MCP clients support ${esc(f.label)}?</h1>
+<p class="fanswer">${esc(featureAnswer(data, k, f.label))}</p>
 <p class="fdef">${inlineHtml(f.definition)}</p>
 <p class="fcount"><b>${y}</b> of ${data.clients.length} clients support it${p ? `, <b class="p">${p}</b> partly` : ''}.${na ? ` It does not apply to ${na} terminal CLIs.` : ''}</p>
 <p class="fdots" aria-hidden="true">${byRank(data).map(c => `<i class="bdot ${c.cells[k].value}"></i>`).join('')}</p>
@@ -455,6 +456,17 @@ function tierWhy(data, c) {
   return [WHY[r.rule], ...(up.length ? up : [r.tier === 'S' ? 'It stays in S while that holds.' : 'No single change would lift it.'])].join(' ');
 }
 
+// The newest check behind a page: its dateModified and sitemap lastmod
+const lastChecked = c => COLUMNS.map(([k]) => String(c.cells[k].checked)).sort().at(-1);
+const featureChecked = (data, k) => data.clients.map(c => String(c.cells[k].checked)).sort().at(-1);
+// When a page last changed: its newest check or the newest changelog event it shows, whichever is later. A rubric change
+// can move any client's tier without a recheck, so it dates every client page
+const newest = (d, evs) => [d, ...evs.map(e => e.date)].sort().at(-1);
+const clientModified = (c, events) => newest(lastChecked(c), events.filter(e => e.client?.slug === c.slug || e.kind === 'rubric'));
+const featureModified = (data, k, events) => newest(featureChecked(data, k), forFeature(events, k));
+const sources = urls => [...new Set(urls)].slice(0, 40);
+// The first weekly snapshot, when the scorecard was published
+const FIRST_SNAPSHOT = fs.readdirSync(ROOT + 'data/history').filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()[0]?.slice(0, 10);
 const ORG = { '@type': 'Organization', '@id': `${SO}/#organization`, name: 'StackOne', url: `${SO}/`, logo: `${SO}/stackone-logo.svg`, sameAs: ['https://github.com/StackOneHQ', 'https://x.com/StackOneHQ'] };
 const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: TITLE, inLanguage: 'en', publisher: { '@id': ORG['@id'] } };
 // The questions the FAQPage JSON-LD carries, shown on the page as well, since search engines only accept visible ones
@@ -464,30 +476,36 @@ const faqLd = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '
 function homeJsonld(data, faq) {
   const ranked = byRank(data);
   return { '@context': 'https://schema.org', '@graph': [ORG, WEBSITE,
+    { '@type': 'WebPage', '@id': `${SITE}/`, url: `${SITE}/`, name: TITLE, isPartOf: { '@id': WEBSITE['@id'] }, publisher: { '@id': ORG['@id'] }, dateModified: String(data.as_of), mainEntity: { '@id': `${SITE}/#dataset` } },
     { '@type': 'Dataset', '@id': `${SITE}/#dataset`, name: TITLE, url: `${SITE}/`, description: `Which MCP clients support which parts of the Model Context Protocol, with a linked, dated source for every cell. ${data.clients.length} clients, ${COLUMNS.length} checks.`,
       license: 'https://opensource.org/licenses/MIT', isAccessibleForFree: true, creator: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] }, dateModified: String(data.as_of), isBasedOn: REPO,
+      datePublished: FIRST_SNAPSHOT, temporalCoverage: `${FIRST_SNAPSHOT}/${data.as_of}`, version: String(data.as_of), citation: `${REPO}/blob/main/methodology/RUBRIC.md`,
+      measurementTechnique: 'Live handshake probes against a local MCP server, the client\'s released source code, vendor docs and dated changelogs, rechecked weekly',
       keywords: ['MCP', 'Model Context Protocol', 'MCP clients', ...FEATURES.map(([, l]) => l)], variableMeasured: COLUMNS.map(([, l]) => l),
-      distribution: [{ '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE}/data.json` }] },
-    { '@type': 'ItemList', name: 'MCP clients ranked by tier', itemListOrder: 'https://schema.org/ItemListOrderAscending', numberOfItems: ranked.length,
+      distribution: [{ '@type': 'DataDownload', name: 'data.json', description: 'Every client and every cell with its source, evidence and checked date', encodingFormat: 'application/json', contentUrl: `${SITE}/data.json` },
+        { '@type': 'DataDownload', name: 'changelog.json', description: 'Every dated change: clients, feature support, tier moves, rubric changes and spec releases', encodingFormat: 'application/json', contentUrl: `${SITE}/changelog.json` }] },
+    { '@type': 'ItemList', '@id': `${SITE}/#tiers`, mainEntityOfPage: { '@id': `${SITE}/` }, name: 'MCP clients ranked by tier', itemListOrder: 'https://schema.org/ItemListOrderAscending', numberOfItems: ranked.length,
       itemListElement: ranked.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `${c.name} (${c.tier} tier)`, url: SITE + clientUrl(c) })) },
     faqLd(faq)] };
 }
 
-function clientJsonld(data, c, qa) {
+function clientJsonld(data, c, qa, events) {
   const url = SITE + clientUrl(c);
   return { '@context': 'https://schema.org', '@graph': [ORG, WEBSITE,
-    { '@type': 'WebPage', '@id': url, url, name: `${c.name} MCP support`, description: summary(data, c), dateModified: String(data.as_of), isPartOf: { '@id': WEBSITE['@id'] },
-      about: { '@type': 'SoftwareApplication', name: c.name, applicationCategory: 'DeveloperApplication', ...(c.website && { url: c.website }) } },
-    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tier list', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: c.name, item: url }] },
+    { '@type': 'WebPage', '@id': url, url, name: `${c.name} MCP support`, description: summary(data, c), dateModified: clientModified(c, events), isPartOf: { '@id': WEBSITE['@id'] },
+      publisher: { '@id': ORG['@id'] }, author: { '@id': ORG['@id'] }, breadcrumb: { '@id': `${url}#breadcrumb` }, citation: sources(COLUMNS.map(([k]) => c.cells[k].source)),
+      about: { '@type': 'SoftwareApplication', name: c.name, applicationCategory: 'DeveloperApplication', ...(c.website && { url: c.website }), ...(c.version_checked && { softwareVersion: String(c.version_checked) }), ...([c.docs, c.repo].some(Boolean) && { sameAs: [c.docs, c.repo].filter(Boolean) }) } },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tier list', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: c.name, item: url }] },
     faqLd(qa)] };
 }
 
-function featureJsonld(data, f, qa) {
+function featureJsonld(data, f, qa, events) {
   const url = SITE + featureUrl(f.id);
   return { '@context': 'https://schema.org', '@graph': [ORG, WEBSITE,
-    { '@type': 'WebPage', '@id': url, url, name: `${f.label} support in MCP clients`, description: featureAnswer(data, f.id, f.label), dateModified: String(data.as_of), isPartOf: { '@id': WEBSITE['@id'] },
+    { '@type': 'WebPage', '@id': url, url, name: `${f.label} support in MCP clients`, description: featureAnswer(data, f.id, f.label), dateModified: featureModified(data, f.id, events), isPartOf: { '@id': WEBSITE['@id'] },
+      publisher: { '@id': ORG['@id'] }, author: { '@id': ORG['@id'] }, breadcrumb: { '@id': `${url}#breadcrumb` }, citation: sources([f.url, ...data.clients.map(c => c.cells[f.id].source)]),
       about: { '@type': 'Thing', name: f.label, description: inlinePlain(f.definition), url: f.url } },
-    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tier list', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: f.label, item: url }] },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tier list', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: f.label, item: url }] },
     faqLd(qa)] };
 }
 
@@ -617,10 +635,11 @@ function publicData(data) {
 
 function llms(data) {
   return [`# ${TITLE}`, '', `> Which MCP clients support which parts of the Model Context Protocol, with a linked source for every cell. As of ${data.as_of}. Maintained by StackOne.`, '',
-    `Full data as JSON: ${SITE}/data.json`, `Every change, dated: ${SITE}/changelog.json (Atom: ${SITE}/changelog.xml)`, `Every page with its Markdown copy: ${SITE}/sitemap.md`, `Source and methodology: ${REPO}`, '', '## Tiers', '',
-    ...TIERS.map(t => `- ${t}: ${data.clients.filter(c => c.tier === t).map(c => `[${c.name}](${SITE + clientUrl(c)})`).join(', ') || 'none'}`), '',
+    `Full data as JSON: ${SITE}/data.json`, `Every change, dated: ${SITE}/changelog.json (Atom: ${SITE}/changelog.xml)`, `Every page with its Markdown copy: ${SITE}/sitemap.md`, `Source and methodology: ${REPO}`, '', '## Clients', '', 'Best first: S tier to D tier, each with its Markdown copy.', '',
+    ...byRank(data).map(c => `- [${c.name}](${SITE + clientUrl(c)}index.md): ${c.tier} tier, ${supportLine(c)} features`), '',
     '## Features', '', 'One page per feature, every client\'s cell with its evidence, and a feed of its changes.', '',
-    ...FEATURES.map(([k, l]) => `- [${l}](${SITE + featureUrl(k)}): ${countLine(data, k)}. Feed: ${SITE + featureUrl(k)}changelog.xml`), ''].join('\n');
+    ...FEATURES.map(([k, l]) => `- [${l}](${SITE + featureUrl(k)}index.md): ${countLine(data, k)}. Feed: ${SITE + featureUrl(k)}changelog.xml`), '',
+    '## Optional', '', `- [llms-full.txt](${SITE}/llms-full.txt): every page in one file`, `- [data.json](${SITE}/data.json): every cell with its source, evidence and checked date`, `- [sitemap.md](${SITE}/sitemap.md): every page and its Markdown copy`, ''].join('\n');
 }
 
 // The sitemap for agents: every page, its Markdown copy and when it last changed
@@ -632,9 +651,10 @@ function sitemapMd(data) {
     `- [data.json](${SITE}/data.json)`, `- [changelog.json](${SITE}/changelog.json)`, `- [llms-full.txt](${SITE}/llms-full.txt)`, ''].join('\n');
 }
 
-function sitemap(data) {
-  const urls = ['/', ...data.clients.map(clientUrl), ...FEATURES.map(([k]) => featureUrl(k))];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE + u}</loc><lastmod>${data.as_of}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+function sitemap(data, events) {
+  // Each page's own lastmod, so a crawler can tell which pages really changed
+  const urls = [['/', String(data.as_of)], ...data.clients.map(c => [clientUrl(c), clientModified(c, events)]), ...FEATURES.map(([k]) => [featureUrl(k), featureModified(data, k, events)])];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `<url><loc>${SITE + u}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
 // ---------- share cards (1200x630): `npm run build` draws them into assets/og/ with Chrome and commits them
