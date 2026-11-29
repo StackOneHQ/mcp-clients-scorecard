@@ -63,7 +63,7 @@ function adoptionSvg(data, list, ax, W, H, P) {
   // The spec date of each feature, marked on the axis
   const spec = data.features.filter(f => f.spec_date && day(String(f.spec_date)) >= ax.start).map(f => {
     const i = FEATURES.findIndex(([k]) => k === f.id), X = ax.x(day(String(f.spec_date)));
-    return i < 0 ? '' : `<g class="tl-spec" data-f="${f.id}" data-t="${t0(ax, String(f.spec_date))}"><title>${esc(`${f.label} entered the MCP spec, ${formatDate(String(f.spec_date))}`)}</title><line x1="${X}" x2="${X}" y1="${P.t}" y2="${H - P.b}" stroke="${hue(i)}"/><path d="M${X - 6},${H - P.b + 2}h12l-6,9z" fill="${hue(i)}"/></g>`;
+    return i < 0 ? '' : `<g class="tl-spec" data-f="${f.id}" data-t="${t0(ax, String(f.spec_date))}"><title>${esc(`${f.label}: ${f.spec_event ?? 'entered the MCP spec'}, ${formatDate(String(f.spec_date))}`)}</title><line x1="${X}" x2="${X}" y1="${P.t}" y2="${H - P.b}" stroke="${hue(i)}"/><path d="M${X - 6},${H - P.b + 2}h12l-6,9z" fill="${hue(i)}"/></g>`;
   }).join('');
   const lines = FEATURES.map(([k], i) => {
     const own = list.filter(r => r.k === k);
@@ -110,7 +110,7 @@ export function timelineSection(data, featureUrl) {
   const PB = { l: 230, r: 24, t: 20, b: 40 };
   const axB = axis(data, list, PB.l, W - PB.r);
   const legend = FEATURES.map(([k, label], i) => `<li><a href="${featureUrl(k)}" data-f="${k}"><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="4" fill="${hue(i)}"/></svg>${esc(label)}<b class="tl-n">${list.filter(r => r.k === k).length}</b></a></li>`).join('');
-  return `<section id="adoption" class="wrap sec"><div class="sec-hd"><h2>Adoption over time</h2><p class="note">Every point is a client release that shipped a feature, dated by its release note. Hover a point for its release, and click or tap it to open the client. On a wide screen, scrolling replays the timeline. Triangles on the axis mark when a feature entered the MCP spec.${undated ? ` ${undated} supported cells have no release date yet, so they are not placed.` : ''}</p></div>
+  return `<section id="adoption" class="wrap sec"><div class="sec-hd"><h2>Adoption over time</h2><p class="note">Every point is a client release that shipped a feature, dated by its release note. Hover a point for its release, and click or tap it to open the client. On a wide screen, scrolling replays the timeline. Triangles on the axis mark each feature's spec milestone.${undated ? ` ${undated} supported cells have no release date yet, so they are not placed.` : ''}</p></div>
 <div class="tl" data-days="${ax.days}" data-start="${new Date(ax.start).toISOString().slice(0, 10)}"><div class="tl-stage">
 <div class="tl-bar"><div><p class="tl-date" aria-live="polite">${formatDate(String(data.as_of))}</p><p class="tl-now">${list.length ? `Latest: ${esc(say(list.at(-1)))}` : ''}</p></div><label class="tl-range"><span>Scrub through time</span><input type="range" min="0" max="${ax.days}" value="${ax.days}" aria-label="Date shown on the adoption charts"></label></div>
 <ul class="tl-legend">${legend}</ul>
