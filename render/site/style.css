@@ -311,7 +311,9 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 /* ---------- client page */
 .crumbs{display:flex;gap:8px;margin:32px 0 0;color:var(--muted);font-size:13px}.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--text)}
 .chero{display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;margin:20px 0;padding:32px;border-radius:20px;background:var(--panel)}
-.chero h1{margin:0 0 12px;font-size:clamp(36px,5vw,56px)}
+.chero h1{margin:0 0 12px;font-size:clamp(36px,5vw,56px)}.chero h1 .h1-sub{color:var(--muted);font-weight:400}
+.chero .meta-line{margin:0 0 8px}
+.fanswer{max-width:880px;margin:0 0 12px;font-size:20px;line-height:1.5;color:var(--text)}
 .big.lg{width:104px;height:104px;border-radius:24px}.big.lg img{width:76px;height:76px}
 .metas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .meta{font-family:var(--mono);font-size:12px;color:var(--body);border-radius:6px;padding:2px 8px;background:var(--card)}

@@ -2,6 +2,8 @@
 // Cloudflare does not apply _headers to responses that pass through a Worker.
 // AI agents get each page's Markdown copy (index.md): when they ask with `Accept: text/markdown`,
 // when their User-Agent names a known AI fetcher, or when they add .md to a page URL (/clients/codex.md).
+// The canonical host, also for copies served from the workers.dev address
+const SITE = 'https://mcpclients.dev';
 const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 // Data other sites may fetch from the browser: badges in READMEs, the JSON, the feeds (site-wide and per feature), the text copies
 const OPEN = /^\/(badges\/.*|data\.json|((features\/[\w-]+\/)?changelog|changelog\/[\w-]+)\.(json|xml)|llms(-full)?\.txt|sitemap\.md|(.*\/)?index\.md)$/;
@@ -11,6 +13,8 @@ const AGENT_UA = /ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|GPTBot|Cha
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // https on the domain only, so wrangler dev keeps working over http on localhost
+    if (url.protocol === 'http:' && /(^|\.)mcpclients\.dev$/.test(url.hostname)) { url.protocol = 'https:'; return Response.redirect(url.toString(), 301); }
     const local = `/${url.pathname.replace(/^\/+/, '')}`; // never //host, which would point at another site
     const isPage = url.pathname.endsWith('/');
     const markdown = isPage && (/\btext\/markdown\b/.test(request.headers.get('Accept') || '') || AGENT_UA.test(request.headers.get('User-Agent') || ''));
@@ -19,13 +23,22 @@ export default {
     const target = markdown ? `${local}index.md` : shortMd && !/(^|\/)index$|^sitemap$/.test(shortMd[1]) ? `/${shortMd[1]}/index.md` : null;
     // Rebuilt from the origin, so a path like //other.host/ cannot turn into another host
     const asset = await env.ASSETS.fetch(target ? new Request(new URL(target, url.origin), request) : request);
+    // Cloudflare adds a page's trailing slash with a 307; made permanent so the slash URL is the one indexed. Only that
+    // redirect: the asset layer also strips slashes (/index/ to /index), and redirecting those back would loop
+    const to = asset.status === 307 && asset.headers.get('Location');
+    if (to && new URL(to, url).href === `${url.origin}${local}/${url.search}`) return Response.redirect(new URL(to, url).href, 301);
     const res = new Response(asset.body, asset);
     const h = res.headers;
     h.set('X-Content-Type-Options', 'nosniff');
     h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     h.set('Content-Security-Policy', CSP);
     h.set('Strict-Transport-Security', 'max-age=31536000');
-    if (asset.ok && (target || url.pathname.endsWith('.md'))) h.set('Content-Type', 'text/markdown; charset=utf-8');
+    if (asset.ok && (target || url.pathname.endsWith('.md'))) {
+      h.set('Content-Type', 'text/markdown; charset=utf-8');
+      // A Markdown copy points search engines at its HTML page, so the two are never indexed as duplicates
+      const page = target ? target.replace(/index\.md$/, '') : url.pathname.replace(/(^|\/)index\.md$/, '$1');
+      if (page.endsWith('/')) h.set('Link', `<${SITE}${page}>; rel="canonical"`);
+    }
     if (isPage) {
       h.append('Vary', 'Accept, User-Agent');
       if (asset.ok && !markdown) h.set('Link', `<${local}index.md>; rel="alternate"; type="text/markdown"`);

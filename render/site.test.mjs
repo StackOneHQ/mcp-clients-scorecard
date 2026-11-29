@@ -415,6 +415,59 @@ test('a changelog entry links by id and opens its reason without JS', () => {
   assert.match(home, /href="\/changelog\/tier\.xml"/);
 });
 
+test('the worker keeps one address per page: https, a trailing slash, and Markdown copies that point at their page', async () => {
+  const { default: worker } = await import('../worker/index.js');
+  const ASSETS = { fetch: async () => new Response('# x', { headers: { 'Content-Type': 'text/markdown' } }) };
+  const http = await worker.fetch(new Request('http://mcpclients.dev/clients/codex/'), { ASSETS });
+  assert.equal(http.status, 301);
+  assert.equal(http.headers.get('Location'), 'https://mcpclients.dev/clients/codex/');
+  // Cloudflare's asset layer answers with 307s both ways; only adding a page's slash becomes a 301
+  const slash = { fetch: async r => { const p = new URL(r.url).pathname; return p === '/features/apps' ? new Response(null, { status: 307, headers: { Location: '/features/apps/' } }) : p === '/index/' ? new Response(null, { status: 307, headers: { Location: '/index' } }) : new Response('x') } };
+  const bare = await worker.fetch(new Request('https://mcpclients.dev/features/apps'), { ASSETS: slash });
+  assert.equal(bare.status, 301);
+  assert.equal(bare.headers.get('Location'), 'https://mcpclients.dev/features/apps/');
+  assert.equal((await worker.fetch(new Request('https://mcpclients.dev/index/'), { ASSETS: slash })).status, 307, 'a stripped slash is passed through, never looped');
+  assert.equal((await worker.fetch(new Request('https://mcpclients.dev/index'), { ASSETS: slash })).status, 200);
+  for (const u of ['https://mcpclients.dev/clients/codex.md', 'https://mcpclients.dev/clients/codex/index.md']) {
+    const md = await worker.fetch(new Request(u), { ASSETS });
+    assert.equal(md.headers.get('Link'), '<https://mcpclients.dev/clients/codex/>; rel="canonical"', u);
+  }
+  const agent = await worker.fetch(new Request('https://mcpclients.dev/clients/codex/', { headers: { Accept: 'text/markdown' } }), { ASSETS });
+  assert.equal(agent.headers.get('Link'), '<https://mcpclients.dev/clients/codex/>; rel="canonical"');
+  // Files keep their address
+  assert.equal((await worker.fetch(new Request('https://mcpclients.dev/data.json'), { ASSETS })).status, 200);
+});
+
+test('pages answer first and carry their real last-checked date', () => {
+  const apps = read('features/apps/index.html');
+  assert.ok(apps.indexOf('class="fanswer"') < apps.indexOf('class="fdef"'), 'the answer comes before the definition');
+  const c = data.clients.find(x => x.slug === 'codex');
+  const last = COLUMNS.map(([k]) => String(c.cells[k].checked)).sort().at(-1);
+  const page = read('clients/codex/index.html');
+  assert.match(page, new RegExp(`<time datetime="${last}">`));
+  // A page's modified date also moves with the newest changelog event about it, such as a tier move with no recheck
+  const ld = f => JSON.parse(read(f).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(n => n['@type'] === 'WebPage');
+  const events = changelog(load());
+  for (const x of data.clients) {
+    const want = [COLUMNS.map(([k]) => String(x.cells[k].checked)).sort().at(-1), ...events.filter(e => e.client?.slug === x.slug || e.kind === 'rubric' || (e.kind === 'spec' && !e.feature)).map(e => e.date)].sort().at(-1);
+    assert.equal(ld(`clients/${x.slug}/index.html`).dateModified, want, x.slug);
+    // Every date signal agrees: Open Graph and the Markdown copy's frontmatter
+    assert.match(read(`clients/${x.slug}/index.html`), new RegExp(`og:updated_time" content="${want}"`), x.slug);
+    assert.match(read(`clients/${x.slug}/index.md`), new RegExp(`^last_updated: ${want}$`, 'm'), x.slug);
+    assert.match(read('sitemap.xml'), new RegExp(`/clients/${x.slug}/</loc><lastmod>${want}</lastmod>`), x.slug);
+  }
+  // A feature page lists every client with its tier, so tier moves, rubric changes and clients joining or leaving date it too
+  const appsWant = [data.clients.map(x => String(x.cells.apps.checked)).sort().at(-1), ...forFeature(events, 'apps').map(e => e.date), ...events.filter(e => ['tier', 'rubric', 'client'].includes(e.kind)).map(e => e.date)].sort().at(-1);
+  assert.equal(ld('features/apps/index.html').dateModified, appsWant);
+  const home = JSON.parse(read('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  const ds = home.find(n => n['@type'] === 'Dataset');
+  for (const k of ['measurementTechnique', 'temporalCoverage', 'datePublished', 'citation', 'version']) assert.ok(ds[k], k);
+  assert.equal(home.find(n => n['@type'] === 'WebPage').mainEntity['@id'], ds['@id']);
+  const llms = read('llms.txt');
+  for (const x of data.clients) assert.ok(llms.includes(`(https://mcpclients.dev/clients/${x.slug}/index.md)`), x.slug);
+  assert.match(llms, /## Optional/);
+});
+
 test('the adoption timeline places every dated release, each a link to its client with a hover label', () => {
   const home = read('index.html');
   const sec = home.slice(home.indexOf('<section id="adoption"'), home.indexOf('</section>', home.indexOf('<section id="adoption"')));
