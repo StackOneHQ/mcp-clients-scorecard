@@ -18,6 +18,7 @@ Everything the scorecard shows comes from this folder. `npm run build` reads it,
 | `spec_versions` | yes | Protocol revisions, newest first. The first is current, the second is one behind. |
 | `bug_window_start` | yes | Issues opened on or after this date count toward MCP bugs fixed. Must match `window_start` in bugs.json. |
 | `image_note` | no | Footnote printed under assets/matrix.png |
+| `rubric_changes` | no | Every change to the tier rules in [methodology/RUBRIC.md](../methodology/RUBRIC.md): `date`, `change` and `why` (one sentence each) and `source` (the pull request). One entry per date. The changelog lists each one and explains the tier moves of that day with it. |
 
 ## features.yaml
 

@@ -7,7 +7,7 @@
 :root{
   --page:#242424;--panel:#2B2B2B;--card:#3A3A3A;--raised:#3B3B3B;--line:rgba(244,242,240,.08);--line2:#4A4A4A;--line3:#5F5F5F;
   --text:#F4F2F0;--body:#CBC9C7;--muted:#A19F9E;
-  --green:#76D6AE;--orange:#E1BF92;--red:#FC6E6E;--blue:#92B2FF;--off:#4A4A4A;
+  --green:#76D6AE;--orange:#E1BF92;--red:#FC6E6E;--blue:#92B2FF;--purple:#B6B8FF;--off:#4A4A4A;
   --head:'Stack Sans Text',system-ui,sans-serif;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.22,1,.36,1)
 }
@@ -160,6 +160,10 @@ h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;margin:
 .cl-k::before{content:'';width:8px;height:8px;border-radius:3.2px;background:var(--line3);flex:none}
 .k-client::before{background:var(--green)}.k-support::before{background:var(--blue)}.k-tier::before{background:var(--orange)}
 .cl-src{color:var(--muted);font-size:13px;white-space:nowrap}
+.k-rubric::before{background:var(--purple)}
+.cl-feeds{margin-top:8px}
+.cl-why{margin-top:4px}.cl-why summary{cursor:pointer;color:var(--muted);font-size:13px;width:max-content}.cl-why summary:hover{color:var(--text)}
+.cl-why p{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--body);max-width:760px}
 .cl-empty{margin-top:16px}
 /* Rows past the first page hide from the first paint, but only where scripts can run: without them every row
    shows and the button stays hidden. If app.js never runs, the button is a #cl-recent link and :target shows all */
@@ -168,7 +172,7 @@ h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;margin:
 .cl-more{margin-top:12px}
 .cl-more summary{cursor:pointer;color:var(--muted);font-size:14px;width:max-content}.cl-more summary:hover{color:var(--text)}
 #changes[data-f=client] .cl li:not([data-kind=client]),#changes[data-f=support] .cl li:not([data-kind=support]),
-#changes[data-f=tier] .cl li:not([data-kind=tier]),#changes[data-f=spec] .cl li:not([data-kind=spec]){display:none}
+#changes[data-f=tier] .cl li:not([data-kind=tier]),#changes[data-f=rubric] .cl li:not([data-kind=rubric]),#changes[data-f=spec] .cl li:not([data-kind=spec]){display:none}
 @media (max-width:640px){.cl li{grid-template-columns:auto 1fr;gap:4px 12px}.cl-t{grid-column:1/-1}}
 a.ext{margin-left:6px;color:var(--muted);text-decoration:none;font-size:13px}a.ext:hover{color:var(--green)}
 .faq{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:8px;margin-top:24px;align-items:start}

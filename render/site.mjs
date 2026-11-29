@@ -99,6 +99,12 @@ export function buildSite(out) {
   write('sitemap.md', sitemapMd(data));
   write('changelog.json', JSON.stringify(changelogJson(data, events), null, 2) + '\n');
   write('changelog.xml', atom(data, events));
+  // One feed per kind, so a reader who follows tier moves is not sent every recheck
+  for (const [k, l] of KINDS) {
+    const own = events.filter(e => e.kind === k);
+    write(`${kindFeed(k).slice(1)}.json`, JSON.stringify(changelogJson(data, own, { kind: k, label: l }), null, 2) + '\n');
+    write(`${kindFeed(k).slice(1)}.xml`, atom(data, own, { self: `${SITE}${kindFeed(k)}.xml`, alternate: `${SITE}/#changes`, title: `${TITLE}: ${l.toLowerCase()}`, subtitle: KIND_SUBTITLE[k] }));
+  }
   write('style.css', CSS);
   write('app.js', JS);
   fs.cpSync(ROOT + 'assets/mark.svg', path.join(out, 'favicon.svg'));
@@ -533,6 +539,14 @@ const ROBOTS = `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-trai
 
 // ---------- changelog: render/changelog.mjs builds the events; these draw them for the home page, its Markdown copy and the feeds
 
+const kindFeed = k => `/changelog/${k}`;
+const KIND_SUBTITLE = {
+  client: 'MCP clients joining and leaving the board',
+  support: 'MCP clients shipping a feature, and weekly rechecks that changed a cell',
+  tier: 'MCP clients moving between tiers, with the reason for each move',
+  rubric: 'Changes to the rules that set the tiers, with the reason for each',
+  spec: 'MCP spec releases and the dates features entered the spec',
+};
 const eventUrl = e => (e.client?.slug ? SITE + `/clients/${e.client.slug}/` : e.source || `${SITE}/#changes`);
 const eventId = e => crypto.createHash('sha256').update(`${e.date}|${e.key}`).digest('hex').slice(0, 16);
 
@@ -540,21 +554,24 @@ const eventId = e => crypto.createHash('sha256').update(`${e.date}|${e.key}`).di
 function eventLi(e, { over = false } = {}) {
   const who = e.client ? (e.client.slug ? `<a href="/clients/${attr(e.client.slug)}/">${esc(e.client.name)}</a> ` : `${esc(e.client.name)} `) : '';
   const src = e.source ? ` <a class="cl-src" href="${attr(e.source)}" rel="nofollow">source ↗</a>` : '';
-  return `<li${over ? ' class="over"' : ''} data-kind="${e.kind}"><time datetime="${e.date}">${esc(formatDate(e.date))}</time><span class="cl-k k-${e.kind}">${KIND_LABEL[e.kind]}</span><span class="cl-t">${who}${esc(e.text)}${src}</span></li>`;
+  const today = e.kind === 'tier' && e.client?.slug ? `<p><a href="/clients/${attr(e.client.slug)}/">Why it is in its tier today</a></p>` : '';
+  const why = e.detail?.length ? `<details class="cl-why"><summary>${e.kind === 'tier' ? 'Why' : 'More'}</summary>${e.detail.map(d => `<p>${esc(d)}</p>`).join('')}${today}</details>` : '';
+  return `<li id="e-${eventId(e)}"${over ? ' class="over"' : ''} data-kind="${e.kind}"><time datetime="${e.date}">${esc(formatDate(e.date))}</time><span class="cl-k k-${e.kind}">${KIND_LABEL[e.kind]}</span><div class="cl-t">${who}${esc(e.text)}${src}${why}</div></li>`;
 }
 
 function changesSection(data, events) {
   const { recent, older } = splitRecent(events, String(data.as_of));
   const count = (list, k) => list.filter(e => e.kind === k).length;
   const tabs = [['all', 'All', recent.length], ...KINDS.map(([k, l]) => [k, l, count(recent, k)])];
-  return `<section id="changes" class="wrap sec" data-f="all" data-page="${CHANGES_PAGE}"><div class="sec-hd"><h2>Recent changes</h2><p class="note">The last ${RECENT_DAYS} days to ${formatDate(data.as_of)}. Board changes carry the date of the weekly check, shipped features the date of their release note. <a href="/changelog.xml">Atom feed</a> · <a href="/changelog.json">JSON</a></p></div>
+  return `<section id="changes" class="wrap sec" data-f="all" data-page="${CHANGES_PAGE}"><div class="sec-hd"><h2>Recent changes</h2><p class="note">The last ${RECENT_DAYS} days to ${formatDate(data.as_of)}. Board changes carry the date of the weekly check, shipped features the date of their release note. Open an entry for the reason behind it.</p></div>
+<p class="note cl-feeds">Follow in a feed reader: <a href="/changelog.xml">everything</a>${KINDS.map(([k, l]) => ` · <a href="${kindFeed(k)}.xml">${esc(l.toLowerCase())}</a>`).join('')}. As JSON: <a href="/changelog.json">everything</a>${KINDS.map(([k, l]) => ` · <a href="${kindFeed(k)}.json">${esc(l.toLowerCase())}</a>`).join('')}.</p>
 <div class="seg cl-tabs" role="group" aria-label="Show changes of one kind">${tabs.map(([k, l, n], i) => `<button type="button" data-cl="${k}" aria-pressed="${i === 0}">${esc(l)}<span class="n">${n}</span></button>`).join('')}</div>
 ${recent.length ? `<ol class="cl" id="cl-recent">${recent.map((e, i) => eventLi(e, { over: i >= CHANGES_PAGE })).join('')}</ol>` : ''}<p class="note cl-empty"${recent.length ? ' hidden' : ''}>Nothing like this in the last ${RECENT_DAYS} days.</p>
 ${recent.length > CHANGES_PAGE ? `<a class="btn sm cl-load" href="#cl-recent"><span class="cl-load-t">Show all</span><span class="n">${recent.length}</span></a>` : ''}
 ${older.length ? `<details class="cl-more"><summary>Show <span class="cl-n">${older.length}</span> older change${older.length === 1 ? '' : 's'}</summary><ol class="cl">${older.map(e => eventLi(e)).join('')}</ol></details>` : ''}</section>`;
 }
 
-const mdEvent = e => `- ${e.date} · ${KIND_LABEL[e.kind]} · ${e.client?.slug ? `[${escText(e.client.name)}](${SITE}/clients/${e.client.slug}/) ${escText(e.text)}` : escText(plainEvent(e))}${e.source ? ` ([source](${encUrl(e.source)}))` : ''}`;
+const mdEvent = e => `- ${e.date} · ${KIND_LABEL[e.kind]} · ${e.client?.slug ? `[${escText(e.client.name)}](${SITE}/clients/${e.client.slug}/) ${escText(e.text)}` : escText(plainEvent(e))}${e.source ? ` ([source](${encUrl(e.source)}))` : ''}${(e.detail || []).map(d => `\n  - ${escText(d)}`).join('')}`;
 
 function changesMd(data, events) {
   const { recent } = splitRecent(events, String(data.as_of));
@@ -564,7 +581,7 @@ function changesMd(data, events) {
 
 // The site feed, or with extra fields ({ feature, label, url }) the feed of one feature
 function changelogJson(data, events, extra = {}) {
-  return { as_of: String(data.as_of), ...extra, recent_days: RECENT_DAYS, kinds: Object.fromEntries(KINDS), events: events.map(e => ({ date: e.date, kind: e.kind, client: e.client?.slug ?? null, client_name: e.client?.name ?? null, title: plainEvent(e), url: eventUrl(e), source: e.source })) };
+  return { as_of: String(data.as_of), ...extra, recent_days: RECENT_DAYS, kinds: Object.fromEntries(KINDS), events: events.map(e => ({ date: e.date, kind: e.kind, client: e.client?.slug ?? null, client_name: e.client?.name ?? null, title: plainEvent(e), detail: e.detail ?? [], url: eventUrl(e), source: e.source })) };
 }
 
 const SITE_FEED = { self: `${SITE}/changelog.xml`, alternate: `${SITE}/#changes`, title: `${TITLE}: changes`, subtitle: 'MCP clients joining the board, features shipped, tier moves and spec releases' };
@@ -575,7 +592,7 @@ function atom(data, events, feed = SITE_FEED) {
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>${attr(feed.title)}</title><subtitle>${attr(feed.subtitle)}</subtitle>
 <link rel="self" href="${attr(feed.self)}"/><link rel="alternate" type="text/html" href="${attr(feed.alternate)}"/><id>${attr(feed.self)}</id><updated>${updated}</updated><author><name>StackOne</name><uri>${SO}</uri></author>
-${list.map(e => `<entry><id>${SITE}/changelog#${eventId(e)}</id><title>${attr(`${KIND_LABEL[e.kind]}: ${plainEvent(e)}`)}</title><link href="${attr(eventUrl(e))}"/><updated>${e.date}T00:00:00Z</updated><category term="${e.kind}"/><summary>${attr(plainEvent(e))}${e.source ? attr(`. Source: ${e.source}`) : ''}</summary></entry>`).join('\n')}
+${list.map(e => `<entry><id>${SITE}/changelog#${eventId(e)}</id><title>${attr(`${KIND_LABEL[e.kind]}: ${plainEvent(e)}`)}</title><link href="${attr(eventUrl(e))}"/><updated>${e.date}T00:00:00Z</updated><category term="${e.kind}"/><summary>${attr([`${plainEvent(e)}.`, ...(e.detail || []), e.source && `Source: ${e.source}`].filter(Boolean).join(' '))}</summary></entry>`).join('\n')}
 </feed>
 `;
 }
