@@ -421,9 +421,13 @@ test('the worker keeps one address per page: https, a trailing slash, and Markdo
   const http = await worker.fetch(new Request('http://mcpclients.dev/clients/codex/'), { ASSETS });
   assert.equal(http.status, 301);
   assert.equal(http.headers.get('Location'), 'https://mcpclients.dev/clients/codex/');
-  const bare = await worker.fetch(new Request('https://mcpclients.dev/features/apps'), { ASSETS });
+  // Cloudflare's asset layer answers with 307s both ways; only adding a page's slash becomes a 301
+  const slash = { fetch: async r => { const p = new URL(r.url).pathname; return p === '/features/apps' ? new Response(null, { status: 307, headers: { Location: '/features/apps/' } }) : p === '/index/' ? new Response(null, { status: 307, headers: { Location: '/index' } }) : new Response('x') } };
+  const bare = await worker.fetch(new Request('https://mcpclients.dev/features/apps'), { ASSETS: slash });
   assert.equal(bare.status, 301);
   assert.equal(bare.headers.get('Location'), 'https://mcpclients.dev/features/apps/');
+  assert.equal((await worker.fetch(new Request('https://mcpclients.dev/index/'), { ASSETS: slash })).status, 307, 'a stripped slash is passed through, never looped');
+  assert.equal((await worker.fetch(new Request('https://mcpclients.dev/index'), { ASSETS: slash })).status, 200);
   for (const u of ['https://mcpclients.dev/clients/codex.md', 'https://mcpclients.dev/clients/codex/index.md']) {
     const md = await worker.fetch(new Request(u), { ASSETS });
     assert.equal(md.headers.get('Link'), '<https://mcpclients.dev/clients/codex/>; rel="canonical"', u);
@@ -452,7 +456,8 @@ test('pages answer first and carry their real last-checked date', () => {
     assert.match(read(`clients/${x.slug}/index.md`), new RegExp(`^last_updated: ${want}$`, 'm'), x.slug);
     assert.match(read('sitemap.xml'), new RegExp(`/clients/${x.slug}/</loc><lastmod>${want}</lastmod>`), x.slug);
   }
-  const appsWant = [data.clients.map(x => String(x.cells.apps.checked)).sort().at(-1), ...forFeature(events, 'apps').map(e => e.date)].sort().at(-1);
+  // A feature page lists every client with its tier, so tier moves, rubric changes and clients joining or leaving date it too
+  const appsWant = [data.clients.map(x => String(x.cells.apps.checked)).sort().at(-1), ...forFeature(events, 'apps').map(e => e.date), ...events.filter(e => ['tier', 'rubric', 'client'].includes(e.kind)).map(e => e.date)].sort().at(-1);
   assert.equal(ld('features/apps/index.html').dateModified, appsWant);
   const home = JSON.parse(read('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
   const ds = home.find(n => n['@type'] === 'Dataset');

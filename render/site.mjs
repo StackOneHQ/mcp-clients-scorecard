@@ -464,7 +464,8 @@ const featureChecked = (data, k) => data.clients.map(c => String(c.cells[k].chec
 // or a spec release can move any client's tier or spec grade without a recheck, so both date every client page
 const newest = (d, evs) => [d, ...evs.map(e => e.date)].sort().at(-1);
 const clientModified = (c, events) => newest(lastChecked(c), events.filter(e => e.client?.slug === c.slug || e.kind === 'rubric' || (e.kind === 'spec' && !e.feature)));
-const featureModified = (data, k, events) => newest(featureChecked(data, k), forFeature(events, k));
+// A feature page lists every client with its tier, so tier moves, rubric changes and clients joining or leaving date it too
+const featureModified = (data, k, events) => newest(featureChecked(data, k), [...forFeature(events, k), ...events.filter(e => ['tier', 'rubric', 'client'].includes(e.kind))]);
 const sources = urls => [...new Set(urls)].slice(0, 40);
 // The first weekly snapshot, when the scorecard was published
 const FIRST_SNAPSHOT = fs.readdirSync(ROOT + 'data/history').filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()[0]?.slice(0, 10);
