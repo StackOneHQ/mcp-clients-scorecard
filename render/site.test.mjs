@@ -414,3 +414,23 @@ test('a changelog entry links by id and opens its reason without JS', () => {
   assert.match(li[0], /<details class="cl-why"><summary>Why<\/summary><p>/);
   assert.match(home, /href="\/changelog\/tier\.xml"/);
 });
+
+test('the adoption timeline places every dated release, each a link to its client with a hover label', () => {
+  const home = read('index.html');
+  const sec = home.slice(home.indexOf('<section id="adoption"'), home.indexOf('</section>', home.indexOf('<section id="adoption"')));
+  const tl = sec.match(/<div class="tl" data-days="(\d+)"/);
+  assert.ok(tl, 'the timeline is on the home page');
+  const days = Number(tl[1]);
+  const chartA = sec.slice(sec.indexOf('class="tl-a"'), sec.indexOf('class="tl-h"'));
+  const pts = [...chartA.matchAll(/<a class="tl-pt" href="\/clients\/([\w-]+)\/" data-f="(\w+)" data-t="(\d+)" data-tip="[^"]+" data-logo="[^"]+"><title>([^<]+)<\/title>/g)];
+  const dated = data.clients.flatMap(c => COLUMNS.filter(([k]) => k !== 'protocol' && k !== 'list_changed' && ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since).map(([k]) => `${c.slug}:${k}`));
+  assert.equal(pts.length, dated.length);
+  assert.deepEqual(new Set(pts.map(m => `${m[1]}:${m[2]}`)), new Set(dated));
+  for (const [, slug, , t, title] of pts) {
+    assert.ok(fs.existsSync(path.join(out, 'clients', slug, 'index.html')), slug);
+    assert.ok(Number(t) >= 0 && Number(t) <= days, `${slug} ${t}`);
+    assert.match(title, /shipped .+, \d{1,2} \w{3,4} \d{4}$/);
+  }
+  // Each client row in the second chart carries the same releases
+  assert.equal([...sec.slice(sec.indexOf('class="tl-b"')).matchAll(/class="tl-pt"/g)].length, dated.length);
+});
