@@ -479,7 +479,12 @@
       adoption.classList.toggle('scrub', d < days);
       label.textContent = fmt(d);
       if (range.value !== String(d)) range.value = String(d);
-      for (const n of marks) n.classList.toggle('later', Number(n.dataset.t) > d);
+      for (const n of marks) {
+        const later = Number(n.dataset.t) > d;
+        n.classList.toggle('later', later);
+        // A faded release is out of reach for the pointer, so keep it out of the tab order too
+        if (n.matches('.tl-pt')) later ? n.setAttribute('tabindex', '-1') : n.removeAttribute('tabindex');
+      }
       for (const c of $$('.tl-cursor', adoption)) {
         const x = Number(c.dataset.l) + (Number(c.dataset.r) - Number(c.dataset.l)) * (d / days);
         c.setAttribute('x1', String(x));
