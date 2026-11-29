@@ -445,8 +445,11 @@ test('pages answer first and carry their real last-checked date', () => {
   const ld = f => JSON.parse(read(f).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(n => n['@type'] === 'WebPage');
   const events = changelog(load());
   for (const x of data.clients) {
-    const want = [COLUMNS.map(([k]) => String(x.cells[k].checked)).sort().at(-1), ...events.filter(e => e.client?.slug === x.slug || e.kind === 'rubric').map(e => e.date)].sort().at(-1);
+    const want = [COLUMNS.map(([k]) => String(x.cells[k].checked)).sort().at(-1), ...events.filter(e => e.client?.slug === x.slug || e.kind === 'rubric' || (e.kind === 'spec' && !e.feature)).map(e => e.date)].sort().at(-1);
     assert.equal(ld(`clients/${x.slug}/index.html`).dateModified, want, x.slug);
+    // Every date signal agrees: Open Graph and the Markdown copy's frontmatter
+    assert.match(read(`clients/${x.slug}/index.html`), new RegExp(`og:updated_time" content="${want}"`), x.slug);
+    assert.match(read(`clients/${x.slug}/index.md`), new RegExp(`^last_updated: ${want}$`, 'm'), x.slug);
     assert.match(read('sitemap.xml'), new RegExp(`/clients/${x.slug}/</loc><lastmod>${want}</lastmod>`), x.slug);
   }
   const appsWant = [data.clients.map(x => String(x.cells.apps.checked)).sort().at(-1), ...forFeature(events, 'apps').map(e => e.date)].sort().at(-1);
@@ -458,4 +461,24 @@ test('pages answer first and carry their real last-checked date', () => {
   const llms = read('llms.txt');
   for (const x of data.clients) assert.ok(llms.includes(`(https://mcpclients.dev/clients/${x.slug}/index.md)`), x.slug);
   assert.match(llms, /## Optional/);
+});
+
+test('the adoption timeline places every dated release, each a link to its client with a hover label', () => {
+  const home = read('index.html');
+  const sec = home.slice(home.indexOf('<section id="adoption"'), home.indexOf('</section>', home.indexOf('<section id="adoption"')));
+  const tl = sec.match(/<div class="tl" data-days="(\d+)"/);
+  assert.ok(tl, 'the timeline is on the home page');
+  const days = Number(tl[1]);
+  const chartA = sec.slice(sec.indexOf('class="tl-a"'), sec.indexOf('class="tl-h"'));
+  const pts = [...chartA.matchAll(/<a class="tl-pt" href="\/clients\/([\w-]+)\/" data-f="(\w+)" data-t="(\d+)" data-tip="[^"]+" data-logo="[^"]+"><title>([^<]+)<\/title>/g)];
+  const dated = data.clients.flatMap(c => COLUMNS.filter(([k]) => k !== 'protocol' && k !== 'list_changed' && ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since).map(([k]) => `${c.slug}:${k}`));
+  assert.equal(pts.length, dated.length);
+  assert.deepEqual(new Set(pts.map(m => `${m[1]}:${m[2]}`)), new Set(dated));
+  for (const [, slug, , t, title] of pts) {
+    assert.ok(fs.existsSync(path.join(out, 'clients', slug, 'index.html')), slug);
+    assert.ok(Number(t) >= 0 && Number(t) <= days, `${slug} ${t}`);
+    assert.match(title, /shipped .+, \d{1,2} \w{3,4} \d{4}$/);
+  }
+  // Each client row in the second chart carries the same releases
+  assert.equal([...sec.slice(sec.indexOf('class="tl-b"')).matchAll(/class="tl-pt"/g)].length, dated.length);
 });

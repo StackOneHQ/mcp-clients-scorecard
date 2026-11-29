@@ -9,6 +9,7 @@ import { TIER_COLOR, logo, esc, attr } from './images.mjs';
 import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
 import { changelog, splitRecent, plainEvent, forFeature, KINDS, KIND_LABEL, RECENT_DAYS, CHANGES_PAGE } from './changelog.mjs';
+import { timelineSection } from './timeline.mjs';
 
 const pkg = JSON.parse(fs.readFileSync(ROOT + 'package.json', 'utf8'));
 const SITE = pkg.homepage.replace(/\/$/, '');
@@ -43,7 +44,7 @@ export function buildSite(out) {
   // Each page and its Markdown copy, which opens with the same title, description and canonical URL
   const both = (dir, meta, md) => {
     write(`${dir}index.html`, page(meta));
-    write(`${dir}index.md`, frontmatter(meta, data.as_of) + md);
+    write(`${dir}index.md`, frontmatter(meta) + md);
   };
 
   both('', {
@@ -63,7 +64,7 @@ export function buildSite(out) {
       description: `${summary(data, c)} Every cell links to a dated source.`,
       path: clientUrl(c),
       image: ogImage(c.slug),
-      modified: data.as_of,
+      modified: clientModified(c, events),
       jsonld: clientJsonld(data, c, qa, events),
       markdown: `${clientUrl(c)}index.md`,
       body: clientPage(data, c, qa, data.clients[i - 1], data.clients[i + 1]),
@@ -78,7 +79,7 @@ export function buildSite(out) {
       description: `${featureAnswer(data, f.id, f.label)} Every cell links to a dated source.`,
       path: dir,
       image: ogImage('index'),
-      modified: data.as_of,
+      modified: featureModified(data, f.id, events),
       jsonld: featureJsonld(data, f, qa, events),
       markdown: `${dir}index.md`,
       feeds: [[`${dir}changelog.xml`, `${f.label} changes`]],
@@ -217,11 +218,11 @@ ${TIERS.map(t => `<div class="trow t-${t}"><div class="tlabel"><b>${t}</b><small
 <details class="defs"><summary>What each column means</summary><dl>${data.features.map(f => `<div><dt>${f.id === 'protocol' ? esc(f.label) : `<a href="${featureUrl(f.id)}">${esc(f.label)}</a>`}${HARNESS.has(f.id) ? ' <span class="tag">harness</span>' : ''}</dt><dd>${inlineHtml(f.definition)} <a href="${attr(f.url)}">${esc(f.ref)}</a>${READING.filter(([k]) => k === f.id).map(([, p, t]) => ` · <a href="${SO}${p}">${esc(t)}</a>`).join('')}</dd></div>`).join('')}
 <div><dt>MCP bugs fixed</dt><dd>The share of the client's MCP issues since ${formatDate(data.bug_window_start)} closed as completed, duplicates removed. <a href="${REPO}/blob/main/methodology/METHODOLOGY.md#mcp-bugs-fixed">How it is counted</a></dd></div></dl></details></section>
 
+${timelineSection(data, featureUrl)}
+
 <section id="reading" class="wrap sec"><div class="sec-hd"><h2>Notes from StackOne</h2><p class="note">We run an MCP server and test it in every one of these clients each week. These are the write-ups that came out of it.</p></div>
 <ul class="reading">${READING.map(([k, p, t]) => `<li><a href="${SO}${p}">${esc(t)}</a>${k ? `<span class="muted">${esc(LABEL[k])}</span>` : ''}</li>`).join('')}</ul></section>
 
-<section class="wrap sec"><h2>Adoption over time</h2><div class="charts"><img class="chart" src="/assets/history-features.png" alt="Which MCP clients shipped each feature, and when" loading="lazy" width="1200" height="700">
-<img class="chart" src="/assets/history-clients.png" alt="Features supported per client over time" loading="lazy" width="1200" height="700"></div></section>
 
 ${faqSection(faq, 'wrap sec')}
 </main>
@@ -460,9 +461,9 @@ function tierWhy(data, c) {
 const lastChecked = c => COLUMNS.map(([k]) => String(c.cells[k].checked)).sort().at(-1);
 const featureChecked = (data, k) => data.clients.map(c => String(c.cells[k].checked)).sort().at(-1);
 // When a page last changed: its newest check or the newest changelog event it shows, whichever is later. A rubric change
-// can move any client's tier without a recheck, so it dates every client page
+// or a spec release can move any client's tier or spec grade without a recheck, so both date every client page
 const newest = (d, evs) => [d, ...evs.map(e => e.date)].sort().at(-1);
-const clientModified = (c, events) => newest(lastChecked(c), events.filter(e => e.client?.slug === c.slug || e.kind === 'rubric'));
+const clientModified = (c, events) => newest(lastChecked(c), events.filter(e => e.client?.slug === c.slug || e.kind === 'rubric' || (e.kind === 'spec' && !e.feature)));
 const featureModified = (data, k, events) => newest(featureChecked(data, k), forFeature(events, k));
 const sources = urls => [...new Set(urls)].slice(0, 40);
 // The first weekly snapshot, when the scorecard was published
@@ -512,7 +513,7 @@ function featureJsonld(data, f, qa, events) {
 const mdCell = (data, k, cell) => (k === 'protocol' ? String(cell.value) : MARK[cell.value]);
 
 const yamlString = v => JSON.stringify(String(v));
-const frontmatter = (meta, asOf) => ['---', `title: ${yamlString(meta.title)}`, `description: ${yamlString(meta.description)}`, `canonical_url: ${SITE + meta.path}`, `last_updated: ${asOf}`, '---', '', ''].join('\n');
+const frontmatter = meta => ['---', `title: ${yamlString(meta.title)}`, `description: ${yamlString(meta.description)}`, `canonical_url: ${SITE + meta.path}`, `last_updated: ${meta.modified}`, '---', '', ''].join('\n');
 
 function homeMarkdown(data, faq, events) {
   const ranked = byRank(data);
