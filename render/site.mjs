@@ -9,6 +9,7 @@ import { TIER_COLOR, logo, esc, attr } from './images.mjs';
 import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
 import { changelog, splitRecent, plainEvent, forFeature, KINDS, KIND_LABEL, RECENT_DAYS, CHANGES_PAGE } from './changelog.mjs';
+import { timelineSection } from './timeline.mjs';
 
 const pkg = JSON.parse(fs.readFileSync(ROOT + 'package.json', 'utf8'));
 const SITE = pkg.homepage.replace(/\/$/, '');
@@ -211,11 +212,11 @@ ${TIERS.map(t => `<div class="trow t-${t}"><div class="tlabel"><b>${t}</b><small
 <details class="defs"><summary>What each column means</summary><dl>${data.features.map(f => `<div><dt>${f.id === 'protocol' ? esc(f.label) : `<a href="${featureUrl(f.id)}">${esc(f.label)}</a>`}${HARNESS.has(f.id) ? ' <span class="tag">harness</span>' : ''}</dt><dd>${inlineHtml(f.definition)} <a href="${attr(f.url)}">${esc(f.ref)}</a>${READING.filter(([k]) => k === f.id).map(([, p, t]) => ` · <a href="${SO}${p}">${esc(t)}</a>`).join('')}</dd></div>`).join('')}
 <div><dt>MCP bugs fixed</dt><dd>The share of the client's MCP issues since ${formatDate(data.bug_window_start)} closed as completed, duplicates removed. <a href="${REPO}/blob/main/methodology/METHODOLOGY.md#mcp-bugs-fixed">How it is counted</a></dd></div></dl></details></section>
 
+${timelineSection(data, featureUrl)}
+
 <section id="reading" class="wrap sec"><div class="sec-hd"><h2>Notes from StackOne</h2><p class="note">We run an MCP server and test it in every one of these clients each week. These are the write-ups that came out of it.</p></div>
 <ul class="reading">${READING.map(([k, p, t]) => `<li><a href="${SO}${p}">${esc(t)}</a>${k ? `<span class="muted">${esc(LABEL[k])}</span>` : ''}</li>`).join('')}</ul></section>
 
-<section class="wrap sec"><h2>Adoption over time</h2><div class="charts"><img class="chart" src="/assets/history-features.png" alt="Which MCP clients shipped each feature, and when" loading="lazy" width="1200" height="700">
-<img class="chart" src="/assets/history-clients.png" alt="Features supported per client over time" loading="lazy" width="1200" height="700"></div></section>
 
 ${faqSection(faq, 'wrap sec')}
 </main>

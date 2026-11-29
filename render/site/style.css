@@ -212,8 +212,41 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .defs dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;margin:16px 0 0}
 .defs dl div{border-radius:12px;padding:16px;background:var(--panel)}
 .defs dt{font-weight:500;color:var(--text)}.defs dd{margin:4px 0 0;color:var(--body);font-size:14px}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
-.chart{display:block;width:100%;height:auto;border-radius:16px}
+/* ---------- adoption timeline: server-drawn SVG (render/timeline.mjs); app.js adds the tooltip, highlight and scrubber */
+.tl{margin-top:24px}
+.tl-stage{border-radius:16px;background:var(--panel);padding:16px 16px 8px}
+.tl-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 8px}
+.tl-date{margin:0;font-family:var(--mono);font-size:28px;color:var(--text);font-variant-numeric:tabular-nums}
+.tl-now{margin:4px 0 0;font-size:14px;color:var(--muted);min-height:1.4em}
+.tl-range{display:none;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.js .tl-range{display:flex}
+.tl-range input{width:min(360px,60vw);accent-color:var(--green)}
+.tl-legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;margin:12px 0 4px;padding:0 4px}
+.tl-legend a{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;font-size:14px;color:var(--body);text-decoration:none}
+.tl-legend a:hover,.tl-legend a.on{background:var(--line);color:var(--text)}
+.tl-n{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.tl-svg{display:block;width:100%;height:auto;overflow:visible}
+.tl-grid{stroke:var(--line)}.tl-rule{stroke:var(--line);stroke-dasharray:2 6}
+.tl-ax{font-family:var(--mono);font-size:13px;fill:var(--muted)}
+.tl-line{fill:none;stroke-width:3;stroke-linejoin:round;transition:opacity .2s}
+.tl-ghost .tl-line{opacity:.16}
+.tl-spec line{stroke-width:1;stroke-dasharray:3 5;opacity:.5}
+.tl-cursor{stroke:var(--text);stroke-width:1;opacity:0}#adoption.scrub .tl-cursor{opacity:.5}
+.tl-pt circle{stroke:var(--bg,#242424);stroke-width:2;transition:opacity .2s,r .15s}
+.tl-pt:hover circle,.tl-pt:focus-visible circle{r:10}
+.tl-pt.later,.tl-spec.later{opacity:.08;pointer-events:none}
+#adoption.dim .tl-line:not(.hl),#adoption.dim .tl-pt:not(.hl),#adoption.dim .tl-spec:not(.hl){opacity:.12}
+.tl-name{font-size:14px;fill:var(--body)}.tl-row a:hover .tl-name{fill:var(--text)}
+.tl-tier{font-family:var(--mono);font-size:13px;font-weight:600;fill:var(--muted)}
+.tl-h{margin:32px 0 12px;font-size:20px;font-weight:500}
+.tl-b{border-radius:16px;background:var(--panel);padding:12px 8px;overflow-x:auto}
+.tl-b .tl-svg{min-width:760px}
+.tl-a{overflow-x:auto}.tl-a .tl-svg{min-width:560px}
+/* The charts scale down with the screen, so their text grows in chart units to stay readable on a phone */
+@media (max-width:720px){.tl-a .tl-svg{min-width:640px}.tl-ax{font-size:24px}.tl-name,.tl-tier{font-size:20px}.tl-b .tl-svg{min-width:900px}.tl-date{font-size:22px}.tl-a .tl-odd{display:none}}
+.tl-tip{position:fixed;z-index:30;pointer-events:none;max-width:280px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#111;border:1px solid var(--line);color:var(--text);font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tl-tip[hidden]{display:none}
+.tl-tip img{width:22px;height:22px;border-radius:5px;background:#fff;padding:2px;flex:none}
+@media (min-width:900px) and (prefers-reduced-motion:no-preference){.js .tl.scrolly{height:240vh}.js .tl.scrolly .tl-stage{position:sticky;top:76px}.js .tl.scrolly .tl-a .tl-svg{max-height:calc(100vh - 230px)}}
 
 /* ---------- evidence popover */
 .pop{position:fixed;z-index:60;max-width:360px;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;color:var(--body);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s var(--ease),transform .16s var(--ease)}

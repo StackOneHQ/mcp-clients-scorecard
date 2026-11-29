@@ -422,4 +422,91 @@
     if (e.key === '/') { e.preventDefault(); const q = $('#q'); if (q) { q.focus(); q.select(); } else openPal(); }
     if (e.key === 'Escape') hidePop();
   });
+
+  // ---------- adoption timeline (render/timeline.mjs): tooltip, feature highlight, time scrubber
+  const adoption = $('#adoption');
+  const tl = adoption && $('.tl', adoption);
+  if (tl) {
+    const tip = $('.tl-tip', adoption);
+    const tipImg = document.createElement('img'), tipText = document.createElement('span');
+    tipImg.alt = '';
+    tip.append(tipImg, tipText);
+    const pts = $$('.tl-pt', adoption), marks = [...pts, ...$$('.tl-spec', adoption)];
+    const range = $('.tl-range input', tl), label = $('.tl-date', tl), now = $('.tl-now', tl), clip = $('.tl-clip', tl);
+    const legend = $$('.tl-legend a', tl);
+    const days = Number(tl.dataset.days), start = Date.parse(`${tl.dataset.start}T00:00:00Z`);
+    const fmt = d => new Date(start + d * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+    const showTip = (a, x, y) => {
+      tipImg.src = `/assets/logos/${a.dataset.logo}`;
+      tipText.textContent = a.dataset.tip;
+      tip.hidden = false;
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = `${Math.min(innerWidth - w - 8, Math.max(8, x - w / 2))}px`;
+      tip.style.top = `${y - h - 14 < 8 ? y + 18 : y - h - 14}px`;
+    };
+    const hideTip = () => { tip.hidden = true; };
+    // The tooltip is fixed to the viewport, so it would float away from its point when the page scrolls
+    addEventListener('scroll', hideTip, { passive: true });
+    for (const a of pts) {
+      // The rich tooltip replaces the native <title>, which would show a second label
+      const t = $('title', a);
+      if (t) { a.setAttribute('aria-label', t.textContent); t.remove(); }
+      a.addEventListener('pointermove', e => showTip(a, e.clientX, e.clientY));
+      a.addEventListener('pointerleave', hideTip);
+      a.addEventListener('focus', () => { const r = a.getBoundingClientRect(); showTip(a, r.left + r.width / 2, r.top); });
+      a.addEventListener('blur', hideTip);
+    }
+
+    // Hovering or focusing a legend entry or a point lights up that feature in both charts
+    const light = f => {
+      adoption.classList.toggle('dim', Boolean(f));
+      for (const n of $$('[data-f]', adoption)) n.classList.toggle('hl', n.dataset.f === f);
+    };
+    for (const n of [...legend, ...pts]) {
+      n.addEventListener('pointerenter', () => light(n.dataset.f));
+      n.addEventListener('focus', () => light(n.dataset.f));
+      n.addEventListener('pointerleave', () => light(null));
+      n.addEventListener('blur', () => light(null));
+    }
+
+    // The scrubber: points after the chosen day fade, lines are clipped there and the legend counts follow
+    // The server draws today, so nothing needs updating until the date moves
+    let shownDay = days;
+    const at = d => {
+      if (d === shownDay) return;
+      shownDay = d;
+      adoption.classList.toggle('scrub', d < days);
+      label.textContent = fmt(d);
+      if (range.value !== String(d)) range.value = String(d);
+      for (const n of marks) n.classList.toggle('later', Number(n.dataset.t) > d);
+      for (const c of $$('.tl-cursor', adoption)) {
+        const x = Number(c.dataset.l) + (Number(c.dataset.r) - Number(c.dataset.l)) * (d / days);
+        c.setAttribute('x1', String(x));
+        c.setAttribute('x2', String(x));
+        if (c.closest('.tl')) clip.setAttribute('width', String(x));
+      }
+      const shown = pts.filter(p => p.closest('.tl') && Number(p.dataset.t) <= d);
+      for (const a of legend) $('.tl-n', a).textContent = String(shown.filter(p => p.dataset.f === a.dataset.f).length);
+      now.textContent = shown.length ? `Latest: ${shown.at(-1).getAttribute('aria-label')}` : 'Before the first release on the board';
+    };
+    range.addEventListener('input', () => at(Number(range.value)));
+
+    // On wide screens with motion allowed, scrolling through the section plays the timeline from the first release to today
+    if (matchMedia('(min-width:900px)').matches && !reduce) {
+      tl.classList.add('scrolly');
+      let frame = 0;
+      const onScroll = () => {
+        frame ||= requestAnimationFrame(() => {
+          frame = 0;
+          const r = tl.getBoundingClientRect(), span = r.height - innerHeight;
+          // Off screen, or after a jump past it, both charts show today
+          if (span <= 0 || r.bottom < 0 || r.top > innerHeight) { at(days); return; }
+          at(Math.round(Math.min(1, Math.max(0, -r.top / (span * 0.85))) * days));
+        });
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  }
 })();
