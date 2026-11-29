@@ -23,7 +23,8 @@ export const MIN_ISSUES = 20;
 const CLIENT_KEYS = new Set(['name', 'group', 'tier', 'tier_note', 'note', 'unmaintained', 'logo', 'website', 'docs', 'repo', 'version_checked', 'npm', 'tracker', 'cells']);
 const CELL_KEYS = new Set(['value', 'method', 'source', 'evidence', 'checked', 'label', 'quality', 'fallback', 'since']);
 const SINCE_KEYS = new Set(['date', 'version', 'source']);
-const META_KEYS = new Set(['as_of', 'spec_versions', 'bug_window_start', 'image_note']);
+const META_KEYS = new Set(['as_of', 'spec_versions', 'bug_window_start', 'image_note', 'rubric_changes']);
+const RUBRIC_CHANGE_KEYS = new Set(['date', 'change', 'why', 'source']);
 const TRACKER_KEYS = new Set(['repo', 'mcp_in_title']);
 const QUALITIES = new Set(['strong', 'basic']);
 const FEATURE_KEYS = new Set(['id', 'label', 'definition', 'ref', 'url', 'spec_date', 'spec_source', 'spec_event', 'kind']);
@@ -77,6 +78,16 @@ function validate(data, bugs) {
   const descending = versions.every((v, i) => isDate(v) && (i === 0 || v < versions[i - 1]));
   if (!versions.length || !descending || versions[0] > asOf) errs.push('data/meta.yaml: spec_versions must list distinct YYYY-MM-DD revisions, newest first, none after as_of');
   if (!isDate(data.bug_window_start)) errs.push('data/meta.yaml: bug_window_start must be YYYY-MM-DD');
+  const ruleDates = new Set();
+  for (const r of data.rubric_changes ?? []) {
+    const at = `data/meta.yaml rubric_changes ${r?.date ?? '(no date)'}`;
+    for (const k of Object.keys(r || {})) if (!RUBRIC_CHANGE_KEYS.has(k)) errs.push(`${at}: unknown key ${k}`);
+    if (!isDate(r?.date) || String(r.date) > asOf) errs.push(`${at}: date must be YYYY-MM-DD, not after as_of`);
+    if (ruleDates.has(String(r?.date))) errs.push(`${at}: one entry per date, so the changelog can tie each tier move to it`);
+    ruleDates.add(String(r?.date));
+    for (const k of ['change', 'why']) if (typeof r?.[k] !== 'string' || !r[k].trim()) errs.push(`${at}: ${k} must be a sentence`);
+    if (!isUrl(r?.source)) errs.push(`${at}: source must be an https URL`);
+  }
   const ids = new Set();
   for (const f of data.features) {
     const at = `data/features.yaml ${f.id || '(no id)'}`;

@@ -233,7 +233,7 @@ test('every matrix row and the README table link the client website', () => {
 test('the worker lets other sites fetch the changelog feeds', async () => {
   const { default: worker } = await import('../worker/index.js');
   const ASSETS = { fetch: async () => new Response('{}', { headers: { 'Content-Type': 'application/json' } }) };
-  for (const f of ['changelog.json', 'changelog.xml', 'features/events/changelog.json', 'features/id_jag/changelog.xml']) {
+  for (const f of ['changelog.json', 'changelog.xml', 'features/events/changelog.json', 'features/id_jag/changelog.xml', 'changelog/tier.xml', 'changelog/rubric.json']) {
     const res = await worker.fetch(new Request(`https://x.dev/${f}`), { ASSETS });
     assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*', f);
   }
@@ -383,4 +383,34 @@ test('rubricLifts names only changes that really lift a client, and the tier eac
   // an unmaintained client is D whatever it scores; only being maintained again lifts it, to the tier its inputs give
   const dropped = { ...client(4, current), unmaintained: true };
   assert.deepEqual(lifts(dropped), [{ change: 'maintained', tier: 'A' }]);
+});
+
+test('each kind has its own feed, and every tier move says why it moved', () => {
+  const all = JSON.parse(read('changelog.json')).events;
+  for (const [k] of KINDS) {
+    const own = JSON.parse(read(`changelog/${k}.json`)).events;
+    assert.ok(own.every(e => e.kind === k), k);
+    assert.equal(own.length, all.filter(e => e.kind === k).length, k);
+    assert.match(read(`changelog/${k}.xml`), /<feed xmlns="http:\/\/www.w3.org\/2005\/Atom">/);
+  }
+  const tiers = all.filter(e => e.kind === 'tier');
+  assert.ok(tiers.length && tiers.every(e => e.detail.length >= 3), 'every tier move has a reason');
+  // goose's 2026-11-27 move came from the rubric, not from its cells
+  const goose = tiers.find(e => e.client === 'goose' && e.date === '2026-11-27');
+  assert.ok(goose.detail.includes('No feature cell changed.') && goose.detail.some(d => d.startsWith('The rubric changed that day:')), goose.detail.join(' '));
+  assert.equal(goose.source, 'https://github.com/StackOneHQ/mcp-clients-scorecard/pull/23');
+  assert.ok(all.some(e => e.kind === 'rubric' && e.date === '2026-11-27'));
+});
+
+test('every changelog tab hides the other kinds', () => {
+  const css = fs.readFileSync(new URL('./site/style.css', import.meta.url), 'utf8');
+  for (const [k] of KINDS) assert.ok(css.includes(`#changes[data-f=${k}] .cl li:not([data-kind=${k}])`), k);
+});
+
+test('a changelog entry links by id and opens its reason without JS', () => {
+  const home = read('index.html');
+  const li = home.match(/<li id="e-[0-9a-f]{16}"[^>]*data-kind="tier">[\s\S]*?<\/li>/);
+  assert.ok(li, 'a tier entry with an id');
+  assert.match(li[0], /<details class="cl-why"><summary>Why<\/summary><p>/);
+  assert.match(home, /href="\/changelog\/tier\.xml"/);
 });
