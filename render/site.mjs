@@ -427,10 +427,9 @@ const S_PCT = Math.round(S_SHARE * 100);
 function tierWhy(data, c) {
   if (c.tier_note) return inlinePlain(c.tier_note);
   const r = rubric(c, data.spec_versions);
-  if (r.unmaintained) return `${c.name} is no longer maintained, which puts a client in D whatever it supports. It moves up only if it is maintained again.`;
   const has = `It scores ${r.score} of ${SCORED.length} feature points and ${r.spec === 'x' ? 'publishes no MCP spec version' : `speaks MCP spec ${c.cells.protocol.value}, ${{ g: 'the current spec', a: 'one version behind', rd: 'an older spec' }[r.spec]}`}`;
   const WHY = {
-    inactive: `${has}. One point or less on an older spec is D.`,
+    inactive: r.unmaintained ? `${c.name} is no longer maintained, which puts a client in D whatever it supports.` : `${has}. One point or less on an older spec is D.`,
     top: `${has}. S needs ${points(S_POINTS)} (${S_PCT}% of the feature columns) on the current spec or the one before it, and it meets both.`,
     // the rubric's 15% applies to the exact ratio, so the rate is floored, never rounded up to 15
     lagging: `${has}, and closes ${Math.floor(c.fix.ratio * 1000) / 10}% of its MCP issues. Three points or more on an older spec with under 15% of MCP issues fixed is C.`,
@@ -444,6 +443,7 @@ function tierWhy(data, c) {
     spec: () => `speaking spec ${data.spec_versions[1]} or newer`,
     fix: () => 'fixing 15% or more of its MCP issues',
     tracker: () => 'a public issue tracker',
+    maintained: () => 'being maintained again',
   };
   const up = rubricLifts(r).map(l => `${cap(STEP[l.change](l.by))} would put it in ${l.tier}.`);
   return [WHY[r.rule], ...(up.length ? up : [r.tier === 'S' ? 'It stays in S while that holds.' : 'No single change would lift it.'])].join(' ');

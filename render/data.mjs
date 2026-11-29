@@ -208,6 +208,7 @@ export function rubricLifts(r) {
   if (r.spec !== 'g' && r.spec !== 'a' && lifts({ spec: 'a' })) out.push({ change: 'spec', tier: tierIf({ spec: 'a' }) });
   if (r.lowFix && lifts({ lowFix: false })) out.push({ change: 'fix', tier: tierIf({ lowFix: false }) });
   if (r.noTracker && lifts({ noTracker: false })) out.push({ change: 'tracker', tier: tierIf({ noTracker: false }) });
+  if (r.unmaintained && lifts({ unmaintained: false })) out.push({ change: 'maintained', tier: tierIf({ unmaintained: false }) });
   return out;
 }
 

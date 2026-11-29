@@ -380,4 +380,7 @@ test('rubricLifts names only changes that really lift a client, and the tier eac
   // unpublished spec and no tracker stays B however many points it adds; publishing either reaches A
   assert.deepEqual(lifts(client(3, 'not published')), [{ change: 'spec', tier: 'A' }, { change: 'tracker', tier: 'A' }]);
   assert.deepEqual(lifts(client(Math.ceil(S_SHARE * SCORED.length), current)), []);
+  // an unmaintained client is D whatever it scores; only being maintained again lifts it, to the tier its inputs give
+  const dropped = { ...client(4, current), unmaintained: true };
+  assert.deepEqual(lifts(dropped), [{ change: 'maintained', tier: 'A' }]);
 });
