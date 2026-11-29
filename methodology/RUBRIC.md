@@ -37,6 +37,25 @@ Applied in order. The first rule that matches sets the tier.
 6. **B** if it scores 2 or more.
 7. **C** for everything else.
 
+Every client page answers "Why is this client in this tier?" with the rule that matched and each single change that would lift it a tier. The site works both out by running the same rules again, so the answer changes when the data does.
+
+## Why these rules
+
+The board answers one question: which clients can a server author count on for MCP today. Each rule serves that question.
+
+- **Every feature column counts the same.** Weighting MCP Apps above Elicitation would be our opinion, and readers could not check it. A flat point per column, half for partial support, is a sum anyone can redo from the matrix.
+- **The spec version is a gate, not a point.** It is the version a server agrees in the handshake, so it decides what a server can rely on, whatever features the client lists. A client on an older spec, or one that publishes no version, cannot reach S however many features it has.
+- **S allows one version behind.** New spec versions have shipped three to eight months apart (see `spec_versions`), and clients take weeks or months to catch up. If S required the current version only, S would be empty for a while after each release, which says more about the release date than about the clients.
+- **S is a share of the columns, not a count.** S should mean the client supports most of what MCP offers. A fixed count gets easier every time a column is added: the old bar of 5 out of 8 became 5 out of 10 when Skills and Events were added. At 60%, the bar rises with each new column.
+- **A starts at 3 points.** Three points means a client goes beyond connecting and calling tools: it ships several of the newer features. Below that, B (2 points or more) and C (under 2) separate clients that cover some of the spec from those that cover almost none.
+- **The fix rate only matters on an older spec.** A popular client gets more MCP reports, so a low rate on its own would punish popularity. A client two or more versions behind that also fixes under 15% of its MCP reports is not keeping up, so a client with 3 points or more in that position is C instead of A. One version behind is exempt, like it is for S.
+- **Unverifiable clients cap at B.** A client that publishes neither its spec version nor an issue tracker gives readers nothing to check a high score against, so it can rank no higher than B.
+- **Unmaintained clients are D.** A client nobody updates falls further behind with every spec release, whatever it supports today. A client that scores 1 or less on an older spec is D for the same reason: it is already too far behind to rely on.
+
+What the rubric leaves out on purpose: how popular a client is, how good its model is, and how its interface looks. None of these tell a server author what will work.
+
+The 60% S rule was chosen on 2026-11-27 out of three options ([#23](https://github.com/StackOneHQ/mcp-clients-scorecard/pull/23)). The weekly refresh reviews the ranking each run and proposes rule changes in its pull request. It never changes a rule on its own.
+
 ## Exceptions
 
 A client can sit in a tier the rubric does not give it only with a `tier_note` in its file in [data/clients/](../data/clients/). The build fails on any other mismatch. No client has one today.

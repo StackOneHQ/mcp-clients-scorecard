@@ -170,18 +170,51 @@ export function featureScore(c) {
 // S needs this share of the feature columns, so the bar rises when a column is added
 export const S_SHARE = 0.6;
 
-// The tier the rubric in methodology/RUBRIC.md gives a client. A client may sit elsewhere only with a tier_note.
+// The rubric in methodology/RUBRIC.md, in order: the first rule that matches sets the tier
+const RULES = [
+  { id: 'inactive', tier: 'D', when: m => m.unmaintained || (m.score <= 1 && m.spec === 'rd') },
+  { id: 'top', tier: 'S', when: m => m.score >= m.sBar && (m.spec === 'g' || m.spec === 'a') },
+  { id: 'lagging', tier: 'C', when: m => m.score >= 3 && m.spec === 'rd' && m.lowFix },
+  { id: 'unverified', tier: 'B', when: m => m.score >= 3 && m.spec === 'x' && m.noTracker },
+  { id: 'solid', tier: 'A', when: m => m.score >= 3 },
+  { id: 'some', tier: 'B', when: m => m.score >= 2 },
+  { id: 'few', tier: 'C', when: () => true },
+];
+
+// The rule that matches a set of rubric inputs. It takes inputs, not a client, so rubricLifts can try a change
+function applyRubric(m) {
+  const rule = RULES.find(r => r.when(m));
+  return { ...m, rule: rule.id, tier: rule.tier };
+}
+
+// The inputs the rubric reads, and the rule that placed the client
+export function rubric(c, versions) {
+  return applyRubric({
+    score: featureScore(c),
+    spec: protocolGrade(c.cells.protocol.value, versions),
+    sBar: S_SHARE * SCORED.length,
+    lowFix: c.fix.kind === 'rate' && c.fix.ratio < 0.15,
+    noTracker: c.fix.kind === 'none',
+    unmaintained: Boolean(c.unmaintained),
+  });
+}
+
+// Each single change that would lift a client a tier, with the tier it reaches: the rubric run again with one input improved
+export function rubricLifts(r) {
+  const tierIf = change => applyRubric({ ...r, ...change }).tier;
+  const lifts = change => TIERS.indexOf(tierIf(change)) < TIERS.indexOf(r.tier);
+  const out = [];
+  for (let s = r.score + 0.5; s <= SCORED.length; s += 0.5) if (lifts({ score: s })) { out.push({ change: 'score', by: s - r.score, tier: tierIf({ score: s }) }); break; }
+  if (r.spec !== 'g' && r.spec !== 'a' && lifts({ spec: 'a' })) out.push({ change: 'spec', tier: tierIf({ spec: 'a' }) });
+  if (r.lowFix && lifts({ lowFix: false })) out.push({ change: 'fix', tier: tierIf({ lowFix: false }) });
+  if (r.noTracker && lifts({ noTracker: false })) out.push({ change: 'tracker', tier: tierIf({ noTracker: false }) });
+  if (r.unmaintained && lifts({ unmaintained: false })) out.push({ change: 'maintained', tier: tierIf({ unmaintained: false }) });
+  return out;
+}
+
+// The tier the rubric gives a client. A client may sit elsewhere only with a tier_note.
 export function rubricTier(c, versions) {
-  const score = featureScore(c);
-  const spec = protocolGrade(c.cells.protocol.value, versions);
-  const lowFix = c.fix.kind === 'rate' && c.fix.ratio < 0.15;
-  if (c.unmaintained || (score <= 1 && spec === 'rd')) return 'D';
-  if (score >= S_SHARE * SCORED.length && (spec === 'g' || spec === 'a')) return 'S';
-  if (score >= 3 && spec === 'rd' && lowFix) return 'C';
-  if (score >= 3 && spec === 'x' && c.fix.kind === 'none') return 'B';
-  if (score >= 3) return 'A';
-  if (score >= 2) return 'B';
-  return 'C';
+  return rubric(c, versions).tier;
 }
 
 export function tierMismatches(data) {
