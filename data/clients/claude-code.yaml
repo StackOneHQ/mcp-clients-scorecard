@@ -28,8 +28,12 @@ cells:
       - Turned on with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`; needs **v2.1.323** or later, the Anthropic API and an interactive terminal.
       - Changelog 2.1.323 adds Code Mode, an experimental opt-in in which Claude writes JavaScript to call its tools.
       - The 2.1.325 bundle still refuses it when the server-side gate "isn't open to your account yet".
-      - The 2.1.319 bundle already carried it behind the same flag, so the first release is not dated.
-    checked: 2026-11-16
+      - A 2.1.319 bundle already carried the code behind the same flag, but the docs and the changelog first name Code Mode in **2.1.323**.
+    checked: 2026-11-30
+    since:
+      date: 2026-11-12
+      version: "2.1.323"
+      source: https://github.com/anthropics/claude-code/releases/tag/v2.1.323
   tool_search:
     value: y
     label: Keyword
