@@ -2,7 +2,7 @@
 name: Cherry Studio
 group: app
 tier: A
-note: Cherry Studio v2.2.5 (2026-11-28). Skills and code mode work in its Claude Code and Pi agent sessions, not in plain chat.
+note: Cherry Studio v2.2.5 (2026-11-28). Skills work in its Claude Code and Pi agent sessions and code mode in the Pi runtime only, not in plain chat.
 logo: gh-CherryHQ.png
 website: https://cherryai.com
 docs: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/

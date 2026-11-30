@@ -23,7 +23,7 @@ Tier **S** · CLI · version checked `2.1.332` · tracker [anthropics/claude-cod
 | ID-JAG | [![yes](assets/icons/y.svg)](https://blog.modelcontextprotocol.io/posts/enterprise-managed-auth) | The MCP blog says Anthropic implemented **enterprise-managed authorization**, a documented admin policy, so this counts as `y`.<br>• Admins can authorize MCP servers across Claude, Claude Code and Cowork.<br>• Setting up XAA locally in the CLI without that policy needs an undocumented switch. | docs | 2026-10-30 | [2026-06-18](https://claude.com/blog/enterprise-managed-auth) |
 | Elicitation | [![yes](assets/icons/y.svg)](https://code.claude.com/docs/en/mcp) | Live probe of 2.1.325 declares `elicitation` **form and url**, matching the docs | probe | 2026-11-16 | [2026-03-14 (2.1.76)](https://github.com/anthropics/claude-code/releases/tag/v2.1.76) |
 | Live tool lists | [![yes](assets/icons/y.svg)](https://github.com/anthropics/claude-code/blob/80c6959d28c4c30ecd14fc1cdf172f19d9adad81/CHANGELOG.md#L8529) | 2.1.0: "Added support for MCP `list_changed` notifications, allowing MCP servers to dynamically update their available tools, prompts, and resources without requiring reconnection" | changelog | 2026-11-02 |  |
-| Code mode | [![partial](assets/icons/p.svg)](https://code.claude.com/docs/en/code-mode) | Docs: Code Mode ships **experimental and off by default**.<br>• Turned on with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`; needs **v2.1.323** or later, the Anthropic API and an interactive terminal.<br>• Changelog 2.1.323 adds Code Mode, an experimental opt-in in which Claude writes JavaScript to call its tools.<br>• The 2.1.325 bundle still refuses it when the server-side gate "isn't open to your account yet".<br>• The 2.1.319 bundle already carried it behind the same flag, so `since` is the first release note that names it, **2.1.323**. | docs | 2026-11-30 | [2026-11-12 (2.1.323)](https://github.com/anthropics/claude-code/releases/tag/v2.1.323) |
+| Code mode | [![partial](assets/icons/p.svg)](https://code.claude.com/docs/en/code-mode) | Docs: Code Mode ships **experimental and off by default**.<br>• Turned on with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`; needs **v2.1.323** or later, the Anthropic API and an interactive terminal.<br>• Changelog 2.1.323 adds Code Mode, an experimental opt-in in which Claude writes JavaScript to call its tools.<br>• The 2.1.325 bundle still refuses it when the server-side gate "isn't open to your account yet".<br>• A 2.1.319 bundle already carried the code behind the same flag, but the docs and the changelog first name Code Mode in **2.1.323**. | docs | 2026-11-30 | [2026-11-12 (2.1.323)](https://github.com/anthropics/claude-code/releases/tag/v2.1.323) |
 | Tool search | [![yes](assets/icons/y.svg) Keyword](https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/2.1.325) | Docs: tool search is **on by default** and defers MCP tools behind a search tool.<br>• Controlled by `ENABLE_TOOL_SEARCH` with `true`, `auto`, `auto:N` or `false`.<br>• The 2.1.325 bundle ranks by exact name, `select:` and `mcp__` prefix lookups first.<br>• Then it applies weighted keyword scoring over server and tool name parts, plus a word-boundary match on description and search hint.<br>• It uses no BM25 or embeddings. | source | 2026-11-16 | [2026-01-14 (2.1.7)](https://github.com/anthropics/claude-code/releases/tag/v2.1.7) |
 
 ## OpenClaw
@@ -68,7 +68,7 @@ Tier **A** · CLI · version checked `1.0.117` · tracker [github/copilot-cli](h
 
 ## Amp
 
-Tier **A** · CLI · version checked `0.0.1796011237-g7f4fa4` · MCP bugs fixed: no public tracker
+Tier **A** · CLI · version checked `0.0.1795334436-g660843` · MCP bugs fixed: no public tracker
 
 [website](https://ampcode.com) · [docs](https://ampcode.com/docs/customize/mcp) · [data file](data/clients/amp.yaml)
 
@@ -110,7 +110,7 @@ Tier **A** · CLI · version checked `0.23.5` · tracker [NousResearch/hermes-ag
 
 ## Pi
 
-Tier **A** · CLI · version checked `1.7.0` · tracker [earendil-works/pi](https://github.com/earendil-works/pi/issues) · MCP bugs fixed: 31% of 112
+Tier **A** · CLI · version checked `1.6.0` · tracker [earendil-works/pi](https://github.com/earendil-works/pi/issues) · MCP bugs fixed: 31% of 112
 
 [website](https://pi.dev) · [docs](https://pi.dev/docs/latest) · [repo](https://github.com/earendil-works/pi) · [data file](data/clients/pi.yaml)
 
@@ -130,7 +130,7 @@ Tier **A** · CLI · version checked `1.7.0` · tracker [earendil-works/pi](http
 
 ## Antigravity CLI
 
-Tier **A** · CLI · version checked `1.5.20` · MCP bugs fixed: no public tracker
+Tier **A** · CLI · version checked `1.5.18` · MCP bugs fixed: no public tracker
 
 [website](https://antigravity.google/product/antigravity-cli) · [docs](https://antigravity.google/docs/cli/mcp) · [data file](data/clients/antigravity-cli.yaml)
 
@@ -150,7 +150,7 @@ Tier **A** · CLI · version checked `1.5.20` · MCP bugs fixed: no public track
 
 ## Droid
 
-Tier **A** · CLI · version checked `1.23.0` · tracker [Factory-AI/factory](https://github.com/Factory-AI/factory/issues) · MCP bugs fixed: too few issues
+Tier **A** · CLI · version checked `1.21.1` · tracker [Factory-AI/factory](https://github.com/Factory-AI/factory/issues) · MCP bugs fixed: too few issues
 
 [website](https://factory.com) · [docs](https://docs.factory.com) · [repo](https://github.com/Factory-AI/factory) · [data file](data/clients/droid.yaml)
 
@@ -170,7 +170,7 @@ Tier **A** · CLI · version checked `1.23.0` · tracker [Factory-AI/factory](ht
 
 ## Grok Build
 
-Tier **B** · CLI · version checked `1.0.92` · MCP bugs fixed: no public tracker
+Tier **B** · CLI · version checked `1.0.77` · MCP bugs fixed: no public tracker
 
 [website](https://x.ai/build) · [docs](https://docs.x.ai/build/features/mcp-servers) · [data file](data/clients/grok-build.yaml)
 
@@ -288,7 +288,7 @@ Tier **C** · CLI · version checked `0.104.0` · tracker [charmbracelet/crush](
 | CIMD | [![no](assets/icons/n.svg)](https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/oauth/mcp/handler.go#L195) | Source: MCP OAuth uses **dynamic client registration** and sets no client metadata URL. | source | 2026-11-30 |  |
 | ID-JAG | [![no](assets/icons/n.svg)](https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/oauth/mcp/handler.go) | Source: **no enterprise-managed authorization**. No `id-jag` or `jwt-bearer` token exchange in the MCP OAuth code at this commit. | source | 2026-11-30 |  |
 | Elicitation | [![no](assets/icons/n.svg)](https://github.com/charmbracelet/crush/issues/2567) | Source: **no elicitation handler** in `init.go`. Feature request [#2567](https://github.com/charmbracelet/crush/issues/2567) was closed as *stale*, not shipped. | issue | 2026-11-30 |  |
-| Live tool lists | [![yes](assets/icons/y.svg)](https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go#L1145-L1151) | Source: a `ToolListChangedHandler` publishes an event that refreshes the tool list, so a new tool shows up *except* in sessionless servers. | source | 2026-11-30 |  |
+| Live tool lists | [![partial](assets/icons/p.svg)](https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go#L1145-L1151) | Source: a `ToolListChangedHandler` publishes an event that refreshes the tool list, so a new tool shows up *except* in sessionless servers. | source | 2026-11-30 |  |
 | Code mode | [![no](assets/icons/n.svg)](https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go) | Source: **no code mode**. A search of the source finds no script runner over MCP tools; `code-mode` is only a Docker MCP gateway tool name that Crush allows. | source | 2026-11-30 |  |
 | Tool search | [![no](assets/icons/n.svg)](https://github.com/charmbracelet/crush/issues/3792) | Source: **no tool search**; every MCP tool is added to the model's context. Issue [#3792](https://github.com/charmbracelet/crush/issues/3792), *open*, reports high token use from an MCP server. | issue | 2026-11-30 |  |
 
@@ -376,7 +376,7 @@ Tier **S** · App or IDE · tracker [anthropics/claude-ai-mcp](https://github.co
 
 ## goose
 
-Tier **A** · App or IDE · version checked `1.61.1` · tracker [aaif-goose/goose](https://github.com/aaif-goose/goose/issues) · MCP bugs fixed: 49% of 93
+Tier **A** · App or IDE · version checked `1.60.2` · tracker [aaif-goose/goose](https://github.com/aaif-goose/goose/issues) · MCP bugs fixed: 49% of 93
 
 [website](https://goose-docs.ai) · [docs](https://goose-docs.ai/docs) · [repo](https://github.com/aaif-goose/goose) · [data file](data/clients/goose.yaml)
 
@@ -422,7 +422,7 @@ Tier **A** · App or IDE · version checked `2.2.5` · tracker [CherryHQ/cherry-
 
 [website](https://cherryai.com) · [docs](https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/) · [repo](https://github.com/CherryHQ/cherry-studio) · [data file](data/clients/cherry-studio.yaml)
 
-> Cherry Studio v2.2.5 (2026-11-28). Skills and code mode work in its Claude Code and Pi agent sessions, not in plain chat.
+> Cherry Studio v2.2.5 (2026-11-28). Skills work in its Claude Code and Pi agent sessions and code mode in the Pi runtime only, not in plain chat.
 
 | Feature | Value | Evidence | Method | Checked | Shipped |
 | --- | --- | --- | --- | --- | --- |
@@ -560,7 +560,7 @@ Tier **B** · App or IDE · version checked `v1.30.2` · tracker [zed-industries
 
 ## Windsurf
 
-Tier **C** · App or IDE · version checked `3.15.14` · MCP bugs fixed: no public tracker
+Tier **C** · App or IDE · version checked `3.11.234` · MCP bugs fixed: no public tracker
 
 [website](https://devin.ai/desktop) · [docs](https://docs.devin.ai/desktop) · [data file](data/clients/windsurf.yaml)
 

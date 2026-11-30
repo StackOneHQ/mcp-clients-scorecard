@@ -6,7 +6,7 @@ logo: icon-antigravity.svg
 website: https://antigravity.google/product/antigravity-cli
 docs: https://antigravity.google/docs/cli/mcp
 repo: null
-version_checked: "1.5.20"
+version_checked: "1.5.18"
 tracker: null
 cells:
   protocol:

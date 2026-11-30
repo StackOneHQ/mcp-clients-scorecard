@@ -80,7 +80,7 @@ cells:
     evidence: "Source: **no elicitation handler** in `init.go`. Feature request [#2567](https://github.com/charmbracelet/crush/issues/2567) was closed as *stale*, not shipped."
     checked: 2026-11-30
   list_changed:
-    value: y
+    value: p
     method: source
     source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go#L1145-L1151
     evidence: "Source: a `ToolListChangedHandler` publishes an event that refreshes the tool list, so a new tool shows up *except* in sessionless servers."
