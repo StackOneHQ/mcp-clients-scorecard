@@ -6,7 +6,7 @@ logo: gh-QwenLM.png
 website: https://qwenlm.github.io/qwen-code-docs/
 docs: https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/
 repo: https://github.com/QwenLM/qwen-code
-version_checked: "0.28.3"
+version_checked: "0.29.1"
 npm: "@qwen-code/qwen-code"
 tracker:
   repo: QwenLM/qwen-code

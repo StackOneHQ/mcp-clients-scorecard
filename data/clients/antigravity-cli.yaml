@@ -6,21 +6,21 @@ logo: icon-antigravity.svg
 website: https://antigravity.google/product/antigravity-cli
 docs: https://antigravity.google/docs/cli/mcp
 repo: null
-version_checked: "1.5.18"
+version_checked: "1.5.20"
 tracker: null
 cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.18-6386224290725888/linux-x64/cli_linux_x64.tar.gz
+    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.20-6722198040346624/linux-x64/cli_linux_x64.tar.gz
     evidence: |-
-      Own probe of `agy` 1.5.18: it **opened with `server/discover` on 2026-07-28** and stayed on it.
+      Own probe of `agy` 1.5.20: it **opened with `server/discover` on 2026-07-28** and stayed on it.
 
       - Ran the linux-x64 build from the installer's manifest (sha512 checked) with a local stdio server in `~/.gemini/config/mcp_config.json`.
       - The request carried `io.modelcontextprotocol/protocolVersion` 2026-07-28 and `clientInfo` `antigravity-client`.
       - It connected before sign-in, then sent `tools/list` and `subscriptions/listen` on 2026-07-28.
       - Docs and changelog name no revision.
-    checked: 2026-11-27
+    checked: 2026-11-30
   code_mode:
     value: n
     method: docs
@@ -86,8 +86,13 @@ cells:
       Docs: Antigravity **sends its hosted CIMD URL as `client_id`** when the authorization server advertises `client_id_metadata_document_supported`.
 
       - The page covers the App, IDE and CLI, with client resolution order manual `oauth.clientId`, then CIMD, then DCR.
-      - The 1.5.18 binary contains `https://antigravity.google/oauth/client-metadata.json` and `client_id_metadata_document_supported`.
-    checked: 2026-11-27
+      - The 1.5.20 binary contains `client_id_metadata_document_supported`, and the 1.5.18 binary the hosted URL `https://antigravity.google/oauth/client-metadata.json`.
+      - CLI changelog **1.1.14** (2026-08-18): "Added support for OAuth client ID metadata documents when connecting to an MCP server".
+    checked: 2026-11-30
+    since:
+      date: 2026-08-18
+      version: "1.1.14"
+      source: https://antigravity.google/docs/changelog?tab=cli&version=1.1.14
   id_jag:
     value: n
     method: source

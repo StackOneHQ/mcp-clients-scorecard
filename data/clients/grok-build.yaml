@@ -6,7 +6,7 @@ logo: icon-grok.svg
 website: https://x.ai/build
 docs: https://docs.x.ai/build/features/mcp-servers
 repo: null
-version_checked: "1.0.77"
+version_checked: "1.0.92"
 tracker: null
 cells:
   protocol:
