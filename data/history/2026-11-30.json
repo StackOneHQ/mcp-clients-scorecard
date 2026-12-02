@@ -264,6 +264,22 @@
       "code_mode": "y",
       "tool_search": "y"
     },
+    "grok-bot": {
+      "name": "Grok Bot",
+      "group": "app",
+      "tier": "B",
+      "protocol": "not published",
+      "apps": "y",
+      "tasks": "n",
+      "events": "n",
+      "skills": "n",
+      "cimd": "y",
+      "id_jag": "n",
+      "elicitation": "y",
+      "list_changed": "n",
+      "code_mode": "n",
+      "tool_search": "n"
+    },
     "grok-build": {
       "name": "Grok Build",
       "group": "cli",
