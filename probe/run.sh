@@ -95,7 +95,7 @@ settings copilot "$BIN/copilot" help config
 settings codex "$BIN/codex" --help
 settings opencode "$BIN/opencode" --help
 settings droid "$BIN/droid" --help
-node "$HERE/settings.mjs" "$SET" "$HERE/../data/cli-settings.json"
+node "$HERE/settings.mjs" "$SET" "$HERE/../data/cli-settings.json" || echo "settings snapshot failed; handshake results still follow" >&2
 
 node "$HERE/report.mjs" "$PROBE_LOG" "$WORK/clients" "$HERE/results.json"
 echo "client output: $OUT"

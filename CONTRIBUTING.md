@@ -34,7 +34,7 @@ elicitation:
 What we accept as a source, best first:
 
 - **Code**: a GitHub permalink with a commit hash and line number, for clients with public source. Branch links move, so use the commit. For a closed client shipped as a package, the published package of that version.
-- **Pull request**: a merged pull request or commit that adds the feature. Its first release tag dates `since`.
+- **Pull request**: a merged pull request or commit that adds the feature, once a release contains it. Its first release tag dates `since`.
 - **Changelog or release**: an entry or release tag that names the feature. This is also what dates `since`.
 - **Docs**: a page on the vendor's own site that describes the feature in the shipped product.
 - **Issue**: the vendor's own issue that says it shipped. An open feature request is accepted as the source for `n`.
@@ -52,7 +52,7 @@ Rules for the value:
 
 Rules for `since`:
 
-- Only add it from a dated release note, changelog entry, release tag or vendor announcement (blog post, press release) that names the feature, or a vendor docs page that names the first version with it.
+- Only add it from a dated release note, changelog entry, release tag or vendor announcement (blog post, press release) that names the feature, a vendor docs page that names the first version with it, or the first released version whose code or package shows it (the release that first contains the merged pull request, or the first package version the probe finds it in).
 - Use the date of the first release that shipped it, even behind a flag. Do not move it forward when partial support becomes full.
 - Leave it out if you are not sure. Cells without `since` still count in the table and are left out of the time series. See [the methodology](methodology/METHODOLOGY.md#dating-support).
 - Add it whenever a source dates it: the site's changelog shows a cell's first support on its `since` date, and falls back to the date the board picked it up only when there is none.

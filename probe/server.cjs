@@ -50,7 +50,7 @@ Object.defineProperty(transport, 'onmessage', {
     handler = (msg, ...rest) => {
       if (msg.method) log({ method: msg.method, params: msg.params, capabilities: declared(msg.params) });
       if (msg.method === 'tools/list' && !listed) firstListId = msg.id;
-      if (SKILL_REPLIES[msg.method]) return send({ jsonrpc: '2.0', id: msg.id, result: SKILL_REPLIES[msg.method]() });
+      if (Object.hasOwn(SKILL_REPLIES, msg.method)) return send({ jsonrpc: '2.0', id: msg.id, result: SKILL_REPLIES[msg.method]() });
       return fn(msg, ...rest);
     };
   },

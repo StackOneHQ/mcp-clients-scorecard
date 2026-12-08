@@ -180,6 +180,7 @@ test('a client whose help run failed keeps its last settings snapshot', () => {
   const out = path.join(dir, 'out.json');
   fs.writeFileSync(out, JSON.stringify({ codex: ['--old-flag'], copilot: ['old'] }));
   fs.writeFileSync(path.join(dir, 'copilot.txt'), 'new\n');
+  fs.writeFileSync(path.join(dir, 'codex.txt'), '\x1b[0m  \n\n');
   execFileSync('node', [new URL('settings.mjs', import.meta.url).pathname, dir, out], { stdio: 'pipe' });
   assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), { codex: ['--old-flag'], copilot: ['new'] });
 });

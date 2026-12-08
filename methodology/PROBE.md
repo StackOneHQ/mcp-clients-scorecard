@@ -16,7 +16,7 @@ The probe checks which protocol version a CLI really sends, and which capabiliti
 | Copilot CLI, experimental | `@github/copilot` | the same, with `--experimental`, which turns on features before they ship by default |
 | Antigravity CLI | not on npm: the build named in its installer manifest, sha512 checked | `antigravity -p` (the binary the `agy` installer names) with the server in `~/.gemini/config/mcp_config.json`; it connects before sign-in |
 
-A client with an experimental or opt-in switch runs a second time with it, under its own label (`@github/copilot --experimental`), listed in `VARIANTS` in report.mjs. A feature that shows up only in that run is `p`.
+A run listed in `VARIANTS` in report.mjs starts a client a second time with an experimental or opt-in switch, under its own label. Today that is Copilot CLI with `--experimental` (`@github/copilot --experimental`); add a variant when another CLI gains such a switch. A feature that shows up only in that run is `p`.
 
 [probe/report.mjs](../probe/report.mjs) turns the log into `probe/results.json`: per run label, the installed version, the versions it asked for, and the version the server agreed. On the `initialize` path, a client that asks for a version the probe server does not support, then sends `notifications/initialized` on the older version the server offers, is recorded under `accepted_downgrade`: use the version it asked for, not the one it accepted. A `server/discover` client sends its version on every later request, so a switch to an older version shows up in its requested list instead. It exits 1 when no client completed a handshake.
 
@@ -56,7 +56,7 @@ The same run saves each CLI's own list of settings and flags (`copilot help conf
 
 - Only the CLIs in the table are probed: the ones on npm, plus Antigravity CLI from its installer manifest (linux x64 only). Pi, Continue and the apps and IDEs are checked from source and docs.
 - Antigravity CLI is a closed binary, so it runs with an empty environment (only `PATH` and `HOME`). If its download or checksum fails, the other clients still run, and its entry in the results has no version and `connected: false`.
-- The probe sees the handshake, the methods a client calls without a prompt (skills), and tool list changes. It does not run tasks or elicitation, or a tool call written by the model (code mode), which are checked from source, docs and changelogs. Code mode in Copilot CLI was confirmed by hand: with `programmaticToolCalling` on, one `run_program` call made three `tools/call` requests to this server.
+- The probe sees the handshake, the methods a client calls without a prompt (skills), and tool list changes. It does not run tasks or elicitation, or a tool call written by the model (code mode), which are checked from source, docs and changelogs. Copilot CLI's code mode was tested by hand against this server; the result is in its [code mode cell](../data/clients/copilot-cli.yaml).
 - opencode is started with `mcp list`, which connects with a minimal client. Its declared capabilities may differ from a real chat session, so treat an empty `declares` there as unconfirmed.
 - Antigravity CLI connects its MCP servers before it asks to sign in, then waits for a login the probe never completes. It re-listed tools after the change notice in only 5 of 11 runs on 2026-11-27, so a single run says little either way.
 - A CLI that stops at sign-in after the handshake (Claude Code, Droid) still shows what it declared, but later requests, such as a tool call, are not seen.
