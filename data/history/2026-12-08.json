@@ -215,7 +215,7 @@
     "copilot-cli": {
       "name": "Copilot CLI",
       "group": "cli",
-      "tier": "A",
+      "tier": "S",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "p",
@@ -225,7 +225,7 @@
       "id_jag": "n",
       "elicitation": "y",
       "list_changed": "y",
-      "code_mode": "p",
+      "code_mode": "y",
       "tool_search": "y",
       "admin_policy": "y"
     },

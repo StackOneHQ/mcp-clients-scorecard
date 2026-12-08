@@ -1,7 +1,7 @@
 # Copilot CLI. Field reference: data/README.md. After editing, run npm run build.
 name: Copilot CLI
 group: cli
-tier: A
+tier: S
 logo: si-githubcopilot.svg
 website: https://github.com/features/copilot
 docs: https://docs.github.com/en/copilot/how-tos/copilot-cli
@@ -20,11 +20,11 @@ cells:
       Live probe of 1.0.123 on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support.
     checked: 2026-12-08
   code_mode:
-    value: p
+    value: y
     method: probe
     source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
     evidence: |-
-      Changelog 1.0.123: programmatic tool calling is an **opt-in setting, off by default**, where the model writes a program that calls tools.
+      Changelog 1.0.123: programmatic tool calling is **turned on by a documented setting** (off by default, not marked experimental), where the model writes a program that calls tools.
 
       - `copilot help config` describes `programmaticToolCalling`: "Let the agent call tools from a short program with run_program", and says the setting overrides any feature flag or experiment.
       - Live probe of 1.0.123 on 2026-12-08 with `programmaticToolCalling: true`: one `run_program` call made **three `tools/call` requests to the MCP test server**.
@@ -99,7 +99,7 @@ cells:
     since:
       date: 2026-11-05
       version: "1.0.106"
-      source: https://github.com/github/copilot-cli/releases/tag/v1.0.106
+      source: https://www.npmjs.com/package/@github/copilot/v/1.0.106
   cimd:
     value: y
     method: changelog
