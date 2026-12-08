@@ -6,7 +6,7 @@ logo: icon-visual-studio-code.svg
 website: https://code.visualstudio.com
 docs: https://code.visualstudio.com/docs/agent-customization/mcp-servers
 repo: https://github.com/microsoft/vscode
-version_checked: 1.148.0
+version_checked: 1.149.0
 tracker:
   repo: microsoft/vscode
   mcp_in_title: true
@@ -14,25 +14,25 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/microsoft/vscode/blob/661626d0e72f97806550790a98fb87116c9db825/src/vs/workbench/contrib/mcp/common/mcpServerRequestHandler.ts#L116
+    source: https://github.com/microsoft/vscode/blob/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/platform/mcp/common/modelContextProtocol.ts#L43
     evidence: |-
-      Source: at tag 1.148.0 the client sends `MCP.LATEST_PROTOCOL_VERSION`, which is **2025-11-25**.
+      Source: at tag 1.149.0 the client sends `MCP.LATEST_PROTOCOL_VERSION`, which is **2025-11-25**.
 
       - `mcpServerRequestHandler.ts:116` sends `protocolVersion: MCP.LATEST_PROTOCOL_VERSION`.
       - `platform/mcp/common/modelContextProtocol.ts:43` sets it to "2025-11-25".
-      - The same line on [main](https://github.com/microsoft/vscode/blob/main/src/vs/platform/mcp/common/modelContextProtocol.ts#L43) still reads "2025-11-25" on 2026-11-27.
-      - A GitHub code search of the repo for "2026-07-28" found nothing.
-    checked: 2026-11-27
+      - The same line on [main](https://github.com/microsoft/vscode/blob/9ca29b1d1720d691168d1c55e5206f4b8241a9eb/src/vs/platform/mcp/common/modelContextProtocol.ts#L43) still reads "2025-11-25" on 2026-12-08.
+      - A search of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` at 1.149.0 finds no "2026-07-28".
+    checked: 2026-12-08
   code_mode:
     value: n
     method: source
-    source: https://github.com/microsoft/vscode/tree/2c33b50b16c472efe58357d1d2a8a5414bc23fbf/src/vs/workbench/contrib/mcp
+    source: https://github.com/microsoft/vscode/tree/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/workbench/contrib/mcp
     evidence: |-
-      Source: at tag 1.144.0, **no** "execute_javascript" or code mode in `contrib/mcp` or `extensions/copilot`.
+      Source: at tag 1.149.0, **no** "execute_javascript" or code mode in `contrib/mcp`, `contrib/chat`, `platform/agentHost` or `extensions/copilot/src`.
 
       - The only "code_mode" hit is a generated type for the separate Codex agent host (`agentHost/node/codex/protocol/generated/ToolExposureSurface.ts`).
-      - Unchanged at 1.145.1.
-    checked: 2026-11-06
+      - The 1.149 release notes list no code mode feature either.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Embeddings
@@ -82,9 +82,9 @@ cells:
   events:
     value: n
     method: source
-    source: https://github.com/microsoft/vscode/tree/2c33b50b16c472efe58357d1d2a8a5414bc23fbf/src/vs/workbench/contrib/mcp
-    evidence: "At tag 1.144.0, a grep of `src` and `extensions` for \"events/subscribe\", \"notifications/events\" and \"io.modelcontextprotocol/events\" gives **no hits**."
-    checked: 2026-10-30
+    source: https://github.com/microsoft/vscode/tree/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/workbench/contrib/mcp
+    evidence: "At tag 1.149.0, a grep of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` for \"events/subscribe\", \"notifications/events\" and \"io.modelcontextprotocol/events\" gives **no hits**."
+    checked: 2026-12-08
   skills:
     value: y
     method: changelog
@@ -150,3 +150,18 @@ cells:
       - `mcpServerRequestHandler.ts:374` fires `onDidChangeToolList`.
       - `updateTools` calls `listTools` and registers the new tools with the language model tools service.
     checked: 2026-11-02
+  admin_policy:
+    value: y
+    method: docs
+    source: https://code.visualstudio.com/docs/enterprise/ai-settings
+    evidence: |-
+      Docs: admins can restrict which MCP servers VS Code starts with a **managed `allowedMcpServers` allowlist** or a GitHub registry-only policy, and users cannot widen it.
+
+      - Enterprise-managed settings and GitHub organization policies set it, and deny rules and `chat.mcp.access` set to "none" still win.
+      - Since 1.145 the managed allowlist takes precedence over registry-only access.
+      - Release notes 1.106 first describe an organization MCP registry policy that restricts which servers can be started.
+    checked: 2026-12-08
+    since:
+      date: 2025-11-12
+      version: "1.106"
+      source: https://code.visualstudio.com/updates/v1_106#_mcp-server-access-for-your-organization

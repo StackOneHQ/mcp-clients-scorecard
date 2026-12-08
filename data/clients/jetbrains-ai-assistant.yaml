@@ -63,10 +63,11 @@ cells:
     evidence: |-
       Issue: an **open bug** shows AI Assistant MCP has no OAuth or HTTP authentication flow, so no client registration of any kind exists here.
 
-      - State is Open, assignee set.
+      - State is Open on 2026-12-08, assignee set.
       - A 401 from a server only shows "Expected status code 200 but was 401".
       - The reporter notes Junie MCP works.
-    checked: 2026-11-22
+      - [`LLM-25012`](https://youtrack.jetbrains.com/issue/LLM-25012) (OAuth2 authentication for MCP server connections) is also still open.
+    checked: 2026-12-08
   id_jag:
     value: n
     method: issue
@@ -90,3 +91,15 @@ cells:
       - The docs describe a manual Reconnect button.
       - They also describe an `Automatically enable new and changed MCP servers` setting (for config changes).
     checked: 2026-11-22
+
+  admin_policy:
+    value: y
+    method: docs
+    source: https://www.jetbrains.com/help/ide-services/configure-profiles.html#ai_profile
+    evidence: |-
+      Docs: with JetBrains IDE Services, an admin picks the **MCP servers each profile gets** and can stop users adding their own in the IDE.
+
+      - The profile list draws on servers set at the organization level in MCP Settings.
+      - The *Allow adding MCP servers in IDE by users* option turns off user-added servers, and an organization-level off cannot be re-enabled per profile.
+      - The [AI Assistant MCP page](https://www.jetbrains.com/help/ai-assistant/mcp.html) says an administrator can preconfigure the servers and control whether users add their own.
+    checked: 2026-12-08

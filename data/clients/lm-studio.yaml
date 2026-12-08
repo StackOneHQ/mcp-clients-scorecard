@@ -7,7 +7,7 @@ logo: gh-lmstudio-ai.png
 website: https://lmstudio.ai
 docs: https://lmstudio.ai/docs/app/mcp
 repo: https://github.com/lmstudio-ai/lmstudio-bug-tracker
-version_checked: "0.4.29"
+version_checked: "0.4.30"
 tracker:
   repo: lmstudio-ai/lmstudio-bug-tracker
   mcp_in_title: true
@@ -29,11 +29,12 @@ cells:
     method: docs
     source: https://lmstudio.ai/docs/app/mcp
     evidence: |-
-      Docs: **not documented** for LM Studio 0.4.28; every tool is still passed to the model.
+      Docs: **not documented** for LM Studio 0.4.30; every tool is still passed to the model.
 
       - MCPs load on demand since 0.4.0 build 17.
       - The on-demand tool discovery in the changelog is Bionic 1.1.9, a separate app.
-    checked: 2026-11-22
+      - The LM Studio changelog from 0.4.21 to 0.4.30 has no MCP entry; issue 2676 asks Bionic for on-demand loading of MCP servers and skills.
+    checked: 2026-12-08
   apps:
     value: n
     method: issue
@@ -58,7 +59,10 @@ cells:
     source: https://lmstudio.ai/docs/app/mcp
     evidence: |-
       Docs: the MCP page covers adding servers and tool use only, and has **no mention of skills, `skill://` or MCP resources**.
-    checked: 2026-11-26
+
+      - The LM Studio changelog through 0.4.30 has no skills entry; the skill entries are Bionic's, a separate app.
+      - [Issue 1426](https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/1426) ("No Agent Skills Support") is still open.
+    checked: 2026-12-08
   cimd:
     value: n
     method: docs
@@ -84,3 +88,11 @@ cells:
     source: https://lmstudio.ai/docs/app/mcp
     evidence: "**Not documented**: the MCP docs page does not say the app re-lists tools after `tools/list_changed`, and no changelog entry names it."
     checked: 2026-11-22
+
+  admin_policy:
+    value: n
+    method: docs
+    source: https://lmstudio.ai/docs/app/mcp
+    evidence: |-
+      Docs: the MCP page covers adding servers in `mcp.json` only, with **no allowlist, denylist or admin control**. Searched the MCP and MCP integrations docs, the docs sitemap, the Enterprise page (about Bionic, SSO and zero data retention), the 0.4.21 to 0.4.30 changelog and the bug tracker for allowlist, managed, policy, admin and enterprise: nothing about MCP server policy.
+    checked: 2026-12-08

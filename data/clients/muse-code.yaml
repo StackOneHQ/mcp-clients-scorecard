@@ -17,8 +17,9 @@ cells:
       Changelog 1.2.1: the MCP handshake advertises protocol **2025-06-18** on both transports.
 
       - No later entry through 1.4.25 changes it.
+      - The vendor's `muse-stable` channel still serves **1.4.25** on 2026-12-08, so no newer release exists.
       - Not probed: the CLI is not on npm.
-    checked: 2026-11-30
+    checked: 2026-12-08
   code_mode:
     value: n
     method: docs
@@ -84,3 +85,15 @@ cells:
     evidence: |-
       Changelog: **no entry through 1.4.25** says tools are listed again on `notifications/tools/list_changed`. Changelog 1.1.1 mentions live refreshes of the server list.
     checked: 2026-11-30
+
+  admin_policy:
+    value: y
+    method: changelog
+    source: https://dev.meta.ai/docs/muse-code/changelog#v1-4-8
+    evidence: |-
+      Changelog 1.4.8: a **managed policy decides which MCP servers are admitted** and the session shows a startup notice for each one it refuses.
+
+      - The same entry covers a *required* MCP server that fails to start.
+      - The configuration docs add `muse config validate --plane policy` and `muse config status` for enterprise administrators.
+      - No docs page describes the MCP policy keys, and no entry dates the first release, so `since` is left out.
+    checked: 2026-12-08

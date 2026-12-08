@@ -6,7 +6,7 @@ logo: si-githubcopilot.svg
 website: https://github.com/features/copilot
 docs: https://docs.github.com/en/copilot/how-tos/copilot-cli
 repo: https://github.com/github/copilot-cli
-version_checked: 1.0.117
+version_checked: 1.0.122
 npm: "@github/copilot"
 tracker:
   repo: github/copilot-cli
@@ -15,17 +15,17 @@ cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://github.com/github/copilot-cli/blob/main/changelog.md
+    source: https://www.npmjs.com/package/@github/copilot/v/1.0.122
     evidence: |-
-      Live probe of 1.0.117 on 2026-11-27: `server/discover` carries **2026-07-28**. Changelog 1.0.81 ships MCP 2026-07-28 support.
-    checked: 2026-11-27
+      Live probe of 1.0.122 on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support.
+    checked: 2026-12-08
   code_mode:
     value: n
     method: changelog
     source: https://github.com/github/copilot-cli/blob/main/changelog.md
     evidence: |-
-      Not documented in the changelog or docs, and **no code mode feature** in the 1.0.112 bundle. The 1.0.106 `copilot help config` lists tool search but no code mode setting.
-    checked: 2026-11-16
+      Not documented in the changelog through 1.0.122 (2026-12-07) or the docs, and **no code mode feature** in the 1.0.112 bundle. The 1.0.106 `copilot help config` lists tool search but no code mode setting.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Hosted
@@ -38,7 +38,8 @@ cells:
       - It matches against tool name, description and parameter names and descriptions.
       - The 1.0.112 runtime sends Anthropic `tool_search_tool_regex_20251119` with `defer_loading` for Claude and OpenAI hosted tool search for GPT.
       - Ranking is done by the model provider and GitHub does not document it.
-    checked: 2026-11-16
+      - Changelog 1.0.122 still lists tool search as active: MCP tools it loaded no longer look unavailable later in a session with GPT models.
+    checked: 2026-12-08
     since:
       date: 2026-05-19
       version: "1.0.49"
@@ -48,11 +49,11 @@ cells:
     method: probe
     source: https://github.com/github/copilot-cli/blob/main/changelog.md
     evidence: |-
-      Live probe of 1.0.112 declares **no** `io.modelcontextprotocol/ui` extension.
+      Live probe of 1.0.122 declares **no** `io.modelcontextprotocol/ui` extension.
 
-      - The runtime has an undocumented `copilot_cli_mcp_apps` flag for UI passthrough to a host.
-      - There is nothing in the changelog.
-    checked: 2026-11-16
+      - The 1.0.112 runtime has an undocumented `copilot_cli_mcp_apps` flag for UI passthrough to a host.
+      - There is nothing in the changelog through 1.0.122.
+    checked: 2026-12-08
   tasks:
     value: p
     method: changelog
@@ -61,8 +62,9 @@ cells:
       Changelog 1.0.41 adds **experimental** MCP Tasks, available only with experimental mode (**off by default**).
 
       - Turn it on with `--experimental` or `/settings experimental on`.
-      - The default-mode probe of 1.0.112 declares no tasks, which matches.
-    checked: 2026-11-16
+      - The default-mode probe of 1.0.122 declares no tasks, which matches.
+      - Nothing in the changelog through 1.0.122 moves it out of experimental mode.
+    checked: 2026-12-08
     since:
       date: 2026-05-05
       version: "1.0.41"
@@ -72,15 +74,15 @@ cells:
     method: source
     source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.112
     evidence: |-
-      **No** `events/list` or `events/subscribe` in the 1.0.112 bundle and nothing in the changelog.
-    checked: 2026-11-16
+      **No** `events/list` or `events/subscribe` in the 1.0.112 bundle and nothing in the changelog through 1.0.122.
+    checked: 2026-12-08
   skills:
     value: n
     method: changelog
     source: https://github.com/github/copilot-cli/blob/main/changelog.md
     evidence: |-
-      Changelog through 1.0.116 (2026-11-25) has **no entry for skills served by MCP servers**, and neither the repo README nor the GitHub Docs MCP page mentions `skills/list` or SEP-2640.
-    checked: 2026-11-26
+      Changelog through 1.0.122 (2026-12-07) has **no entry for skills served by MCP servers**, and neither the repo README nor the GitHub Docs MCP page mentions `skills/list` or SEP-2640.
+    checked: 2026-12-08
   cimd:
     value: y
     method: changelog
@@ -97,18 +99,18 @@ cells:
     method: source
     source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.112
     evidence: |-
-      **No** ID-JAG token type or enterprise-managed authorization extension in the 1.0.112 bundle, and nothing in the changelog.
-    checked: 2026-11-16
+      **No** ID-JAG token type or enterprise-managed authorization extension in the 1.0.112 bundle, and nothing in the changelog through 1.0.122.
+    checked: 2026-12-08
   elicitation:
     value: y
     method: probe
     source: https://github.com/github/copilot-cli/blob/main/changelog.md
     evidence: |-
-      Live probe of 1.0.112 declares **elicitation form and url**.
+      Live probe of 1.0.122 declares **elicitation form and url**.
 
       - Changelog 0.0.421 shows the form dialog.
       - Changelog 0.0.423 adds URL mode.
-    checked: 2026-11-16
+    checked: 2026-12-08
     since:
       date: 2026-03-03
       version: "0.0.421"
@@ -122,4 +124,20 @@ cells:
 
       - 1.0.71: "Keep MCP tool lists up to date when servers change"
       - 1.0.85: "Fixed same-turn MCP tool-list refresh after received change notifications, including modern subscription-based servers"
-    checked: 2026-11-02
+      - Live probe of 1.0.122 listened for the notice, was notified and **re-listed tools**. Changelog 1.0.121 keeps servers connected when list-change subscription recovery is refused.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-enterprise-allowlist
+    evidence: |-
+      Docs: enterprise owners define `allowedMcpServers` and `deniedMcpServers` in a **managed-settings.json** that Copilot clients enforce, and a registry-only policy is also available.
+
+      - Servers can be matched by name, URL or command, and the lists cover Copilot connectors too.
+      - Changelog 1.0.83 stops enterprise-denied servers starting before the managed allow and deny policy resolves.
+      - Changelog 1.0.11 shows a warning when a server is blocked by allowlist policy.
+    checked: 2026-12-08
+    since:
+      date: 2026-03-23
+      version: "1.0.11"
+      source: https://github.com/github/copilot-cli/releases/tag/v1.0.11

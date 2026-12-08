@@ -6,7 +6,7 @@ logo: gh-kirodotdev.png
 website: https://kiro.dev
 docs: https://kiro.dev/docs/mcp/
 repo: https://github.com/kirodotdev/Kiro
-version_checked: 3.5.0
+version_checked: 3.9.0
 tracker:
   repo: kirodotdev/Kiro
   mcp_in_title: true
@@ -14,15 +14,15 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://desktop-release.q.us-east-1.amazonaws.com/3.5.0/kirocli-x86_64-linux.zip
+    source: https://desktop-release.q.us-east-1.amazonaws.com/3.9.0/kirocli-x86_64-linux.zip
     evidence: |-
-      Binary: the Kiro CLI 3.5.0 MCP SDK carries a `server/discover` lifecycle with **2026-07-28** and legacy fallback strings.
+      Binary: the Kiro CLI 3.9.0 MCP SDK carries a `server/discover` lifecycle with **2026-07-28** and legacy fallback strings.
 
-      - Binary is `kirocli/bin/kiro-cli` (BUILD_DATE 2026-11-17).
+      - Binary is `kirocli/bin/kiro-cli` (BUILD_DATE 2026-12-07, sha256 checked against the release manifest).
       - Strings include "server/discover rejected with HTTP", `NoCompatibleProtocolVersion` and `LegacyFallbackFailed`.
       - Docs name no revision.
-      - The live handshake could not be run without a Kiro login, and the IDE build was not inspected.
-    checked: 2026-11-22
+      - The live handshake could not be run: `kiro-cli mcp add` and `mcp status` answer "You are not logged in" before they start a server. The IDE build was not inspected.
+    checked: 2026-12-08
   code_mode:
     value: n
     method: docs
@@ -57,21 +57,31 @@ cells:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented."
-    checked: 2026-11-22
+    evidence: |-
+      Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented. The 3.9.0 binary's MCP SDK carries task message types, but no doc or changelog says Kiro uses them.
+    checked: 2026-12-08
   events:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs describe **no server-pushed events**; not documented."
-    checked: 2026-11-22
+    evidence: "Docs: the MCP docs describe **no server-pushed events**; not documented. The 3.9.0 binary has no `events/subscribe` or `io.modelcontextprotocol/events`."
+    checked: 2026-12-08
   skills:
-    value: n
-    method: docs
-    source: https://kiro.dev/docs/mcp/
+    value: p
+    method: changelog
+    source: https://kiro.dev/changelog/cli/3-7/
     evidence: |-
-      Docs: the Kiro MCP docs and changelog **do not mention skills served by MCP servers**; skills are read from the local `.kiro/skills` folder.
-    checked: 2026-11-26
+      Changelog 3.7.0: **only in Kiro CLI**, an MCP server that serves skills through the MCP Skills extension **adds them to the catalog** next to local skills.
+
+      - A server skill loads by a namespaced handle such as `mcp/docs::pdf-forms`, and Kiro asks before it loads one.
+      - A local skill with the same handle wins, so a server cannot replace one you wrote.
+      - Only the CLI is named; the IDE changelog and the MCP docs do not mention it.
+      - The 3.9.0 binary's MCP SDK carries a `skills/list` request.
+    checked: 2026-12-08
+    since:
+      date: 2026-11-27
+      version: "3.7.0"
+      source: https://kiro.dev/changelog/cli/3-7/
   cimd:
     value: y
     method: docs
@@ -95,8 +105,8 @@ cells:
 
       - Config uses `identityProvider` issuer and `clientId`, with `oauth.mode` set to `enterprise` or `auto`.
       - Access is the organization's grant.
-      - The docs never use the name ID-JAG, but the 3.5.0 binary's bundled docs index tags `kiro-cli mcp idp` with enterprise-managed authorization and `id-jag`.
-    checked: 2026-11-22
+      - The docs never use the name ID-JAG, but the binary's bundled docs index (3.9.0 too) tags `kiro-cli mcp idp` with enterprise-managed authorization and `id-jag`.
+    checked: 2026-12-08
     since:
       date: 2026-11-17
       version: "3.5.0"
@@ -125,4 +135,21 @@ cells:
 
       - The maintainer closed it on 2026-07-23; Kiro re-queries `tools/list` (the V3 regression is fixed too).
       - The reporter's question about which IDE version has the fix is unanswered.
-    checked: 2026-11-22
+      - The 3.9.0 CLI binary handles `notifications/tools/list_changed`.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://kiro.dev/docs/enterprise/governance/mcp/
+    evidence: |-
+      Docs: administrators on a Kiro profile can **turn MCP off or restrict users to an MCP registry allow-list**, and Kiro enforces it in the IDE and CLI.
+
+      - The registry is a JSON file served over HTTPS and set in the console; Kiro re-reads it every 24 hours and stops local servers that leave it.
+      - With a registry active, servers in `mcp.json` that are not in it are hidden and never started ([registry page](https://kiro.dev/docs/mcp/registry)).
+      - Applies to IAM Identity Center and API key users, *not* Builder ID or social sign-in.
+      - Enforced on the client, so a user with admin rights on their own machine can circumvent it.
+    checked: 2026-12-08
+    since:
+      date: 2026-03-11
+      version: "0.11"
+      source: https://kiro.dev/changelog/ide/0-11/

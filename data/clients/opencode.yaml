@@ -1,119 +1,161 @@
 # opencode. Field reference: data/README.md. After editing, run npm run build.
 name: opencode
 group: cli
-tier: B
-note: Rated on 1.19.6, the npm latest, where code mode and its tool search sit behind an experimental flag. The V2 build turns them on and adds CIMD and elicitation, and its v2.4.0 release (2026-11-23) adds MCP events.
+tier: S
+note: Rated on V2 2.4.6 (npm `@opencode/cli`), the build the README and docs now install. The V1 package `opencode-ai` stays on 1.19.6 (2026-11-17), where code mode sits behind an experimental flag and elicitation, CIMD and MCP events are absent.
 logo: icon-opencode.svg
 website: https://opencode.ai
-docs: https://opencode.ai/docs
+docs: https://opencode.ai/docs/mcp-servers
 repo: https://github.com/anomalyco/opencode
-version_checked: 1.19.6
-npm: opencode-ai
+version_checked: 2.4.6
+npm: "@opencode/cli"
 tracker:
   repo: anomalyco/opencode
   mcp_in_title: true
 cells:
   protocol:
-    value: 2025-11-25
+    value: 2026-07-28
     method: probe
-    source: https://github.com/anomalyco/opencode/blob/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/opencode/src/mcp/index.ts#L39
+    source: https://www.npmjs.com/package/@opencode/cli/v/2.4.6
     evidence: |-
-      Live probe of V1 1.19.6 on 2026-11-23 negotiated **2025-11-25**; 1.19.5 on 2026-10-30 did the same.
+      Live probe of V2 2.4.6 on 2026-12-08 sent **`server/discover` with 2026-07-28** first and fell back to `initialize` with 2025-11-25 only for servers that lack it.
 
-      - V1 uses `@modelcontextprotocol/sdk` 1.29.0 (`bun.lock:1826`).
-      - V2 v2.2.3 still defaults to protocol `legacy` (up to 2025-11-25), with `auto` and 2026-07-28 as opt-ins (`packages/schema/src/mcp.ts:20`).
-    checked: 2026-11-23
+      - The default `protocol` setting is `auto`, set in V2 v2.4.0 (2026-11-23); `legacy` skips the probe (`packages/schema/src/mcp.ts:20`).
+      - V1 1.19.6 (`opencode-ai`) still negotiates 2025-11-25 in the same probe.
+    checked: 2026-12-08
+    fallback: 2025-11-25
   code_mode:
-    value: p
-    method: source
-    source: https://github.com/anomalyco/opencode/blob/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/opencode/src/effect/runtime-flags.ts#L48
+    value: y
+    method: docs
+    source: https://opencode.ai/docs/mcp-servers
     evidence: |-
-      V1 1.19.5 has code mode behind `OPENCODE_EXPERIMENTAL_CODE_MODE` (or the `OPENCODE_EXPERIMENTAL` umbrella), **off by default**.
+      Docs: **Code Mode is the default** for MCP tools in V2, so the agent calls them through the `execute` tool as `tools.<server>.<tool>(...)`.
 
-      - When on, `session/tools.ts:388` stops exposing MCP tools directly and routes them through `execute`.
-      - V2 v2.2.5 turns it on by default (`packages/core/src/tool.ts:274`), but V2 ships only through the separate opencode.ai/v2/install script and Homebrew tap.
-      - The default installer and npm latest stay on V1 (1.19.5 checked, 1.19.6 now latest).
-      - The 1.19.6 release notes (2026-11-17) list no MCP or code mode change.
-    checked: 2026-11-06
+      - Set `codemode: false` on a server to list its tools directly.
+      - V2 v2.2.5 turned it on by default; V1 1.19.6 keeps it behind `OPENCODE_EXPERIMENTAL_CODE_MODE`.
+    checked: 2026-12-08
     since:
       date: 2026-07-06
       version: "1.17.14"
       source: https://github.com/anomalyco/opencode/releases/tag/v1.17.14
   tool_search:
-    value: p
-    label: Keyword
-    quality: basic
+    value: y
+    label: BM25
+    quality: strong
     method: source
-    source: https://github.com/anomalyco/opencode/blob/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/codemode/src/tool-runtime.ts#L411
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/codemode/src/codemode/tool-runtime.ts#L213-L228
     evidence: |-
-      Source: search exists only **inside code mode** (experimental flag in V1).
+      Source: with Code Mode on, the model finds unpinned tools with `search`, ranked by **field-weighted BM25** (`k1` 1.2, `b` 0.75).
 
-      - A partial catalog over a 2000 token budget points the model to `search()`.
-      - `search()` tokenizes the query (camelCase split, naive plural stripping) and sums field-weighted substring scores: exact path or segment 20, path substring 8, description 4, parameter names and descriptions 2.
-      - Ranking is not documented in user docs.
-    checked: 2026-10-30
+      - Field weights: name 3, namespace 2, description 1, namespace description 0.4, parameters 0.3.
+      - Query words are split at camelCase, stripped of plural endings and prefix-matched from 4 letters.
+      - A short-name boost prefers `list_users` over `list_user_groups`.
+      - `catalog.ts` lists tools inline only up to a budget that defaults to 0, so unpinned tools are reached through `search` (V2 v2.4.5 notes).
+    checked: 2026-12-08
     since:
       date: 2026-07-06
       version: "1.17.14"
       source: https://github.com/anomalyco/opencode/releases/tag/v1.17.14
   apps:
     value: na
-    method: source
-    source: https://github.com/anomalyco/opencode/blob/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/opencode/src/mcp/index.ts#L39
+    method: probe
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L440-L452
     evidence: |-
-      Source: **no MCP Apps support** found; V1 1.19.5 declares only `roots`. Grep for `ext-apps`, `ui://` and `io.modelcontextprotocol/ui` finds nothing in V1 1.19.5 (apart from a test resource URI), its npm bundle or V2 v2.2.3.
-    checked: 2026-10-30
+      Terminal CLI, and the live probe of V2 2.4.6 declares **no `io.modelcontextprotocol/ui`** extension.
+
+      - Code search of the `dev` branch finds no `ui://`, `ext-apps` or `io.modelcontextprotocol/ui`.
+      - V1 1.19.6 declares only `roots`.
+    checked: 2026-12-08
   tasks:
     value: n
-    method: source
-    source: https://github.com/anomalyco/opencode/blob/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/opencode/src/mcp/index.ts#L47
+    method: probe
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L440-L452
     evidence: |-
-      Source: V1 1.19.5 declares `{roots: {}}` with **tasks commented out** (issue 28567), matching the live probe.
-
-      - The declaration is at `mcp/index.ts:39-49`.
-      - V2 v2.2.3 declares `roots` and `elicitation` only.
-    checked: 2026-10-30
+      Live probe of V2 2.4.6 declared **no `tasks` capability**, only `elicitation`, `roots` and the `io.modelcontextprotocol/events` extension. Code search of the `dev` branch finds no `io.modelcontextprotocol/tasks`.
+    checked: 2026-12-08
   events:
-    value: n
-    method: source
-    source: https://github.com/anomalyco/opencode/tree/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/opencode/src/mcp
-    evidence: "Source: grep for `events/subscribe` and `notifications/events` finds **nothing** in V1 1.19.5, its npm bundle or V2 v2.2.3."
-    checked: 2026-10-30
+    value: y
+    method: probe
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/connection.ts#L287
+    evidence: |-
+      Live probe of V2 2.4.6 declares the **`io.modelcontextprotocol/events` extension** with no flag, and automations can run when an MCP server pushes an event.
+
+      - V2 v2.3.0 (2026-11-13) added it behind the `mcp_events` flag.
+      - V2 v2.4.0 (2026-11-23) notes say *MCP Events shipped*; the flag no longer exists in the 2.4.6 registry.
+      - The client code still labels the extension experimental and beta.
+      - V1 1.19.6 has no events code.
+    checked: 2026-12-08
+    since:
+      date: 2026-11-13
+      version: "2.3.0"
+      source: https://github.com/anomalyco/opencode/releases/tag/v2.3.0
   skills:
-    value: n
-    method: issue
-    source: https://github.com/anomalyco/opencode/pull/66201
+    value: p
+    method: probe
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/schema/src/config/flag.ts#L28
     evidence: |-
-      PR #66201 adds `skills/list` support, but it merged on 2026-11-25 **behind the `mcp_skills` flag, which is off in releases**. The latest release, v1.19.6 (2026-11-17), predates it.
-    checked: 2026-11-26
+      V2 ships `skills/list` support behind the **`mcp_skills` flag, which is off in releases**, through v2.4.6.
+
+      - Live probe of V2 2.4.6 declares no skills extension by default, and declares **`io.modelcontextprotocol/skills`** with `OPENCODE_FLAGS=mcp_skills`.
+      - PR #66201 merged 2026-11-25; v2.4.2 is the first release containing it, and v2.4.3 and v2.4.4 add approval prompts for MCP skills.
+      - The flag registry says flags default to off in releases.
+      - V1 1.19.6 (2026-11-17) predates it.
+    checked: 2026-12-08
+    since:
+      date: 2026-11-26
+      version: "2.4.2"
+      source: https://github.com/anomalyco/opencode/releases/tag/v2.4.2
   cimd:
-    value: n
-    method: source
-    source: https://github.com/anomalyco/opencode/blob/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/opencode/src/mcp/index.ts#L301
+    value: y
+    method: docs
+    source: https://opencode.ai/docs/mcp-servers
     evidence: |-
-      Source: V1 1.19.5 uses dynamic client registration or a configured `clientId` and **sets no `clientMetadataUrl`**. Only V2 v2.2.3 sends `CLIENT_METADATA_URL` https://opencode.ai/oauth/opencode/client.json when the server supports CIMD (`packages/core/src/mcp/oauth.ts:29,456`).
-    checked: 2026-10-30
+      Docs: when the authorization server supports **Client ID Metadata Documents**, opencode sends https://opencode.ai/oauth/opencode/client.json as the `client_id` and skips registration.
+
+      - Order of use: a configured `client_id`, then CIMD, then dynamic client registration.
+      - Setting `oauth.redirect_uri` disables CIMD.
+      - Code is in V2 since 2.0.0 (`packages/core/src/mcp/oauth.ts:37,661`); V1 1.19.6 sets no `clientMetadataUrl`.
+    checked: 2026-12-08
+    since:
+      date: 2026-09-11
+      version: "2.0.0"
+      source: https://www.npmjs.com/package/@opencode/cli/v/2.0.0
   id_jag:
     value: n
     method: source
-    source: https://github.com/anomalyco/opencode/tree/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/opencode/src/mcp
-    evidence: |-
-      Source: grep for `id-jag`, `jwt-bearer` and `enterprise-managed` finds **nothing** in V1 1.19.5 or V2 v2.2.3. The npm bundle has only SDK schema strings.
-    checked: 2026-10-30
+    source: https://github.com/anomalyco/opencode/tree/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp
+    evidence: "Source: code search of the `dev` branch for `id-jag`, `jwt-bearer` and `enterprise-managed` finds **nothing**, and neither V2 2.4.6 nor V1 1.19.6 documents enterprise-managed authorization."
+    checked: 2026-12-08
   elicitation:
-    value: n
+    value: y
     method: probe
-    source: https://github.com/anomalyco/opencode/blob/810c0eba1a7348036f8bdf61e6632d0c36c6876c/packages/opencode/src/mcp/index.ts#L44
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L441
     evidence: |-
-      Live probe of V1 1.19.5 declared only `roots`; the source has **elicitation commented out** (issue 23066).
+      Live probe of V2 2.4.6 declares **`elicitation` with `form` and `url`** modes, and the docs say the request shows as a form or a link to open.
 
-      - The comment is at `mcp/index.ts:44`.
-      - V2 v2.2.3 declares elicitation `form` and `url` (`packages/core/src/mcp/client.ts:214`).
-    checked: 2026-10-30
+      - Dismissing the form cancels the request.
+      - The capability is in V2 since 2.0.0; V1 1.19.6 has it commented out (issue 23066).
+    checked: 2026-12-08
+    since:
+      date: 2026-09-11
+      version: "2.0.0"
+      source: https://www.npmjs.com/package/@opencode/cli/v/2.0.0
   list_changed:
     value: y
-    method: source
-    source: https://github.com/anomalyco/opencode/blob/v1.19.5/packages/opencode/src/mcp/index.ts#L461-L471
+    method: probe
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L1020-L1040
     evidence: |-
-      Source: the `ToolListChangedNotification` handler **re-lists** with `McpCatalog.defs`, updates `s.defs` and publishes `ToolsChanged`. Session tools are resolved on every loop step.
-    checked: 2026-11-02
+      Live probe of V2 2.4.6 opened a **`subscriptions/listen` stream** asking for `toolsListChanged`, then sent a fresh `tools/list` after the notice. V1 1.19.6 also re-lists on `notifications/tools/list_changed`.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://opencode.ai/docs/enterprise
+    evidence: |-
+      Docs: an admin can **allow only approved MCP servers** with `mcp.use` policy statements in the managed system configuration file, which users and projects cannot change.
+
+      - The example denies `mcp.use` for `*` and then allows named servers such as `github`.
+      - The system file is `/etc/opencode/opencode.json` on Linux, with macOS and Windows paths in the docs.
+      - A Console workspace policy can also limit members to the workspace's MCP servers; the system file stays the baseline for servers configured on the machine.
+      - `mcp.use` needs V2 2.2.3 or later (`integration.use` rules with the old `mcp:` prefix are converted); older clients ignore it. No earlier dated note was found for the first MCP rule, so `since` is left out.
+    checked: 2026-12-08

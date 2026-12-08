@@ -1,7 +1,7 @@
 # Auggie. Field reference: data/README.md. After editing, run npm run build.
 name: Auggie
 group: cli
-tier: C
+tier: B
 logo: gh-augmentcode.png
 website: https://www.augmentcode.com
 docs: https://docs.augmentcode.com/cli/integrations
@@ -15,14 +15,14 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.2.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
     evidence: |-
-      The 1.2.2 package bundle sends `initialize` with **2025-11-25** and has no 2026-07-28 handling.
+      The 1.2.3 package bundle sends `initialize` with **2025-11-25** and has no 2026-07-28 handling.
 
       - Source: `auggie-v2.mjs.d/extensions/mcp/index.js`.
       - 2025-11-25 is the bundled MCP SDK's `LATEST_PROTOCOL_VERSION`.
       - It accepts 2025-06-18, 2025-03-26, 2024-11-05 and 2024-10-07.
-    checked: 2026-11-22
+    checked: 2026-12-08
   code_mode:
     value: n
     method: docs
@@ -44,29 +44,31 @@ cells:
 
       - Turned on with `--enable-tool-search` or `enableToolSearch` in `settings.json`.
       - `find-tool` asks a lightweight model to pick the best tool on a server.
-    checked: 2026-11-22
+      - The 1.2.3 package also reads `AUGGIE_ENABLE_TOOL_SEARCH` and a remote flag `cliMcpToolSearchAutoEnable`, which is **off by default**.
+      - The changelog lists an Automatic, Always on or Always off choice in `/settings`.
+    checked: 2026-12-08
   apps:
     value: na
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.2.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
     evidence: |-
-      Terminal CLI, and the 1.2.2 MCP client **declares no capabilities**.
+      Terminal CLI, and the 1.2.3 MCP client **declares no capabilities**.
 
       - No `io.modelcontextprotocol/ui` extension is declared.
       - The bundle has no `ui://` resource handling.
-    checked: 2026-11-22
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.2.tgz
-    evidence: The 1.2.2 MCP client is created with an empty capabilities object, so it **declares no `tasks` capability**
-    checked: 2026-11-22
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    evidence: The 1.2.3 MCP client is created with an empty capabilities object, so it **declares no `tasks` capability**
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.2.tgz
-    evidence: The 1.2.2 MCP client declares no capabilities and registers **no handler for server-pushed events** beyond the list-changed notification
-    checked: 2026-11-22
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    evidence: The 1.2.3 MCP client declares no capabilities and registers **no handler for server-pushed events** beyond the list-changed notification
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
@@ -77,13 +79,13 @@ cells:
   cimd:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.2.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
     evidence: |-
-      Auggie **never sets `clientMetadataUrl`** in the 1.2.2 bundle.
+      Auggie **never sets `clientMetadataUrl`** in the 1.2.3 bundle.
 
       - The only `clientMetadataUrl` code is the MCP SDK's OAuth helper, and Auggie's own MCP code never sets it.
       - The MCP docs do not mention it.
-    checked: 2026-11-22
+    checked: 2026-12-08
   id_jag:
     value: n
     method: docs
@@ -93,16 +95,28 @@ cells:
   elicitation:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.2.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
     evidence: |-
-      The 1.2.2 MCP client **never advertises elicitation**.
+      The 1.2.3 MCP client **never advertises elicitation**.
 
       - It is created with an empty capabilities object.
       - It has no `elicitation/create` request handler.
-    checked: 2026-11-22
+    checked: 2026-12-08
   list_changed:
     value: y
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.2.tgz
-    evidence: The 1.2.2 MCP extension registers a `notifications/tools/list_changed` handler that **re-lists the server's tools** and updates the agent's cached tool list
-    checked: 2026-11-22
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    evidence: The 1.2.3 MCP extension registers a `notifications/tools/list_changed` handler that **re-lists the server's tools** and updates the agent's cached tool list
+    checked: 2026-12-08
+  admin_policy:
+    value: p
+    method: docs
+    source: https://docs.augmentcode.com/cli/permissions
+    evidence: |-
+      Docs: an administrator can **deny MCP tools through the managed `/etc/augment/settings.json`**, but there is no allowlist or approved server list for the CLI, so this is only part of the control.
+
+      - MCP tools are named `{tool-name}_{server-name}` and are treated like any other tool by `toolPermissions` rules.
+      - Across settings files the most restrictive rule wins, so a user file cannot loosen an admin `deny`.
+      - The MCP integrations page and changelog show no org allowlist or registry for the CLI; the MCP Registry page covers Cosmos cloud agents only.
+      - No release note dates the managed settings file, so `since` is left out.
+    checked: 2026-12-08

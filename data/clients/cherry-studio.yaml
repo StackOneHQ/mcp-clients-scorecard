@@ -2,12 +2,12 @@
 name: Cherry Studio
 group: app
 tier: A
-note: Cherry Studio v2.2.5 (2026-11-28). Skills work in its Claude Code and Pi agent sessions and code mode in the Pi runtime only, not in plain chat.
+note: Cherry Studio v2.2.7 (2026-12-08). Skills work in its Claude Code and Pi agent sessions and code mode in the Pi runtime only, not in plain chat.
 logo: gh-CherryHQ.png
 website: https://cherryai.com
 docs: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
 repo: https://github.com/CherryHQ/cherry-studio
-version_checked: "2.2.5"
+version_checked: "2.2.7"
 tracker:
   repo: CherryHQ/cherry-studio
   mcp_in_title: true
@@ -16,14 +16,14 @@ cells:
     value: 2026-07-28
     fallback: 2025-11-25
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/5889cb03204440131fce6b5b915603be4bb02a7e/src/main/ai/mcp/connections/ExternalMcpConnection.ts#L81-L93
+    source: https://github.com/CherryHQ/cherry-studio/blob/ab73c86981276c6c65a9bd24f3fa93247caa893f/src/main/ai/mcp/connections/ExternalMcpConnection.ts#L81-L93
     evidence: |-
       Source: Cherry Studio asks for **2026-07-28 first** and falls back to the older handshake.
 
       - `versionMode` defaults to `'auto'`, which sets `versionNegotiation: { mode: 'auto' }` on the `@modelcontextprotocol/client` 2.4.0 connection.
-      - Release 2.2.5: "servers whose probe gets no response fall back to the legacy handshake".
+      - Release 2.2.5: "servers whose probe gets no response fall back to the legacy handshake". Release 2.2.6 (2026-11-30): "MCP OAuth recovery connects OAuth-protected legacy and fallback-transport servers". Release 2.2.7 (2026-12-08) lists no handshake change.
       - Not probed live, so the fallback revision is the SDK's.
-    checked: 2026-11-30
+    checked: 2026-12-08
   code_mode:
     value: p
     method: changelog
@@ -33,7 +33,8 @@ cells:
 
       - 2.0.8 adds "TypeScript-guided code mode tools" for the Pi runtime, and 2.1.5 moves it to Pi 1.0's native sandboxed Code Mode.
       - The code is in `src/main/ai/tools/codeMode/`.
-    checked: 2026-11-30
+      - Pull request [#26304](https://github.com/CherryHQ/cherry-studio/pull/26304), an opt-in Code Mode for assistants, was still **open** on 2026-12-08.
+    checked: 2026-12-08
     since:
       date: 2026-08-19
       version: "2.0.8"
@@ -43,13 +44,17 @@ cells:
     label: Namespace
     quality: basic
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/5889cb03204440131fce6b5b915603be4bb02a7e/src/main/ai/tools/adapters/aiSdk/meta/toolSearch.ts
+    source: https://github.com/CherryHQ/cherry-studio/blob/ab73c86981276c6c65a9bd24f3fa93247caa893f/src/main/ai/tools/adapters/aiSdk/meta/toolSearch.ts
     evidence: |-
       Source: a `tool_search` meta-tool searches the **deferred tool catalog by namespace**, built for each request.
 
       - It lists only deferred tools, so tools already in the request are left out.
       - Matching is by namespace, not a ranked index.
-    checked: 2026-11-30
+    checked: 2026-12-08
+    since:
+      date: 2026-08-05
+      version: "2.0.0"
+      source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.0.0
   apps:
     value: y
     method: changelog
@@ -59,19 +64,23 @@ cells:
 
       - `McpAppViewService` builds an `AppBridge` from `@modelcontextprotocol/ext-apps` for `ui://` results.
       - App-only MCP tools are hidden from the model.
-    checked: 2026-11-30
+    checked: 2026-12-08
+    since:
+      date: 2026-11-28
+      version: "2.2.5"
+      source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.5
   tasks:
     value: n
     method: docs
     source: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
-    evidence: "Source: **no MCP tasks support**. No `tasks/` method or `io.modelcontextprotocol/tasks` in the 2.2.5 source, and the MCP docs do not mention it."
-    checked: 2026-11-30
+    evidence: "Source: **no MCP tasks support**. No `tasks/` method or `io.modelcontextprotocol/tasks` in the 2.2.7 source, and the MCP docs do not mention it."
+    checked: 2026-12-08
   events:
     value: n
     method: docs
     source: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
-    evidence: "Source: **no MCP events support**. No `events/subscribe` or `io.modelcontextprotocol/events` in the 2.2.5 source, and the MCP docs do not mention it."
-    checked: 2026-11-30
+    evidence: "Source: **no MCP events support**. No `events/subscribe` or `io.modelcontextprotocol/events` in the 2.2.7 source, and the MCP docs do not mention it."
+    checked: 2026-12-08
   skills:
     value: p
     method: changelog
@@ -90,27 +99,37 @@ cells:
   cimd:
     value: n
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/5889cb03204440131fce6b5b915603be4bb02a7e/src/main/ai/mcp/oauth/provider.ts
-    evidence: "Source: OAuth uses **dynamic client registration** and the 2.2.5 source never sets `clientMetadataUrl`. Issue [#21723](https://github.com/CherryHQ/cherry-studio/issues/21723), *open*, reports that dynamic registration fails against GitHub's hosted MCP server."
-    checked: 2026-11-30
+    source: https://github.com/CherryHQ/cherry-studio/blob/ab73c86981276c6c65a9bd24f3fa93247caa893f/src/main/ai/mcp/oauth/provider.ts
+    evidence: "Source: OAuth uses **dynamic client registration** and the 2.2.7 source never sets `clientMetadataUrl`. Issue [#21723](https://github.com/CherryHQ/cherry-studio/issues/21723), *open*, reports that dynamic registration fails against GitHub's hosted MCP server."
+    checked: 2026-12-08
   id_jag:
     value: n
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/5889cb03204440131fce6b5b915603be4bb02a7e/src/main/ai/mcp/oauth/provider.ts
-    evidence: "Source: **no enterprise-managed authorization** in the MCP OAuth code. No `id-jag`, `jwt-bearer` or `io.modelcontextprotocol/enterprise` at the 2.2.5 commit."
-    checked: 2026-11-30
+    source: https://github.com/CherryHQ/cherry-studio/blob/ab73c86981276c6c65a9bd24f3fa93247caa893f/src/main/ai/mcp/oauth/provider.ts
+    evidence: "Source: **no enterprise-managed authorization** in the MCP OAuth code. No `id-jag`, `jwt-bearer` or `io.modelcontextprotocol/enterprise` at the 2.2.7 commit."
+    checked: 2026-12-08
   elicitation:
     value: y
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/5889cb03204440131fce6b5b915603be4bb02a7e/src/main/ai/mcp/connections/ExternalMcpConnection.ts#L86-L90
+    source: https://github.com/CherryHQ/cherry-studio/blob/ab73c86981276c6c65a9bd24f3fa93247caa893f/src/main/ai/mcp/connections/ExternalMcpConnection.ts#L86-L90
     evidence: |-
-      Source: the client declares **form and URL elicitation** and shows a dialog for the request.
-
-      - Capabilities sent: `elicitation: { form: {}, url: {} }`, `sampling` and `roots`.
-    checked: 2026-11-30
+      Source: the client declares **form and URL elicitation** and shows a dialog for the request. Capabilities sent: `elicitation: { form: {}, url: {} }`, `sampling` and `roots`.
+    checked: 2026-12-08
+    since:
+      date: 2026-10-10
+      version: "2.1.5"
+      source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.1.5
   list_changed:
     value: y
     method: source
     source: https://github.com/CherryHQ/cherry-studio/blob/5889cb03204440131fce6b5b915603be4bb02a7e/src/main/ai/mcp/connections/ClientMcpConnection.ts#L219-L221
     evidence: "Source: the connection subscribes with `toolsListChanged: true` when the server declares `tools.listChanged`, so a new tool shows up without a restart."
     checked: 2026-11-30
+
+  admin_policy:
+    value: n
+    method: issue
+    source: https://github.com/CherryHQ/cherry-studio/issues/19315
+    evidence: |-
+      Issue [#19315](https://github.com/CherryHQ/cherry-studio/issues/19315), *open* since 2026-08-24, asks for a managed mode that restricts providers, tools and network destinations, so **no admin control over MCP servers exists yet**. The MCP docs page, the 2.2.6 and 2.2.7 release notes and a repo code and issue search for allowlist, whitelist, managed, policy, enterprise and administrator found nothing.
+    checked: 2026-12-08

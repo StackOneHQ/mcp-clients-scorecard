@@ -2,12 +2,12 @@
 name: Hermes Agent
 group: cli
 tier: A
-note: Tries the 2025-11-25 handshake first and uses 2026-07-28 server/discover when a server is modern-only or protocol is set to stateless.
+note: At v1.0.0 the default tries 2026-07-28 server/discover first and falls back to the 2025-11-25 handshake; the config reference still says the reverse.
 logo: gh-NousResearch.png
 website: https://hermes-agent.nousresearch.com
 docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
 repo: https://github.com/NousResearch/hermes-agent
-version_checked: "0.23.5"
+version_checked: "1.0.0"
 tracker:
   repo: NousResearch/hermes-agent
   mcp_in_title: true
@@ -15,22 +15,23 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://github.com/NousResearch/hermes-agent/blob/caafe5389ae585ef77387a962aee05b1bcf17029/tools/mcp_tool_transport.py#L229
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp/connection.py#L1019-L1043
     evidence: |-
-      `pyproject.toml:431` pins `mcp==2.3.0` (`uv.lock` 3554-3556), whose `mcp_types` `LATEST_PROTOCOL_VERSION` is **2026-07-28**; not probed live.
+      Source at v1.0.0: `_negotiate_session` tries `server/discover` at **2026-07-28** first and falls back to the 2025-11-25 `initialize` handshake; not probed live.
 
-      - `_negotiate_session` (`mcp_tool_transport.py:198-239`) in the default protocol `auto` mode sends the legacy `initialize` at 2025-11-25 first.
-      - It falls back to `server/discover` at 2026-07-28 when the server rejects that as modern-only.
-      - Protocol `stateless` probes discover first (documented in `mcp-config-reference.md:59`).
-    checked: 2026-11-23
+      - `pyproject.toml:452` pins `mcp==2.3.0`, whose `LATEST_PROTOCOL_VERSION` is 2026-07-28.
+      - Default protocol `auto` (any value but `legacy` or `handshake`) calls `discover` first (`connection.py:1031`) and retries `initialize` when it is rejected (`:1037`).
+      - Protocol `legacy` is handshake only (`:1024-1025`).
+      - The config reference ([mcp-config-reference.md:59](https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/reference/mcp-config-reference.md?plain=1#L59)) still says `auto` tries the legacy handshake first, so code and docs disagree.
+    checked: 2026-12-08
     fallback: 2025-11-25
   code_mode:
     value: n
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/caafe5389ae585ef77387a962aee05b1bcf17029/website/docs/user-guide/features/code-execution.md#L153
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/code-execution.md#L153
     evidence: |-
-      The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the docs state scripts **cannot call MCP tools**. `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:40`) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
-    checked: 2026-11-23
+      The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the v1.0.0 docs still state scripts **cannot call MCP tools**. `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:41`) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: BM25 search
@@ -50,34 +51,35 @@ cells:
   apps:
     value: na
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/caafe5389ae585ef77387a962aee05b1bcf17029/tools
+    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
     evidence: |-
-      Terminal agent: **no MCP Apps support** found at tag v0.23.3.
+      Terminal agent: **no MCP Apps support** found at tag v1.0.0.
 
-      - Grep for `ui://`, `mcp-app` and `io.modelcontextprotocol/ui` across the .py, .ts, .tsx and .md files of the repo finds nothing.
-      - The session kwargs built in `mcp_tool_transport.py:182-196` pass sampling, elicitation, message and logging callbacks but no UI extension.
-    checked: 2026-11-23
+      - Grep for `ui://`, `mcp-app` and `io.modelcontextprotocol/ui` across `tools/mcp/*.py` finds nothing.
+      - The session kwargs built in `connection.py:1005-1017` pass sampling, elicitation, message and logging callbacks but no UI extension.
+      - Issue #61095 'Support MCP apps' is still open.
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/caafe5389ae585ef77387a962aee05b1bcf17029/tools
+    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
     evidence: |-
-      **No MCP Tasks support** found at tag v0.23.3.
+      **No MCP Tasks support** found at tag v1.0.0.
 
-      - Grep for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `enable_tasks` in `tools/mcp*.py` finds nothing.
+      - Grep for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `enable_tasks` in `tools/mcp/*.py` finds nothing.
       - The MCP docs page does not mention tasks.
       - The only tasks hits in the repo are the A2A plugin, a different protocol.
-    checked: 2026-11-23
+    checked: 2026-12-08
   events:
     value: p
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/caafe5389ae585ef77387a962aee05b1bcf17029/website/docs/user-guide/features/mcp.md#L1038
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/mcp.md#L956
     evidence: |-
       Documented as **experimental and opt-in** per server (`mcp_servers.<name>.events: true`, default false).
 
       - It implements `events/list`, `events/subscribe` and `events/unsubscribe` with webhook delivery to the gateway listener *only*.
-      - `mcp_tool_events.py:9-10` says poll and push delivery are not implemented.
-    checked: 2026-11-23
+      - `tools/mcp/events.py:1-11` and the docs (`mcp.md:1009`) say the `poll` and `push` delivery modes are not implemented.
+    checked: 2026-12-08
     since:
       date: 2026-11-05
       version: "v0.23.0"
@@ -85,21 +87,24 @@ cells:
   skills:
     value: n
     method: issue
-    source: https://github.com/NousResearch/hermes-agent/pull/137746
+    source: https://github.com/NousResearch/hermes-agent/pull/160962
     evidence: |-
-      PR #137746 adds opt-in `mcp_servers.<name>.skills.enabled` loading of server skills, but it is **open and not merged**.
-    checked: 2026-11-26
+      Both PRs that add server-published skills are **unmerged**: #137746 was **closed unmerged on 2026-12-01** in favour of the open salvage PR #160962.
+
+      - Grep for `skill://`, `skills/list` and `io.modelcontextprotocol/skills` in `tools/mcp/` at v1.0.0 finds nothing.
+      - #160962 (opened by a maintainer, 2026-11-28) and #148240 are still open and not in the 1.0.0 release notes.
+    checked: 2026-12-08
   cimd:
     value: y
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/caafe5389ae585ef77387a962aee05b1bcf17029/website/docs/user-guide/features/mcp.md#L354
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/mcp.md#L256
     evidence: |-
       Docs say Hermes identifies itself with a **Client ID Metadata Document** on servers that support one and falls back to Dynamic Client Registration otherwise, automatically.
 
-      - `mcp_oauth.py:992` sets the document URL [client-metadata.json](https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json).
-      - `_maybe_use_cimd` (:1049) passes it as `client_metadata_url`.
+      - `tools/mcp/auth/flows.py:628` sets the document URL [client-metadata.json](https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json).
+      - `_maybe_use_cimd` (`flows.py:681`) and `cimd_provider_kwargs` (:701) pass it as `client_metadata_url`.
       - `cimd false` and `client_metadata_url` are config overrides.
-    checked: 2026-11-23
+    checked: 2026-12-08
     since:
       date: 2026-08-21
       version: "0.20.5"
@@ -107,20 +112,20 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/caafe5389ae585ef77387a962aee05b1bcf17029/tools
+    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
     evidence: |-
-      **No enterprise-managed authorization** found at tag v0.23.3.
+      **No enterprise-managed authorization** found at tag v1.0.0.
 
-      - Grep for `id-jag`, `id_jag`, `enterprise-managed`, `jwt-bearer` and `token-exchange` in `tools/mcp*.py` finds nothing; the only token exchange hits are provider logins in `hermes_cli/auth_*.py`.
+      - Grep for `id-jag`, `id_jag`, `enterprise-managed`, `jwt-bearer` and `token-exchange` in `tools/mcp/` (including `auth/`) finds nothing.
       - The MCP docs and config reference do not mention enterprise-managed authorization.
-    checked: 2026-11-23
+    checked: 2026-12-08
   elicitation:
     value: p
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/caafe5389ae585ef77387a962aee05b1bcf17029/website/docs/user-guide/features/mcp.md#L1023
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/mcp.md#L941
     evidence: |-
-      Docs say **form-mode** elicitations are asked on the session's clarify surface, enabled by default per server, and that URL-mode elicitations are declined as unsupported, so form without URL mode is p. The code matches: `mcp_tool_sampling.py:377-379` declines mode `url`.
-    checked: 2026-11-23
+      Docs say **form-mode** elicitations are asked on the session's clarify surface, enabled by default per server, and that URL-mode elicitations are declined as unsupported, so form without URL mode is p. The code matches: `tools/mcp/elicitation.py:729-731` declines mode `url`.
+    checked: 2026-12-08
     since:
       date: 2026-06-19
       version: "v2026.6.19"
@@ -128,10 +133,22 @@ cells:
   list_changed:
     value: y
     method: source
-    source: https://github.com/NousResearch/hermes-agent/blob/caafe5389ae585ef77387a962aee05b1bcf17029/tools/mcp_tool_health.py#L109
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp/connection.py#L255-L258
     evidence: |-
-      The `message_handler` schedules `_refresh_tools` on `ToolListChangedNotification` (`mcp_tool_health.py:109-113`), so tools refresh **without a restart**.
+      The `message_handler` schedules a tools refresh on `ToolListChangedNotification` (`tools/mcp/connection.py:255-258`), so tools refresh **without a restart**.
 
-      - It re-lists tools with `list_tools` and updates the registry, as documented at `mcp.md:773`.
-      - Prompts and resources list_changed are ignored.
-    checked: 2026-11-23
+      - It re-lists tools and updates the registry, as documented at `mcp.md:683`.
+      - Prompts and resources list_changed are ignored (`connection.py:260-262`).
+    checked: 2026-12-08
+  admin_policy:
+    value: n
+    method: docs
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/managed-scope.md
+    evidence: |-
+      Hermes has an admin-pinned config layer but **no MCP allowlist, denylist or managed server list**, so an admin cannot pick which servers users run.
+
+      - Managed scope (`/etc/hermes/config.yaml` and `.env`, root-owned) pins the keys it names and users cannot override them (`managed-scope.md:8-17`); "everything else stays fully user-controlled".
+      - The page never mentions MCP, and users can still add `mcp_servers` entries of their own; enforcement is filesystem permissions only (`:156-160`).
+      - `trust: untrusted` is a per-user approval tier and `tools/mcp/mcp_security.py` is a local IOC check, not an admin policy.
+      - Searched the MCP docs, managed-scope page and release notes for allowlist, denylist, managed, policy and enterprise; found nothing MCP-specific.
+    checked: 2026-12-08

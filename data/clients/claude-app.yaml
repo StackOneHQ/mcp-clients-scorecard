@@ -13,28 +13,30 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_amd64.deb
+    source: https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.35363.2_amd64.deb
     evidence: |-
-      Source: Claude Desktop 6.28899.6 **tries 2026-07-28 first** for remote connectors and for extensions on its built-in Node, and falls back to 2025-11-25.
+      Source: Claude Desktop 18.35363.2 **tries 2026-07-28 first** for remote connectors and for extensions on its built-in Node, and falls back to 2025-11-25.
 
-      - Read in `app.asar` of the official Linux package (sha256 checked against the apt index), `.vite/build/index.chunk-DqepnCaA.js`.
+      - Read in `app.asar` of the official Linux package (sha256 checked against the apt index), `.vite/build/index.chunk-2msQmYUI.js`. The same logic was in 6.28899.6.
       - Remote connectors connect with `versionNegotiation: { mode: "auto" }`: `server/discover` on 2026-07-28, then `initialize` on "2025-11-25" if the server does not answer it.
       - Desktop extensions on the built-in Node get the same check from a separate era probe. Other local stdio servers start on 2025-11-25 (*"exec lane pinned"*).
-      - A remote feature flag (`1942337209`) turns all of this back to 2025-11-25. It is off by default.
+      - A remote feature flag (`1942337209`, `rule:"remote"`) turns all of this back to 2025-11-25. It is off by default.
       - *Not* probed live: the app starts MCP servers only after sign-in. The connector docs still publish no version.
       - This is the Desktop app, as in the Code mode cell. Claude in the browser connects to remote connectors from Anthropic's servers, which publish no version.
-    checked: 2026-11-27
+    checked: 2026-12-08
     fallback: 2025-11-25
   code_mode:
     value: n
     method: changelog
     source: https://claude.com/docs/cowork/changelog
     evidence: |-
-      Neither the connector docs nor the Claude Desktop and Cowork changelog mention a **code mode** for MCP tools.
+      The Claude Desktop changelog only announces Code Mode as **coming soon** to the Code tab, so it has *not* shipped in the app.
 
-      - The changelog check runs through v4.23118.0 (2026-11-05).
-      - The Claude Code 2.1.318 experiment is *not* exposed in the app.
-    checked: 2026-11-06
+      - The 2026-12-02 notice says the experimental Code Mode "stays off for anyone who doesn't turn it on", and tells admins how to keep it off.
+      - Claude Code docs on 2026-12-08 still say Code Mode "doesn't work with" the Desktop app.
+      - Neither the connector docs nor the changelog through v18.35363.2 (2026-12-04) mention a code mode for connector tools.
+      - Recheck when a release note says it is available.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Deferred
@@ -71,8 +73,8 @@ cells:
     method: docs
     source: https://claude.com/docs/connectors/building
     evidence: |-
-      The connector build page says Claude **"doesn't yet support"** resource subscriptions, sampling, or advanced or draft capabilities. Nothing documents MCP Events.
-    checked: 2026-10-30
+      The connector build page says Claude **"doesn't yet support"** resource subscriptions, sampling, or advanced or draft capabilities. Nothing documents MCP Events. The Desktop changelog through v18.35363.2 (2026-12-04) and the 2026-11-24 announcement never mention it.
+    checked: 2026-12-08
   skills:
     value: y
     method: docs
@@ -117,13 +119,29 @@ cells:
       Cowork declares `elicitation` with `form` and `url` but **never renders the request**.
 
       - Still reproducing on 2.1.310 on 2026-10-25.
-      - The claude.ai request for elicitation (issue 153) is still open.
+      - The claude.ai request for elicitation (issue 153) is still open, with new complaints on 2026-12-01 and 2026-12-04.
+      - A 2026-11-27 comment on issue 1085 reports claude.ai web chat declaring form elicitation and never showing it.
+      - The 2026-11-24 announcement calls Elicitation *generally available* in Claude for Pro, Max and Ultra, which these reports contradict. Held at `n` until a release note or the issues confirm it.
       - The connector docs list no elicitation support.
-    checked: 2026-10-30
+    checked: 2026-12-08
   list_changed:
     value: n
     method: issue
     source: https://github.com/anthropics/claude-ai-mcp/issues/45
     evidence: |-
       Open, labelled bug, known-issue and backlog: the app **keeps a stale cached list** after `notifications/tools/list_changed`. The app requests `tools/list`, but the new tool cannot be called.
-    checked: 2026-11-02
+
+      - Desktop v18.35363.2 only changes that after a connector renames its tools, "your next message usually picks up the new names". That is not a live refresh.
+      - Desktop v18.19841.1 refuses a call to a tool the server did not list when it last connected.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://claude.com/docs/connectors/custom/desktop-extensions-admin.md
+    evidence: |-
+      Docs: Team and Enterprise owners can limit which desktop extensions (local MCP servers) members install, with an **organization allowlist**, an Enterprise block-all switch and device keys for IT.
+
+      - Owners can also upload their own extensions for members to install.
+      - Desktop v5.1231.0 (2026-11-10) makes servers added in the app, extensions included, follow the MCP allow list, deny list and plugins-only setting in an admin's Claude Code managed settings for local Code sessions.
+      - Connectors in Chat and Cowork are governed from claude.ai organization settings, not those managed settings.
+    checked: 2026-12-08

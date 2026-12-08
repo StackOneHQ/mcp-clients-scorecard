@@ -6,20 +6,20 @@ logo: gh-warpdotdev.png
 website: https://www.warp.dev
 docs: https://docs.warp.dev/agents/capabilities/mcp
 repo: https://github.com/warpdotdev/warp
-version_checked: "0.2026.11.18.08.17"
+version_checked: "0.2026.12.02.08.21"
 tracker: { repo: warpdotdev/warp, mcp_in_title: true }
 cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L654-L658
+    source: https://github.com/warpdotdev/warp/blob/6d29ad600b9255e41f6de380cb6f3bd82cc778c6/crates/mcp/src/runtime.rs#L650-L658
     evidence: |-
       Source: Warp opens with **2026-07-28**, the latest version in its pinned rmcp, and falls back to 2025-11-25 for servers that do not answer `discover`.
 
       - `negotiate_protocol` starts with `ProtocolVersion::LATEST` and `discover: true`.
-      - The rmcp 3.5.0 pinned in `Cargo.lock` defines LATEST as `V_2026_07_28` (rust-sdk `model.rs` L177).
+      - The rmcp 3.9.0 pinned in `Cargo.lock` defines `LATEST` as `V_2026_07_28` (rust-sdk `model.rs:176`).
       - Warp falls back to `initialize` with 2025-11-25.
-    checked: 2026-11-22
+    checked: 2026-12-08
   code_mode:
     value: n
     method: docs
@@ -28,8 +28,8 @@ cells:
       Docs: the MCP docs page describes tool calls **through the agent only**.
 
       - The page lists an allowlist and denylist, and the agent decides.
-      - No script-calls-tools mode in the docs or in the open-source client at f8223ce.
-    checked: 2026-11-22
+      - No script-calls-tools mode in the docs or in the open-source client at 6d29ad6.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: LLM subagent
@@ -79,8 +79,8 @@ cells:
     method: issue
     source: https://github.com/warpdotdev/warp/issues/16967
     evidence: |-
-      Issue: **support for the MCP Skills extension is requested in issue #16967 (open)**; the MCP docs page does not mention it.
-    checked: 2026-11-26
+      Issue: **support for the MCP Skills extension is requested in issue #16967 (still open, no maintainer reply)**; the MCP docs page does not mention it. The weekly changelog through 2026.12.03 lists only local, Factory and repository skills, none served by an MCP server.
+    checked: 2026-12-08
   cimd:
     value: n
     method: source
@@ -111,10 +111,21 @@ cells:
   list_changed:
     value: n
     method: source
-    source: https://github.com/modelcontextprotocol/rust-sdk/blob/0cde3c5cf3e6aff0cc852ce6045f107e95991f48/crates/rmcp/src/handler/client.rs#L241-L246
+    source: https://github.com/modelcontextprotocol/rust-sdk/blob/5596a8a0bba2a1ec5519cc855cdadf23e4dcecdc/crates/rmcp/src/handler/client.rs#L264-L269
     evidence: |-
       Source: Warp has **no re-list on a tool change notice**, so a server reconnect is needed.
 
-      - It serves with the default `ClientConfig` handler, whose `on_tool_list_changed` is a no-op in rmcp 3.5.0.
-      - It lists tools once at connect (`list_all_tools` in `runtime.rs`).
-    checked: 2026-11-22
+      - It serves with the default `ClientConfig` handler, whose `on_tool_list_changed` is a no-op in rmcp 3.9.0.
+      - It lists tools once at connect (`list_all_tools`, `runtime.rs:467`).
+    checked: 2026-12-08
+  admin_policy:
+    value: n
+    method: docs
+    source: https://docs.warp.dev/enterprise/team-management/admin-panel/
+    evidence: |-
+      Docs: the Enterprise Admin Panel enforces workspace policies for privacy, models and command Autonomy lists, but **none for MCP servers**.
+
+      - The MCP allowlist and denylist sit in each user's Agent Profile and only decide whether the agent asks before calling a server; the Admin Panel page has no MCP entry.
+      - Sharing an MCP server through Warp Drive offers it to teammates and does not restrict anyone.
+      - Issue 11801 asks for ADMX, GPO and MDM controls for agent settings (open).
+    checked: 2026-12-08

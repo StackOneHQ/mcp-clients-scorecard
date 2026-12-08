@@ -1,0 +1,143 @@
+# OpenHands. Field reference: data/README.md. After editing, run npm run build.
+name: OpenHands
+group: app
+tier: C
+note: Rated on Agent Canvas 1.50.0, which pins agent-server 1.66.0. The MCP client is the Software Agent SDK on FastMCP, which tries 2026-07-28 first and falls back to 2025-11-25.
+logo: gh-OpenHands.png
+website: https://openhands.dev
+docs: https://docs.openhands.dev/openhands/usage/settings/mcp-settings
+repo: https://github.com/OpenHands/OpenHands
+version_checked: "1.50.0"
+tracker:
+  repo: OpenHands/OpenHands
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2026-07-28
+    method: source
+    source: https://github.com/OpenHands/software-agent-sdk/blob/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp/client.py#L64
+    evidence: |-
+      The agent-server that Agent Canvas 1.50.0 pins asks for **2026-07-28** first and falls back to 2025-11-25, because its MCP client runs FastMCP in `mode="auto"`.
+
+      - `client.py:64` does `kwargs.setdefault("mode", "auto")` in the SDK `MCPClient` at v1.66.0, the version in `config/defaults.json` (`versions.agentServer`).
+      - `uv.lock` pins `fastmcp` 4.2.0 on `mcp` 2.3.0, whose `mcp_types.version` lists 2026-07-28 as the only modern version.
+      - Own check of that pair on 2026-12-08: the first request was `server/discover` with `io.modelcontextprotocol/protocolVersion` 2026-07-28, then `initialize` with **2025-11-25** once the server answered method not found.
+    checked: 2026-12-08
+    fallback: 2025-11-25
+  code_mode:
+    value: n
+    method: docs
+    source: https://docs.openhands.dev/openhands/usage/settings/mcp-settings
+    evidence: |-
+      The MCP docs say every tool a server provides is registered with the agent, and a grep of the SDK at v1.66.0 finds **no code mode**.
+
+      - It searched `openhands-sdk`, `openhands-agent-server` and `openhands-tools` for `execute_javascript`, `code_mode` and `code mode`.
+      - The docs, the llms.txt index and open issues have no request for it.
+    checked: 2026-12-08
+  tool_search:
+    value: n
+    method: docs
+    source: https://docs.openhands.dev/openhands/usage/settings/mcp-settings
+    evidence: |-
+      The docs say OpenHands **registers the tools of every enabled server with the agent** at conversation start, and no tool search exists.
+
+      - A grep of the SDK, agent-server and tools at v1.66.0 for `tool_search`, `defer_loading` and `search_tools` finds nothing.
+      - The docs index and open issues were searched for tool search, deferred and lazy tools: nothing.
+    checked: 2026-12-08
+  apps:
+    value: n
+    method: issue
+    source: https://github.com/OpenHands/OpenHands/issues/16620
+    evidence: |-
+      Issue #16620, "Render MCP Apps (interactive ui:// artifacts) inline in Agent Canvas", is **still open**, and nothing renders them.
+
+      - The FastMCP client declares no `io.modelcontextprotocol/ui` extension: the first `initialize` carried `capabilities: {}`.
+      - A grep of `src` at the v1.50.0 tag for `ui://` finds no MCP Apps host.
+    checked: 2026-12-08
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/OpenHands/software-agent-sdk/blob/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp/tool.py#L160
+    evidence: |-
+      The client declares **no tasks capability** and calls tools with a plain `call_tool_mcp`.
+
+      - FastMCP adds its tasks extension only when the companion `fastmcp_tasks` package is imported, and a grep for `fastmcp_tasks`, `call_tool_task` and `tasks/get` in the SDK, agent-server and tools finds nothing.
+      - The pinned FastMCP 4.2.0 `initialize` carried `capabilities: {}`.
+    checked: 2026-12-08
+  events:
+    value: n
+    method: source
+    source: https://github.com/OpenHands/software-agent-sdk/tree/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp
+    evidence: |-
+      A grep of the SDK, agent-server and tools at v1.66.0 for `events/subscribe`, `notifications/events` and `io.modelcontextprotocol/events` finds **nothing**.
+
+      The MCP docs list transports, OAuth and server fields only.
+    checked: 2026-12-08
+  skills:
+    value: n
+    method: source
+    source: https://github.com/OpenHands/software-agent-sdk/tree/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp
+    evidence: |-
+      OpenHands loads skills only from local files, plugins and repositories, and a grep finds **no code that reads skills from an MCP server**.
+
+      - It searched the SDK, agent-server and tools at v1.66.0 for `skill://`, `skills/list`, `list_skills` and `read_skill`.
+      - The MCP docs page says the repository `AGENTS.md` is the way to give the agent instructions, not a server.
+      - The open issues of both repos have no request for MCP-served skills.
+    checked: 2026-12-08
+  cimd:
+    value: p
+    method: source
+    source: https://github.com/OpenHands/software-agent-sdk/blob/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp/utils.py#L115
+    evidence: |-
+      An OAuth server entry can carry `client_metadata_url`, which FastMCP uses as the CIMD `client_id`, but it is **optional and unset by default**, so the default is dynamic registration.
+
+      - `config.py:187` defines `client_metadata_url` on `MCPOAuthAuthentication` and `utils.py:115` passes it to the FastMCP `OAuth` class.
+      - The Agent Canvas MCP editor offers only OAuth client ID, client secret and scopes (docs), so the field is reachable through the SDK and API.
+    checked: 2026-12-08
+    since:
+      date: 2026-07-07
+      version: "1.31.2"
+      source: https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.31.2
+  id_jag:
+    value: n
+    method: source
+    source: https://github.com/OpenHands/software-agent-sdk/tree/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp
+    evidence: |-
+      A grep of the SDK and agent-server at v1.66.0 for `id-jag`, `id_jag`, `enterprise-managed` and `token-exchange` finds **nothing**.
+
+      The MCP docs describe only bearer, header and OAuth sign-in, and the Enterprise SAML sign-in covers OpenHands itself, not tokens for MCP servers.
+    checked: 2026-12-08
+  elicitation:
+    value: n
+    method: source
+    source: https://github.com/OpenHands/software-agent-sdk/blob/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp/utils.py#L441
+    evidence: |-
+      `MCPClient` is built with a log handler and a message handler only, so it passes **no `elicitation_handler`** and declares no elicitation.
+
+      - The FastMCP 4.2.0 `initialize` sent `capabilities: {}`.
+      - A grep of the SDK, agent-server and tools at v1.66.0 for `elicitation_handler` and `sampling_handler` finds nothing.
+      - SDK issue #6765, still open, is about elicitations from ACP agents, not from MCP servers.
+    checked: 2026-12-08
+  list_changed:
+    value: p
+    method: source
+    source: https://github.com/OpenHands/software-agent-sdk/blob/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp/utils.py#L343
+    evidence: |-
+      `_ToolListChangedHandler.on_tool_list_changed` (`utils.py:364`) **lists tools again** when a change notice arrives, but nothing shows that the 2026-07-28 path opens the `subscriptions/listen` stream that delivers it, so this is partly.
+
+      - `create_mcp_tools` registers it as the message handler (`utils.py:441`).
+      - The reconcile callback adds, replaces and removes the agent's MCP tools.
+    checked: 2026-12-08
+  admin_policy:
+    value: p
+    method: docs
+    source: https://docs.openhands.dev/enterprise/org-mcp-servers
+    evidence: |-
+      Docs: Enterprise admins can add MCP servers once for every member, but it is **Beta, off by default and Enterprise only**, and members keep their own servers.
+
+      - A Super Admin turns it on with `Enable Organization MCP Servers (beta)` in Instance Settings, or `ENABLE_ORG_MCP_SERVERS`.
+      - Admins and Owners add servers in `Settings > MCP`, and new conversations launch with them, with a shared or per-member credential.
+      - There is no allowlist or block: members add personal servers, and the page says the personal one wins on a name clash.
+      - An organization Agent Profile can be limited to organization-managed servers, but members can still launch personal profiles.
+      - [Release notes 0.105.0](https://docs.openhands.dev/enterprise/release-notes/0.105.0) of 2026-11-12 added the Instance Settings switch.
+    checked: 2026-12-08

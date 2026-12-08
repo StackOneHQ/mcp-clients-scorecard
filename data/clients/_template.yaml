@@ -87,3 +87,9 @@ cells:
     source: https://example.com/docs/mcp
     evidence: What the source shows
     checked: 2026-10-27
+  admin_policy:
+    value: n                    # y when an org admin can allow, block or pre-approve MCP servers and the client enforces it
+    method: docs
+    source: https://example.com/docs/mcp
+    evidence: What the source shows
+    checked: 2026-10-27

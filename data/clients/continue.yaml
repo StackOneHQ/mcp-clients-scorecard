@@ -2,7 +2,7 @@
 name: Continue
 group: cli
 tier: D
-note: Repository is read-only and no longer maintained.
+note: Repository is read-only and no longer maintained (final release 2.0.0 on 2026-06-19, last commit 2026-07-21).
 unmaintained: true
 logo: gh-continue.png
 website: https://continue.dev
@@ -101,3 +101,14 @@ cells:
     evidence: |-
       `MCPService` lists tools only on connect and registers **no** `list_changed` handler. `core/context/mcp/MCPConnection.ts:284` reads "TODO register server notification handlers".
     checked: 2026-11-02
+
+  admin_policy:
+    value: n
+    method: docs
+    source: https://docs.continue.dev/customize/mcp-tools
+    evidence: |-
+      Docs: **no admin control for MCP servers**; the MCP pages describe per-user server blocks only.
+
+      - Searched the MCP docs pages and repo issues for allowlist, admin policy, enterprise and managed servers: nothing found.
+      - The repository is read-only and unmaintained, so no control is coming.
+    checked: 2026-12-08

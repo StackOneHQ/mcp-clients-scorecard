@@ -6,7 +6,7 @@ logo: gh-ampcode.png
 website: https://ampcode.com
 docs: https://ampcode.com/docs/customize/mcp
 repo: null
-version_checked: "0.0.1795334436-g660843"
+version_checked: "0.0.1796731248-ga3960d"
 npm: "@ampcode/cli"
 tracker: null
 cells:
@@ -15,13 +15,13 @@ cells:
     method: probe
     source: https://ampcode.com/docs/customize/mcp
     evidence: |-
-      Own probe of the Amp CLI 0.0.1795334436-g660843: **2026-07-28 is sent first**, with 2025-11-25 as the fallback.
+      Own probe of the Amp CLI 0.0.1796731248-ga3960d on 2026-12-08: **2026-07-28 is sent first**; the 2025-11-25 fallback was seen on the previous build.
 
       - Tested the linux-x64 binary (npm `@ampcode/cli`) with a local stdio server.
       - `amp mcp doctor` sent `server/discover` with `protocolVersion` 2026-07-28 first.
-      - When the server answered method not found, it sent `initialize` with 2025-11-25.
+      - When the server answered method not found, the previous build 0.0.1795334436-g660843 sent `initialize` with 2025-11-25; the fallback was **not re-run on 0.0.1796731248-ga3960d**.
       - The docs link the 2025-11-25 elicitation spec.
-    checked: 2026-11-22
+    checked: 2026-12-08
     fallback: 2025-11-25
   code_mode:
     value: p
@@ -53,20 +53,24 @@ cells:
     method: probe
     source: https://ampcode.com/docs/customize/mcp
     evidence: |-
-      Own probe of 0.0.1795334436-g660843: the client **declares MCP Apps support** (`io.modelcontextprotocol/ui`) in `initialize`.
+      Own probe of 0.0.1796731248-ga3960d on 2026-12-08: the client **declares MCP Apps support** (`io.modelcontextprotocol/ui`) as its only extension.
 
       - The declared mimeTypes entry is `text/html;profile=mcp-app`.
       - The docs say MCP Apps can call remote tools when the policy is Ask First.
       - The 2026-08-19 *MCP in Orbs* post still said MCP Apps are not supported.
-      - No release note dates the change.
-    checked: 2026-11-22
+      - The first npm build whose binary carries `io.modelcontextprotocol/ui` was published 2026-10-08; the build before it, 2026-10-08 00:25 UTC, has none. No release note names the change.
+    checked: 2026-12-08
+    since:
+      date: 2026-10-08
+      version: "0.0.1791425319-gd969c3"
+      source: https://www.npmjs.com/package/@ampcode/cli/v/0.0.1791425319-gd969c3
   tasks:
     value: n
     method: docs
     source: https://ampcode.com/docs/customize/mcp
     evidence: |-
-      Tasks are **not documented**, and the probe of 0.0.1795334436-g660843 declares no `tasks` capability. The MCP docs page covers tools, elicitation, OAuth and apps and never mentions tasks.
-    checked: 2026-11-22
+      Tasks are **not documented**, and the probe of 0.0.1796731248-ga3960d declares no `tasks` capability. The MCP docs page covers tools, elicitation, OAuth and apps and never mentions tasks.
+    checked: 2026-12-08
   events:
     value: n
     method: docs
@@ -78,8 +82,11 @@ cells:
     method: docs
     source: https://ampcode.com/manual
     evidence: |-
-      Docs: the Amp manual and news feed **do not mention skills served over MCP** (no `skills/list`, `skill://` or SEP-2640).
-    checked: 2026-11-26
+      Docs: the Amp manual, MCP page and news feed **do not mention skills served over MCP** (no `skills/list`, `skill://` or SEP-2640).
+
+      - The 0.0.1796731248-ga3960d binary has no `io.modelcontextprotocol/skills`, `skills/list` or `skills/get`, and its probe declares only the `io.modelcontextprotocol/ui` extension.
+      - One docs sentence on workload identity servers says Amp caches *tool and skill lists* and authenticates each *skill read*, without naming the extension; remote definitions run on ampcode.com, so the binary cannot settle it.
+    checked: 2026-12-08
   cimd:
     value: y
     method: docs
@@ -111,5 +118,18 @@ cells:
       Docs describe tool lists refreshed in the background and **say nothing about acting on a list changed notice**.
 
       - Refreshes happen when a saved list is over a day old, by Refresh Tools, or by reloading MCP in a thread.
-      - The live probe could not test it because `amp mcp doctor` exits after connecting.
-    checked: 2026-11-22
+      - On a 2026-07-28 connection the 0.0.1796731248-ga3960d probe opened a `subscriptions/listen` stream for `toolsListChanged` and received the notice, but `amp mcp doctor` exits right after connecting, so a re-list could not be seen.
+      - Without a signed-in account the CLI cannot run a thread, so the live behaviour stays unconfirmed.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://ampcode.com/docs/enterprise/mcp-registry-allowlist
+    evidence: |-
+      Docs: Enterprise workspace admins can **enforce an MCP registry** so that only approved MCP servers are available to workspace members.
+
+      - The admin sets a registry URL (the `v0.1/servers` endpoint) in workspace settings, for all members or for specific users only.
+      - Remote servers are checked by ampcode.com; local servers are checked by the CLI or runner that starts them, and the orb checks them in orb threads.
+      - A machine that cannot reach the registry blocks every MCP server it would start.
+      - No release note or news post dates it, so `since` is left out.
+    checked: 2026-12-08

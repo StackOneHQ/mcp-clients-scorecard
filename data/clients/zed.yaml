@@ -6,7 +6,7 @@ logo: icon-zed.svg
 website: https://zed.dev
 docs: https://zed.dev/docs/ai/mcp
 repo: https://github.com/zed-industries/zed
-version_checked: v1.30.2
+version_checked: v1.31.0
 tracker:
   repo: zed-industries/zed
   mcp_in_title: true
@@ -14,70 +14,73 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/zed-industries/zed/blob/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/context_server/src/protocol.rs#L42
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/protocol.rs#L42
     evidence: |-
-      Source: at tag v1.26.2 Zed sends **2025-11-25** as its latest protocol version.
+      Source: at tag v1.31.0 Zed sends **2025-11-25** as its latest protocol version.
 
       - `context_server/src/types.rs:11` `LATEST_PROTOCOL_VERSION = "2025-11-25"` (2025-06-18 also accepted, :16).
       - `protocol.rs:42` sends it in `InitializeParams` (own implementation, no SDK).
-    checked: 2026-10-30
+    checked: 2026-12-08
   code_mode:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/tree/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/context_server
+    source: https://github.com/zed-industries/zed/tree/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server
     evidence: |-
-      Source: at tag v1.26.2, a grep of `crates/*.rs` finds **no code mode** for MCP.
+      Source: at tag v1.31.0, a grep of `crates/*.rs` finds **no code mode** for MCP.
 
-      - Grep for "execute_javascript", "code_mode", "codemode": no MCP hit (only `OpenCodeModel` names in the opencode provider).
-      - Still none at v1.27.0: `crates/agent/src/tools` has no script or code execution tool.
-    checked: 2026-11-06
+      - Grep of `crates/context_server` for "execute_javascript", "code_mode", "codemode": no hit.
+      - `crates/agent/src/tools` has no script or code execution tool that calls MCP.
+    checked: 2026-12-08
   tool_search:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/blob/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/agent_ui/src/conversation_view/thread_view.rs#L11062
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/agent_ui/src/conversation_view/thread_view.rs#L11703
     evidence: |-
-      Source: at tag v1.26.2 Zed has **no tool search**; every MCP tool is sent to the model. Grep for "tool_search", "deferred_tool", "search_tools", "defer_loading": only an icon name (`IconName::ToolSearch`, `thread_view.rs:11058-11062`).
-    checked: 2026-10-30
+      Source: at tag v1.31.0 Zed has **no tool search**; every MCP tool is sent to the model. Grep for "tool_search", "deferred_tool", "search_tools", "defer_loading": only an icon name (`IconName::ToolSearch`, `thread_view.rs:11703-11707`).
+    checked: 2026-12-08
   apps:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/blob/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/context_server/src/types.rs#L467
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/types.rs#L467
     evidence: |-
-      Source: at tag v1.26.2 the client declares **no MCP Apps extension**.
+      Source: at tag v1.31.0 the client declares **no MCP Apps extension**.
 
       - No "ui://" or "io.modelcontextprotocol" in `context_server`, `context_server_store` or `project`.
       - `ClientCapabilities` (`types.rs:467-474`) has only `experimental`, `sampling`, `roots`.
-    checked: 2026-10-30
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/blob/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/context_server/src/types.rs#L467
-    evidence: "At tag v1.26.2, no `tasks/get` or `tasks/result` in `context_server`, and the capabilities struct has **no tasks**."
-    checked: 2026-10-30
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/types.rs#L467
+    evidence: "At tag v1.31.0, no `tasks/get` or `tasks/result` in `context_server`, and the capabilities struct has **no tasks**."
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/tree/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/context_server
-    evidence: "At tag v1.26.2, a grep for \"events/subscribe\" and \"notifications/events\" gives **no hits**."
-    checked: 2026-10-30
+    source: https://github.com/zed-industries/zed/tree/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server
+    evidence: "At tag v1.31.0, a grep for \"events/subscribe\" and \"notifications/events\" gives **no hits**."
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
     source: https://zed.dev/docs/ai/mcp
     evidence: |-
-      Docs: Zed says it supports MCP **Tools and Prompts**, and lists Discovery, Sampling and Elicitation as welcome contributions; skills are not mentioned. Repo search for `skills/list` and `skill://` found nothing.
-    checked: 2026-11-26
+      Docs: Zed says it supports MCP **Tools and Prompts**, and lists Discovery, Sampling and Elicitation as welcome contributions; skills are not mentioned.
+
+      - The `skill` tool in `crates/agent/src/tools/skill_tool.rs` (v1.31.0) loads *local* skills only (`SkillSource` is built-in, global or project-local).
+      - `crates/context_server` has no `skills/list` or `skill://` handling.
+    checked: 2026-12-08
   cimd:
     value: y
     method: source
-    source: https://github.com/zed-industries/zed/blob/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/context_server/src/oauth.rs#L515
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/oauth.rs#L515
     evidence: |-
-      Source: at tag v1.26.2 Zed uses a **CIMD URL** when the server supports it, with a DCR fallback.
+      Source: at tag v1.31.0 Zed uses a **CIMD URL** when the server supports it, with a DCR fallback.
 
       - `oauth.rs:37` `CIMD_URL = "https://zed.dev/oauth/client-metadata.json"`.
       - `:515-517` uses it when `client_id_metadata_document_supported`, DCR fallback.
       - The same CIMD code is in `oauth.rs` at v0.230.0, whose release note adds OAuth for remote MCP servers (PR 51768, which names CIMD).
-    checked: 2026-11-16
+    checked: 2026-12-08
     since:
       date: 2026-04-01
       version: "v0.230.0"
@@ -85,19 +88,19 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/tree/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/context_server
-    evidence: "At tag v1.26.2, a grep for \"id-jag\" and \"jwt-bearer\" gives **no hits**."
-    checked: 2026-10-30
+    source: https://github.com/zed-industries/zed/tree/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server
+    evidence: "At tag v1.31.0, a grep for \"id-jag\" and \"jwt-bearer\" gives **no hits**."
+    checked: 2026-12-08
   elicitation:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/blob/c4273271092b0287f7d181f616bd5171e0a2f70c/crates/context_server/src/protocol.rs#L43
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/protocol.rs#L43
     evidence: |-
-      Source: at tag v1.26.2 Zed declares **no elicitation capability** and `context_server` has no elicitation handler.
+      Source: at tag v1.31.0 Zed declares **no elicitation capability** and `context_server` has no elicitation handler.
 
       - `protocol.rs:43-47` `capabilities = {experimental: None, sampling: None, roots: None}`.
-      - The elicitation forms in `crates/agent` (`thread.rs:6740`) are ACP forms for the built-in agent's own tools, *not* MCP.
-    checked: 2026-10-30
+      - The elicitation forms in `crates/agent` (`thread.rs:6891`) are ACP forms for the built-in agent's own tools, *not* MCP.
+    checked: 2026-12-08
   list_changed:
     value: y
     method: source
@@ -105,3 +108,14 @@ cells:
     evidence: |-
       Source: the native agent registry **reloads tools** on `notifications/tools/list_changed` with `reload_tools_for_server`. It sends `ListTools` and emits `ToolsChanged`.
     checked: 2026-11-02
+
+  admin_policy:
+    value: n
+    method: docs
+    source: https://zed.dev/docs/business/admin-controls
+    evidence: |-
+      Docs: Zed Business admin controls cover collaboration, hosted models, edit predictions and data sharing, with **no control over MCP servers**.
+
+      - `agent.tool_permissions` in `settings.json` can deny or confirm `mcp:<server>:<tool>` patterns, but it is a per-user setting, *not* an org policy.
+      - Searched the MCP docs, tool permissions docs, Business docs and `zed-industries/zed` issues for allowlist, managed, enterprise, policy and admin: no MCP server policy and no open request for one.
+    checked: 2026-12-08

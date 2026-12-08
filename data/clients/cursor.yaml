@@ -6,29 +6,32 @@ logo: icon-cursor.svg
 website: https://cursor.com
 docs: https://cursor.com/docs/mcp
 repo: null
-version_checked: 3.32.10
+version_checked: 3.33.23
 tracker: null
 cells:
   protocol:
-    value: 2025-11-25
+    value: 2026-07-28
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      Source: docs and changelog name no revision, but the shipped 3.27.22 bundle initializes with **2025-11-25**.
+      Source: the 3.33.23 `cursor-mcp` bundle sends `initialize` at **2025-11-25** first and moves a Streamable HTTP server to **2026-07-28** `server/discover` when that server rejects it.
 
-      - `extensions/cursor-mcp/dist/main.js` initializes through the bundled TypeScript SDK with LATEST "2025-11-25".
-      - A 2026-07-28 `server/discover` fallback wrapper is bundled but its export is never referenced.
-    checked: 2026-10-30
+      - `extensions/cursor-mcp/dist/main.js` wraps the HTTP transport's `fetch`. When the `initialize` reply is error `-32022` with 2026-07-28 in `data.supported`, it retries with `server/discover` and `mcp-protocol-version: 2026-07-28`.
+      - In 3.27.22 this wrapper was bundled but never referenced; **3.33.23 builds the HTTP transport with it**.
+      - stdio servers stay on 2025-11-25: `server/discover` appears nowhere outside the wrapper.
+      - Docs and the changelog through 2026-12-07 still name no protocol revision.
+    checked: 2026-12-08
+    fallback: 2025-11-25
   code_mode:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      **No** "execute_javascript" or code mode in the 3.27.22 `cursor-mcp` or `cursor-agent-exec` bundles.
+      **No** `execute_javascript` or code mode in any 3.33.23 bundle under `extensions/` or `out/`.
 
       - None in `cursor.com/docs/mcp` either.
-      - The 3.29.9 bundles and the changelog through 2026-11-05 add none.
-    checked: 2026-11-06
+      - The changelog through 2026-12-07 adds none.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Files
@@ -49,13 +52,13 @@ cells:
   apps:
     value: y
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      Source: the 3.27.22 `cursor-mcp` bundle **declares the ui extension** in `createSdkClient`.
+      Source: the 3.33.23 `cursor-mcp` bundle **declares the ui extension** in `createSdkClient`.
 
       - It declares `extensions: {"io.modelcontextprotocol/ui": {mimeTypes: ["text/html;profile=mcp-app"]}}`.
-      - Docs: "Cursor supports the MCP Apps extension."
-    checked: 2026-10-30
+      - Docs: the MCP page says the app "supports the MCP Apps extension".
+    checked: 2026-12-08
     since:
       date: 2026-03-03
       version: "2.6"
@@ -63,68 +66,85 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      The 3.27.22 client capabilities have **no tasks entry**.
+      The 3.33.23 client capabilities have **no tasks entry**.
 
-      - `tasks/get` appears only in the bundled SDK schema.
+      - `createSdkClient` declares only `elicitation`, `roots` and the ui extension; `io.modelcontextprotocol/tasks` appears in no bundle.
       - The docs support table lists Tools, Prompts, Resources, Roots, Elicitation, Apps only.
-    checked: 2026-10-30
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      **No** "notifications/events" or "events/subscribe" in the 3.27.22 `cursor-mcp` or `cursor-agent-exec` bundles. There is no Events row in the docs support table.
-    checked: 2026-10-30
+      **No** `notifications/events` and no `events/list` in any 3.33.23 bundle. `events/subscribe` appears only in a header list inside the 2026-07-28 wrapper. There is no Events row in the docs support table.
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
     source: https://cursor.com/docs/mcp
     evidence: |-
       Docs: The MCP page lists supported capabilities as Tools, Prompts, Resources, Roots, Elicitation and Apps, and **does not mention skills served by MCP servers** (`skills/list`, `skill://`).
-    checked: 2026-11-26
+
+      - The 3.33.23 bundles contain no `io.modelcontextprotocol/skills`.
+      - The changelog through 2026-12-07 never mentions it.
+    checked: 2026-12-08
   cimd:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      The bundled SDK checks `client_id_metadata_document_supported` but Cursor **never** sets `clientMetadataUrl` in 3.27.22.
+      The bundled SDK checks `client_id_metadata_document_supported` but Cursor **never** sets `clientMetadataUrl` in 3.33.23.
 
       - Docs list only DCR and static client credentials.
-      - The CIMD forum thread (latest staff reply 2026-05-13) has no timeline.
-    checked: 2026-10-30
+      - A CIMD document does exist at `cursor.com/oauth/mcp-client.json`, but the bundle uses it only as a pinned `publicClientId` for Databricks AI Gateway MCP servers, not as a general choice.
+      - The CIMD forum thread (staff reply 2026-11-02: "We haven't officially announced support") has no timeline.
+    checked: 2026-12-08
   id_jag:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      **No** "id-jag" token type or `requested_token_type` in the 3.27.22 bundles, and no Cursor docs or changelog entry.
+      **No** `id-jag` token type or `requested_token_type` in any 3.33.23 bundle, and no Cursor docs or changelog entry.
 
       - `jwt-bearer` and `token-exchange` appear only in a grant-type telemetry classifier.
       - Okta's 2026-06-23 press release lists Cursor as an XAA requesting app with availability from August 2026, **unconfirmed by Cursor**.
-    checked: 2026-10-30
+    checked: 2026-12-08
   elicitation:
     value: p
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      The 3.27.22 `cursor-mcp` bundle declares **form elicitation only**, no url mode.
+      The 3.33.23 `cursor-mcp` bundle declares **form elicitation only**, no url mode.
 
       - It declares `elicitation: {form: {}}`.
       - The docs support table says Elicitation "Supported".
-    checked: 2026-10-30
+    checked: 2026-12-08
     since:
       date: 2025-08-21
       version: "1.5"
       source: https://cursor.com/changelog/1-5
   list_changed:
-    value: y
+    value: p
     method: source
-    source: https://downloads.cursor.com/production/b1aa50cb6db84fd3e8c808259cb172ea73425c1f/linux/x64/Cursor-3.27.22-x86_64.AppImage
+    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      In 3.27.22, `extensions/cursor-mcp/dist/main.js` handles `ToolListChangedNotification` and **refreshes the tool list**.
+      In 3.33.23, `extensions/cursor-mcp/dist/main.js` handles `ToolListChangedNotification` and **refreshes the tool list**, but only for 2025-11-25 sessions.
 
-      - It calls `invalidateToolsCache()` and `onOfferingsChanged`, which refreshes the server snapshot (`McpCanonicalCache.refresh`) with a new tool list.
+      - It calls `invalidateToolsCache()` and `onOfferingsChanged`, which refreshes the server snapshot with a new tool list.
+      - *Caveat:* for a server moved to 2026-07-28 the same bundle answers the standalone `GET` stream with 405 and has no `subscriptions/listen`, so only 2025-11-25 sessions get live updates.
       - Forum reports of earlier regressions conflict.
-    checked: 2026-11-02
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://cursor.com/docs/enterprise/model-and-integration-management
+    evidence: |-
+      Docs: **Enterprise** teams set an MCP allowlist in the team dashboard ("MCP Configuration") that controls which MCP servers members may use.
+
+      - Local servers match on the full command string (wildcards allowed) and remote servers on the URL.
+      - Group lists only narrow the team policy; they cannot allow what the team policy blocks.
+      - The allowlist does not install servers: admins distribute approved ones through a team marketplace.
+      - The docs now carry the Grok Build name.
+    checked: 2026-12-08

@@ -6,7 +6,7 @@ logo: icon-grok.svg
 website: https://grok.com/product/bot
 docs: https://docs.grok.com/grok-bot/mcp
 repo: null
-version_checked: "1.4.0"
+version_checked: "1.7.0"
 tracker: null
 cells:
   protocol:
@@ -37,8 +37,8 @@ cells:
       Docs: **no deferred loading or search of MCP tools** is documented.
 
       - The Bot searches the plugin catalog to install an app, which is not tool search.
-      - The MCP support page and the release notes through 1.4.0 never mention tool search.
-    checked: 2026-11-30
+      - The MCP support page and the release notes through 1.7.0 never mention tool search.
+    checked: 2026-12-08
   apps:
     value: y
     method: docs
@@ -117,3 +117,15 @@ cells:
       - The MCP support page covers `tools/list` and `tools/call` only.
       - The app docs say a newly added app's tools are ready from the next message, which is about installing a server, not about a server changing its list.
     checked: 2026-11-30
+
+  admin_policy:
+    value: y
+    method: docs
+    source: https://docs.grok.com/grok-bot/security
+    evidence: |-
+      Docs: team admins hold an **MCP allowlist and connector policy** that the Bot enforces, and it is Enterprise only.
+
+      - The network policy has an *Apply to MCP servers* switch that refuses any remote server not on the allowed list.
+      - [Changelog 1.2.3](https://grok.com/product/bot/changelog#v1.2.3): "Team admin MCP rules also stop plugins your identity provider manages", and personal MCP servers follow the allowlist.
+      - The earliest entry naming the allowlist is 1.0.3 (2026-11-12), which does not date the first release, so `since` is left out.
+    checked: 2026-12-08

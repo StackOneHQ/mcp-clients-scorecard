@@ -30,7 +30,7 @@ export const tiersHeight = model => Math.max(1350, 380 + tierLines(model).reduce
 
 export function tiersHtml({ data }) {
   // Long names drop a size so they wrap in two lines, not three
-  const item = c => `<div class="it"><div class="chip"><img src="${logo(c.logo)}"${logoClass(c.logo)}></div><span${c.name.length > 14 ? ' class="long"' : ''}>${esc(c.name)}</span></div>`;
+  const item = c => `<div class="it"><div class="chip"><img src="${logo(c.logo)}"${logoClass(c.logo)}></div><span${(c.name.length > 14 || (!c.name.includes(' ') && c.name.length > 8)) ? ' class="long"' : ''}>${esc(c.name)}</span></div>`;
   const cell = (g, t) => {
     const list = data.clients.filter(c => c.group === g && c.tier === t);
     return `<div class="items${list.length > 4 ? ' wrap' : ''}">${list.map(item).join('')}</div>`;
@@ -68,7 +68,7 @@ const rateClass = r => (r >= 0.4 ? 'g' : r >= 0.15 ? 'a' : 'rd');
 // A divider track goes before the first harness column, so spec and harness columns read as two groups
 const SPEC_COLS = COLUMNS.filter(([k]) => !HARNESS.has(k)), HARNESS_COLS = COLUMNS.filter(([k]) => HARNESS.has(k));
 const withDivider = (list, divider) => [...SPEC_COLS.map(list), ...(HARNESS_COLS.length ? [divider] : []), ...HARNESS_COLS.map(list)];
-const MATRIX_COL = { protocol: ['Spec<br>version', '112px'], code_mode: ['Code<br>mode', '58px'], tool_search: ['Tool<br>search', '140px'], apps: ['MCP<br>Apps'], elicitation: ['Elicit'] };
+const MATRIX_COL = { protocol: ['Spec<br>version', '108px'], code_mode: ['Code<br>mode', '58px'], tool_search: ['Tool<br>search', '126px'], apps: ['MCP<br>Apps'], elicitation: ['Elicit'], admin_policy: ['Admin<br>policy', '64px'] };
 
 // Rows keep a readable height: past about 19 clients the image grows taller instead of squeezing them
 export const matrixHeight = ({ data }) => Math.max(1350, 480 + (data.image_note ? 60 : 0) + data.clients.length * 46);
@@ -90,7 +90,7 @@ export function matrixHtml({ data }) {
     for (const c of data.clients.filter(c => c.group === g)) {
       const cells = withDivider(([k]) => (k === 'protocol' ? proto(c.cells[k]) : k === 'tool_search' ? search(c.cells[k]) : mark(c.cells[k].value)), '<div class="dv"></div>').join('');
       const png = c.logo.endsWith('.png') ? ' class="png"' : '';
-      body += `<div class="r"><div class="name"><div class="tb" style="background:${TIER_COLOR[c.tier]}">${c.tier}</div><div class="lg"><img src="${logo(c.logo)}"${png}></div><span${c.name.length > 16 ? ' class="long"' : ''}>${esc(c.name)}</span></div>${fix(c.fix)}${cells}</div>`;
+      body += `<div class="r"><div class="name"><div class="tb" style="background:${TIER_COLOR[c.tier]}">${c.tier}</div><div class="lg"><img src="${logo(c.logo)}"${png}></div><span${c.name.length > 11 ? ' class="long"' : ''}>${esc(c.name)}</span></div>${fix(c.fix)}${cells}</div>`;
     }
   }
   const heads = ['MCP bugs<br>fixed', ...withDivider(([k, l]) => MATRIX_COL[k]?.[0] ?? esc(l), '')];
@@ -99,7 +99,7 @@ export function matrixHtml({ data }) {
   const groupRow = HARNESS_COLS.length ? `<div class="gh"><div style="grid-column:3 / span ${SPEC_COLS.length}">MCP spec</div><div class="hz" style="grid-column:${SPEC_COLS.length + 4} / span ${HARNESS_COLS.length}">Harness</div></div>` : '';
   return `<!doctype html><html><head><meta charset="utf-8"><title>MCP clients: the receipts</title>${FONT}
 <style>
-${pageCss(1080, matrixHeight({ data }), 'color:#EDEDED;padding:52px 32px 40px;display:flex;flex-direction:column')}
+${pageCss(1080, matrixHeight({ data }), 'color:#EDEDED;padding:52px 22px 40px;display:flex;flex-direction:column')}
 h1{font-size:52px;font-weight:800;letter-spacing:-1.5px;color:#fff;margin:0 0 26px 16px}
 .t{flex:1;display:flex;flex-direction:column;background:#1A1A17;border-radius:18px;padding:8px 0 10px}
 .h,.r,.gh{display:grid;grid-template-columns:${tracks};align-items:center}
