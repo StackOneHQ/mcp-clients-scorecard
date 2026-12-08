@@ -83,8 +83,13 @@ run droid env HOME="$H" timeout "$T" "$BIN/droid" exec "reply hi"
 
 # Each CLI's settings and flags, so a new opt-in feature shows as a diff even when no changelog names it
 SET="$WORK/settings"; mkdir -p "$SET"
-# A clean environment, so no API key or token can reach the committed file; a failed or empty run keeps the last snapshot
-settings() { local name=$1 h; shift; h=$(home "settings-$name"); env -i PATH="$PATH" HOME="$h" timeout 60 "$@" < /dev/null > "$h/settings.txt" 2> /dev/null && [ -s "$h/settings.txt" ] && mv "$h/settings.txt" "$SET/$name.txt" || true; }
+# A clean environment, so no API key or token can reach the committed file; a failed, empty or oversized run keeps the last snapshot
+settings() {
+  local name=$1 h ok size; shift; h=$(home "settings-$name")
+  env -i PATH="$PATH" HOME="$h" timeout -k 5 60 "$@" < /dev/null 2> /dev/null | head -c 200001 > "$h/settings.txt" && ok=0 || ok=$?
+  size=$(wc -c < "$h/settings.txt")
+  if [ "$ok" = 0 ] && [ "$size" -gt 0 ] && [ "$size" -le 200000 ]; then mv "$h/settings.txt" "$SET/$name.txt"; fi
+}
 settings claude "$BIN/claude" --help
 settings copilot "$BIN/copilot" help config
 settings codex "$BIN/codex" --help
