@@ -249,8 +249,10 @@ test('every check card links its proof, which works without JS and opens in the 
   }
 });
 
-test('the hero asks who supports Events', () => {
-  assert.match(read('index.html'), /id="ask-events" role="tabpanel"/);
+test('the hero asks who supports Events and Skills, and the title names Skills', () => {
+  const html = read('index.html');
+  for (const k of ['events', 'skills']) assert.match(html, new RegExp(`id="ask-${k}" role="tabpanel"`));
+  assert.match(html, /<title>[^<]*Skills[^<]*<\/title>/);
 });
 
 test('every feature column gets a page that lists every client, with its source, a Markdown copy and its own feeds', () => {
