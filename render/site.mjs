@@ -48,7 +48,7 @@ export function buildSite(out) {
   };
 
   both('', {
-    title: 'MCP clients ranked: who supports MCP Apps, Tasks and more',
+    title: 'MCP clients ranked: who supports MCP Apps, Skills, Tasks and more',
     description: `${data.clients.length} MCP clients ranked S to D on ${COLUMNS.length} checks, with a linked, dated source for every cell. ${(s => (s.length ? `S tier: ${s.join(', ')}.` : 'No client is S tier yet.'))(byRank(data).filter(c => c.tier === 'S').map(c => c.name))}`,
     path: '/',
     image: ogImage('index'),
@@ -184,7 +184,7 @@ function home(data, events, faq) {
   const perTier = Object.fromEntries(TIERS.map(t => [t, data.clients.filter(c => c.tier === t).length]));
   const shareText = `${data.clients.length} MCP clients ranked S to D, with a source behind every cell`;
   const supporters = k => data.clients.filter(c => c.cells[k].value === 'y');
-  const asks = ['apps', 'tasks', 'events', 'cimd', 'code_mode'].filter(k => Object.hasOwn(LABEL, k));
+  const asks = ['apps', 'skills', 'tasks', 'events', 'cimd', 'code_mode'].filter(k => Object.hasOwn(LABEL, k));
   const askPanel = (k, i) => {
     const yes = supporters(k), part = data.clients.filter(c => c.cells[k].value === 'p');
     const who = (list, cls) => list.map(c => `<a class="${cls}" href="${clientUrl(c)}">${logoImg(c, 20)}<span>${esc(c.name)}</span><span class="tb t-${c.tier}">${c.tier}</span></a>`).join('');
@@ -389,7 +389,7 @@ function homeFaq(data) {
   const latest = String(data.spec_versions[0]); // newest first (data/meta.yaml)
   const current = byRank(data).filter(c => protocolGrade(c.cells.protocol.value, data.spec_versions) === 'g').map(c => c.name);
   return [
-    ['What is the best MCP client?', `As of ${formatDate(data.as_of)}, the highest ranked MCP clients, in ${top[0]} tier, are ${list(tier(top[0]))}${top[1] ? `, followed in ${top[1]} tier by ${list(tier(top[1]))}` : ''}. Tiers come from ${COLUMNS.length} checks: the MCP spec version and features such as MCP Apps, Tasks, CIMD and elicitation, plus how the client handles tools (code mode, tool search). Every cell links to a dated source.`],
+    ['What is the best MCP client?', `As of ${formatDate(data.as_of)}, the highest ranked MCP clients, in ${top[0]} tier, are ${list(tier(top[0]))}${top[1] ? `, followed in ${top[1]} tier by ${list(tier(top[1]))}` : ''}. Tiers come from ${COLUMNS.length} checks: the MCP spec version and features such as MCP Apps, Skills, Tasks, Events, CIMD and elicitation, plus how the client handles tools (code mode, tool search). Every cell links to a dated source.`],
     ['How are the tiers calculated?', `Each client gets a point for each of the ${SCORED.length} feature columns it supports and half a point for partial support. S needs ${S_PCT}% of the points (${points(S_POINTS)}) on the current MCP spec or the one before it, A needs 3, B needs 2 and the rest is C. A client with 3 points or more on an older spec (two or more versions behind) that fixes under 15% of its MCP issues is C, one that publishes neither a spec version nor an issue tracker is B at most, and a client that is unmaintained, or scores 1 point or less on an older spec, is D. The full rules and the reasons for them: ${REPO}/blob/main/methodology/RUBRIC.md`],
     ...FEATURES.map(([k, l]) => [`Which MCP clients support ${l}?`, featureAnswer(data, k, l)]),
     ['Which MCP clients support the latest MCP spec?', current.length ? `${current.length} of ${n} clients speak the current MCP spec, ${latest}: ${list(current)}.` : `None of the ${n} clients speaks the current MCP spec, ${latest}, yet.`],
