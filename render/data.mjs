@@ -14,7 +14,7 @@ export const HARNESS = new Set(FEATURES.filter(f => f.kind === 'harness').map(f 
 export const TIERS = ['S', 'A', 'B', 'C', 'D'];
 export const GROUPS = [['cli', 'CLIs'], ['app', 'Apps and IDEs']];
 const MARKS = new Set(['y', 'p', 'n', 'na']);
-const METHODS = new Set(['probe', 'source', 'docs', 'changelog', 'issue']);
+export const METHODS = new Set(['probe', 'source', 'docs', 'changelog', 'issue']);
 // Protocol cell value for hosted clients that do not say which spec version they speak
 const NOT_PUBLISHED = 'not published';
 // A fix rate needs at least this many non-duplicate issues to be shown

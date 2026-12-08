@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
-import { buildSite, glance, FROM } from './site.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
+import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-'));
@@ -309,7 +309,7 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
     const sum = a.match(/<p class="fc-sum">([^<]*)<\/p>/)?.[1];
     assert.ok(sum, c.slug);
     if (cell.summary) assert.equal(sum, cell.summary.replace(/&/g, '&amp;'), c.slug);
-    else if (cell.value === 'n' && cell.method !== 'issue') assert.equal(sum, `No support found in ${FROM[cell.method]}.`, c.slug);
+    else if (cell.value === 'n' && FROM[cell.method]) assert.equal(sum, `No support found in ${FROM[cell.method]}.`, c.slug);
     assert.doesNotMatch(sum, /`|\*\*/, `${c.slug}: the sentence is plain text`);
     assert.match(a, /<details class="fc-ev"><summary>Evidence<\/summary>/, c.slug);
     assert.doesNotMatch(a, /<details class="fc-ev" open/, c.slug);
@@ -324,23 +324,51 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
   assert.match(read('clients/chatgpt/index.html'), new RegExp(`<p class="ck-lead">${chatgpt}</p>`), 'client page cards lead with the summary too');
 });
 
+// More than one sentence: a sentence end followed by more text, once abbreviations and initials are set aside
+const sentences = s => s.replace(/(?:^|[\s(])(?:e\.g|i\.e|vs|etc|cf|[A-Za-z])\./g, ' x').split(/[.!?]["')]?\s+(?=\S)/).length;
+
 test('every card without a summary leads with one plain sentence from its evidence', () => {
-  // every method but issue (a bug report, not an absence) has an absence wording for n cards
-  for (const m of ['probe', 'source', 'docs', 'changelog']) assert.ok(FROM[m], m);
-  let fallbacks = 0;
+  // an issue is usually a bug report, not an absence, so it has no absence wording
+  assert.ok(!('issue' in FROM));
+  for (const m of METHODS) if (m !== 'issue') assert.ok(FROM[m], `${m} needs an absence wording in FROM`);
+  let fallbacks = 0, issues = 0;
   for (const k of FEATURE_IDS) {
     const html = read(`features/${k}/index.html`);
     for (const c of data.clients) {
       const cell = c.cells[k];
       const sum = html.match(new RegExp(`<article class="fcell" id="${c.slug}"[^>]*>[\\s\\S]*?<p class="fc-sum">([^<]*)</p>`))?.[1] ?? '';
       assert.ok(sum && !sum.includes('undefined'), `${k} ${c.slug}`);
-      if (cell.summary || (cell.value === 'n' && cell.method !== 'issue')) continue;
+      if (cell.summary || (cell.value === 'n' && FROM[cell.method])) continue;
       fallbacks++;
+      if (cell.value === 'n') { issues++; assert.ok(!sum.startsWith('No support found'), `${k} ${c.slug}: an issue leads with its evidence`); }
       assert.match(sum, /[.!?]["')]?$/, `${k} ${c.slug}: ends a sentence`);
-      assert.doesNotMatch(sum, /[.!?]["')]? [A-Z]/, `${k} ${c.slug}: one sentence only`);
+      assert.equal(sentences(sum), 1, `${k} ${c.slug}: one sentence only: ${sum}`);
     }
   }
-  assert.ok(fallbacks > 50, `${fallbacks} cards use the fallback`);
+  assert.ok(fallbacks > 50 && issues > 0, `${fallbacks} fallback cards, ${issues} from issues`);
+});
+
+test('client page cards lead with the same one sentence', () => {
+  for (const c of data.clients) {
+    const leads = [...read(`clients/${c.slug}/index.html`).matchAll(/<p class="ck-lead">([^<]*)<\/p>/g)].map(m => m[1]);
+    assert.equal(leads.length, COLUMNS.length, c.slug);
+    for (const l of leads) assert.equal(sentences(l), 1, `${c.slug}: ${l}`);
+  }
+});
+
+test('the first sentence ends at a real sentence end, whatever starts the next one', () => {
+  assert.equal(firstSentence('Open issue (last updated 2026-11-23). v0.29.6 declares no capability.'), 'Open issue (last updated 2026-11-23).');
+  assert.equal(firstSentence('It works. mcp-client.ts has the code.'), 'It works.');
+  assert.equal(firstSentence('Supports roots via the SDK, e.g. Claude Desktop passes them. More.'), 'Supports roots via the SDK, e.g. Claude Desktop passes them.');
+  assert.equal(firstSentence('Built by J. Smith in v2.3.0 for the CLI.'), 'Built by J. Smith in v2.3.0 for the CLI.');
+  assert.equal(firstSentence('One sentence only'), 'One sentence only');
+});
+
+test('the feature cards keep the scroll offset and width the page sets once', () => {
+  // html sets scroll-padding-top for the sticky header; a scroll-margin here would add to it, and a max-width
+  // on .glance would undo its negative margins on small screens
+  const css = read('style.css');
+  for (const sel of ['.fgroup', '.fcell', '.glance']) for (const rule of css.matchAll(new RegExp(`(?:^|\\})\\${sel}\\{([^}]*)\\}`, 'gm'))) assert.doesNotMatch(rule[1], sel === '.glance' ? /max-width/ : /scroll-margin/, sel);
 });
 
 test('the summary says nobody fully supports a feature when no client does', () => {
