@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { load, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
-import { buildSite } from './site.mjs';
+import { buildSite, glance, FROM } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-'));
@@ -309,7 +309,7 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
     const sum = a.match(/<p class="fc-sum">([^<]*)<\/p>/)?.[1];
     assert.ok(sum, c.slug);
     if (cell.summary) assert.equal(sum, cell.summary.replace(/&/g, '&amp;'), c.slug);
-    else if (cell.value === 'n') assert.equal(sum, `No support found in ${{ probe: 'a live probe', source: 'its source code', docs: 'its docs', changelog: 'its changelog', issue: 'its issue tracker' }[cell.method]}.`, c.slug);
+    else if (cell.value === 'n' && cell.method !== 'issue') assert.equal(sum, `No support found in ${FROM[cell.method]}.`, c.slug);
     assert.doesNotMatch(sum, /`|\*\*/, `${c.slug}: the sentence is plain text`);
     assert.match(a, /<details class="fc-ev"><summary>Evidence<\/summary>/, c.slug);
     assert.doesNotMatch(a, /<details class="fc-ev" open/, c.slug);
@@ -324,13 +324,31 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
   assert.match(read('clients/chatgpt/index.html'), new RegExp(`<p class="ck-lead">${chatgpt}</p>`), 'client page cards lead with the summary too');
 });
 
-test('the summary still shows the Full group when nobody fully supports a feature', () => {
+test('every card without a summary leads with one plain sentence from its evidence', () => {
+  // every method but issue (a bug report, not an absence) has an absence wording for n cards
+  for (const m of ['probe', 'source', 'docs', 'changelog']) assert.ok(FROM[m], m);
+  let fallbacks = 0;
   for (const k of FEATURE_IDS) {
     const html = read(`features/${k}/index.html`);
-    const y = data.clients.filter(c => c.cells[k].value === 'y').length;
-    assert.ok(html.includes(`<span class="v-y"><b>${y}</b> full</span>`), k);
-    if (!y) assert.match(html, /<div class="gl-col v-y">[\s\S]*?<p class="gl-none">None yet<\/p>/, k);
+    for (const c of data.clients) {
+      const cell = c.cells[k];
+      const sum = html.match(new RegExp(`<article class="fcell" id="${c.slug}"[^>]*>[\\s\\S]*?<p class="fc-sum">([^<]*)</p>`))?.[1] ?? '';
+      assert.ok(sum && !sum.includes('undefined'), `${k} ${c.slug}`);
+      if (cell.summary || (cell.value === 'n' && cell.method !== 'issue')) continue;
+      fallbacks++;
+      assert.match(sum, /[.!?]["')]?$/, `${k} ${c.slug}: ends a sentence`);
+      assert.doesNotMatch(sum, /[.!?]["')]? [A-Z]/, `${k} ${c.slug}: one sentence only`);
+    }
   }
+  assert.ok(fallbacks > 50, `${fallbacks} cards use the fallback`);
+});
+
+test('the summary says nobody fully supports a feature when no client does', () => {
+  const cells = v => Object.fromEntries(COLUMNS.map(([k]) => [k, { value: k === 'events' ? v : 'n' }]));
+  const html = glance({ clients: [{ slug: 'a', name: 'A', tier: 'B', logo: 'a.svg', cells: cells('p') }, { slug: 'b', name: 'B', tier: 'C', logo: 'b.svg', cells: cells('n') }] }, 'events');
+  assert.ok(html.includes('<span class="v-y"><b>0</b> full</span>'));
+  assert.match(html, /<div class="gl-col v-y">[\s\S]*?<p class="gl-none">None yet<\/p>/);
+  assert.ok(html.includes('href="#a"') && html.includes('href="#b"'));
 });
 
 test('a cell summary is plain text, so Markdown or a dash in it fails the data check', () => {
@@ -348,7 +366,8 @@ test('a summary written for another value fails the data check, so a recheck can
   assert.match(summaryErrors('events', { value: 'p', summary_for: 'p' }).join(), /without a summary/);
   assert.deepEqual(summaryErrors('events', { value: 'n' }), []);
   // only the value's own string matches: YAML can hand over a list or an object whose toString throws
-  for (const odd of [['y'], { toString: 7 }, null]) assert.equal(summaryErrors('events', { value: 'y', summary: 'Receives events.', summary_for: odd }).length, 1, JSON.stringify(odd));
+  const loop = {}; loop.self = loop;
+  for (const [name, odd] of [['list', ['y']], ['throwing toString', { toString: 7 }], ['null', null], ['circular', loop]]) assert.equal(summaryErrors('events', { value: 'y', summary: 'Receives events.', summary_for: odd }).length, 1, name);
   // and every summary in data/ matches the value it sits next to today
   for (const c of data.clients) for (const [k] of COLUMNS) if (c.cells[k].summary) assert.equal(String(c.cells[k].summary_for), String(c.cells[k].value), `${c.slug} ${k}`);
 });
