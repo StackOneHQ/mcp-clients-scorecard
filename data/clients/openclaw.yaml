@@ -86,9 +86,9 @@ cells:
     evidence: |-
       The opt-in bundled `mcp-events` plugin implements **only the OpenAI webhook profile** on MCP 2026-07-28, so it is one delivery mode of three and off until the plugin is enabled.
 
-      - It covers `server/discover`, `events/list`, `events/subscribe` and `events/unsubscribe` over Streamable HTTP.
-      - The page, unchanged at v2026.12.5, says 'Polling, push streams' and the gap and terminated notifications are *not* part of it.
-    checked: 2026-12-08
+      - It covers `server/discover`, `events/list`, `events/subscribe` and `events/unsubscribe` over Streamable HTTP (`mcp-event-request.ts:12-18`).
+      - The page says 'Polling, push streams' and the gap and terminated notifications are *not* part of it.
+    checked: 2026-11-23
     since:
       date: 2026-10-15
       version: "2026.10.10-beta.1"
