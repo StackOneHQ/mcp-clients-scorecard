@@ -27,7 +27,7 @@ Only use `npm run build -- --no-images` when no Chrome can be installed. It warn
 
 Every claim on the site is backed by a cell's `source` and `evidence`, and the client pages show the whole evidence in a proof panel. Write `evidence` as structured Markdown, never as one long run-on sentence:
 
-- open with the verdict in one sentence (the card shows only that line),
+- open with the verdict in one sentence (a card shows only that line, unless the cell has a plain `summary`: see [data/README.md#writing-summary](data/README.md#writing-summary)),
 - when there are two or more supporting facts, put each in its own `- ` bullet (one fact stays a second sentence, never a one-item list),
 - **bold** the one or two facts that decide the value, *italic* for a caveat word, `code` for env vars, flags, settings keys, method and extension ids.
 

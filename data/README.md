@@ -65,6 +65,8 @@ The file name is the client name in lower case with hyphens: `Claude Code` is `c
 | `method` | yes | `probe`, `source`, `docs`, `changelog` or `issue` |
 | `source` | yes | https URL of the evidence |
 | `evidence` | yes | What the source shows, in Markdown: see [Writing evidence](#writing-evidence) |
+| `summary` | no | One plain sentence that leads the cell's card on the feature page and the client page: what works and what does not, in words a non-specialist reads at a glance. Write it only from what `evidence` already says. Plain text, 160 characters at most: no Markdown, HTML, line breaks or em and en dashes. Not on the protocol cell. See [Writing `summary`](#writing-summary). |
+| `summary_for` | with `summary` | The `value` the summary was written for (`y`, `p`, `n` or `na`). The check fails when it differs from `value`, so a recheck that changes the value cannot leave an old sentence next to the new pill. |
 | `checked` | yes | Date the source was last opened, YYYY-MM-DD |
 | `label` | tool_search only | How the client searches, shown in the table |
 | `quality` | tool_search only | `strong` or `basic`, colours the pill in the matrix image |
@@ -97,6 +99,15 @@ code_mode:
     - Changelog 2.1.323 adds it as an opt-in in which Claude writes JavaScript to call its tools.
     - The 2.1.325 bundle still refuses it when the server-side gate "isn't open to your account yet".
 ```
+
+### Writing `summary`
+
+The feature page leads each card with a plain sentence and keeps the evidence behind an **Evidence** disclosure; the client page card leads with the same sentence. Without a `summary`, both show the opening sentence of `evidence`, except an `n` card on the feature page, which says "No support found in its docs" (or source code, a live probe, changelog, issue tracker). Add one where that line is too technical to scan:
+
+- Say what a user gets and what is missing, in that order: `Receives events by webhook in Work chats; polling and streaming are not supported.`
+- Use only facts already in `evidence`. No new claims, versions or dates that the evidence does not hold.
+- No identifiers, file paths or line numbers: those stay in `evidence`.
+- Set `summary_for` to the cell's `value`. When a recheck changes the value, the check fails until you rewrite the summary and update `summary_for`, or remove both. When you change only `evidence`, reread the summary too.
 
 ## bugs.json
 

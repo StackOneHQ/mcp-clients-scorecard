@@ -68,6 +68,8 @@ cells:
 
       - Polling, streaming and the `gap` and `terminated` notifications are *not* supported.
       - This applies in Work chats only.
+    summary: Receives events by webhook in Work chats; polling and streaming are not supported.
+    summary_for: p
     checked: 2026-10-30
     since:
       date: 2026-09-29

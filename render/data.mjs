@@ -21,7 +21,7 @@ const NOT_PUBLISHED = 'not published';
 export const MIN_ISSUES = 20;
 
 const CLIENT_KEYS = new Set(['name', 'group', 'tier', 'tier_note', 'note', 'unmaintained', 'logo', 'website', 'docs', 'repo', 'version_checked', 'npm', 'tracker', 'cells']);
-const CELL_KEYS = new Set(['value', 'method', 'source', 'evidence', 'checked', 'label', 'quality', 'fallback', 'since']);
+const CELL_KEYS = new Set(['value', 'method', 'source', 'evidence', 'summary', 'summary_for', 'checked', 'label', 'quality', 'fallback', 'since']);
 const SINCE_KEYS = new Set(['date', 'version', 'source']);
 const META_KEYS = new Set(['as_of', 'spec_versions', 'bug_window_start', 'image_note', 'rubric_changes']);
 const RUBRIC_CHANGE_KEYS = new Set(['date', 'change', 'why', 'source']);
@@ -67,6 +67,18 @@ function fixRate(client, bugs) {
   if (n < MIN_ISSUES) return { kind: 'few', n };
   // ratio drives the rubric and colours; pct is rounded for display only
   return { kind: 'rate', ratio: r.completed / n, pct: Math.round((100 * r.completed) / n), n };
+}
+
+// Cards print the summary as plain text, so Markdown would show as literal characters. summary_for pins it to
+// the value it describes, so a recheck that changes the value fails here instead of leaving a stale sentence
+export function summaryErrors(key, { value, summary, summary_for: written }) {
+  if (summary === undefined) return written === undefined ? [] : ['summary_for without a summary: remove it'];
+  if (key === 'protocol') return ['the spec version takes no summary'];
+  if (written === undefined) return [`summary needs summary_for: the value it was written for (${value})`];
+  if (written !== value) return [`summary was written for ${typeof written === 'string' ? written : JSON.stringify(written)} but the value is now ${value}: rewrite the summary and set summary_for: ${value}, or remove both`];
+  if (typeof summary !== 'string' || !summary.trim() || summary.length > 160) return ['summary must be one plain sentence of 160 characters or fewer'];
+  if (/[\n`*[\]<>\u2013\u2014]/.test(summary)) return ['summary is plain text: no Markdown, HTML, line breaks or em and en dashes'];
+  return [];
 }
 
 function validate(data, bugs) {
@@ -146,6 +158,7 @@ function validate(data, bugs) {
       if (!METHODS.has(cell.method)) errs.push(`${ca}: method must be one of ${[...METHODS].join(', ')}`);
       if (!isUrl(cell.source)) errs.push(`${ca}: source must be an https URL`);
       if (typeof cell.evidence !== 'string' || !cell.evidence.trim()) errs.push(`${ca}: evidence must be non-empty text`);
+      errs.push(...summaryErrors(key, cell).map(e => `${ca}: ${e}`));
       if (!isDate(cell.checked)) errs.push(`${ca}: checked must be YYYY-MM-DD`);
       else if (String(cell.checked) > asOf) errs.push(`${ca}: checked ${cell.checked} is after as_of ${asOf}`);
       if (cell.since !== undefined) {

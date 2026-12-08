@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier } from './data.mjs';
+import { load, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
 import { buildSite } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 
@@ -284,9 +284,73 @@ test('the Events page lists ChatGPT, Hermes Agent and OpenClaw as Partial and no
   assert.deepEqual(slugs('partial'), want('p'));
   assert.deepEqual(slugs('no'), want('n'));
   for (const s of ['chatgpt', 'hermes-agent', 'openclaw']) assert.ok(slugs('partial').includes(s), s);
-  const y = want('y').length, p = want('p').length;
-  assert.ok(html.includes(`<b>${y}</b> of ${data.clients.length} clients support it${p ? `, <b class="p">${p}</b> partly` : ''}.`));
+  const y = want('y').length, p = want('p').length, n = want('n').length;
+  assert.match(html, new RegExp(`<p class="gl-count" id="glance-hd"><span class="v-y"><b>${y}</b> full</span>.*?<span class="v-p"><b>${p}</b> partial</span>.*?<span class="v-n"><b>${n}</b> not yet</span></p>`));
   assert.match(read('index.html'), /<div class="ask-panel[^"]*" id="ask-events"[\s\S]*?<a href="\/features\/events\/">See every Events cell<\/a>/);
+});
+
+test('a feature page opens with every logo grouped by value, each linking to its card', () => {
+  for (const k of FEATURE_IDS) {
+    const html = read(`features/${k}/index.html`);
+    const glance = html.match(/<section class="glance"[\s\S]*?<\/section>/)?.[0] ?? '';
+    for (const c of data.clients) {
+      assert.ok(glance.includes(`href="#${c.slug}"`), `${k} ${c.slug} in the summary`);
+      assert.ok(html.includes(`<article class="fcell" id="${c.slug}" data-v="${c.cells[k].value}">`), `${k} ${c.slug} card`);
+    }
+    assert.equal((glance.match(/<img src="\/assets\/logos\//g) || []).length, data.clients.length, k);
+  }
+});
+
+test('a feature card leads with a plain sentence and keeps the evidence and sources in a closed disclosure', () => {
+  const html = read('features/events/index.html');
+  const card = slug => html.match(new RegExp(`<article class="fcell" id="${slug}"[\\s\\S]*?</article>`))?.[0] ?? '';
+  for (const c of data.clients) {
+    const cell = c.cells.events, a = card(c.slug);
+    const sum = a.match(/<p class="fc-sum">([^<]*)<\/p>/)?.[1];
+    assert.ok(sum, c.slug);
+    if (cell.summary) assert.equal(sum, cell.summary.replace(/&/g, '&amp;'), c.slug);
+    else if (cell.value === 'n') assert.equal(sum, `No support found in ${{ probe: 'a live probe', source: 'its source code', docs: 'its docs', changelog: 'its changelog', issue: 'its issue tracker' }[cell.method]}.`, c.slug);
+    assert.doesNotMatch(sum, /`|\*\*/, `${c.slug}: the sentence is plain text`);
+    assert.match(a, /<details class="fc-ev"><summary>Evidence<\/summary>/, c.slug);
+    assert.doesNotMatch(a, /<details class="fc-ev" open/, c.slug);
+    assert.ok(a.includes('<p class="fc-src-h">Sources</p>') && a.includes(href(cell.source)), c.slug);
+    assert.ok(a.includes(`Checked ${formatDate(cell.checked)}`), c.slug);
+  }
+  assert.ok(card('chatgpt').includes('<span class="pill v-p">Partial</span>'));
+  assert.ok(card('opencode').includes('<span class="pill v-y">Full</span>'));
+  assert.ok(card('claude-code').includes('<span class="pill v-n">No support</span>'));
+  const chatgpt = data.clients.find(c => c.slug === 'chatgpt').cells.events.summary;
+  assert.equal(JSON.parse(read('data.json')).clients.find(c => c.slug === 'chatgpt').cells.events.summary, chatgpt);
+  assert.match(read('clients/chatgpt/index.html'), new RegExp(`<p class="ck-lead">${chatgpt}</p>`), 'client page cards lead with the summary too');
+});
+
+test('the summary still shows the Full group when nobody fully supports a feature', () => {
+  for (const k of FEATURE_IDS) {
+    const html = read(`features/${k}/index.html`);
+    const y = data.clients.filter(c => c.cells[k].value === 'y').length;
+    assert.ok(html.includes(`<span class="v-y"><b>${y}</b> full</span>`), k);
+    if (!y) assert.match(html, /<div class="gl-col v-y">[\s\S]*?<p class="gl-none">None yet<\/p>/, k);
+  }
+});
+
+test('a cell summary is plain text, so Markdown or a dash in it fails the data check', () => {
+  const cell = summary => ({ value: 'p', summary, summary_for: 'p' });
+  for (const bad of ['Uses `events/list` only.', 'Webhook **only**.', 'See [docs](https://example.com).', 'Webhooks \u2014 only.', 'Two\nlines.', ' ', 'a'.repeat(161)]) assert.equal(summaryErrors('events', cell(bad)).length, 1, JSON.stringify(bad));
+  assert.equal(summaryErrors('protocol', { value: '2026-07-28', summary: 'Speaks the current spec.', summary_for: '2026-07-28' }).length, 1);
+  assert.deepEqual(summaryErrors('events', cell("Receives events by webhook only; codex_apps isn't affected.")), []);
+});
+
+test('a summary written for another value fails the data check, so a recheck cannot leave it stale', () => {
+  // Codex ships events for user servers: the refresh sets y but keeps the sentence written for n
+  const stale = { value: 'y', summary: 'Only the built-in hosted apps server gets events; MCP servers you add do not.', summary_for: 'n' };
+  assert.match(summaryErrors('events', stale).join(), /written for n but the value is now y/);
+  assert.match(summaryErrors('events', { value: 'p', summary: 'Receives events by webhook only.' }).join(), /needs summary_for/);
+  assert.match(summaryErrors('events', { value: 'p', summary_for: 'p' }).join(), /without a summary/);
+  assert.deepEqual(summaryErrors('events', { value: 'n' }), []);
+  // only the value's own string matches: YAML can hand over a list or an object whose toString throws
+  for (const odd of [['y'], { toString: 7 }, null]) assert.equal(summaryErrors('events', { value: 'y', summary: 'Receives events.', summary_for: odd }).length, 1, JSON.stringify(odd));
+  // and every summary in data/ matches the value it sits next to today
+  for (const c of data.clients) for (const [k] of COLUMNS) if (c.cells[k].summary) assert.equal(String(c.cells[k].summary_for), String(c.cells[k].value), `${c.slug} ${k}`);
 });
 
 test('a feature feed carries only the events about that feature', () => {

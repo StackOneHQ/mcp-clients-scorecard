@@ -79,6 +79,8 @@ cells:
 
       - It implements `events/list`, `events/subscribe` and `events/unsubscribe` with webhook delivery to the gateway listener *only*.
       - `tools/mcp/events.py:1-11` and the docs (`mcp.md:1009`) say the `poll` and `push` delivery modes are not implemented.
+    summary: Receives events by webhook only, opt-in per server and experimental; poll and push modes are not implemented.
+    summary_for: p
     checked: 2026-12-08
     since:
       date: 2026-11-05
