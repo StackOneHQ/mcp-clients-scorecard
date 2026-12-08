@@ -91,6 +91,7 @@ cells:
       - Channels (`claude/channel`) are a Claude-specific push path, not the working group design.
       - The 2026-12-08 probe of 2.1.337 declares no events extension.
     summary: Not supported as of 2.1.337; a request to start routines from MCP Events carries on in an open issue.
+    summary_for: n
     checked: 2026-12-08
   skills:
     value: y

@@ -89,6 +89,7 @@ cells:
       - It covers `server/discover`, `events/list`, `events/subscribe` and `events/unsubscribe` over Streamable HTTP (`mcp-event-request.ts:12-18`).
       - The page says 'Polling, push streams' and the gap and terminated notifications are *not* part of it.
     summary: Receives events by webhook through an opt-in plugin; polling and push streams are not supported.
+    summary_for: p
     checked: 2026-11-23
     since:
       date: 2026-10-15

@@ -25,6 +25,6 @@ code_mode:
     - The 2.1.325 bundle still refuses it when the server-side gate "isn't open to your account yet".
 ```
 
-A cell can also carry `summary`: one plain sentence (no Markdown, no identifiers, 160 characters at most) that feature and client page cards show in place of the opening sentence, written only from facts already in `evidence`. Reread it whenever the value or evidence changes. Rules: [data/README.md#writing-summary](../../../data/README.md#writing-summary).
+A cell can also carry `summary`: one plain sentence (no Markdown, no identifiers, 160 characters at most) that feature and client page cards show in place of the opening sentence, written only from facts already in `evidence`. Set `summary_for` to the cell's value: the check fails when the value changes and the summary was not rewritten. Reread it whenever the evidence changes too. Rules: [data/README.md#writing-summary](../../../data/README.md#writing-summary).
 
 The full field reference is [data/README.md#writing-evidence](../../../data/README.md#writing-evidence) and the renderer is `render/evidence.mjs`. After editing, run `npm run build`, `npm run check` and `npm test`, then open the client page and click **See the proof** to read it as a visitor will.

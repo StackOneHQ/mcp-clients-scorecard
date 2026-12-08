@@ -66,6 +66,7 @@ The file name is the client name in lower case with hyphens: `Claude Code` is `c
 | `source` | yes | https URL of the evidence |
 | `evidence` | yes | What the source shows, in Markdown: see [Writing evidence](#writing-evidence) |
 | `summary` | no | One plain sentence that leads the cell's card on the feature page and the client page: what works and what does not, in words a non-specialist reads at a glance. Write it only from what `evidence` already says. Plain text, 160 characters at most: no Markdown, HTML, line breaks or em and en dashes. Not on the protocol cell. See [Writing `summary`](#writing-summary). |
+| `summary_for` | with `summary` | The `value` the summary was written for (`y`, `p`, `n` or `na`). The check fails when it differs from `value`, so a recheck that changes the value cannot leave an old sentence next to the new pill. |
 | `checked` | yes | Date the source was last opened, YYYY-MM-DD |
 | `label` | tool_search only | How the client searches, shown in the table |
 | `quality` | tool_search only | `strong` or `basic`, colours the pill in the matrix image |
@@ -106,7 +107,7 @@ The feature page leads each card with a plain sentence and keeps the evidence be
 - Say what a user gets and what is missing, in that order: `Receives events by webhook in Work chats; polling and streaming are not supported.`
 - Use only facts already in `evidence`. No new claims, versions or dates that the evidence does not hold.
 - No identifiers, file paths or line numbers: those stay in `evidence`.
-- When you change a cell's `value` or `evidence`, reread its `summary` and update or remove it.
+- Set `summary_for` to the cell's `value`. When a recheck changes the value, the check fails until you rewrite the summary and update `summary_for`, or remove both. When you change only `evidence`, reread the summary too.
 
 ## bugs.json
 

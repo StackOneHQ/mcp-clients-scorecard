@@ -85,6 +85,7 @@ cells:
       - The [feature flags guide](https://lobehub.com/docs/self-hosting/advanced/feature-flags) lists `webhook` as Disabled by default and needs a public `APP_URL` and an authenticated server that offers SEP-3415 webhook events.
       - Release v2.3.4 (2026-11-18) lists "subscribe to webhook events" (PR 22991).
     summary: 'Agents subscribe to a server''s events and run when one arrives, delivered by webhook; self-hosted deployments must turn on the webhook flag.'
+    summary_for: y
     checked: 2026-12-08
     since:
       date: 2026-11-18

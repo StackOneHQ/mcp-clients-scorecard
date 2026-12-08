@@ -334,9 +334,21 @@ test('the summary still shows the Full group when nobody fully supports a featur
 });
 
 test('a cell summary is plain text, so Markdown or a dash in it fails the data check', () => {
-  for (const bad of ['Uses `events/list` only.', 'Webhook **only**.', 'See [docs](https://example.com).', 'Webhooks \u2014 only.', 'Two\nlines.', ' ', 'a'.repeat(161)]) assert.equal(summaryErrors('events', bad).length, 1, JSON.stringify(bad));
-  assert.equal(summaryErrors('protocol', 'Speaks the current spec.').length, 1);
-  assert.deepEqual(summaryErrors('events', "Receives events by webhook only; codex_apps isn't affected."), []);
+  const cell = summary => ({ value: 'p', summary, summary_for: 'p' });
+  for (const bad of ['Uses `events/list` only.', 'Webhook **only**.', 'See [docs](https://example.com).', 'Webhooks \u2014 only.', 'Two\nlines.', ' ', 'a'.repeat(161)]) assert.equal(summaryErrors('events', cell(bad)).length, 1, JSON.stringify(bad));
+  assert.equal(summaryErrors('protocol', { value: '2026-07-28', summary: 'Speaks the current spec.', summary_for: '2026-07-28' }).length, 1);
+  assert.deepEqual(summaryErrors('events', cell("Receives events by webhook only; codex_apps isn't affected.")), []);
+});
+
+test('a summary written for another value fails the data check, so a recheck cannot leave it stale', () => {
+  // Codex ships events for user servers: the refresh sets y but keeps the sentence written for n
+  const stale = { value: 'y', summary: 'Only the built-in hosted apps server gets events; MCP servers you add do not.', summary_for: 'n' };
+  assert.match(summaryErrors('events', stale).join(), /written for n but the value is now y/);
+  assert.match(summaryErrors('events', { value: 'p', summary: 'Receives events by webhook only.' }).join(), /needs summary_for/);
+  assert.match(summaryErrors('events', { value: 'p', summary_for: 'p' }).join(), /without a summary/);
+  assert.deepEqual(summaryErrors('events', { value: 'n' }), []);
+  // and every summary in data/ matches the value it sits next to today
+  for (const c of data.clients) for (const [k] of COLUMNS) if (c.cells[k].summary) assert.equal(String(c.cells[k].summary_for), String(c.cells[k].value), `${c.slug} ${k}`);
 });
 
 test('a feature feed carries only the events about that feature', () => {

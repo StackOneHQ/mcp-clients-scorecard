@@ -85,6 +85,7 @@ cells:
       - The client code still labels the extension experimental and beta.
       - V1 1.19.6 has no events code.
     summary: Automations run when an MCP server pushes an event, with no flag needed in V2; V1 has no events support.
+    summary_for: y
     checked: 2026-12-08
     since:
       date: 2026-11-13

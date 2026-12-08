@@ -75,6 +75,7 @@ cells:
     evidence: |-
       `events/list` and `events/stream` are sent **only to the built-in `codex_apps` hosted server**, not to user-configured MCP servers. Re-read at rust-v0.174.0. Issue 49665 about event subscriptions is **still open**.
     summary: Only the built-in hosted apps server gets events; MCP servers you add do not.
+    summary_for: n
     checked: 2026-12-08
   skills:
     value: n
