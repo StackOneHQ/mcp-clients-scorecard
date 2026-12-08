@@ -6,7 +6,7 @@ logo: si-githubcopilot.svg
 website: https://github.com/features/copilot
 docs: https://docs.github.com/en/copilot/how-tos/copilot-cli
 repo: https://github.com/github/copilot-cli
-version_checked: 1.0.122
+version_checked: 1.0.123
 npm: "@github/copilot"
 tracker:
   repo: github/copilot-cli
@@ -15,17 +15,25 @@ cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://www.npmjs.com/package/@github/copilot/v/1.0.122
+    source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
     evidence: |-
-      Live probe of 1.0.122 on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support.
+      Live probe of 1.0.123 on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support.
     checked: 2026-12-08
   code_mode:
-    value: n
-    method: changelog
-    source: https://github.com/github/copilot-cli/blob/main/changelog.md
+    value: p
+    method: probe
+    source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
     evidence: |-
-      Not documented in the changelog through 1.0.122 (2026-12-07) or the docs, and **no code mode feature** in the 1.0.112 bundle. The 1.0.106 `copilot help config` lists tool search but no code mode setting.
+      Changelog 1.0.123: programmatic tool calling is an **opt-in setting, off by default**, where the model writes a program that calls tools.
+
+      - `copilot help config` describes `programmaticToolCalling`: "Let the agent call tools from a short program with run_program", and says the setting overrides any feature flag or experiment.
+      - Live probe of 1.0.123 on 2026-12-08 with `programmaticToolCalling: true`: one `run_program` call made **three `tools/call` requests to the MCP test server**.
+      - `copilot help config` of 1.0.106, 1.0.112, 1.0.118 and 1.0.122 has no such setting.
     checked: 2026-12-08
+    since:
+      date: 2026-12-08
+      version: "1.0.123"
+      source: https://github.com/github/copilot-cli/releases/tag/v1.0.123
   tool_search:
     value: y
     label: Hosted
@@ -62,7 +70,7 @@ cells:
       Changelog 1.0.41 adds **experimental** MCP Tasks, available only with experimental mode (**off by default**).
 
       - Turn it on with `--experimental` or `/settings experimental on`.
-      - The default-mode probe of 1.0.122 declares no tasks, which matches.
+      - Live probe of 1.0.123: the `--experimental` run declares `io.modelcontextprotocol/tasks` and the default run does not.
       - Nothing in the changelog through 1.0.122 moves it out of experimental mode.
     checked: 2026-12-08
     since:
@@ -77,12 +85,21 @@ cells:
       **No** `events/list` or `events/subscribe` in the 1.0.112 bundle and nothing in the changelog through 1.0.122.
     checked: 2026-12-08
   skills:
-    value: n
-    method: changelog
-    source: https://github.com/github/copilot-cli/blob/main/changelog.md
+    value: p
+    method: probe
+    source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
     evidence: |-
-      Changelog through 1.0.122 (2026-12-07) has **no entry for skills served by MCP servers**, and neither the repo README nor the GitHub Docs MCP page mentions `skills/list` or SEP-2640.
+      Live probe of 1.0.123 on 2026-12-08: skills served by an MCP server load **only in experimental mode (off by default)**, and each skill needs the user's consent.
+
+      - With `--experimental`, the client declares `io.modelcontextprotocol/skills`, calls `skills/list` and `skills/get`, and lists the served skill as `mcp:<server>:<skill>`.
+      - Loading it then asks the user to approve the skill; a headless `-p` run stops at that prompt.
+      - In default mode it declares no extension and never calls `skills/list`, even when the server declares the extension.
+      - The same experimental probe calls `skills/list` from 1.0.106 on, and not on 1.0.103 to 1.0.105. Nothing in the changelog through 1.0.123 mentions it.
     checked: 2026-12-08
+    since:
+      date: 2026-11-05
+      version: "1.0.106"
+      source: https://github.com/github/copilot-cli/releases/tag/v1.0.106
   cimd:
     value: y
     method: changelog
