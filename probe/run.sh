@@ -54,6 +54,9 @@ run claude env HOME="$H" timeout "$T" "$BIN/claude" -p --mcp-config "$H/m.json" 
 # Copilot CLI
 H=$(home copilot); echo "{\"mcpServers\":{\"probe\":{\"type\":\"local\",\"command\":\"node\",\"args\":[$S,\"@github/copilot\"],\"tools\":[\"*\"]}}}" > "$H/m.json"
 run copilot env HOME="$H" timeout "$T" "$BIN/copilot" -p "reply hi" --additional-mcp-config "@$H/m.json" --allow-all-tools
+# Again with --experimental, which turns on features before they ship by default (MCP skills, tasks)
+H=$(home copilot-exp); echo "{\"mcpServers\":{\"probe\":{\"type\":\"local\",\"command\":\"node\",\"args\":[$S,\"@github/copilot --experimental\"],\"tools\":[\"*\"]}}}" > "$H/m.json"
+run copilot-experimental env HOME="$H" timeout "$T" "$BIN/copilot" --experimental -p "reply hi" --additional-mcp-config "@$H/m.json" --allow-all-tools
 
 # Codex (a JSON string is also a valid TOML string). Codex does not pass its environment to MCP servers, so the log path goes in the server config
 H=$(home codex); mkdir -p "$H/.codex"
@@ -77,6 +80,17 @@ echo "{\"mcp\":{\"probe\":{\"type\":\"local\",\"command\":[\"node\",$S,\"opencod
 H=$(home droid)
 run droid-add env HOME="$H" timeout "$T" "$BIN/droid" mcp add probe node "$SRV" @factory/cli
 run droid env HOME="$H" timeout "$T" "$BIN/droid" exec "reply hi"
+
+# Each CLI's settings and flags, so a new opt-in feature shows as a diff even when no changelog names it
+SET="$WORK/settings"; mkdir -p "$SET"
+# A clean environment, so no API key or token can reach the committed file; a failed or empty run keeps the last snapshot
+settings() { local name=$1 h; shift; h=$(home "settings-$name"); env -i PATH="$PATH" HOME="$h" timeout 60 "$@" < /dev/null > "$h/settings.txt" 2> /dev/null && [ -s "$h/settings.txt" ] && mv "$h/settings.txt" "$SET/$name.txt" || true; }
+settings claude "$BIN/claude" --help
+settings copilot "$BIN/copilot" help config
+settings codex "$BIN/codex" --help
+settings opencode "$BIN/opencode" --help
+settings droid "$BIN/droid" --help
+node "$HERE/settings.mjs" "$SET" "$HERE/../data/cli-settings.json"
 
 node "$HERE/report.mjs" "$PROBE_LOG" "$WORK/clients" "$HERE/results.json"
 echo "client output: $OUT"

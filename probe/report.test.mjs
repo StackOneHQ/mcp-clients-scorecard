@@ -57,7 +57,7 @@ test('a client that stops after an older version is offered did not connect', ()
 // The report exits 1 unless some client connected, so each log carries a matching reply
 const initialize = (label, capabilities) => [{ label, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities }, capabilities }, { label, reply: '2025-11-25' }];
 const declares = capabilities => report(initialize('@openai/codex', capabilities))['@openai/codex'].declares;
-const none = { elicitation_form: false, elicitation_url: false, tasks: false, apps: false, roots: false, sampling: false };
+const none = { elicitation_form: false, elicitation_url: false, tasks: false, apps: false, skills: false, roots: false, sampling: false };
 
 test('a client that declares nothing declares none of the features', () => {
   assert.deepEqual(declares({}), none);
@@ -141,4 +141,45 @@ test('a client installed from its vendor manifest reports the manifest version',
   const r = JSON.parse(fs.readFileSync(path.join(dir, 'out.json'), 'utf8')).results['antigravity-cli'];
   assert.equal(r.version, '1.5.18');
   assert.equal(r.negotiated, '2026-07-28');
+});
+
+test('a client that calls skills/list loads server skills, and declaring the extension is recorded apart', () => {
+  const r = report([
+    ...initialize('@github/copilot', {}),
+    ...initialize('@github/copilot --experimental', { extensions: { 'io.modelcontextprotocol/skills': {} } }),
+    { label: '@github/copilot --experimental', method: 'skills/list', params: {} },
+  ]);
+  assert.equal(r['@github/copilot'].declares.skills, false);
+  assert.equal(r['@github/copilot'].uses.skills, false);
+  assert.equal(r['@github/copilot --experimental'].declares.skills, true);
+  assert.equal(r['@github/copilot --experimental'].uses.skills, true);
+  assert.deepEqual(r['@github/copilot --experimental'].calls, ['initialize', 'skills/list']);
+});
+
+test('a variant run reports the version of its base package', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'probe-'));
+  fs.mkdirSync(path.join(dir, 'node_modules/@github/copilot'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'node_modules/@github/copilot/package.json'), JSON.stringify({ version: '1.0.123' }));
+  fs.writeFileSync(path.join(dir, 'log.jsonl'), JSON.stringify({ label: '@github/copilot --experimental', method: 'initialize', params: { protocolVersion: '2025-11-25' } }) + '\n' + JSON.stringify({ label: '@github/copilot --experimental', reply: '2025-11-25' }) + '\n');
+  execFileSync('node', [new URL('report.mjs', import.meta.url).pathname, path.join(dir, 'log.jsonl'), dir, path.join(dir, 'out.json')], { stdio: 'pipe' });
+  const r = JSON.parse(fs.readFileSync(path.join(dir, 'out.json'), 'utf8')).results;
+  assert.equal(r['@github/copilot --experimental'].version, '1.0.123');
+  assert.equal(r['@github/copilot --experimental'].connected, true);
+});
+
+test('settings snapshots drop colour codes and blank lines, one array of lines per client', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'settings-'));
+  fs.writeFileSync(path.join(dir, 'copilot.txt'), '\x1b[1mSettings:\x1b[0m  \n\n  `programmaticToolCalling`: off by default\n');
+  const out = path.join(dir, 'out.json');
+  execFileSync('node', [new URL('settings.mjs', import.meta.url).pathname, dir, out], { stdio: 'pipe' });
+  assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), { copilot: ['Settings:', '  `programmaticToolCalling`: off by default'] });
+});
+
+test('a client whose help run failed keeps its last settings snapshot', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'settings-'));
+  const out = path.join(dir, 'out.json');
+  fs.writeFileSync(out, JSON.stringify({ codex: ['--old-flag'], copilot: ['old'] }));
+  fs.writeFileSync(path.join(dir, 'copilot.txt'), 'new\n');
+  execFileSync('node', [new URL('settings.mjs', import.meta.url).pathname, dir, out], { stdio: 'pipe' });
+  assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), { codex: ['--old-flag'], copilot: ['new'] });
 });

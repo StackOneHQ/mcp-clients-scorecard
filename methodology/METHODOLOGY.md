@@ -48,6 +48,36 @@ Every cell names one method:
 
 When sources disagree, the order of trust is probe, then source at a pinned commit, then changelog, then docs, then issue. Each cell also records `checked`, the date someone last opened the source and confirmed the value, and `evidence`, a short note on what the source says.
 
+### How a cell is checked
+
+A changelog says what a vendor chose to announce, in its own words. It often misses a feature that ships behind a flag or under another name: Copilot CLI has loaded server skills in experimental mode since 1.0.106, and no changelog entry through 1.0.123 says so. So we look in this order, and stop at the first that settles the value:
+
+1. **Run it.** For a CLI the [probe](PROBE.md) offers every feature it can serve and logs what the client declares and calls, once in the default mode and once with each experimental or opt-in switch the client has.
+2. **Read the code.** For a client with public source, search the code at the tag of the newest release for the identifiers in the table below, and cite a permalink with the commit hash and line number. For a closed client shipped as a package (npm, a desktop installer), search the published bundle of that version and cite the package version.
+3. **Find the pull request.** A merged pull request or commit that adds the feature is a better source than the changelog line that announces it, and it dates `since` through the first release tag that contains it.
+4. **Read the docs and changelog.** For a hosted client with no public code these are all there is. Elsewhere they date a feature and point at where to look, and never outrank 1 to 3.
+
+A search names what it looked for. An `n` from code lists the identifiers searched and the commit, so the next check can repeat it. Search for the feature under other names too (programmatic tool calling, `run_program` and code execution all mean code mode).
+
+| Column | Identifiers to search for |
+| --- | --- |
+| Spec version | `protocolVersion`, `LATEST_PROTOCOL_VERSION`, `server/discover`, the MCP SDK version in the lockfile |
+| Code mode | `run_program`, `execute_code`, `programmaticToolCalling`, code execution, programmatic tool calling |
+| Tool search | `tool_search`, `defer_loading`, `search_tools`, deferred tools |
+| MCP Apps | `io.modelcontextprotocol/ui`, `ui://`, `text/html;profile=mcp-app` |
+| Tasks | `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result`, `capabilities.tasks` |
+| Events | `io.modelcontextprotocol/events`, `events/list`, `events/subscribe` |
+| Skills | `io.modelcontextprotocol/skills`, `skills/list`, `skills/get`, `skill://` |
+| CIMD | `client_id_metadata_document_supported`, client ID metadata document |
+| ID-JAG | `urn:ietf:params:oauth:token-type:id-jag`, `id-jag`, `enterpriseManaged` |
+| Elicitation | `elicitation/create`, `capabilities.elicitation`, URL mode |
+| Live tool lists | `notifications/tools/list_changed`, `listChanged`, `subscriptions/listen` |
+| Admin policy | managed settings, `allowedMcpServers`, `deniedMcpServers`, policy |
+
+Each check also looks at the client's own list of settings and flags (`copilot help config`, `--help`), which the probe saves to `data/cli-settings.json`. A new setting there is a lead to test, as `programmaticToolCalling` was in Copilot CLI 1.0.123.
+
+A user report (an issue, a post, a reply) is a lead to test with the steps above, never a source on its own.
+
 ## Spec version
 
 The protocol cell holds the newest revision the client asks for or agrees to. For the CLIs this comes from the live probe. For apps and IDEs it comes from the code or the vendor's docs. Hosted clients that do not say which revision they speak show `not published`.

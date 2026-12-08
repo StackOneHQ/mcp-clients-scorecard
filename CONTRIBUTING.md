@@ -31,12 +31,15 @@ elicitation:
     source: https://...     # a release note or changelog entry that dates it
 ```
 
-What we accept as a source:
+What we accept as a source, best first:
 
-- **Docs**: a page on the vendor's own site that describes the feature in the shipped product.
+- **Code**: a GitHub permalink with a commit hash and line number, for clients with public source. Branch links move, so use the commit. For a closed client shipped as a package, the published package of that version.
+- **Pull request**: a merged pull request or commit that adds the feature. Its first release tag dates `since`.
 - **Changelog or release**: an entry or release tag that names the feature. This is also what dates `since`.
-- **Code**: a GitHub permalink with a commit hash and line number, for clients with public source. Branch links move, so use the commit.
-- **Issue or pull request**: a merged pull request that adds the feature, or the vendor's own issue that says it shipped. An open feature request is accepted as the source for `n`.
+- **Docs**: a page on the vendor's own site that describes the feature in the shipped product.
+- **Issue**: the vendor's own issue that says it shipped. An open feature request is accepted as the source for `n`.
+
+For a client with public source, link the code or the pull request rather than the changelog line that announces it: a changelog can miss a feature that ships behind a flag or under another name. [How a cell is checked](methodology/METHODOLOGY.md#how-a-cell-is-checked) lists the identifiers to search for in each column.
 
 What we do not accept: screenshots, private links, social posts as the only source, or a future plan offered as the source for `y` or `p`.
 
@@ -45,7 +48,7 @@ Rules for the value:
 - `y` needs the feature to work in a released version, on by default or with a documented setting. A feature the vendor labels beta or preview counts as `y` when it meets that bar.
 - `p` is for features behind a flag, off by default, experimental, or one of two modes. Say which in `evidence`.
 - Write `evidence` as a verdict sentence, then one bullet per supporting fact when there are two or more, with the deciding fact in **bold** and identifiers in `code`. See [Writing evidence](data/README.md#writing-evidence).
-- Moving a cell to `n` needs a source as well, for example a docs page or an open feature request.
+- Moving a cell to `n` needs a source as well, for example a docs page or an open feature request. For a client with public source, also search its code for the column's identifiers and name them and the commit in `evidence`.
 
 Rules for `since`:
 

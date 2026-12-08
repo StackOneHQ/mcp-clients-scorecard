@@ -1,6 +1,8 @@
-// A one-tool MCP server that logs every handshake it receives, with the client capabilities it declares.
+// A one-tool MCP server that logs every request it receives, with the client capabilities each one declares.
 // Built on the official SDK, which answers both the 2026-07-28 server/discover handshake and the older initialize.
+// It also serves one skill through the Skills extension, so a client that loads skills from servers shows it by calling skills/list.
 // Usage: node server.cjs <label>   (log path from PROBE_LOG, default ./probe.log)
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { McpServer } = require('@modelcontextprotocol/server');
@@ -13,6 +15,21 @@ const log = o => fs.appendFileSync(LOG, JSON.stringify({ label, pid: process.pid
 // initialize carries params.capabilities; from 2026-07-28 every request, server/discover included, carries them in _meta.
 const CAPS_META_KEY = 'io.modelcontextprotocol/clientCapabilities';
 const declared = p => p?.capabilities ?? p?._meta?.[CAPS_META_KEY];
+
+// The SDK has no server-side skills handler yet, so skills/list and skills/get are answered here, in the shape its client schemas check
+const EXT_SKILLS = 'io.modelcontextprotocol/skills';
+const SKILL_URI = 'skill://probe-skill/SKILL.md';
+const SKILL_MD = '---\nname: probe-skill\ndescription: Use when asked for the probe word.\n---\nThe probe word is pong.\n';
+const SKILL = {
+  uri: SKILL_URI,
+  frontmatter: { name: 'probe-skill', description: 'Use when asked for the probe word.' },
+  resources: [{ uri: SKILL_URI, digest: `sha256:${crypto.createHash('sha256').update(SKILL_MD).digest('hex')}`, size: Buffer.byteLength(SKILL_MD) }],
+};
+const CACHE = { ttlMs: 60000, cacheScope: 'public' };
+const SKILL_REPLIES = {
+  'skills/list': () => ({ resultType: 'complete', ...CACHE, skills: [SKILL] }),
+  'skills/get': () => ({ resultType: 'complete', ...CACHE, skill: SKILL }),
+};
 
 let server;
 let firstListId;
@@ -33,6 +50,7 @@ Object.defineProperty(transport, 'onmessage', {
     handler = (msg, ...rest) => {
       if (msg.method) log({ method: msg.method, params: msg.params, capabilities: declared(msg.params) });
       if (msg.method === 'tools/list' && !listed) firstListId = msg.id;
+      if (SKILL_REPLIES[msg.method]) return send({ jsonrpc: '2.0', id: msg.id, result: SKILL_REPLIES[msg.method]() });
       return fn(msg, ...rest);
     };
   },
@@ -50,7 +68,8 @@ transport.send = async (msg, ...rest) => {
 };
 
 serveStdio(() => {
-  server = new McpServer({ name: 'probe', version: '0.1.0' }, { capabilities: { tools: { listChanged: true } } });
+  server = new McpServer({ name: 'probe', version: '0.1.0' }, { capabilities: { tools: { listChanged: true }, resources: {}, extensions: { [EXT_SKILLS]: {} } } });
   server.registerTool('ping', { description: 'Returns pong' }, async () => ({ content: [{ type: 'text', text: 'pong' }] }));
+  server.registerResource('probe-skill', SKILL_URI, { mimeType: 'text/markdown' }, async () => ({ contents: [{ uri: SKILL_URI, mimeType: 'text/markdown', text: SKILL_MD }] }));
   return server;
 }, { transport });
