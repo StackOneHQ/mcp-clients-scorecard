@@ -280,6 +280,23 @@
       "tool_search": "y",
       "admin_policy": "y"
     },
+    "github-copilot-app": {
+      "name": "GitHub Copilot app",
+      "group": "app",
+      "tier": "A",
+      "protocol": "2026-07-28",
+      "apps": "y",
+      "tasks": "p",
+      "events": "n",
+      "skills": "n",
+      "cimd": "y",
+      "id_jag": "n",
+      "elicitation": "y",
+      "list_changed": "y",
+      "code_mode": "n",
+      "tool_search": "y",
+      "admin_policy": "y"
+    },
     "goose": {
       "name": "goose",
       "group": "app",
