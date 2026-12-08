@@ -367,6 +367,7 @@ test('a summary written for another value fails the data check, so a recheck can
   assert.deepEqual(summaryErrors('events', { value: 'n' }), []);
   // only the value's own string matches: YAML can hand over a list or an object whose toString throws
   const loop = {}; loop.self = loop;
+  assert.equal(summaryErrors('events', { value: { toString: 7 }, summary: 'Receives events.' }).length, 1, 'an invalid value is reported, not thrown');
   for (const [name, odd] of [['list', ['y']], ['throwing toString', { toString: 7 }], ['null', null], ['circular', loop]]) assert.equal(summaryErrors('events', { value: 'y', summary: 'Receives events.', summary_for: odd }).length, 1, name);
   // and every summary in data/ matches the value it sits next to today
   for (const c of data.clients) for (const [k] of COLUMNS) if (c.cells[k].summary) assert.equal(String(c.cells[k].summary_for), String(c.cells[k].value), `${c.slug} ${k}`);

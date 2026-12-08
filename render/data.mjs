@@ -72,10 +72,11 @@ function fixRate(client, bugs) {
 // Cards print the summary as plain text, so Markdown would show as literal characters. summary_for pins it to
 // the value it describes, so a recheck that changes the value fails here instead of leaving a stale sentence
 export function summaryErrors(key, { value, summary, summary_for: written }) {
+  const shown = v => (typeof v === 'string' ? v : `a ${typeof v}`);
   if (summary === undefined) return written === undefined ? [] : ['summary_for without a summary: remove it'];
   if (key === 'protocol') return ['the spec version takes no summary'];
-  if (written === undefined) return [`summary needs summary_for: the value it was written for (${value})`];
-  if (written !== value) return [`summary was written for ${typeof written === 'string' ? written : `a ${typeof written}`} but the value is now ${value}: rewrite the summary and set summary_for: ${value}, or remove both`];
+  if (written === undefined) return [`summary needs summary_for: the value it was written for (${shown(value)})`];
+  if (written !== value) return [`summary was written for ${shown(written)} but the value is now ${shown(value)}: rewrite the summary and set summary_for: ${shown(value)}, or remove both`];
   if (typeof summary !== 'string' || !summary.trim() || summary.length > 160) return ['summary must be one plain sentence of 160 characters or fewer'];
   if (/[\n`*[\]<>\u2013\u2014]/.test(summary)) return ['summary is plain text: no Markdown, HTML, line breaks or em and en dashes'];
   return [];
