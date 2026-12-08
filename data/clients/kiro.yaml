@@ -71,7 +71,7 @@ cells:
     method: changelog
     source: https://kiro.dev/changelog/cli/3-7/
     evidence: |-
-      Changelog 3.7.0: **only in Kiro CLI**, an MCP server that serves skills through the MCP Skills extension adds them to the catalog** next to local skills.
+      Changelog 3.7.0: **only in Kiro CLI**, an MCP server that serves skills through the MCP Skills extension **adds them to the catalog** next to local skills.
 
       - A server skill loads by a namespaced handle such as `mcp/docs::pdf-forms`, and Kiro asks before it loads one.
       - A local skill with the same handle wins, so a server cannot replace one you wrote.
