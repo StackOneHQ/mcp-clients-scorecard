@@ -20,7 +20,7 @@ cells:
       - It sent `server/discover` with `io.modelcontextprotocol/protocolVersion` 2026-07-28.
       - When the server answered method not found, it sent `initialize` with 2025-11-25.
       - When the server answered `server/discover`, it stayed on 2026-07-28 for `tools/list` and `subscriptions/listen`.
-      - The 2.39.0 `language_server` still carries `server/discover` and 2026-07-28 (strings only, not re-run).
+      - The [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) still carries `server/discover` and 2026-07-28 (strings only, not re-run).
       - Docs and changelog name no revision.
     checked: 2026-12-08
     fallback: 2025-11-25
@@ -32,7 +32,7 @@ cells:
       Docs: the only scripting feature, Dynamic Workflows, runs Python that **starts agents, not MCP tool calls**.
 
       - The script API is `phase`, `log`, `agent`, `parallel`, `pipeline` and `trajectory`; each agent then makes its own tool calls.
-      - No `execute_code` or script runner over MCP tools in the 2.35.2 or 2.39.0 `language_server` strings.
+      - No `execute_code` or script runner over MCP tools in the 2.35.2 or [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) strings.
     checked: 2026-12-08
   tool_search:
     value: y
@@ -47,7 +47,7 @@ cells:
       - The system prompt lists tool names per server under Eager and Lazy.
       - The agent reads the file, then calls the tool through the built-in `call_mcp_tool`.
       - `"eager": true` in `mcp_config.json` registers a tool up front; the probe of 2.35.2 wrote `~/.gemini/antigravity/mcp/probe/ping.json`.
-    checked: 2026-12-08
+    checked: 2026-11-27
   apps:
     value: y
     method: docs
@@ -74,7 +74,7 @@ cells:
       - Capabilities were only `elicitation` and `roots`.
       - No `tasks/get` or `io.modelcontextprotocol/tasks` in the `language_server` strings.
       - The `tools.<name>.background` setting in the MCP docs runs a call as an Antigravity background task, not an MCP task.
-      - The 2.39.0 `language_server` has no `tasks/get` or `io.modelcontextprotocol/tasks` either (strings only, not re-run).
+      - The [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) has no `tasks/get` or `io.modelcontextprotocol/tasks` either (strings only, not re-run).
     checked: 2026-12-08
   events:
     value: n
@@ -88,7 +88,7 @@ cells:
     method: docs
     source: https://antigravity.google/docs/skills
     evidence: |-
-      Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the 2.39.0 `language_server` strings.
+      Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) strings.
     checked: 2026-12-08
   cimd:
     value: y
@@ -123,7 +123,7 @@ cells:
       - Declares `elicitation: {form: {}, url: {}}` in both `server/discover` and `initialize`.
       - `McpManager.handleElicitation` passes the request to a user interaction whose spec carries mode, message, requested schema and URL.
       - No doc or changelog entry mentions MCP elicitation; the ACP docs cover the CLI's own question forms.
-      - The 2.39.0 `language_server` still handles `elicitation/create` (strings only, not re-run).
+      - The [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) still handles `elicitation/create` (strings only, not re-run).
     checked: 2026-12-08
   list_changed:
     value: y

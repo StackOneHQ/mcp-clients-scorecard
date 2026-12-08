@@ -42,38 +42,38 @@ cells:
       - The main agent sees a short list of MCP servers.
       - The subagent searches all servers' tools and resources and returns only the relevant ones.
       - Rolled out to all production users.
-    checked: 2026-12-08
+    checked: 2026-11-22
     since:
       date: 2026-01-02
       source: https://www.warp.dev/blog/mcp-search-subagent
   apps:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/6d29ad600b9255e41f6de380cb6f3bd82cc778c6/crates/mcp/src/runtime.rs#L908-L919
+    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L905-L917
     evidence: |-
       Source: the client declares **no extensions**, including no `io.modelcontextprotocol/ui`.
 
       - `make_client_info` builds `ClientConfig::new(Default::default(), Implementation)`.
       - The MCP docs page does not mention MCP Apps.
-    checked: 2026-12-08
+    checked: 2026-11-22
   tasks:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/6d29ad600b9255e41f6de380cb6f3bd82cc778c6/crates/mcp/src/runtime.rs#L908-L919
+    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L905-L917
     evidence: |-
       Source: client capabilities are the **empty default**, with no `io.modelcontextprotocol/tasks` extension. A user log in warpdotdev/warp issue 11873 shows the `initialize` request sent with `"capabilities":{}`.
-    checked: 2026-12-08
+    checked: 2026-11-22
   events:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/6d29ad600b9255e41f6de380cb6f3bd82cc778c6/crates/mcp/src/runtime.rs#L908-L919
+    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L905-L917
     evidence: |-
       Source: Warp has **no handler for server-pushed events**.
 
       - Client capabilities are the empty default.
       - No such handler anywhere in `crates/mcp` or `app/src/ai/mcp`.
       - Not in the MCP docs page.
-    checked: 2026-12-08
+    checked: 2026-11-22
   skills:
     value: n
     method: issue
@@ -84,30 +84,30 @@ cells:
   cimd:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/6d29ad600b9255e41f6de380cb6f3bd82cc778c6/crates/mcp/src/oauth.rs#L344-L399
+    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/oauth.rs#L346-L398
     evidence: |-
       Source: Warp sets **no client metadata URL**.
 
       - OAuth registers either with a pre-registered client for known issuers or with dynamic client registration (`start_authorization` with client name "Warp").
       - The docs list only OAuth login, env vars and custom headers.
-    checked: 2026-12-08
+    checked: 2026-11-22
   id_jag:
     value: n
     method: docs
     source: https://docs.warp.dev/agents/capabilities/mcp
     evidence: |-
       Docs: the MCP authentication section lists *only* environment variables, browser OAuth login and custom headers. **No** enterprise-managed authorization or ID-JAG token exchange in `crates/mcp/src/oauth.rs`.
-    checked: 2026-12-08
+    checked: 2026-11-22
   elicitation:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/6d29ad600b9255e41f6de380cb6f3bd82cc778c6/crates/mcp/src/runtime.rs#L908-L919
+    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L905-L917
     evidence: |-
       Source: the client declares **no elicitation capability** (default `ClientCapabilities`).
 
       - The handler is the SDK no-op `ClientConfig` handler, so servers cannot ask the user for input.
       - The docs page does not mention elicitation.
-    checked: 2026-12-08
+    checked: 2026-11-22
   list_changed:
     value: n
     method: source

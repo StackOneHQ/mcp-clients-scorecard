@@ -110,7 +110,7 @@ cells:
     method: docs
     source: https://code.claude.com/docs/en/mcp
     evidence: Docs list **Client ID Metadata Document** support, and the 2.1.81 release note names CIMD (SEP-991)
-    checked: 2026-12-08
+    checked: 2026-10-30
     since:
       date: 2026-03-20
       version: "2.1.81"

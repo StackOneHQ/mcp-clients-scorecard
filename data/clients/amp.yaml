@@ -15,11 +15,11 @@ cells:
     method: probe
     source: https://ampcode.com/docs/customize/mcp
     evidence: |-
-      Own probe of the Amp CLI 0.0.1796731248-ga3960d on 2026-12-08: **2026-07-28 is sent first**, with 2025-11-25 as the fallback.
+      Own probe of the Amp CLI 0.0.1796731248-ga3960d on 2026-12-08: **2026-07-28 is sent first**; the 2025-11-25 fallback was seen on the previous build.
 
       - Tested the linux-x64 binary (npm `@ampcode/cli`) with a local stdio server.
       - `amp mcp doctor` sent `server/discover` with `protocolVersion` 2026-07-28 first.
-      - When the server answered method not found, the 0.0.1795334436-g660843 build sent `initialize` with 2025-11-25.
+      - When the server answered method not found, the previous build 0.0.1795334436-g660843 sent `initialize` with 2025-11-25; the fallback was **not re-run on 0.0.1796731248-ga3960d**.
       - The docs link the 2025-11-25 elicitation spec.
     checked: 2026-12-08
     fallback: 2025-11-25
@@ -33,7 +33,7 @@ cells:
       - Definitions of the saved remote tools are stored on ampcode.com.
       - The code imports the server as a module.
       - Servers in local `amp.mcpServers` use different rules, so this is one of two modes.
-    checked: 2026-12-08
+    checked: 2026-11-22
   tool_search:
     value: p
     label: Modules
@@ -47,7 +47,7 @@ cells:
       - The *Efficient MCP Tool Loading* post (2026-01-08) covers skill-bundled MCP servers that load only when a skill is invoked.
       - Local `amp.mcpServers` entries are *not* described as deferred.
       - The docs do not say how `tool_search` ranks results.
-    checked: 2026-12-08
+    checked: 2026-11-22
   apps:
     value: y
     method: probe
@@ -76,7 +76,7 @@ cells:
     method: docs
     source: https://ampcode.com/docs/customize/mcp
     evidence: The MCP docs page describes **no server push of events**, only tool list refreshes and elicitation; not documented
-    checked: 2026-12-08
+    checked: 2026-11-22
   skills:
     value: n
     method: docs
@@ -92,14 +92,14 @@ cells:
     method: docs
     source: https://ampcode.com/docs/customize/mcp
     evidence: "Docs: Amp supports **Client ID Metadata Documents** (CIMD) and falls back to dynamic client registration for servers that do not support CIMD"
-    checked: 2026-12-08
+    checked: 2026-11-22
   id_jag:
     value: n
     method: docs
     source: https://ampcode.com/docs/customize/mcp
     evidence: |-
       The docs list **no enterprise-managed authorization or ID-JAG**; not documented. Documented auth: OAuth with CIMD or DCR, manual client registration, bearer headers and Amp's own workload ID tokens (`"${amp:id-token}"` for orbs).
-    checked: 2026-12-08
+    checked: 2026-11-22
   elicitation:
     value: y
     method: docs
@@ -109,7 +109,7 @@ cells:
 
       - Dialog fields: text, number, yes or no and single-choice; *multiple-choice fields are cancelled*.
       - Servers can send the user to a URL, with an Open in Browser button.
-    checked: 2026-12-08
+    checked: 2026-11-22
   list_changed:
     value: n
     method: docs

@@ -64,7 +64,7 @@ cells:
 
       - The page lists "New chats in the unified Claude experience on Pro, Max, Ultra, and Team plans", and adds that not every existing chat has tasks.
       - [Anthropic's 2026-11-24 announcement](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) calls Tasks *generally available*, rolling out to Enterprise.
-    checked: 2026-12-08
+    checked: 2026-11-27
     since:
       date: 2026-11-24
       source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
@@ -84,7 +84,7 @@ cells:
 
       - Team plans get it on request; Enterprise is listed as coming.
       - Open issue [claude-ai-mcp#1160](https://github.com/anthropics/claude-ai-mcp/issues/1160) reports that *Cowork* does not run served skills yet.
-    checked: 2026-12-08
+    checked: 2026-11-26
     since:
       date: 2026-11-24
       source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more

@@ -1,7 +1,7 @@
 # OpenHands. Field reference: data/README.md. After editing, run npm run build.
 name: OpenHands
 group: app
-tier: B
+tier: C
 note: Rated on Agent Canvas 1.50.0, which pins agent-server 1.66.0. The MCP client is the Software Agent SDK on FastMCP, which tries 2026-07-28 first and falls back to 2025-11-25.
 logo: gh-OpenHands.png
 website: https://openhands.dev
@@ -119,11 +119,11 @@ cells:
       - SDK issue #6765, still open, is about elicitations from ACP agents, not from MCP servers.
     checked: 2026-12-08
   list_changed:
-    value: y
+    value: p
     method: source
     source: https://github.com/OpenHands/software-agent-sdk/blob/8d806dc2013070807f9666785c4e3f463ea1708a/openhands-sdk/openhands/sdk/mcp/utils.py#L343
     evidence: |-
-      `_ToolListChangedHandler.on_tool_list_changed` (`utils.py:364`) **lists tools again** and reconciles the client, so a new tool reaches the running agent.
+      `_ToolListChangedHandler.on_tool_list_changed` (`utils.py:364`) **lists tools again** when a change notice arrives, but nothing shows that the 2026-07-28 path opens the `subscriptions/listen` stream that delivers it, so this is partly.
 
       - `create_mcp_tools` registers it as the message handler (`utils.py:441`).
       - The reconcile callback adds, replaces and removes the agent's MCP tools.

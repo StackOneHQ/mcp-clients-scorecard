@@ -68,7 +68,7 @@ cells:
     source: https://docs.cline.bot/mcp/mcp-overview
     evidence: |-
       Docs: **the MCP overview does not mention skills served by MCP servers**, and the repo has no `skills/list` or `skill://` code and no open request.
-    checked: 2026-12-08
+    checked: 2026-11-26
   cimd:
     value: n
     method: source

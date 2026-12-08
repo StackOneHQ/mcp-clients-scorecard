@@ -17,13 +17,13 @@ cells:
     method: docs
     source: https://lmstudio.ai/docs/app/mcp
     evidence: "Docs: the MCP docs page names **no protocol revision**, and the app is closed source, so no revision is published."
-    checked: 2026-12-08
+    checked: 2026-11-22
   code_mode:
     value: n
     method: docs
     source: https://lmstudio.ai/docs/app/mcp
     evidence: "Docs: the MCP docs page describes `mcp.json` servers and tool calls only; **no code mode** is documented."
-    checked: 2026-12-08
+    checked: 2026-11-22
   tool_search:
     value: n
     method: docs
@@ -40,19 +40,19 @@ cells:
     method: issue
     source: https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/1634
     evidence: "Issue: an **open feature request** (2026-03-11) says MCP tool calls work but MCP apps (ui resources) are not supported."
-    checked: 2026-12-08
+    checked: 2026-11-22
   tasks:
     value: n
     method: docs
     source: https://lmstudio.ai/docs/app/mcp
     evidence: "**Not documented**: the MCP docs page and changelog name no tasks support, and the docs do not list supported capabilities."
-    checked: 2026-12-08
+    checked: 2026-11-22
   events:
     value: n
     method: docs
     source: https://lmstudio.ai/docs/app/mcp
     evidence: "**Not documented**: no events or trigger support in the MCP docs or the 0.4.x changelog."
-    checked: 2026-12-08
+    checked: 2026-11-22
   skills:
     value: n
     method: docs
@@ -61,33 +61,34 @@ cells:
       Docs: the MCP page covers adding servers and tool use only, and has **no mention of skills, `skill://` or MCP resources**.
 
       - The LM Studio changelog through 0.4.30 has no skills entry; the skill entries are Bionic's, a separate app.
-      - Issue 1426 ("No Agent Skills Support") is still open.
+      - [Issue 1426](https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/1426) ("No Agent Skills Support") is still open.
     checked: 2026-12-08
   cimd:
     value: n
     method: docs
     source: https://lmstudio.ai/docs/integrations/mcp-remote
     evidence: "Docs: OAuth uses browser sign-in with dynamic client registration or your own `CLIENT_ID` and `CLIENT_SECRET` in `mcp.json`; **CIMD is not mentioned**."
-    checked: 2026-12-08
+    checked: 2026-11-22
   id_jag:
     value: n
     method: docs
     source: https://lmstudio.ai/docs/integrations/mcp-remote
     evidence: "Docs: OAuth lists browser sign-in and static client credentials only; **enterprise-managed authorization is not mentioned**."
-    checked: 2026-12-08
+    checked: 2026-11-22
   elicitation:
     value: n
     method: issue
     source: https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/977
     evidence: |-
       Issue: an **open request** for elicitation, sampling and progress support (2025-09-05) has no vendor reply. Issue 817 reports a tool call ending blank when a server elicits.
-    checked: 2026-12-08
+    checked: 2026-11-22
   list_changed:
     value: n
     method: docs
     source: https://lmstudio.ai/docs/app/mcp
     evidence: "**Not documented**: the MCP docs page does not say the app re-lists tools after `tools/list_changed`, and no changelog entry names it."
-    checked: 2026-12-08
+    checked: 2026-11-22
+
   admin_policy:
     value: n
     method: docs

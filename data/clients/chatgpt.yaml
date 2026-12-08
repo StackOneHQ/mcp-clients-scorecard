@@ -38,7 +38,7 @@ cells:
 
       - Deferred tools use `defer_loading: true`.
       - The ChatGPT custom MCP server guide says all tools an app exposes are available, with no tool search.
-    checked: 2026-12-08
+    checked: 2026-10-30
   apps:
     value: y
     method: docs
@@ -68,7 +68,7 @@ cells:
 
       - Polling, streaming and the `gap` and `terminated` notifications are *not* supported.
       - This applies in Work chats only.
-    checked: 2026-12-08
+    checked: 2026-10-30
     since:
       date: 2026-09-29
       source: https://help.openai.com/en/articles/6825453-chatgpt-release-notes
@@ -91,14 +91,14 @@ cells:
     source: https://developers.openai.com/plugins/build/auth
     evidence: |-
       The plugin auth page lists CIMD, DCR, predefined OAuth clients and PKCE with **no enterprise-managed auth or ID-JAG**. Okta's Cross App Access partner list (2026-09-24) names no OpenAI app.
-    checked: 2026-12-08
+    checked: 2026-10-30
   elicitation:
     value: p
     method: docs
     source: https://developers.openai.com/plugins/build/mcp-server
     evidence: |-
       The plugin MCP server page says "Use MCP elicitation when the server needs structured information that was not provided in the original tool call", but **not whether form or URL mode** is meant. This stays `p` until both modes are confirmed.
-    checked: 2026-12-08
+    checked: 2026-10-30
   list_changed:
     value: n
     method: docs

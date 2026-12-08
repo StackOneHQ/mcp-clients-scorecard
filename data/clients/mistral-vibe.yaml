@@ -20,13 +20,13 @@ cells:
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: "Docs: the MCP Connectors docs describe per-function tool calls with approvals; **no code mode** over connector tools is documented."
-    checked: 2026-12-08
+    checked: 2026-11-22
   tool_search:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: "**Not documented**: connector docs describe per-function Always allow toggles and a Functions tab, with no on-demand tool search."
-    checked: 2026-12-08
+    checked: 2026-11-22
   apps:
     value: p
     method: docs
@@ -46,45 +46,46 @@ cells:
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: "**Not documented**: the custom connector docs list unsupported capabilities (dynamic tool discovery, resources, prompt templates) and do not mention tasks."
-    checked: 2026-12-08
+    checked: 2026-11-22
   events:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: "**Not documented**: no events or trigger support appears in the MCP Connectors docs."
-    checked: 2026-12-08
+    checked: 2026-11-22
   skills:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: |-
       Docs: the connectors page lists **Resources among unsupported MCP capabilities** for custom connectors, and never mentions skills served by MCP.
-    checked: 2026-12-08
+    checked: 2026-11-26
   cimd:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: "Docs list OAuth 2.1 with dynamic client registration as the **only OAuth option** for custom connectors; CIMD is not mentioned."
-    checked: 2026-12-08
+    checked: 2026-11-22
   id_jag:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: "Docs list no auth, bearer or basic, and OAuth 2.1 with dynamic client registration; **enterprise-managed authorization (ID-JAG) is not mentioned**."
-    checked: 2026-12-08
+    checked: 2026-11-22
   elicitation:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: |-
       **Not documented**: the docs do not mention elicitation. The Work follow-up questions in the Get started docs are the product asking, not an MCP server.
-    checked: 2026-12-08
+    checked: 2026-11-22
   list_changed:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: "Docs: current limitations list 'Dynamic tool discovery' as **unsupported** for custom MCP connectors."
-    checked: 2026-12-08
+    checked: 2026-11-22
+
   admin_policy:
     value: y
     method: docs

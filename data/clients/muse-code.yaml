@@ -25,66 +25,67 @@ cells:
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: "Docs: the extending docs expose MCP tools to the model directly, with **no mode** that runs model-written code against them."
-    checked: 2026-12-08
+    checked: 2026-11-30
   tool_search:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: |-
       Docs and [changelog](https://dev.meta.ai/docs/muse-code/changelog): **no deferred loading or search** over MCP tools through 1.4.25. The tool search page on dev.meta.ai is a Meta model API feature, not part of Muse Code's MCP client.
-    checked: 2026-12-08
+    checked: 2026-11-30
   apps:
     value: na
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: "Terminal client: the docs and the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25 do not mention **MCP Apps** or `ui://` resources."
-    checked: 2026-12-08
+    checked: 2026-11-30
   tasks:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: "Docs: **no MCP tasks support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
-    checked: 2026-12-08
+    checked: 2026-11-30
   events:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: "Docs: **no MCP events support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
-    checked: 2026-12-08
+    checked: 2026-11-30
   skills:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: |-
       Docs: the extending page treats MCP as tool connections and skills as separate local, plugin or built-in sources, with **no skills over MCP** mentioned.
-    checked: 2026-12-08
+    checked: 2026-11-30
   cimd:
     value: n
     method: changelog
     source: https://dev.meta.ai/docs/muse-code/changelog#v1-1-1
     evidence: |-
       Changelog 1.1.1: `muse mcp login` uses **dynamic client registration**; Client ID Metadata Documents are *not* mentioned. OAuth 2.1 with dynamic client registration is the default (`mcp_oauth_dynamic_client_registration`).
-    checked: 2026-12-08
+    checked: 2026-11-30
   id_jag:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: "Docs: **no enterprise-managed authorization or ID-JAG token exchange** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
-    checked: 2026-12-08
+    checked: 2026-11-30
   elicitation:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: |-
       Docs: **no MCP `elicitation/create` handler** is documented; user-input dialogs belong to Muse Code's own session protocol. The 2025-06-18 version it advertises defines elicitation.
-    checked: 2026-12-08
+    checked: 2026-11-30
   list_changed:
     value: n
     method: changelog
     source: https://dev.meta.ai/docs/muse-code/changelog#v1-1-1
     evidence: |-
       Changelog: **no entry through 1.4.25** says tools are listed again on `notifications/tools/list_changed`. Changelog 1.1.1 mentions live refreshes of the server list.
-    checked: 2026-12-08
+    checked: 2026-11-30
+
   admin_policy:
     value: y
     method: changelog

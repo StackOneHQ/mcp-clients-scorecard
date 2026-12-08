@@ -106,7 +106,7 @@ cells:
       - The user guide embedded in the 1.0.77 binary describes the same elicitation card for form fields or URL consent.
       - The public source builds the client with both form and url elicitation capabilities in interactive sessions (`xai-grok-mcp` `servers.rs` `make_client_info`).
       - The `grok mcp doctor` handshake declares none because it has no interactive channel.
-    checked: 2026-12-08
+    checked: 2026-11-16
     since:
       date: 2026-08-20
       version: "1.0.8"

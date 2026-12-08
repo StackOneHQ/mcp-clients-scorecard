@@ -126,11 +126,11 @@ cells:
       version: "1.5"
       source: https://cursor.com/changelog/1-5
   list_changed:
-    value: y
+    value: p
     method: source
     source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
     evidence: |-
-      In 3.33.23, `extensions/cursor-mcp/dist/main.js` handles `ToolListChangedNotification` and **refreshes the tool list**.
+      In 3.33.23, `extensions/cursor-mcp/dist/main.js` handles `ToolListChangedNotification` and **refreshes the tool list**, but only for 2025-11-25 sessions.
 
       - It calls `invalidateToolsCache()` and `onOfferingsChanged`, which refreshes the server snapshot with a new tool list.
       - *Caveat:* for a server moved to 2026-07-28 the same bundle answers the standalone `GET` stream with 405 and has no `subscriptions/listen`, so only 2025-11-25 sessions get live updates.

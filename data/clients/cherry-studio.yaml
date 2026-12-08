@@ -91,7 +91,7 @@ cells:
       - "Claude Code and Pi can discover remote skills and load verified instructions and current attachments on demand".
       - `ClientMcpConnection` uses `SkillsClient` and `skills/list` from the skills extension.
       - Each skill's reading permission is set in MCP Server settings.
-    checked: 2026-12-08
+    checked: 2026-11-30
     since:
       date: 2026-11-28
       version: "2.2.5"
@@ -122,9 +122,10 @@ cells:
   list_changed:
     value: y
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/ab73c86981276c6c65a9bd24f3fa93247caa893f/src/main/ai/mcp/connections/ClientMcpConnection.ts#L219-L221
+    source: https://github.com/CherryHQ/cherry-studio/blob/5889cb03204440131fce6b5b915603be4bb02a7e/src/main/ai/mcp/connections/ClientMcpConnection.ts#L219-L221
     evidence: "Source: the connection subscribes with `toolsListChanged: true` when the server declares `tools.listChanged`, so a new tool shows up without a restart."
-    checked: 2026-12-08
+    checked: 2026-11-30
+
   admin_policy:
     value: n
     method: issue

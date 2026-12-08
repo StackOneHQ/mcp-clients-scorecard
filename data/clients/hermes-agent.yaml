@@ -37,13 +37,13 @@ cells:
     label: BM25 search
     quality: strong
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/tool-search.md#L133
+    source: https://github.com/NousResearch/hermes-agent/blob/caafe5389ae585ef77387a962aee05b1bcf17029/website/docs/user-guide/features/tool-search.md#L133
     evidence: |-
       Documented Tool Search replaces MCP and plugin tools with three bridge tools (`tool_search`, `tool_describe`, `tool_call`) and loads schemas on demand.
 
       - `enabled` defaults to `auto`, which activates whenever a deferred tool exists (`config_defaults.py:1944`).
       - `tools/tool_search_catalog.py` ranks stemmed queries with **BM25**.
-    checked: 2026-12-08
+    checked: 2026-11-23
     since:
       date: 2026-06-06
       version: "v2026.6.5"
@@ -141,7 +141,7 @@ cells:
       - Prompts and resources list_changed are ignored (`connection.py:260-262`).
     checked: 2026-12-08
   admin_policy:
-    value: p
+    value: n
     method: docs
     source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/managed-scope.md
     evidence: |-
@@ -152,7 +152,3 @@ cells:
       - `trust: untrusted` is a per-user approval tier and `tools/mcp/mcp_security.py` is a local IOC check, not an admin policy.
       - Searched the MCP docs, managed-scope page and release notes for allowlist, denylist, managed, policy and enterprise; found nothing MCP-specific.
     checked: 2026-12-08
-    since:
-      date: 2026-06-19
-      version: "v2026.6.19"
-      source: https://github.com/NousResearch/hermes-agent/releases/tag/v2026.6.19

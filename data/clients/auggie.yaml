@@ -32,7 +32,7 @@ cells:
 
       - They describe only direct tool calls and the `find-tool` and `execute-tool` meta-tools.
       - Those meta-tools run one MCP tool at a time.
-    checked: 2026-12-08
+    checked: 2026-11-22
   tool_search:
     value: p
     label: LLM
@@ -75,7 +75,7 @@ cells:
     source: https://docs.augmentcode.com/cli/integrations
     evidence: |-
       Docs: the Auggie CLI integrations page and changelog **do not mention skills served by MCP servers** (no `skills/list`, `skill://` or SEP-2640).
-    checked: 2026-12-08
+    checked: 2026-11-26
   cimd:
     value: n
     method: source
@@ -91,7 +91,7 @@ cells:
     method: docs
     source: https://docs.augmentcode.com/cli/integrations
     evidence: The MCP docs list header-based auth for http servers and **do not mention enterprise-managed authorization** (ID-JAG)
-    checked: 2026-12-08
+    checked: 2026-11-22
   elicitation:
     value: n
     method: source

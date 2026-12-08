@@ -12,4 +12,4 @@ rubric_changes:
     why: Live tool lists and Skills added two columns, which made a fixed bar of 5 easier to reach. A share of the columns rises with each new one.
     source: https://github.com/StackOneHQ/mcp-clients-scorecard/pull/23
 # Footnote printed under assets/matrix.png
-image_note: opencode rated on V2 2.4.6 (npm `@opencode/cli`); the V1 line (1.19.6) has no code mode, search, CIMD, elicitation, skills or events. *Speaks both 2026-07-28 and 2025-11-25; Cursor and Pi try 2025-11-25 first, the others try 2026-07-28 first.
+image_note: opencode rated on V2 2.4.6 (npm `@opencode/cli`); the V1 line (1.19.6) does not enable code mode by default and has no search, CIMD, elicitation, skills or events. *Speaks both 2026-07-28 and 2025-11-25; Cursor and Pi try 2025-11-25 first, the others try 2026-07-28 first.
