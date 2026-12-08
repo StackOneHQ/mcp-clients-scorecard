@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier } from './data.mjs';
+import { load, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
 import { buildSite } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 
@@ -284,9 +284,47 @@ test('the Events page lists ChatGPT, Hermes Agent and OpenClaw as Partial and no
   assert.deepEqual(slugs('partial'), want('p'));
   assert.deepEqual(slugs('no'), want('n'));
   for (const s of ['chatgpt', 'hermes-agent', 'openclaw']) assert.ok(slugs('partial').includes(s), s);
-  const y = want('y').length, p = want('p').length;
-  assert.ok(html.includes(`<b>${y}</b> of ${data.clients.length} clients support it${p ? `, <b class="p">${p}</b> partly` : ''}.`));
+  const y = want('y').length, p = want('p').length, n = want('n').length;
+  assert.match(html, new RegExp(`<p class="gl-count" id="glance-hd"><span class="v-y"><b>${y}</b> full</span>.*?<span class="v-p"><b>${p}</b> partial</span>.*?<span class="v-n"><b>${n}</b> not yet</span></p>`));
   assert.match(read('index.html'), /<div class="ask-panel[^"]*" id="ask-events"[\s\S]*?<a href="\/features\/events\/">See every Events cell<\/a>/);
+});
+
+test('a feature page opens with every logo grouped by value, each linking to its card', () => {
+  for (const k of FEATURE_IDS) {
+    const html = read(`features/${k}/index.html`);
+    const glance = html.match(/<div class="glance"[\s\S]*?<\/div><\/div><\/div>/)?.[0] ?? '';
+    for (const c of data.clients) {
+      assert.ok(glance.includes(`href="#${c.slug}"`), `${k} ${c.slug} in the summary`);
+      assert.ok(html.includes(`<article class="fcell" id="${c.slug}" data-v="${c.cells[k].value}">`), `${k} ${c.slug} card`);
+    }
+    assert.equal((glance.match(/<img src="\/assets\/logos\//g) || []).length, data.clients.length, k);
+  }
+});
+
+test('a feature card leads with a plain sentence and keeps the evidence and sources in a closed disclosure', () => {
+  const html = read('features/events/index.html');
+  const card = slug => html.match(new RegExp(`<article class="fcell" id="${slug}"[\\s\\S]*?</article>`))?.[0] ?? '';
+  for (const c of data.clients) {
+    const cell = c.cells.events, a = card(c.slug);
+    const sum = a.match(/<p class="fc-sum">([^<]*)<\/p>/)?.[1];
+    assert.ok(sum, c.slug);
+    if (cell.summary) assert.equal(sum, cell.summary.replace(/&/g, '&amp;').replace(/'/g, "'"), c.slug);
+    assert.doesNotMatch(sum, /`|\*\*/, `${c.slug}: the sentence is plain text`);
+    assert.match(a, /<details class="fc-ev"><summary>Evidence<\/summary>/, c.slug);
+    assert.doesNotMatch(a, /<details class="fc-ev" open/, c.slug);
+    assert.ok(a.includes('<p class="fc-src-h">Sources</p>') && a.includes(href(cell.source)), c.slug);
+    assert.ok(a.includes(`Checked ${formatDate(cell.checked)}`), c.slug);
+  }
+  assert.ok(card('chatgpt').includes('<span class="pill v-p">Partial</span>'));
+  assert.ok(card('opencode').includes('<span class="pill v-y">Full</span>'));
+  assert.ok(card('claude-code').includes('<span class="pill v-n">No support</span>'));
+  assert.equal(JSON.parse(read('data.json')).clients.find(c => c.slug === 'chatgpt').cells.events.summary, data.clients.find(c => c.slug === 'chatgpt').cells.events.summary);
+});
+
+test('a cell summary is plain text, so Markdown or a dash in it fails the data check', () => {
+  for (const bad of ['Uses `events/list` only.', 'Webhook **only**.', 'See [docs](https://example.com).', 'Webhooks \u2014 only.', 'Two\nlines.', ' ', 'a'.repeat(161)]) assert.equal(summaryErrors('events', bad).length, 1, JSON.stringify(bad));
+  assert.equal(summaryErrors('protocol', 'Speaks the current spec.').length, 1);
+  assert.deepEqual(summaryErrors('events', "Receives events by webhook only; codex_apps isn't affected."), []);
 });
 
 test('a feature feed carries only the events about that feature', () => {

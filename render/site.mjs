@@ -275,7 +275,7 @@ function clientPage(data, c, qa, prev, next) {
       ? `<span class="pv ${g}">${esc(cell.value)}</span>${g === 'x' ? '' : ` ${GRADE[g]}`}${cell.fallback ? `, falls back to ${esc(cell.fallback)}` : ''}`
       : `<img src="/assets/icons/${cell.value}.svg" alt="" width="18" height="18">${MARK[cell.value]}${cell.value === 'y' && cell.label ? ` · ${esc(cell.label)}` : ''}`;
     return `<article class="check v-${g || cell.value}"><div class="ck-hd"><h3 title="${attr(inlinePlain(f.definition))}">${k === 'protocol' ? esc(l) : `<a href="${featureUrl(k)}">${esc(l)}</a>`}</h3>${HARNESS.has(k) ? '<span class="tag">harness</span>' : ''}<span class="ck-v">${value}</span></div>
-<p class="ck-lead">${esc(evidenceLead(cell.evidence))}</p>
+<p class="ck-lead">${esc(cell.summary || evidenceLead(cell.evidence))}</p>
 <details class="proof" id="proof-${k}"><summary>See the proof</summary><div class="proof-body">
 <p class="proof-def"><em>${inlineHtml(f.definition)}</em></p>
 <div class="md">${evidenceHtml(cell.evidence)}</div>
@@ -311,8 +311,12 @@ ${faqSection(qa, 'sec')}
 <dialog class="dlg drawer" id="proof" aria-labelledby="proof-title"><div class="dlg-hd"><h3 id="proof-title"></h3><button type="button" class="xbtn" data-close aria-label="Close">×</button></div><div class="drawer-body"></div></dialog>`;
 }
 
-const VALUE_HEAD = { y: 'Yes', p: 'Partial', n: 'No', na: 'Not applicable' };
+const VALUE_HEAD = { y: 'Full support', p: 'Partial support', n: 'No support', na: 'Not applicable' };
 const VALUE_ID = { y: 'yes', p: 'partial', n: 'no', na: 'not-applicable' };
+// The status pill on a feature card, and the count words in the summary above the cards
+const VALUE_PILL = { y: 'Full', p: 'Partial', n: 'No support', na: 'n/a' };
+const VALUE_COUNT = { y: 'full', p: 'partial', n: 'not yet', na: 'n/a' };
+const FROM = { probe: 'a live probe', source: 'its source code', docs: 'its docs', changelog: 'its changelog', issue: 'its issue tracker' };
 
 function countLine(data, k, short = false) {
   const y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length;
@@ -322,27 +326,41 @@ function countLine(data, k, short = false) {
 // Yes, Partial and No in rank order. Yes always shows, so an empty one says nobody supports it yet
 const valueGroups = (data, k) => ['y', 'p', 'n', 'na'].map(v => [v, withValue(data, k, v)]).filter(([v, list]) => list.length || v === 'y');
 
+// The plain sentence a feature card opens with: the cell's own summary, else a line built from its value and evidence
+const stop = s => (/[.!?]["')]?$/.test(s) ? s : s.replace(/[;:,]?$/, '.'));
+const plainLine = cell => cell.summary || (cell.value === 'n' ? `Not supported, according to ${FROM[cell.method]}.` : stop(evidenceLead(cell.evidence).trim()));
+
+// Every logo on a feature page, grouped by value, each linking to its card further down
+function glance(data, k) {
+  const groups = valueGroups(data, k).filter(([, list]) => list.length);
+  const tile = (c, named) => `<li><a class="gl-c" href="#${attr(c.slug)}" title="${attr(c.name)}">${logoImg(c, 24)}<span class="${named ? 'gl-nm' : 'sr'}">${esc(c.name)}</span></a></li>`;
+  return `<div class="glance" aria-labelledby="glance-hd"><p class="gl-count" id="glance-hd">${groups.map(([v, list]) => `<span class="v-${v}"><b>${list.length}</b> ${VALUE_COUNT[v]}</span>`).join('<span class="sep" aria-hidden="true">·</span>')}</p>
+<div class="gl-cols">${groups.map(([v, list]) => `<div class="gl-col v-${v}"><p class="gl-h"><span class="pill v-${v}">${VALUE_PILL[v]}</span><span class="n">${list.length}</span></p><ul class="gl-logos${list.length > 8 ? ' dense' : ''}">${list.map(c => tile(c, list.length <= 8)).join('')}</ul></div>`).join('')}</div></div>`;
+}
+
 function featurePage(data, f, own, qa) {
   const k = f.id, dir = featureUrl(k);
-  const y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length, na = withValue(data, k, 'na').length;
+  const na = withValue(data, k, 'na').length;
   const ship = s => `${formatDate(s.date)}${s.version ? ` in ${esc(s.version)}` : ''}`;
   const row = c => {
     const cell = c.cells[k], s = cell.since;
-    return `<article class="fcell" id="${attr(c.slug)}"><div class="fc-hd"><a class="fc-who" href="${clientUrl(c)}">${logoImg(c, 26)}<span>${esc(c.name)}</span></a>${cell.value === 'y' && cell.label ? `<span class="lbl">${esc(cell.label)}</span>` : ''}<span class="tb t-${c.tier}" title="${c.tier} tier">${c.tier}</span></div>
-<div class="md">${evidenceHtml(cell.evidence)}</div>
-<div class="src"><a href="${attr(cell.source)}" rel="nofollow">Source: ${METHOD[cell.method]} ↗</a><span>checked ${formatDate(cell.checked)}</span>${s ? `<span>shipped <a href="${attr(s.source)}" rel="nofollow">${ship(s)}</a></span>` : ''}</div></article>`;
+    return `<article class="fcell" id="${attr(c.slug)}" data-v="${cell.value}"><div class="fc-hd"><a class="fc-who" href="${clientUrl(c)}">${logoImg(c, 28)}<span>${esc(c.name)}</span></a><span class="pill v-${cell.value}">${VALUE_PILL[cell.value]}</span></div>
+<p class="fc-sum">${esc(plainLine(cell))}</p>
+<p class="fc-meta"><span class="tb t-${c.tier}" title="${c.tier} tier">${c.tier}</span><span>tier</span><span class="sep" aria-hidden="true">·</span><span>Checked ${formatDate(cell.checked)}</span>${s ? `<span class="sep" aria-hidden="true">·</span><span>Shipped ${ship(s)}</span>` : ''}${cell.value === 'y' && cell.label ? `<span class="sep" aria-hidden="true">·</span><span>${esc(cell.label)}</span>` : ''}</p>
+<details class="fc-ev"><summary>Evidence</summary><div class="fc-ev-body"><div class="md">${evidenceHtml(cell.evidence)}</div>
+<p class="fc-src-h">Sources</p><ul class="fc-src"><li><a href="${attr(cell.source)}" rel="nofollow">${cap(METHOD[cell.method])} ↗</a><span class="url">${esc(shortUrl(cell.source))}</span></li>${s ? `<li><a href="${attr(s.source)}" rel="nofollow">Release that shipped it ↗</a><span class="url">${ship(s)}</span></li>` : ''}</ul>
+<p class="fc-edit"><a href="${REPO}/edit/main/data/clients/${c.slug}.yaml">Wrong or out of date? Edit ${esc(c.slug)}.yaml</a></p></div></details></article>`;
   };
   const groups = valueGroups(data, k).map(([v, list]) => `<section class="fgroup" id="${VALUE_ID[v]}"><h2><img src="/assets/icons/${v}.svg" alt="" width="22" height="22">${VALUE_HEAD[v]}<span class="n">${list.length}</span></h2>
-${list.length ? `<div class="fcells">${list.map(row).join('\n')}</div>` : `<p class="note">No client fully supports ${esc(f.label)} yet.</p>`}</section>`).join('\n');
+${list.length ? `<div class="fcells${v === 'n' || v === 'na' ? ' dense' : ''}">${list.map(row).join('\n')}</div>` : `<p class="note">No client fully supports ${esc(f.label)} yet.</p>`}</section>`).join('\n');
   const reading = READING.filter(([r]) => r === k);
   return `<main class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>${esc(f.label)}</nav>
 <section class="fhero"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday${HARNESS.has(k) ? ' <span class="tag">harness</span>' : ''}</p>
 <h1>Which MCP clients support ${esc(f.label)}?</h1>
 <p class="fanswer">${esc(featureAnswer(data, k, f.label))}</p>
-<p class="fdef">${inlineHtml(f.definition)}</p>
-<p class="fcount"><b>${y}</b> of ${data.clients.length} clients support it${p ? `, <b class="p">${p}</b> partly` : ''}.${na ? ` It does not apply to ${na} terminal CLIs.` : ''}</p>
-<p class="fdots" aria-hidden="true">${byRank(data).map(c => `<i class="bdot ${c.cells[k].value}"></i>`).join('')}</p>
+${glance(data, k)}
+<p class="fdef">${inlineHtml(f.definition)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}</p>
 <dl class="proof-meta"><dt>Defined in</dt><dd><a href="${attr(f.url)}" rel="nofollow">${esc(f.ref)} ↗</a></dd>
 ${f.spec_date && f.spec_event ? `<dt>Spec</dt><dd>${esc(f.spec_event)}, <a href="${attr(f.spec_source ?? f.url)}" rel="nofollow">${formatDate(f.spec_date)} ↗</a></dd>` : ''}${reading.map(([, u, t]) => `<dt>Read more</dt><dd><a href="${SO}${u}">${esc(t)}</a></dd>`).join('')}</dl>
 <p class="follow">Follow this feature: <a href="${dir}changelog.xml">Atom feed</a> · <a href="${dir}changelog.json">JSON</a></p>
@@ -628,8 +646,8 @@ function publicData(data) {
       slug: c.slug, name: c.name, group: c.group, tier: c.tier, url: SITE + clientUrl(c), website: c.website ?? null, logo: `${SITE}/assets/logos/${c.logo}`, version_checked: c.version_checked ?? null,
       mcp_bugs_fixed: c.fix, mcp_bugs_fixed_text: fixText(c.fix),
       cells: Object.fromEntries(COLUMNS.map(([k]) => {
-        const { value, method, source, evidence, checked, label, quality, fallback, since } = c.cells[k];
-        return [k, { value: String(value), method, source, evidence, evidence_text: evidencePlain(evidence), checked: String(checked), ...(label && { label }), ...(quality && { quality }), ...(fallback && { fallback }), ...(since && { since: { ...since, date: String(since.date) } }) }];
+        const { value, method, source, evidence, summary, checked, label, quality, fallback, since } = c.cells[k];
+        return [k, { value: String(value), method, source, ...(summary && { summary }), evidence, evidence_text: evidencePlain(evidence), checked: String(checked), ...(label && { label }), ...(quality && { quality }), ...(fallback && { fallback }), ...(since && { since: { ...since, date: String(since.date) } }) }];
       })),
     })),
   };
