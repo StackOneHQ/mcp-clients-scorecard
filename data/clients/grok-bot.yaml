@@ -6,7 +6,7 @@ logo: icon-grok.svg
 website: https://grok.com/product/bot
 docs: https://docs.grok.com/grok-bot/mcp
 repo: null
-version_checked: "1.4.0"
+version_checked: "1.7.0"
 tracker: null
 cells:
   protocol:
@@ -18,7 +18,7 @@ cells:
 
       - It lists transports, authentication methods, core primitives and MCP Apps features, with no version.
       - Remote servers are reached from Cursor's connector backend and local commands run on the Bot's cloud computer, so the desktop app does not show the handshake.
-    checked: 2026-11-30
+    checked: 2026-12-08
   code_mode:
     value: n
     method: docs
@@ -28,7 +28,7 @@ cells:
 
       - The MCP support page covers only `tools/list` and `tools/call`.
       - The Bot's computer runs shell commands and scripts, but MCP tokens stay on Cursor's connector backend and the docs describe no way for a script to call MCP tools.
-    checked: 2026-11-30
+    checked: 2026-12-08
   tool_search:
     value: n
     method: docs
@@ -37,8 +37,8 @@ cells:
       Docs: **no deferred loading or search of MCP tools** is documented.
 
       - The Bot searches the plugin catalog to install an app, which is not tool search.
-      - The MCP support page and the release notes through 1.4.0 never mention tool search.
-    checked: 2026-11-30
+      - The MCP support page and the release notes through 1.7.0 never mention tool search.
+    checked: 2026-12-08
   apps:
     value: y
     method: docs
@@ -49,7 +49,7 @@ cells:
       - Supported: `ui/initialize`, `ui/notifications/tool-input` and `ui/notifications/tool-result`, auto-sizing, CSP, app-initiated `tools/call`, `ui/message` and `ui/open-link`.
       - Display mode is *inline only*, and cards need a remote HTTP server, not a local command.
       - Changelog 1.2.0 and 1.2.3 refine MCP App cards (full conversation width, message buttons that fill the chat box).
-    checked: 2026-11-30
+    checked: 2026-12-08
     since:
       date: 2026-10-11
       source: https://grok.com/product/bot/changelog#v0.70.2
@@ -59,7 +59,7 @@ cells:
     source: https://docs.grok.com/grok-bot/mcp
     evidence: |-
       Docs: the *Core MCP primitives* table lists tools, resources, elicitation, prompts, sampling and subscriptions, with **no tasks** (`io.modelcontextprotocol/tasks`).
-    checked: 2026-11-30
+    checked: 2026-12-08
   events:
     value: n
     method: docs
@@ -69,7 +69,7 @@ cells:
 
       - The event triggers in [changelog 1.4.0](https://grok.com/product/bot/changelog#v1.4.0) come from Slack, GitHub, Origin, Microsoft Teams, Linear, Sentry, PagerDuty, Gmail, the Bot's own inbox and webhooks.
       - That entry never mentions MCP: these are routine triggers, *not* the MCP Events extension (`events/subscribe`, `notifications/events`).
-    checked: 2026-11-30
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
@@ -79,14 +79,14 @@ cells:
 
       - The MCP support page says prompts are not exposed: "Package reusable instructions as plugin skills instead".
       - No Grok Bot page mentions `skills/list`, `skill://` or SEP-2640.
-    checked: 2026-11-30
+    checked: 2026-12-08
   cimd:
     value: y
     method: docs
     source: https://docs.grok.com/grok-bot/mcp
     evidence: |-
       Docs: **Client ID Metadata Document (CIMD) is "Supported"** for OAuth servers that identify clients by a metadata document URL. Pre-registered OAuth clients and DCR are supported as well.
-    checked: 2026-11-30
+    checked: 2026-12-08
   id_jag:
     value: n
     method: docs
@@ -96,7 +96,7 @@ cells:
 
       - The [identity and access guide](https://docs.grok.com/grok-bot/identity-and-access) covers SAML sign-in to Grok Bot itself.
       - It says connecting an app does not go through the IdP rules it sets up.
-    checked: 2026-11-30
+    checked: 2026-12-08
   elicitation:
     value: y
     method: docs
@@ -106,7 +106,7 @@ cells:
 
       - Confirm and form elicitations render as in-chat approval cards.
       - URL-mode elicitations work over Streamable HTTP.
-    checked: 2026-11-30
+    checked: 2026-12-08
   list_changed:
     value: n
     method: docs
@@ -116,4 +116,15 @@ cells:
 
       - The MCP support page covers `tools/list` and `tools/call` only.
       - The app docs say a newly added app's tools are ready from the next message, which is about installing a server, not about a server changing its list.
-    checked: 2026-11-30
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://docs.grok.com/grok-bot/security
+    evidence: |-
+      Docs: team admins hold an **MCP allowlist and connector policy** that the Bot enforces, and it is Enterprise only.
+
+      - The network policy has an *Apply to MCP servers* switch that refuses any remote server not on the allowed list.
+      - [Changelog 1.2.3](https://grok.com/product/bot/changelog#v1.2.3): "Team admin MCP rules also stop plugins your identity provider manages", and personal MCP servers follow the allowlist.
+      - The earliest entry naming the allowlist is 1.0.3 (2026-11-12), which does not date the first release, so `since` is left out.
+    checked: 2026-12-08

@@ -1,6 +1,6 @@
 # Scorecard settings. Field reference: data/README.md.
 # Date the data was last reviewed. The history snapshot and the charts are cut at this date.
-as_of: 2026-11-30
+as_of: 2026-12-08
 # Newest first. A client on the first entry is current, the second is one version behind.
 spec_versions: [2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05]
 # MCP issues opened on or after this date count toward "MCP bugs fixed". Set to the release date of the current spec.
@@ -12,4 +12,4 @@ rubric_changes:
     why: Live tool lists and Skills added two columns, which made a fixed bar of 5 easier to reach. A share of the columns rises with each new one.
     source: https://github.com/StackOneHQ/mcp-clients-scorecard/pull/23
 # Footnote printed under assets/matrix.png
-image_note: opencode rated on 1.19.6, the npm latest; the V2 build adds code mode, search, CIMD, elicitation and, from v2.4.0, MCP events. *Speaks both 2026-07-28 and 2025-11-25; Hermes Agent tries 2025-11-25 first, the others try 2026-07-28 first.
+image_note: opencode rated on V2 2.4.6 (npm `@opencode/cli`); the V1 line (1.19.6) has no code mode, search, CIMD, elicitation, skills or events. *Speaks both 2026-07-28 and 2025-11-25; Cursor and Pi try 2025-11-25 first, the others try 2026-07-28 first.

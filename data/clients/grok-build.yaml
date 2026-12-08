@@ -1,91 +1,100 @@
 # Grok Build. Field reference: data/README.md. After editing, run npm run build.
 name: Grok Build
 group: cli
-tier: B
+tier: A
 logo: icon-grok.svg
 website: https://x.ai/build
-docs: https://docs.x.ai/build/features/mcp-servers
+docs: https://docs.grok.com/build/features/mcp-servers
 repo: null
-version_checked: "1.0.77"
+version_checked: "2.0.15"
 tracker: null
 cells:
   protocol:
     value: 2025-11-25
     method: probe
-    source: https://x.ai/cli/grok-1.0.77-linux-x86_64
+    source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
-      Live probe of 1.0.77 on 2026-11-08 with `grok mcp doctor` negotiated **2025-11-25**.
+      Live probe of 2.0.15 on 2026-12-08 with `grok mcp doctor` negotiated **2025-11-25**.
 
-      - The clientInfo was `grok-shell-probe` 1.0.77.
+      - The legacy 1.0.106 build negotiated the same revision on 2026-12-08, and 1.0.77 did on 2026-11-08.
       - A full session was not probed because headless runs need a signed-in account.
-    checked: 2026-11-08
+    checked: 2026-12-08
   code_mode:
-    value: n
+    value: y
     method: source
-    source: https://x.ai/cli/grok-1.0.77-linux-x86_64
+    source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
-      **No tool** in the 1.0.77 binary runs model-written code against MCP tools.
+      Source: the model's **`Execute` cells call MCP tools through `host.mcp`**, which is code mode.
 
-      - MCP calls go through `use_tool` one at a time.
-      - The docs and changelog do not mention a code or script mode.
-    checked: 2026-11-08
+      - The user guide embedded in the 2.0.15 binary lists `host.mcp.listServers()`, `host.mcp.listTools(server)` and `host.mcp.call(server, tool, args)` for `Execute` cells and JS workflows, and the 2.0.5 binary already has `host.mcp.call`.
+      - [Changelog 2.0.5](https://grok.com/product/build/changelog#v2.0.5) introduces JavaScript workflows and on-the-fly scripts run as `Execute` rows.
+      - The legacy 1.0.106 line has no `Execute` cells and calls MCP tools one at a time.
+    checked: 2026-12-08
+    since:
+      date: 2026-11-30
+      version: "2.0.5"
+      source: https://grok.com/product/build/changelog#v2.0.5
   tool_search:
     value: y
     label: Deferred
     quality: basic
     method: source
-    source: https://x.ai/cli/grok-1.0.77-linux-x86_64
+    source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
-      The 1.0.77 binary **defers MCP tools** behind `search_tools` and dispatches them through `use_tool`.
+      The 2.0.15 binary **defers MCP tools** behind `GetMcpTools` (a `pattern` search) and calls them with `CallMcpTool`.
 
-      - Changelog 1.0.46: Tool search activity folds as Ran N tool searches.
+      - The legacy 1.0 line did the same with `search_tools` and `use_tool`, and changelog 1.0.46 folds tool searches as Ran N tool searches.
       - Ranking is not documented.
-    checked: 2026-11-08
+    checked: 2026-12-08
   apps:
     value: na
     method: probe
-    source: https://x.ai/cli/grok-1.0.77-linux-x86_64
+    source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
       Terminal client with **no UI to render into**: it declares the ui extension but has no app bridge.
 
-      - The live probe declared extension `io.modelcontextprotocol/ui` (mimeType `text/html;profile=mcp-app`).
-      - The binary forwards a tool's `resourceUri`.
-      - It has no `ui/initialize` handler or app bridge.
+      - The live probe of 2.0.15 declared extension `io.modelcontextprotocol/ui` (mimeType `text/html;profile=mcp-app`).
+      - The 2.0.15 binary has no `ui/initialize` handler or app bridge.
       - The docs never describe rendering a UI.
-    checked: 2026-11-08
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
-    source: https://x.ai/cli/grok-1.0.77-linux-x86_64
+    source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
-      Only bundled MCP library schemas mention tasks in the 1.0.77 binary, and the probe saw **no tasks capability**. `tasks/get` and `tasks/cancel` appear only there.
-    checked: 2026-11-08
+      Only bundled MCP library schemas mention tasks in the 2.0.15 binary, and the probe saw **no tasks capability**. `tasks/get` and `tasks/cancel` appear only there, with no `io.modelcontextprotocol/tasks`.
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://x.ai/cli/grok-1.0.77-linux-x86_64
+    source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
-      **0 hits** for `events/subscribe` or `notifications/events` in the 1.0.77 binary.
-    checked: 2026-11-08
+      **0 hits** for `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 2.0.15 binary.
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
-    source: https://docs.x.ai/build/features/mcp-servers
+    source: https://docs.grok.com/build/features/mcp-servers
     evidence: |-
-      Docs: the Grok Build MCP servers page **does not mention skills served over MCP** (no `skills/list`, `skill://` or SEP-2640).
-    checked: 2026-11-26
+      Docs: the Grok Build MCP servers page **does not mention skills served over MCP** (no `skills/list`, `skill://` or SEP-2640). The 2.0.15 binary has no `skill://` or `io.modelcontextprotocol/skills`; its `x.ai/skills/list` is Grok's own session protocol.
+    checked: 2026-12-08
   cimd:
-    value: n
-    method: docs
-    source: https://docs.x.ai/build/features/mcp-servers
-    evidence: "Docs: OAuth runs automatically through dynamic client registration or a bundled client ID (changelog 0.2.23); **Client ID Metadata Documents are not mentioned**."
-    checked: 2026-11-08
+    value: y
+    method: changelog
+    source: https://grok.com/product/build/changelog#v2.0.9
+    evidence: |-
+      Changelog 2.0.9: "MCP sign-in works with servers that only support client metadata documents", so **CIMD is supported**. The 2.0.15 binary carries `client_id_metadata_document_supported`, which the 2.0.5 binary does not.
+    checked: 2026-12-08
+    since:
+      date: 2026-12-03
+      version: "2.0.9"
+      source: https://grok.com/product/build/changelog#v2.0.9
   id_jag:
     value: n
     method: source
-    source: https://x.ai/cli/grok-1.0.77-linux-x86_64
-    evidence: Only the generic `jwt-bearer` and `token-exchange` grant strings from the bundled OAuth library in the 1.0.77 binary, with **no ID-JAG wiring**.
-    checked: 2026-11-08
+    source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
+    evidence: Only the generic `jwt-bearer` and `token-exchange` grant strings from the bundled OAuth library in the 2.0.15 binary, with **no ID-JAG wiring** (no `id-jag` or `io.modelcontextprotocol/enterprise`).
+    checked: 2026-12-08
   elicitation:
     value: y
     method: changelog
@@ -97,7 +106,7 @@ cells:
       - The user guide embedded in the 1.0.77 binary describes the same elicitation card for form fields or URL consent.
       - The public source builds the client with both form and url elicitation capabilities in interactive sessions (`xai-grok-mcp` `servers.rs` `make_client_info`).
       - The `grok mcp doctor` handshake declares none because it has no interactive channel.
-    checked: 2026-11-16
+    checked: 2026-12-08
     since:
       date: 2026-08-20
       version: "1.0.8"
@@ -105,10 +114,21 @@ cells:
   list_changed:
     value: n
     method: source
-    source: https://x.ai/cli/grok-1.0.77-linux-x86_64
+    source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
-      Only the bundled MCP library's `ToolListChangedNotification` types are in the 1.0.77 binary, with **no product handler found**.
+      Only the bundled MCP library's `notifications/tools/list_changed` schema strings are in the 2.0.15 binary, with **no docs or changelog mention** of handling it.
 
-      - In the doctor probe the client did not list again after `notifications/tools/list_changed`.
+      - In the 1.0.77 doctor probe the client did not list again after `notifications/tools/list_changed`.
       - Changelog 0.2.112 (tools appear without restart after enrolling a managed service) covers Grok's managed services, not this notification.
-    checked: 2026-11-08
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://docs.grok.com/build/enterprise
+    evidence: |-
+      Docs: organizations pin policy in `/etc/grok/requirements.toml`, which users cannot override, and Grok **reads MCP server allowlists** from a Claude Code `managed-settings.json`.
+
+      - The enterprise page lists "MCP server allowlists" among the policies Grok honors from that file, with `requirements.toml` taking precedence.
+      - The Agents Window has a Cloud Agent Allowlist that admins set (changelog entry of 2026-11-20).
+      - No entry dates the first release, so `since` is left out.
+    checked: 2026-12-08

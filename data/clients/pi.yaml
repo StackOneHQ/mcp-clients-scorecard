@@ -6,32 +6,34 @@ logo: icon-pi.svg
 website: https://pi.dev
 docs: https://pi.dev/docs/latest
 repo: https://github.com/earendil-works/pi
-version_checked: 1.6.0
+version_checked: 1.8.0
 tracker:
   repo: earendil-works/pi
   mcp_in_title: true
 cells:
   protocol:
-    value: 2025-11-25
-    method: probe
-    source: https://registry.npmjs.org/@earendil-works/pi-coding-agent/1.4.0
+    value: 2026-07-28
+    method: source
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/mcp.md#L107-L115
     evidence: |-
-      Own probe of pi 1.4.0 on 2026-10-30: the client sends `initialize` with `protocolVersion` **2025-11-25**.
+      Docs and source at v1.8.0: Pi starts every connection with `initialize` at 2025-11-25 and speaks **2026-07-28** with servers that reject it.
 
-      - Run as `pi mcp list` against a local stdio server, empty HOME.
-      - Matches `LATEST_PROTOCOL_VERSION` in `packages/mcp/src/protocol/types.ts:4` at tag v1.4.0.
-    checked: 2026-10-30
+      - `docs/mcp.md:109-113` says a server that rejects `initialize` is asked with `server/discover` and spoken to at 2026-07-28; `"protocol": "2026-07-28"` forces it for servers that speak both.
+      - `packages/mcp/src/client.ts:366-387` sends `server/discover` after a rejected `initialize`; `protocol/types.ts:4` and :16 set `LATEST_PROTOCOL_VERSION` 2025-11-25 and `STATELESS_PROTOCOL_VERSION` 2026-07-28.
+      - Release notes v1.8.0 add it; not probed live.
+    checked: 2026-12-08
+    fallback: 2025-11-25
   code_mode:
     value: y
     method: source
-    source: https://github.com/earendil-works/pi/blob/4a080252f06caf63a525d7873c5d94d3c23887e0/packages/coding-agent/docs/mcp.md#L195
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/mcp.md#L224
     evidence: |-
-      Docs: `docs/mcp.md:195` makes **codemode the default** MCP exposure.
+      Docs: `docs/mcp.md:224` makes **codemode the default** MCP exposure.
 
-      - `:204` says Pi activates the `codemode` tool (model-written JavaScript in a QuickJS sandbox) when such a server connects.
-      - The probe listed the server as `codemode`.
-      - Unchanged in v1.5.0 (`mcp.md:197`).
-    checked: 2026-11-06
+      - `:233` says Pi activates the `codemode` tool (model-written JavaScript in a QuickJS sandbox) when such a server connects.
+      - The probe of 1.4.0 listed the server as `codemode`.
+      - Unchanged at v1.8.0.
+    checked: 2026-12-08
     since:
       date: 2026-09-29
       version: "0.99.0"
@@ -41,15 +43,15 @@ cells:
     label: BM25
     quality: strong
     method: source
-    source: https://github.com/earendil-works/pi/blob/4a080252f06caf63a525d7873c5d94d3c23887e0/packages/coding-agent/src/extensions/tool-search/tool.ts#L118
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/extensions/tool-search/tool.ts#L213
     evidence: |-
       Source: Pi ranks tools with **Okapi BM25** (`k1` 1.2, `b` 0.75).
 
       - It scores each tool's name, name with underscores as spaces, description, schema property names and descriptions, and namespace name, description and instructions.
       - Text handling includes camelCase splitting, stop words and naive singular stemming.
       - Shared by `searchTools()` in codemode and the `tool_search` tool.
-      - Documented as BM25 in `docs/codemode.md:32`.
-    checked: 2026-10-30
+      - Documented as BM25 in `docs/codemode.md:32` and `Bm25Ranker` (`tool-search/tool.ts:213-219`, `k1` 1.2, `b` 0.75).
+    checked: 2026-12-08
     since:
       date: 2026-09-29
       version: "0.99.0"
@@ -57,43 +59,47 @@ cells:
   apps:
     value: na
     method: source
-    source: https://github.com/earendil-works/pi/blob/4a080252f06caf63a525d7873c5d94d3c23887e0/packages/coding-agent/docs/mcp.md#L246
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/mcp.md#L275
     evidence: |-
       Docs: MCP Apps resources are **omitted** because Pi does not render them.
 
-      - `docs/mcp.md:246` names them as `ui://` or `text/html;profile=mcp-app` resources.
-      - `extensions/mcp/resources.ts:49` filters them out.
-    checked: 2026-10-30
+      - `docs/mcp.md:275` names them as `ui://` or `text/html;profile=mcp-app` resources.
+      - `extensions/mcp/resources.ts:51` filters them out.
+    checked: 2026-12-08
   tasks:
     value: n
-    method: probe
-    source: https://registry.npmjs.org/@earendil-works/pi-coding-agent/1.4.0
+    method: source
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/extensions/mcp/runtime.ts#L396-L405
     evidence: |-
-      Own probe of 1.4.0 declared `roots` and **nothing else**.
+      Source at v1.8.0: the MCP extension builds `McpClient` with `roots` only, so it declares **no tasks capability**.
 
-      - `extensions/mcp/runtime.ts:360-365` builds `McpClient` with roots only.
-      - A grep for `tasks/get` and `io.modelcontextprotocol/tasks` finds nothing at tag v1.4.0.
-    checked: 2026-10-30
+      - `extensions/mcp/runtime.ts:396-405` passes `name`, `protocol`, timeouts and `roots`, nothing else.
+      - Code search for `io.modelcontextprotocol/tasks` and `tasks/get` in the repo finds nothing.
+      - Own probe of 1.4.0 also declared `roots` and nothing else.
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://github.com/earendil-works/pi/tree/4a080252f06caf63a525d7873c5d94d3c23887e0/packages/mcp/src
-    evidence: "A grep for `events/subscribe` and `notifications/events` finds **nothing** in `packages/mcp` or the coding agent at tag v1.4.0."
-    checked: 2026-10-30
+    source: https://github.com/earendil-works/pi/tree/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/mcp/src
+    evidence: "Source at v1.8.0: code search for `events/subscribe` and `notifications/events` finds **nothing** in `packages/mcp` or the coding agent. The only `subscriptions/listen` use follows tool list changes (`runtime.ts:485`), not Events."
+    checked: 2026-12-08
   skills:
     value: n
-    method: source
-    source: https://github.com/earendil-works/pi/blob/44b6a1367b6000a458f96fb98b44375606fadf67/packages/mcp/README.md
+    method: issue
+    source: https://github.com/earendil-works/pi/issues/12651
     evidence: |-
-      Source: pi's `packages/mcp` client converts tool results and resource links but has **no `skills/list` or `skill://` handling**.
-    checked: 2026-11-26
+      Issue #12651 'Load skills from MCP servers' is an **open feature request** (2026-11-28), and `packages/mcp` has no `skills/list` or `skill://` handling at v1.8.0.
+    checked: 2026-12-08
   cimd:
     value: y
     method: docs
-    source: https://github.com/earendil-works/pi/blob/4a080252f06caf63a525d7873c5d94d3c23887e0/packages/coding-agent/docs/mcp.md#L162
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/mcp.md#L175
     evidence: |-
-      Docs: `docs/mcp.md:162-172` documents `oauth.clientRegistration` set to `cimd`, a documented setting, so **y**. Pi is identified by https://pi.dev/oauth/client.json instead of dynamic registration (`extensions/mcp/oauth.ts:246-265`).
-    checked: 2026-10-30
+      Docs at v1.8.0: **without `clientId`, Pi identifies itself with its Client ID Metadata Document** when the authorization server supports documents for public clients, and registers dynamically otherwise.
+
+      - The client ID is https://pi.dev/oauth/client.json (`docs/mcp.md:175`).
+      - `oauth.clientRegistration` is `auto` by default, with `cimd` and `dcr` as overrides (`:177`).
+    checked: 2026-12-08
     since:
       date: 2026-10-03
       version: "1.0.1"
@@ -101,23 +107,35 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/earendil-works/pi/tree/4a080252f06caf63a525d7873c5d94d3c23887e0/packages/mcp/src
-    evidence: "A grep for `id-jag`, `jwt-bearer` and `enterprise-managed` finds **nothing** in `packages/mcp` or the coding agent at tag v1.4.0."
-    checked: 2026-10-30
+    source: https://github.com/earendil-works/pi/tree/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/mcp/src
+    evidence: "Source at v1.8.0: code search for `id-jag`, `jwt-bearer` and `enterprise-managed` finds **nothing** in `packages/mcp` or the coding agent."
+    checked: 2026-12-08
   elicitation:
     value: n
-    method: probe
-    source: https://registry.npmjs.org/@earendil-works/pi-coding-agent/1.4.0
+    method: docs
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/mcp.md#L115
     evidence: |-
-      Own probe of 1.4.0 declared capabilities `{roots: {}}` **only**.
+      Docs at v1.8.0: Pi **fails tool calls that ask for elicitation** (or sampling), which it does not support; the extension declares `roots` only.
 
-      - `runtime.ts:360-365` passes no elicitation capability or handler.
-      - The docs never mention elicitation.
-    checked: 2026-10-30
+      - `runtime.ts:396-405` passes no elicitation capability or handler.
+      - Issue #10274 'Support MCP elicitation' was closed as not planned on 2026-10-01.
+    checked: 2026-12-08
   list_changed:
     value: y
     method: source
-    source: https://github.com/earendil-works/pi/blob/v1.4.0/packages/coding-agent/src/extensions/mcp/runtime.ts#L380-L382
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/extensions/mcp/runtime.ts#L420-L422
     evidence: |-
-      Source: the built-in MCP extension **refreshes tools** when it handles `notifications/tools/list_changed`. It calls `refreshTools`, which calls `listTools` and updates the session active tools.
-    checked: 2026-11-02
+      Source at v1.8.0: the built-in MCP extension **refreshes tools** when it handles `notifications/tools/list_changed` (`runtime.ts:420-422`), which calls `refreshTools` and `listTools`. On 2026-07-28 servers it follows tool list changes on a `subscriptions/listen` stream and reopens it when it ends (`runtime.ts:474-490`).
+    checked: 2026-12-08
+  admin_policy:
+    value: n
+    method: docs
+    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/mcp.md#L30-L33
+    evidence: |-
+      Pi documents **no admin or organization control** over MCP servers; every setting is user or project level.
+
+      - `docs/mcp.md` reads servers from `~/.pi/agent/mcp.json` and `.pi/mcp.json`, and `docs/configuration.md` and `docs/settings.md` list no system or managed scope.
+      - Only per-user switches exist: `-builtin:mcp` in settings and `--no-mcp` per run.
+      - The request for a system-level config at highest precedence (issue #10895) was closed as not planned on 2026-10-13; the SDK server filter (#11048) and host MCP hooks (#10647) are open proposals.
+      - Searched the MCP, security, settings and configuration docs and repo issues for allowlist, denylist, managed, policy, enterprise and admin; nothing shipped.
+    checked: 2026-12-08

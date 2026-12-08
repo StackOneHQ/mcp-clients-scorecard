@@ -1,109 +1,127 @@
 # Windsurf. Field reference: data/README.md. After editing, run npm run build.
 name: Windsurf
 group: app
-tier: C
+tier: B
 logo: icon-windsurf.svg
 website: https://devin.ai/desktop
 docs: https://docs.devin.ai/desktop
 repo: null
 tracker: null
-version_checked: "3.11.234"
+version_checked: "3.16.16"
 cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Live probe of Devin CLI 3000.11.234: it opened the probe server with `server/discover` on **2026-07-28**.
+      Live probe of Devin CLI 3000.16.16: it opened the probe server with `server/discover` on **2026-07-28**.
 
-      - Devin CLI is the agent harness Devin Local in Desktop 3.11.234 shares (client rmcp 3.2.0).
+      - Devin CLI is the agent harness Devin Local shares; Desktop 3.16.16 and CLI 3000.16.16 shipped together on 2026-12-03 (client rmcp 3.2.0).
       - Matches Desktop v3.10.67: "Added support for connecting to MCP servers on protocol revision 2026-07-28".
-    checked: 2026-10-30
+    checked: 2026-12-08
   code_mode:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Source: **no** `execute_javascript` or code execution over MCP tools in the 3000.11.234 binary.
+      Source: **no** `execute_javascript` or code execution over MCP tools in the 3000.16.16 binary.
 
-      - The "code_mode" strings and the changelog's "Code mode" are the permission mode next to Ask, Plan, Smart and Bypass.
-      - The changelog through 3.11.238 adds no MCP scripting.
-    checked: 2026-11-06
+      - The `/code` command in the changelog is a permission mode next to `/plan`, `/ask` and `/smart`.
+      - The Desktop and CLI changelogs through 3.16.16 add no MCP scripting.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Deferred
     quality: basic
     method: source
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Source: the 3000.11.234 binary **ships a tool search tool**, described as "Only a core set of tools is shown to you".
+      Source: the 3000.16.16 binary **ships a tool search tool**, described as "Only a core set of tools is shown to you".
 
       - `tool_search` is defined in `toolbox-core/src/tools/tool_search.rs`.
-      - It takes `query` (matched against tool names, descriptions and parameter names), exact `names` and `limit` (default 6, max 12), and loads the matches for the next turn.
-      - There is also a `HostedToolSearchConfig` with an Anthropic regex or bm25 variant.
+      - Its description tells the model to search for tools "not in your current tool list" before guessing a name, and a miss suggests different wording or exact `names`.
+      - The binary also carries hosted tool search types (`HostedToolSearchEventWire`).
       - Ranking is not documented, and neither is mentioned in the Desktop or CLI docs.
-    checked: 2026-10-30
+    checked: 2026-12-08
   apps:
-    value: p
+    value: n
     method: probe
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Live probe of Devin CLI 3000.11.234: it declares the UI extension but no doc says it renders MCP Apps, so **p until rendering is confirmed**.
+      Live probe of Devin CLI 3000.16.16 declares **no** `io.modelcontextprotocol/ui` extension, and the string is absent from the binary.
 
-      - Declares `extensions: {"io.modelcontextprotocol/ui": {mimeTypes: ["text/html;profile=mcp-app"]}}` in its `server/discover` capabilities (probe via `devin mcp list`).
+      - Its `server/discover` capabilities hold only `elicitation: {form: {}}`.
+      - The 3000.11.234 probe on 2026-10-30 declared the UI extension; **3000.16.16 no longer does**.
       - No Desktop or CLI doc or changelog says either one renders MCP Apps.
-    checked: 2026-10-30
+    checked: 2026-12-08
   tasks:
     value: n
     method: probe
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Live probe: the handshake declares **no tasks capability or extension**.
+      Live probe of 3000.16.16: the handshake declares **no tasks capability or extension**.
 
       - The `tasks/get` strings in the binary are the rmcp SDK schema.
       - No Desktop or CLI changelog mentions tasks.
-    checked: 2026-10-30
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
-    evidence: "Source: no `events/subscribe` or `notifications/events` in the 3000.11.234 binary and **no changelog entry**."
-    checked: 2026-10-30
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
+    evidence: "Source: no `events/subscribe` or `notifications/events` in the 3000.16.16 binary and **no changelog entry** through 3.16.16."
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
     source: https://docs.devin.ai/windsurf/plugins/cascade/mcp
     evidence: |-
-      Docs: the Cascade MCP page covers servers, tools and their settings, and **does not mention skills served by MCP servers** (`skills/list`, `skill://`).
-    checked: 2026-11-26
+      Docs: the Cascade MCP page says it supports an MCP server's tools, resources and prompts, and **does not mention skills served by MCP servers** (`skills/list`, `skill://`).
+
+      - The 3000.16.16 binary has no `io.modelcontextprotocol/skills` or `skill://`.
+      - The skills in the changelogs are local `SKILL.md` folders and plugins.
+    checked: 2026-12-08
   cimd:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Source: **no** `client_id_metadata_document` in the 3000.11.234 binary. The CLI MCP configuration docs show *only* dynamic registration, a pre-registered `oauthClientId` and an `oauthResource` override.
-    checked: 2026-10-30
+      Source: **no** `client_id_metadata` string in the 3000.16.16 binary. The CLI MCP configuration docs show *only* dynamic registration, a pre-registered `oauthClientId` and an `oauthResource` override.
+    checked: 2026-12-08
   id_jag:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Source: **no** `id-jag` token type or `jwt-bearer` grant in the 3000.11.234 binary. No Desktop or CLI doc or changelog mentions Cross App Access.
-    checked: 2026-10-30
+      Source: **no** `id-jag` token type, `requested_token_type` or `jwt-bearer` grant in the 3000.16.16 binary. No Desktop or CLI doc or changelog mentions Cross App Access.
+    checked: 2026-12-08
   elicitation:
-    value: n
+    value: p
     method: probe
-    source: https://static.devin.ai/cli/3000.11.234/devin-3000.11.234-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Live probe: the handshake declares **no elicitation capability**.
+      Live probe of Devin CLI 3000.16.16 declares **form elicitation only**, but no doc or changelog says it is handled, so **p until confirmed**.
 
-      - The elicitation strings in the binary are the rmcp schema and ACP elicitation for the agent's own `ask_user_question`.
-      - The Desktop line "Improved handling for less common MCP server features" (v3.2.16, not v3.11.1108) names no feature.
-    checked: 2026-10-30
+      - Its `server/discover` capabilities hold `elicitation: {form: {}}` and no url mode (probe via `devin mcp list`).
+      - The 3000.11.234 probe on 2026-10-30 declared none.
+      - Neither changelog through 3.16.16 names the change.
+    checked: 2026-12-08
   list_changed:
     value: n
     method: docs
     source: https://docs.devin.ai/windsurf/plugins/cascade/mcp
     evidence: |-
       Docs: the docs and changelog describe *only* a **manual MCP refresh button**. They say nothing about `notifications/tools/list_changed`.
-    checked: 2026-11-02
+
+      - The Cascade MCP page still says to "press the refresh button after you add a new MCP plugin".
+      - Neither changelog through 3.16.16 mentions live tool lists.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://docs.devin.ai/windsurf/plugins/cascade/mcp
+    evidence: |-
+      Docs: Teams and Enterprise admins can **turn MCP off for the team and allowlist approved servers**; once one server is allowlisted, all others are blocked for the team.
+
+      - Allowlist entries match the server command and arguments with regex patterns, and the argument count must match.
+      - The Devin CLI team settings add an MCP registry list with an enforcement toggle; with it on, users can connect only to servers from the admin's registries.
+    checked: 2026-12-08

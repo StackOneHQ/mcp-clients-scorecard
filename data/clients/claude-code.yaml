@@ -6,7 +6,7 @@ logo: icon-claude.svg
 website: https://claude.com/product/claude-code
 docs: https://code.claude.com/docs/en/overview
 repo: https://github.com/anthropics/claude-code
-version_checked: 2.1.332
+version_checked: 2.1.339
 npm: "@anthropic-ai/claude-code"
 tracker:
   repo: anthropics/claude-code
@@ -15,9 +15,9 @@ cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://code.claude.com/docs/en/changelog
-    evidence: "Live probe of 2.1.330 on 2026-11-23: server/discover carries 2026-07-28"
-    checked: 2026-11-23
+    source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/2.1.337
+    evidence: "Live probe of 2.1.337 on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted"
+    checked: 2026-12-08
   code_mode:
     value: p
     method: docs
@@ -29,7 +29,8 @@ cells:
       - Changelog 2.1.323 adds Code Mode, an experimental opt-in in which Claude writes JavaScript to call its tools.
       - The 2.1.325 bundle still refuses it when the server-side gate "isn't open to your account yet".
       - A 2.1.319 bundle already carried the code behind the same flag, but the docs and the changelog first name Code Mode in **2.1.323**.
-    checked: 2026-11-30
+      - Docs on 2026-12-08 still say it is "experimental and off by default" and "may change or be removed in any release". The 2.1.339 changelog only adds Remote Control, `/background` and `/fork` to it.
+    checked: 2026-12-08
     since:
       date: 2026-11-12
       version: "2.1.323"
@@ -47,7 +48,8 @@ cells:
       - The 2.1.325 bundle ranks by exact name, `select:` and `mcp__` prefix lookups first.
       - Then it applies weighted keyword scoring over server and tool name parts, plus a word-boundary match on description and search hint.
       - It uses no BM25 or embeddings.
-    checked: 2026-11-16
+      - Docs on 2026-12-08 still describe it as on by default, and the 2.1.335 changelog fixes `/context` listing MCP tools as deferred after the API refused tool search.
+    checked: 2026-12-08
     since:
       date: 2026-01-14
       version: "2.1.7"
@@ -57,11 +59,12 @@ cells:
     method: probe
     source: https://github.com/anthropics/claude-code/issues/95149
     evidence: |-
-      Live probe of 2.1.325 declares **no MCP Apps extension** (`io.modelcontextprotocol/ui`).
+      Live probe of 2.1.337 declares **no MCP Apps extension** (`io.modelcontextprotocol/ui`).
 
-      - The bundle adds it only under an undocumented environment variable.
-      - The feature request was **closed as not planned** on 2026-11-25.
-    checked: 2026-11-27
+      - The 2.1.325 bundle adds it only under an undocumented environment variable.
+      - The feature request was **closed as not planned** on 2026-11-25 by the stale bot.
+      - Docs and changelog through 2.1.339 only say MCP Apps `ui://` resources are skipped from resource lists, with no rendering.
+    checked: 2026-12-08
   tasks:
     value: y
     method: docs
@@ -70,8 +73,9 @@ cells:
       Docs: MCP tasks are **public beta from v2.1.304**.
 
       - Anthropic feature flags turn them on for terminal, Agent SDK and GitHub Actions sessions on 2026-07-28 connections.
-      - A one-shot `claude -p` run does not get them, which is why the unauthenticated `-p` probe saw no tasks.
-    checked: 2026-10-30
+      - A one-shot `claude -p` run does not get them, which is why the unauthenticated `-p` probe of 2.1.337 declares no tasks.
+      - Docs on 2026-12-08 add that tasks need a 2026-07-28 connection and, in VS Code and the desktop app, v2.1.331 or later.
+    checked: 2026-12-08
     since:
       date: 2026-10-19
       version: "2.1.304"
@@ -80,8 +84,13 @@ cells:
     value: n
     method: issue
     source: https://github.com/anthropics/claude-code/issues/101434
-    evidence: "**Open feature request** to start routines from MCP events; channels are a Claude-specific push path, not the working group design"
-    checked: 2026-11-16
+    evidence: |-
+      The request to start routines from MCP Events was **closed as not planned** by the stale bot on 2026-12-07, and carries on in an open follow-up, issue 115001.
+
+      - Docs and the changelog through 2.1.339 never name `io.modelcontextprotocol/events`.
+      - Channels (`claude/channel`) are a Claude-specific push path, not the working group design.
+      - The 2026-12-08 probe of 2.1.337 declares no events extension.
+    checked: 2026-12-08
   skills:
     value: y
     method: changelog
@@ -90,8 +99,8 @@ cells:
       Changelog 2.1.332: **added skills from MCP servers (beta)**, shown as `server:skill` in the `/` menu.
 
       - The docs add that each new skill version needs approval before it runs.
-      - Docs: [Use skills from MCP servers](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers).
-    checked: 2026-11-26
+      - Docs on 2026-12-08: [Use skills from MCP servers](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers) is still marked **public beta**, and 2.1.337 fixes these skills disappearing when a server rate-limits the startup request.
+    checked: 2026-12-08
     since:
       date: 2026-11-24
       version: 2.1.332
@@ -101,7 +110,7 @@ cells:
     method: docs
     source: https://code.claude.com/docs/en/mcp
     evidence: Docs list **Client ID Metadata Document** support, and the 2.1.81 release note names CIMD (SEP-991)
-    checked: 2026-10-30
+    checked: 2026-12-08
     since:
       date: 2026-03-20
       version: "2.1.81"
@@ -123,8 +132,8 @@ cells:
     value: y
     method: probe
     source: https://code.claude.com/docs/en/mcp
-    evidence: Live probe of 2.1.325 declares `elicitation` **form and url**, matching the docs
-    checked: 2026-11-16
+    evidence: Live probe of 2.1.337 declares `elicitation` **form and url**, matching the docs
+    checked: 2026-12-08
     since:
       date: 2026-03-14
       version: "2.1.76"
@@ -133,5 +142,24 @@ cells:
     value: y
     method: changelog
     source: https://github.com/anthropics/claude-code/blob/80c6959d28c4c30ecd14fc1cdf172f19d9adad81/CHANGELOG.md#L8529
-    evidence: '2.1.0: "Added support for MCP `list_changed` notifications, allowing MCP servers to dynamically update their available tools, prompts, and resources without requiring reconnection"'
-    checked: 2026-11-02
+    evidence: |-
+      2.1.0: "Added support for MCP `list_changed` notifications, allowing MCP servers to dynamically update their available tools, prompts, and resources without requiring reconnection".
+
+      - Live probe of 2.1.337 listened for the notice, was notified and **re-listed tools**.
+      - Docs say the 2026-07-28 runtime holds a notification stream open for it.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://code.claude.com/docs/en/managed-mcp
+    evidence: |-
+      Docs: admins can allow, block or pre-approve MCP servers for every user with **managed settings and a managed config file** that users cannot override.
+
+      - `allowedMcpServers` and `deniedMcpServers` filter what users add, and `allowManagedMcpServersOnly: true` makes the allowlist authoritative.
+      - A `managed-mcp.json` file deploys a fixed server set (or an empty one to disable MCP), and `managedMcpServers` hands every user a list of remote servers.
+      - Changelog 2.0.22 first lists "support for enterprise managed MCP allowlist and denylist".
+    checked: 2026-12-08
+    since:
+      date: 2025-10-17
+      version: "2.0.22"
+      source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/2.0.22

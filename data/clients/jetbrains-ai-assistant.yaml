@@ -17,45 +17,45 @@ cells:
 
       - Only `STDIO`, Streamable HTTP and legacy SSE transports are listed.
       - The client is closed source.
-    checked: 2026-11-22
+    checked: 2026-12-08
   code_mode:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: "Docs: tools are invoked automatically by the chat or manually with a `/` command, with **no script-calls-tools mode**; not documented."
-    checked: 2026-11-22
+    checked: 2026-12-08
   tool_search:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: |-
       Docs: the connected server's tools are listed in the Status column and exposed to the chat directly, with **no on-demand tool loading** documented. The router-only option on the page is for the IDE's own MCP server, not this client.
-    checked: 2026-11-22
+    checked: 2026-12-08
   apps:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: "Docs mention tools only and no rendering of server-returned UI; **MCP Apps not documented**."
-    checked: 2026-11-22
+    checked: 2026-12-08
   tasks:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: "Docs mention tool calls only; the **Tasks extension is not documented**."
-    checked: 2026-11-22
+    checked: 2026-12-08
   events:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: "Docs mention no server-pushed events; **not documented**."
-    checked: 2026-11-22
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: |-
       Docs: the AI Assistant MCP page **does not mention skills served by MCP servers** (no `skills/list`, `skill://` or SEP-2640).
-    checked: 2026-11-26
+    checked: 2026-12-08
   cimd:
     value: n
     method: issue
@@ -63,23 +63,24 @@ cells:
     evidence: |-
       Issue: an **open bug** shows AI Assistant MCP has no OAuth or HTTP authentication flow, so no client registration of any kind exists here.
 
-      - State is Open, assignee set.
+      - State is Open on 2026-12-08, assignee set.
       - A 401 from a server only shows "Expected status code 200 but was 401".
       - The reporter notes Junie MCP works.
-    checked: 2026-11-22
+      - `LLM-25012` (OAuth2 authentication for MCP server connections) is also still open.
+    checked: 2026-12-08
   id_jag:
     value: n
     method: issue
     source: https://youtrack.jetbrains.com/issue/LLM-24541
     evidence: "Issue: the same **open bug** means AI Assistant MCP cannot authenticate to servers that need OAuth, so enterprise-managed authorization is not available."
-    checked: 2026-11-22
+    checked: 2026-12-08
   elicitation:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: |-
       Docs do not mention elicitation (**not documented**). The elicitation work in YouTrack (`LLM-31540`) is about ACP agents in AI Chat, not MCP servers.
-    checked: 2026-11-22
+    checked: 2026-12-08
   list_changed:
     value: n
     method: docs
@@ -89,4 +90,15 @@ cells:
 
       - The docs describe a manual Reconnect button.
       - They also describe an `Automatically enable new and changed MCP servers` setting (for config changes).
-    checked: 2026-11-22
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://www.jetbrains.com/help/ide-services/configure-profiles.html#ai_profile
+    evidence: |-
+      Docs: with JetBrains IDE Services, an admin picks the **MCP servers each profile gets** and can stop users adding their own in the IDE.
+
+      - The profile list draws on servers set at the organization level in MCP Settings.
+      - The *Allow adding MCP servers in IDE by users* option turns off user-added servers, and an organization-level off cannot be re-enabled per profile.
+      - The AI Assistant MCP page says an administrator can preconfigure the servers and control whether users add their own.
+    checked: 2026-12-08

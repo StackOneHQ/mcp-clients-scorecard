@@ -2,12 +2,12 @@
 name: Crush
 group: cli
 tier: C
-note: Crush v0.104.0 (2026-11-27), read from source at a pinned commit and not probed live.
+note: Crush v0.105.0 (2026-12-03), read from source at a pinned commit and not probed live.
 logo: gh-charmbracelet.png
 website: https://charm.land/crush/
-docs: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/README.md#L425-L506
+docs: https://crush.charm.land/integrations/mcps
 repo: https://github.com/charmbracelet/crush
-version_checked: "0.104.0"
+version_checked: "0.105.0"
 npm: "@charmland/crush"
 tracker:
   repo: charmbracelet/crush
@@ -17,71 +17,82 @@ cells:
     value: 2026-07-28
     fallback: 2025-11-25
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/go.mod#L53
+    source: https://github.com/charmbracelet/crush/blob/b4d24ca9f82ed347d2cb09c00ccc68e078b7d928/go.mod#L54
     evidence: |-
       Source: Crush pins the official Go SDK **v1.8.0**, which supports 2026-07-28, and sets no protocol override.
 
       - `go.mod` requires `github.com/modelcontextprotocol/go-sdk v1.8.0`.
       - `ClientOptions` in `internal/agent/tools/mcp/init.go` sets only logging and list-changed handlers.
       - Not probed live, so the fallback revision is the SDK's.
-    checked: 2026-11-30
+    checked: 2026-12-08
   code_mode:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go
+    source: https://github.com/charmbracelet/crush/blob/b4d24ca9f82ed347d2cb09c00ccc68e078b7d928/internal/agent/tools/mcp/init.go
     evidence: "Source: **no code mode**. A search of the source finds no script runner over MCP tools; `code-mode` is only a Docker MCP gateway tool name that Crush allows."
-    checked: 2026-11-30
+    checked: 2026-12-08
   tool_search:
     value: n
     method: issue
     source: https://github.com/charmbracelet/crush/issues/3792
     evidence: "Source: **no tool search**; every MCP tool is added to the model's context. Issue [#3792](https://github.com/charmbracelet/crush/issues/3792), *open*, reports high token use from an MCP server."
-    checked: 2026-11-30
+    checked: 2026-12-08
   apps:
     value: na
     method: docs
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/README.md#L425-L506
-    evidence: "Terminal client with no web view, and the README MCP section lists only `stdio`, `http` and `sse` servers."
-    checked: 2026-11-30
+    source: https://crush.charm.land/integrations/mcps
+    evidence: "Docs: Crush is a terminal client with no web view, and its *MCPs* page lists only `stdio`, `http` and `sse` servers."
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go#L1139-L1173
-    evidence: "Source: **no MCP tasks support**. The client options in `init.go` have no tasks handler, and the README does not mention it."
-    checked: 2026-11-30
+    source: https://github.com/charmbracelet/crush/blob/b4d24ca9f82ed347d2cb09c00ccc68e078b7d928/internal/agent/tools/mcp/init.go#L1139-L1173
+    evidence: "Source: **no MCP tasks support**. The client options in `init.go` have no tasks handler, and the docs do not mention it."
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go#L1139-L1173
+    source: https://github.com/charmbracelet/crush/blob/b4d24ca9f82ed347d2cb09c00ccc68e078b7d928/internal/agent/tools/mcp/init.go#L1139-L1173
     evidence: "Source: **no MCP events support**. No `events/subscribe` or `io.modelcontextprotocol/events` in the source. The `claude/channel` capability is a different feature."
-    checked: 2026-11-30
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/README.md#L627-L634
-    evidence: "Docs: Crush's Agent Skills are **local `SKILL.md` folders**, not skills served by an MCP server, so they do not count for this column."
-    checked: 2026-11-30
+    source: https://crush.charm.land/integrations/skills
+    evidence: "Docs: Crush's Agent Skills are **local `SKILL.md` folders** found in config and project paths, not skills served by an MCP server, so they do not count for this column."
+    checked: 2026-12-08
   cimd:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/oauth/mcp/handler.go#L195
+    source: https://github.com/charmbracelet/crush/blob/b4d24ca9f82ed347d2cb09c00ccc68e078b7d928/internal/oauth/mcp/handler.go#L195
     evidence: "Source: MCP OAuth uses **dynamic client registration** and sets no client metadata URL."
-    checked: 2026-11-30
+    checked: 2026-12-08
   id_jag:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/oauth/mcp/handler.go
+    source: https://github.com/charmbracelet/crush/blob/b4d24ca9f82ed347d2cb09c00ccc68e078b7d928/internal/oauth/mcp/handler.go
     evidence: "Source: **no enterprise-managed authorization**. No `id-jag` or `jwt-bearer` token exchange in the MCP OAuth code at this commit."
-    checked: 2026-11-30
+    checked: 2026-12-08
   elicitation:
     value: n
     method: issue
     source: https://github.com/charmbracelet/crush/issues/2567
     evidence: "Source: **no elicitation handler** in `init.go`. Feature request [#2567](https://github.com/charmbracelet/crush/issues/2567) was closed as *stale*, not shipped."
-    checked: 2026-11-30
+    checked: 2026-12-08
   list_changed:
     value: p
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go#L1145-L1151
+    source: https://github.com/charmbracelet/crush/blob/b4d24ca9f82ed347d2cb09c00ccc68e078b7d928/internal/agent/tools/mcp/init.go#L1146-L1151
     evidence: "Source: a `ToolListChangedHandler` publishes an event that refreshes the tool list, so a new tool shows up *except* in sessionless servers."
-    checked: 2026-11-30
+    checked: 2026-12-08
+  admin_policy:
+    value: n
+    method: docs
+    source: https://crush.charm.land/configuration/index
+    evidence: |-
+      Docs: **no admin policy for MCP servers**; the only system-level file is read *below* user and project config, so nothing is enforced.
+
+      - On Unix, `/etc/crush/crush.json` is read "below everything else", and project and global settings override it.
+      - The MCPs page offers per-server `disabled_tools` and `enabled_tools`, set by the user.
+      - Docs and repo issues searched for allowlist, managed, policy and enterprise; nothing found.
+    checked: 2026-12-08

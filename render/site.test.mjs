@@ -355,7 +355,7 @@ test('rubric names the rule that set the tier', () => {
   const cases = [
     [client(8, current, low, { unmaintained: true }), 'inactive', 'D'],
     [client(1, older), 'inactive', 'D'],
-    [client(6, current), 'top', 'S'],
+    [client(Math.ceil(S_SHARE * SCORED.length), current), 'top', 'S'],
     [client(4, older, low), 'lagging', 'C'],
     [client(4, 'not published'), 'unverified', 'B'],
     [client(4, older), 'solid', 'A'],

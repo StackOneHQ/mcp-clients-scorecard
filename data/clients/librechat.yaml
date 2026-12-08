@@ -1,0 +1,156 @@
+# LibreChat. Field reference: data/README.md. After editing, run npm run build.
+name: LibreChat
+group: app
+tier: A
+logo: gh-LibreChat-AI.png
+website: https://www.librechat.ai
+docs: https://www.librechat.ai/docs/features/mcp
+repo: https://github.com/LibreChat-AI/LibreChat
+version_checked: 0.8.9
+tracker:
+  repo: LibreChat-AI/LibreChat
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2025-11-25
+    method: source
+    source: https://github.com/LibreChat-AI/LibreChat/blob/d4e85d2205c78413ee27d631d7e3b7313556f21d/package-lock.json#L10181
+    evidence: |-
+      At the v0.8.9 tag the MCP client is the SDK `Client`, which tops out at protocol **2025-11-25**.
+
+      - `package-lock.json:10181-10183` resolves `@modelcontextprotocol/sdk` **1.32.1** (`packages/api/package.json:125` asks for `^1.32.1`).
+      - Its `LATEST_PROTOCOL_VERSION` is 2025-11-25 (`dist/esm/types.js:2` in that package).
+      - `connection.ts:1331-1337` builds the `Client` with no `protocolVersion` override, and a grep of `packages/api/src/mcp` finds no hard-coded version.
+    checked: 2026-12-08
+  code_mode:
+    value: y
+    method: docs
+    source: https://www.librechat.ai/docs/features/agents#programmatic-tool-calling
+    evidence: |-
+      Docs: Programmatic Tool Calling lets the model write code in the Code Interpreter sandbox that calls MCP tools as functions. It is **off by default** and turned on by a documented admin capability.
+
+      - An admin adds the `programmatic_tools` capability to `endpoints.agents.capabilities` in `librechat.yaml`, next to `execute_code` ([Agents object structure](https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/agents)).
+      - It needs a Code Interpreter deployment with the Tool Call Server component, and the user marks each MCP tool or server **Programmatic** in the Agent Builder.
+      - Config v1.3.4 added the capability, "disabled by default".
+    checked: 2026-12-08
+    since:
+      date: 2026-02-19
+      version: "0.8.3-rc1"
+      source: https://www.librechat.ai/changelog/v0.8.3-rc1
+  tool_search:
+    value: y
+    label: BM25
+    quality: strong
+    method: docs
+    source: https://www.librechat.ai/docs/features/agents#deferred-tools
+    evidence: |-
+      Docs: a deferred MCP tool is left out of the request and the agent gets a **tool search tool** to find it by name or description, on by default through the `deferred_tools` capability.
+
+      - The user marks a tool **Defer**, or **Defer all tools** for a server, in the Agent Builder (`tool_options.<tool>.defer_loading`).
+      - The tool is created with `mode: 'local'` (`packages/api/src/tools/classification.ts:499`), and `@librechat/agents` 4.2.7 ranks deferred tools with **BM25** ([`ToolSearch.ts:646`](https://github.com/LibreChat-AI/agents/blob/3e19a5fd2deee03612da0b4f74d2e6dc0e46804b/src/tools/ToolSearch.ts#L646)).
+      - Config v1.3.4 added `deferred_tools`, "enabled by default".
+    checked: 2026-12-08
+    since:
+      date: 2026-02-19
+      version: "0.8.3-rc1"
+      source: https://www.librechat.ai/changelog/v0.8.3-rc1
+  apps:
+    value: y
+    method: docs
+    source: https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/mcp_settings#apps
+    evidence: |-
+      Docs: MCP Apps render in a sandboxed frame once an admin sets **`mcpSettings.apps: true`**, which is off when unset.
+
+      - With the setting on, the client declares the `io.modelcontextprotocol/ui` extension with the `text/html;profile=mcp-app` mime type (`connection.ts:1327-1330`, `capabilities.ts:10-12`).
+      - Users see an **Open app** button, and each tool call or message the app asks for needs approval.
+      - The host also needs a separate sandbox origin (`mcpAppSandbox.url`); without one, Apps are not rendered.
+      - v0.8.9 lists MCP Apps among its highlights.
+    checked: 2026-12-08
+    since:
+      date: 2026-10-26
+      version: "0.8.9-rc1"
+      source: https://www.librechat.ai/changelog/v0.8.9-rc1
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp
+    evidence: |-
+      A grep of `packages`, `api` and `client` at the v0.8.9 tag for `tasks/get`, `callToolStream` and `io.modelcontextprotocol/tasks` finds **nothing**.
+
+      - The client declares no tasks capability (`connection.ts:1327-1337`).
+      - The [MCP docs page](https://www.librechat.ai/docs/features/mcp) does not mention tasks.
+    checked: 2026-12-08
+  events:
+    value: n
+    method: source
+    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp
+    evidence: |-
+      A grep of `packages`, `api` and `client` at the v0.8.9 tag for `events/subscribe`, `notifications/events` and `io.modelcontextprotocol/events` finds **nothing**. The [MCP docs page](https://www.librechat.ai/docs/features/mcp) does not mention server events.
+    checked: 2026-12-08
+  skills:
+    value: n
+    method: docs
+    source: https://www.librechat.ai/docs/features/mcp
+    evidence: |-
+      The MCP docs describe no skills served by an MCP server; LibreChat *Skills* are separate features, not loaded through MCP.
+
+      - A grep of the English docs for `skill://`, `skills/list` and `io.modelcontextprotocol/skills` finds **nothing**.
+      - The same grep of `packages`, `api` and `client` at the v0.8.9 tag finds nothing.
+    checked: 2026-12-08
+  cimd:
+    value: n
+    method: source
+    source: https://github.com/LibreChat-AI/LibreChat/blob/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp/oauth/handler.ts#L727
+    evidence: |-
+      OAuth registers through **dynamic client registration** (or a preset client id), with no Client ID Metadata Document.
+
+      - `oauth/handler.ts:727-754` builds the registration metadata with `client_name: 'LibreChat MCP Client'` and `redirect_uris`.
+      - The MCP docs say to leave the client fields empty when the provider supports dynamic client registration.
+      - A grep for `clientMetadataUrl` and `client_id_metadata` finds nothing.
+    checked: 2026-12-08
+  id_jag:
+    value: n
+    method: source
+    source: https://github.com/LibreChat-AI/LibreChat/blob/d4e85d2205c78413ee27d631d7e3b7313556f21d/api/server/services/OboTokenService.js#L100
+    evidence: |-
+      A grep at the v0.8.9 tag for `id-jag` and `id_jag` finds **nothing**. The nearest feature is an Entra On-Behalf-Of exchange, which is not ID-JAG.
+
+      - `OboTokenService.js:100` sends a `jwt-bearer` grant to the identity provider to get a token scoped to the MCP server.
+      - It works only when users sign in with OpenID Connect, and it is not the ID-JAG token exchange of the enterprise-managed authorization extension.
+    checked: 2026-12-08
+  elicitation:
+    value: n
+    method: source
+    source: https://github.com/LibreChat-AI/LibreChat/blob/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp/connection.ts#L1327
+    evidence: |-
+      The client declares **no elicitation capability**: its capabilities are `{}`, or only the `ui` extension when MCP Apps are on.
+
+      - `connection.ts:1327-1337` builds the `Client` with those capabilities.
+      - A grep of `packages`, `api` and `client` for `elicit` finds nothing, and the MCP docs page does not mention elicitation.
+      - The inline *Ask User* questions in v0.8.9 are an agent tool, not MCP elicitation.
+    checked: 2026-12-08
+  list_changed:
+    value: y
+    method: source
+    source: https://github.com/LibreChat-AI/LibreChat/blob/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp/connection.ts#L2141
+    evidence: |-
+      The client handles `ToolListChangedNotificationSchema` by **listing tools again** (`refreshToolList`), so a tool added mid-session shows up without a restart.
+
+      - `connection.ts:2141-2150` bumps `toolListVersion` and calls `refreshToolList()`; the comment cites the earlier gap (#7117).
+      - The MCP docs say a server can add or remove tools while it runs and LibreChat picks up the new list without a restart.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: docs
+    source: https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/mcp_settings#alloweddomains
+    evidence: |-
+      Docs: an admin sets `mcpSettings.allowedDomains` in `librechat.yaml` as a **strict allowlist**, and the client then connects to MCP servers only on listed domains.
+
+      - Entries take exact domains, `*.example.com` wildcards, IPs, and protocol and port; unset, only SSRF targets are blocked.
+      - It is enforced when connecting (`UserConnectionManager.ts:1341` calls `isMCPDomainAllowed`), so servers users add from the UI are held to it too.
+      - The [interface docs](https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/interface#mcpservers) also tell admins to manage who may use, create and share MCP servers per role in the Admin Panel.
+    checked: 2026-12-08
+    since:
+      date: 2026-01-07
+      version: "0.8.2-rc2"
+      source: https://www.librechat.ai/changelog/v0.8.2-rc2

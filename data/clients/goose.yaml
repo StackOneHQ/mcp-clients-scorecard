@@ -7,7 +7,7 @@ logo: icon-goose.svg
 website: https://goose-docs.ai
 docs: https://goose-docs.ai/docs
 repo: https://github.com/aaif-goose/goose
-version_checked: 1.60.2
+version_checked: 1.62.0
 tracker:
   repo: aaif-goose/goose
   mcp_in_title: true
@@ -15,13 +15,14 @@ cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://github.com/aaif-goose/goose/blob/30bba95105e59bc3e7df624cf6b4d433690cfe12/crates/goose/src/agents/mcp_client.rs#L549
+    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/crates/oi-kit-agent/src/mcp/client.rs#L585-L591
     evidence: |-
-      Own probe of the goose CLI 1.57.0 release binary on 2026-10-30: `server/discover` with **2026-07-28** first, then `initialize` with **2025-11-25**.
+      Own probe of the goose CLI 1.62.0 release binary on 2026-12-08: `server/discover` with **2026-07-28** first, then `initialize` with **2025-11-25** when the server rejects it.
 
-      - The first request carried `protocolVersion` 2026-07-28, and the fallback to `initialize` came when the server rejected it.
-      - This matches `mcp_client.rs:549-555` `ClientLifecycleMode::Auto` with `legacy_version` 2025-11-25.
-    checked: 2026-10-30
+      - Against a server that answers `server/discover`, the first request carried `protocolVersion` 2026-07-28 and `clientInfo` `goose-cli` 1.62.0, and goose stayed on it.
+      - Against a stdio server that answered `server/discover` with method not found, goose sent `initialize` with 2025-11-25.
+      - This matches `client.rs:585-591` (`crates/oi-kit-agent/src/mcp/client.rs` at v1.62.0) `ClientLifecycleMode::Auto` with `legacy_version` 2025-11-25.
+    checked: 2026-12-08
     fallback: 2025-11-25
   code_mode:
     value: y
@@ -30,10 +31,10 @@ cells:
     evidence: |-
       Code Mode is a documented built-in extension, **off by default** but enabled by a documented setting and not marked experimental, so y under the methodology.
 
-      - It is defined in `platform_extensions/mod.rs:159-162` with `default_enabled` false, and the user turns it on in settings or `goose configure`.
-      - It exposes `list_functions`, `get_function_details` and `execute_javascript` running in a Boa JavaScript context (`code_execution.rs:277-279`).
-      - Unchanged in 1.57.0, still the latest release on 2026-11-06.
-    checked: 2026-11-06
+      - It is defined in `platform_extensions/mod.rs:158-168` with `default_enabled` false, and the user turns it on in settings or `goose configure`.
+      - It exposes `list_functions`, `get_function_details` and `execute_javascript` running in a Boa JavaScript context (`code_execution.rs:277-279` at v1.57.0).
+      - Unchanged in 1.62.0, the latest release on 2026-12-08: the release binary still contains all three tool names.
+    checked: 2026-12-08
     since:
       date: 2025-12-18
       version: "1.17.0"
@@ -50,7 +51,8 @@ cells:
       - PR 13378 (minimal deferred MCP tools) added it.
       - There is no query or ranking, so the model picks from the name list.
       - Code Mode also loads schemas by exact name (`list_functions`, then `get_function_details`, `code_execution.rs:277-278` at v1.57.0).
-    checked: 2026-11-23
+      - The v1.62.0 docs still list `GOOSE_TOOL_DEFERRAL` as "Disabled when unset".
+    checked: 2026-12-08
     since:
       date: 2025-12-18
       version: "1.17.0"
@@ -58,13 +60,14 @@ cells:
   apps:
     value: y
     method: source
-    source: https://github.com/aaif-goose/goose/blob/30bba95105e59bc3e7df624cf6b4d433690cfe12/crates/goose/src/agents/mcp_client.rs#L47
+    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/crates/goose/src/agents/extension_manager/mod.rs#L99-L103
     evidence: |-
-      The ui extension is declared but **enabled for goose Desktop and off for the CLI** (`agent.rs:262-263`).
+      The ui extension is declared but **enabled for goose Desktop and off for the CLI** (`extension_manager/mod.rs:99-103`).
 
-      - `mcp_client.rs:47-59` declares the `io.modelcontextprotocol/ui` extension with mimeTypes `text/html;profile=mcp-app`.
-      - The CLI probe declared `extensions {}` as expected.
-    checked: 2026-10-30
+      - `crates/oi-kit-agent/src/mcp/client.rs:52-63` declares the `io.modelcontextprotocol/ui` extension with mimeTypes `text/html;profile=mcp-app`.
+      - The mcpui flag defaults to `GoosePlatform::GooseDesktop` unless an ACP client sets its own extensions.
+      - The CLI probe of 1.62.0 declared `extensions {}` as expected.
+    checked: 2026-12-08
     since:
       date: 2026-01-06
       version: "1.19.0"
@@ -72,36 +75,41 @@ cells:
   tasks:
     value: n
     method: probe
-    source: https://github.com/aaif-goose/goose/blob/30bba95105e59bc3e7df624cf6b4d433690cfe12/crates/goose/src/agents/mcp_client.rs#L443
+    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/crates/oi-kit-agent/src/mcp/client.rs#L471-L484
     evidence: |-
-      Own probe of 1.57.0 declared roots, elicitation and extensions only, so **no tasks**.
+      Own probe of 1.62.0 declared roots, form elicitation and empty extensions only, so **no tasks**.
 
-      - `get_info` at `mcp_client.rs:443-453` enables no tasks.
-      - Grep for `enable_tasks` and `io.modelcontextprotocol/tasks` in `crates` finds nothing.
-    checked: 2026-10-30
+      - `get_info` at `client.rs:471-484` builds the capabilities with `enable_roots`, extensions and form elicitation, and enables no tasks.
+      - The probe declared no `io.modelcontextprotocol/tasks` extension; the strings in the v1.62.0 release binary come from the MCP SDK.
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://github.com/aaif-goose/goose/tree/30bba95105e59bc3e7df624cf6b4d433690cfe12/crates
-    evidence: Grep for `events/subscribe` and `notifications/events` in `crates` at tag v1.57.0 finds **nothing**.
-    checked: 2026-10-30
+    source: https://github.com/aaif-goose/goose/releases/tag/v1.62.0
+    evidence: The v1.62.0 release binary contains **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events`; the same grep of `crates` at v1.57.0 found nothing.
+    checked: 2026-12-08
   skills:
     value: n
     method: issue
     source: https://github.com/aaif-goose/goose/issues/12068
     evidence: |-
-      Issue: **host support for SEP-2640 is requested in issue #12068 (open)**; the implementing PRs #12724 and #13645 were closed, not merged.
-    checked: 2026-11-26
+      Issue: **host support for SEP-2640 is requested in issue #12068 (still open)** and no pull request has merged.
+
+      - PR #12724 was closed on 2026-11-17 without merging.
+      - PR #13645, its rebased replacement, is *unmerged* (open on 2026-12-08), and the issue thread was still asking for it on 2026-12-07.
+      - The v1.62.0 release notes list only local skill work (`SkillOperation`, symlinked skill files).
+    checked: 2026-12-08
   cimd:
     value: y
     method: source
-    source: https://github.com/aaif-goose/goose/blob/30bba95105e59bc3e7df624cf6b4d433690cfe12/crates/goose/src/oauth/mod.rs#L25
+    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/crates/goose/src/oauth/mod.rs#L25
     evidence: |-
       `oauth/mod.rs:25` defines `CLIENT_METADATA_URL` as **https://goose-docs.ai/oauth/client-metadata.json**.
 
-      - It is overridable with `GOOSE_MCP_OAUTH_CLIENT_METADATA_URL` (`:168`).
-      - It is sent with `with_client_metadata_url` (`:274`).
-    checked: 2026-10-30
+      - It is overridable with `GOOSE_MCP_OAUTH_CLIENT_METADATA_URL` (`:156`).
+      - It is sent with `with_client_metadata_url` (`:262`).
+      - Same at v1.62.0 as at v1.57.0.
+    checked: 2026-12-08
     since:
       date: 2026-04-23
       version: "1.32.0"
@@ -109,29 +117,45 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/aaif-goose/goose/tree/30bba95105e59bc3e7df624cf6b4d433690cfe12/crates/goose/src/oauth
+    source: https://github.com/aaif-goose/goose/releases/tag/v1.62.0
     evidence: |-
-      Grep for `id-jag` and `id_jag` in `crates` at tag v1.57.0 finds **nothing**. The only `jwt-bearer` use is Google provider auth, not MCP.
-    checked: 2026-10-30
+      The v1.62.0 release binary contains **no** `id-jag` string, and the same grep of `crates` at v1.57.0 found nothing. The only `jwt-bearer` use is Google provider auth, not MCP.
+    checked: 2026-12-08
   elicitation:
     value: p
     method: probe
-    source: https://github.com/aaif-goose/goose/blob/30bba95105e59bc3e7df624cf6b4d433690cfe12/documentation/docs/guides/mcp-elicitation.md#L16
+    source: https://github.com/aaif-goose/goose/pull/13428
     evidence: |-
-      Own probe of 1.57.0 declared `elicitation {}`, so **form without URL mode** is p.
+      Own probe of 1.62.0 declared `elicitation {form: {}}`, so **form without URL mode** is p.
 
-      - It is form only under the 2025-11-25 spec, from `enable_elicitation` at `mcp_client.rs:451`.
-      - The elicitation guide says goose supports form mode requests.
-      - URL requests are only passed to the same form UI (`mcp_client.rs:412`).
-    checked: 2026-10-30
+      - Since v1.60.0 (PR #13428, merged 2026-11-12) goose sends `{"form": {}}` explicitly instead of the bare `{}` it sent in 1.57.0.
+      - The PR says URL mode is not declared because the ACP server cancels URL elicitations.
+      - The [elicitation guide](https://github.com/aaif-goose/goose/blob/30bba95105e59bc3e7df624cf6b4d433690cfe12/documentation/docs/guides/mcp-elicitation.md#L16) says goose supports form mode requests.
+    checked: 2026-12-08
     since:
       date: 2025-12-18
       version: "1.17.0"
       source: https://github.com/aaif-goose/goose/releases/tag/v1.17.0
   list_changed:
-    value: y
-    method: source
-    source: https://github.com/aaif-goose/goose/blob/v1.57.0/crates/goose/src/agents/mcp_client.rs#L358
+    value: p
+    method: probe
+    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/crates/oi-kit-agent/src/mcp/client.rs#L388-L390
     evidence: |-
-      `on_tool_list_changed` bumps `tools_version` (L208), so `extension_manager public_tools` sees a stale cache and **lists tools again**. The new tool reaches the model on the next turn.
-    checked: 2026-11-02
+      Own probe of 1.62.0: goose re-lists tools after a change notice only on the **2025-11-25 fallback**, and it *never* opens `subscriptions/listen` on 2026-07-28.
+
+      - Against a server that answered `server/discover`, goose sent only `server/discover` and one `tools/list` over more than 60 seconds and several turns, with no `subscriptions/listen`, so the notice never reached it.
+      - Against a stdio server that rejected `server/discover`, goose fell back to `initialize` 2025-11-25, got `notifications/tools/list_changed`, and the next turn called `tools/list` again and offered the new tool to the model.
+      - `on_tool_list_changed` bumps `tools_version` (`client.rs:241-243` and `:388-390`), which makes the extension manager list tools again on the next turn.
+    checked: 2026-12-08
+  admin_policy:
+    value: p
+    method: docs
+    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/documentation/docs/guides/allowlist.md
+    evidence: |-
+      Docs: administrators can publish an **extension allowlist** that goose fetches from the `GOOSE_ALLOWLIST` URL, but it only gates *installing* extensions and is *not* set centrally.
+
+      - Each user's environment sets `GOOSE_ALLOWLIST`; with it unset, "no allowlist restrictions are applied".
+      - The allowlist checks the install command against exact command strings, and the guide says it covers Desktop and CLI.
+      - The only implementation found at v1.62.0 is the desktop fetcher `ui/desktop/src/allowlistFetcher.ts`, with no Rust module for it.
+      - No managed settings file or denylist for servers a user already configured is documented.
+    checked: 2026-12-08

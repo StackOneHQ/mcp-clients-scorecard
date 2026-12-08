@@ -6,7 +6,7 @@ logo: icon-antigravity.svg
 website: https://antigravity.google
 docs: https://antigravity.google/docs/mcp
 repo: null
-version_checked: "2.35.2"
+version_checked: "2.39.0"
 tracker: null
 cells:
   protocol:
@@ -20,8 +20,9 @@ cells:
       - It sent `server/discover` with `io.modelcontextprotocol/protocolVersion` 2026-07-28.
       - When the server answered method not found, it sent `initialize` with 2025-11-25.
       - When the server answered `server/discover`, it stayed on 2026-07-28 for `tools/list` and `subscriptions/listen`.
+      - The 2.39.0 `language_server` still carries `server/discover` and 2026-07-28 (strings only, not re-run).
       - Docs and changelog name no revision.
-    checked: 2026-11-27
+    checked: 2026-12-08
     fallback: 2025-11-25
   code_mode:
     value: n
@@ -31,8 +32,8 @@ cells:
       Docs: the only scripting feature, Dynamic Workflows, runs Python that **starts agents, not MCP tool calls**.
 
       - The script API is `phase`, `log`, `agent`, `parallel`, `pipeline` and `trajectory`; each agent then makes its own tool calls.
-      - No `execute_code` or script runner over MCP tools in the 2.35.2 `language_server` strings.
-    checked: 2026-11-27
+      - No `execute_code` or script runner over MCP tools in the 2.35.2 or 2.39.0 `language_server` strings.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Files
@@ -46,7 +47,7 @@ cells:
       - The system prompt lists tool names per server under Eager and Lazy.
       - The agent reads the file, then calls the tool through the built-in `call_mcp_tool`.
       - `"eager": true` in `mcp_config.json` registers a tool up front; the probe of 2.35.2 wrote `~/.gemini/antigravity/mcp/probe/ping.json`.
-    checked: 2026-11-27
+    checked: 2026-12-08
   apps:
     value: y
     method: docs
@@ -57,7 +58,8 @@ cells:
       - The App advertises `io.modelcontextprotocol/ui` plus `com.google.antigravity/ui` (entrypoints `aux_pane`, `global`, `file`) during `initialize`.
       - The 2.35.2 `language_server` carries both ids and a `McpAppsEnabled` switch that the App turns on; the standalone probe did not declare them.
       - Antigravity IDE and CLI *only* run the same tools as plain text.
-    checked: 2026-11-27
+      - Release 2.39.0 (2026-12-08) extends MCP Apps to all Gemini Enterprise and Pay As You Go plans, subject to organization MCP controls.
+    checked: 2026-12-08
     since:
       date: 2026-11-20
       version: "2.34.0"
@@ -72,23 +74,22 @@ cells:
       - Capabilities were only `elicitation` and `roots`.
       - No `tasks/get` or `io.modelcontextprotocol/tasks` in the `language_server` strings.
       - The `tools.<name>.background` setting in the MCP docs runs a call as an Antigravity background task, not an MCP task.
-    checked: 2026-11-27
+      - The 2.39.0 `language_server` has no `tasks/get` or `io.modelcontextprotocol/tasks` either (strings only, not re-run).
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.35.2-4585983447007232/linux-x64/Antigravity.tar.gz
+    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz
     evidence: |-
-      Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 2.35.2 `language_server`. The docs and changelog do not mention MCP events.
-    checked: 2026-11-27
+      Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 2.39.0 `language_server`. The docs and changelog do not mention MCP events.
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
     source: https://antigravity.google/docs/skills
     evidence: |-
-      Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**.
-
-      - No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the 2.35.2 `language_server` strings.
-    checked: 2026-11-27
+      Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the 2.39.0 `language_server` strings.
+    checked: 2026-12-08
   cimd:
     value: y
     method: docs
@@ -99,19 +100,19 @@ cells:
       - The URL is `https://antigravity.google/oauth/client-metadata.json` (returns 200), with redirect `https://antigravity.google/oauth-callback`.
       - Client resolution order is manual `oauth.clientId`, then CIMD, then DCR.
       - In the Antigravity IDE, CIMD needs **2.6.0** or later.
-      - The 2.35.2 `language_server` contains the metadata URL and `client_id_metadata_document_supported`.
-    checked: 2026-11-27
+      - The 2.39.0 `language_server` contains the metadata URL and `client_id_metadata_document_supported`.
+    checked: 2026-12-08
   id_jag:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.35.2-4585983447007232/linux-x64/Antigravity.tar.gz
+    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz
     evidence: |-
-      Source: **no** `id-jag` token type in the 2.35.2 `language_server`, and no doc or changelog entry for Cross App Access.
+      Source: **no** `id-jag` token type in the 2.39.0 `language_server`, and no doc or changelog entry for Cross App Access.
 
       - `jwt-bearer` and `token-exchange` appear only in Google auth libraries (STS, Workforce Identity Federation).
       - The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers.
       - The enterprise docs' identity provider support (BYOID) is for signing in to Antigravity.
-    checked: 2026-11-27
+    checked: 2026-12-08
   elicitation:
     value: y
     method: probe
@@ -122,7 +123,8 @@ cells:
       - Declares `elicitation: {form: {}, url: {}}` in both `server/discover` and `initialize`.
       - `McpManager.handleElicitation` passes the request to a user interaction whose spec carries mode, message, requested schema and URL.
       - No doc or changelog entry mentions MCP elicitation; the ACP docs cover the CLI's own question forms.
-    checked: 2026-11-27
+      - The 2.39.0 `language_server` still handles `elicitation/create` (strings only, not re-run).
+    checked: 2026-12-08
   list_changed:
     value: y
     method: probe
@@ -133,4 +135,20 @@ cells:
       - On 2025-11-25 it re-listed on the plain notice.
       - On 2026-07-28 it opened `subscriptions/listen` with `toolsListChanged: true` and re-listed when the notice arrived on that stream.
       - Both runs wrote the new tool's schema file next to the old one.
-    checked: 2026-11-27
+      - The [MCP docs](https://antigravity.google/docs/mcp) describe the same re-fetch of `tools/list` on `notifications/tools/list_changed`.
+    checked: 2026-12-08
+  admin_policy:
+    value: y
+    method: changelog
+    source: https://antigravity.google/docs/changelog#rel-hub-2.5.0
+    evidence: |-
+      Changelog 2.5.0: "Added enterprise admin policies for browser features, MCP allowlists, and permission thresholds", so **admins can allowlist MCP servers**.
+
+      - 2.6.0 fixed administrator policies for connected tool servers being skipped at startup.
+      - 2.39.0 makes the MCP Store hide unapproved public servers and list custom organization servers under enterprise admin allowlists.
+      - The MCP docs page does not describe the admin policy; only the changelog does.
+    checked: 2026-12-08
+    since:
+      date: 2026-07-31
+      version: "2.5.0"
+      source: https://antigravity.google/docs/changelog#rel-hub-2.5.0

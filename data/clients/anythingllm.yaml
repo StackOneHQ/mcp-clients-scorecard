@@ -1,0 +1,141 @@
+# AnythingLLM. Field reference: data/README.md. After editing, run npm run build.
+name: AnythingLLM
+group: app
+tier: C
+logo: gh-Mintplex-Labs.png
+website: https://anythingllm.com
+docs: https://docs.anythingllm.com/mcp-compatibility/overview
+repo: https://github.com/Mintplex-Labs/anything-llm
+version_checked: 1.20.0
+tracker:
+  repo: Mintplex-Labs/anything-llm
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2025-11-25
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/blob/160afa00ac0eca6315aabe662b2e7673c8c96172/server/utils/MCP/hypervisor/index.js#L536
+    evidence: |-
+      At the v1.20.0 tag the MCP client is the SDK `Client`, locked to **`@modelcontextprotocol/sdk` 1.24.3**, whose latest protocol is **2025-11-25**.
+
+      - `server/utils/MCP/hypervisor/index.js:536` builds `new Client({ name, version: "1.0.0" })` with no options and no hard-coded `protocolVersion`.
+      - `server/yarn.lock:857-858` resolves the SDK to 1.24.3, and `LATEST_PROTOCOL_VERSION` in that SDK is 2025-11-25.
+      - No newer version is tried first, so there is no `fallback`.
+    checked: 2026-12-08
+  code_mode:
+    value: n
+    method: docs
+    source: https://docs.anythingllm.com/mcp-compatibility/overview
+    evidence: |-
+      Docs: MCP tools are exposed to the agent as individual functions (`${server}-${tool}`), with **no code mode**.
+
+      - The MCP overview, desktop and Docker pages describe only config, start and stop, and per-server `anythingllm` options.
+      - Searched `server` and `frontend/src` at v1.20.0 for `execute_javascript`, code execution and code mode, and found nothing for MCP.
+    checked: 2026-12-08
+  tool_search:
+    value: y
+    label: Reranker
+    quality: strong
+    method: docs
+    source: https://docs.anythingllm.com/agent/intelligent-tool-selection
+    evidence: |-
+      Docs: **Intelligent Tool Selection** is documented and **on by default**. It reranks every agent tool, MCP tools included, against the user prompt and keeps only the best few.
+
+      - `toolReranker.js:32-35` returns enabled unless `AGENT_SKILL_RERANKER_ENABLED` is `false`, and `aibitat/index.js:928` runs `rerank` on each turn.
+      - It scores tool name, description and parameters with a local cross encoder (`Xenova/ms-marco-MiniLM-L-6-v2`), default top 15 (`AGENT_SKILL_RERANKER_TOP_N`).
+      - It only kicks in when the tool count is above the Max Tools value, and a user can switch it off in Settings, Agent Skills.
+    checked: 2026-12-08
+    since:
+      date: 2026-04-02
+      version: "1.12.0"
+      source: https://github.com/Mintplex-Labs/anything-llm/releases/tag/v1.12.0
+  apps:
+    value: n
+    method: issue
+    source: https://github.com/Mintplex-Labs/anything-llm/issues/5061
+    evidence: |-
+      **Support for MCP Apps is still a feature request** (issue 5061, open since 2026-02-24), and the client declares no UI extension.
+
+      - `hypervisor/index.js:536` creates the SDK `Client` with no capabilities, so no `io.modelcontextprotocol/ui` extension is sent.
+      - Searched `server` and `frontend/src` at v1.20.0 for `io.modelcontextprotocol`, `mcp-ui` and `profile=mcp-app`: nothing.
+    checked: 2026-12-08
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/blob/160afa00ac0eca6315aabe662b2e7673c8c96172/server/utils/MCP/hypervisor/index.js#L536
+    evidence: |-
+      The SDK `Client` is built with no capabilities (`hypervisor/index.js:536`), and tool calls use plain `callTool` (`MCP/index.js`), so **no tasks**.
+
+      - Searched `server` and `frontend/src` at v1.20.0 for `tasks/get`, `callToolStream` and `io.modelcontextprotocol/tasks`: nothing.
+      - The [MCP docs](https://docs.anythingllm.com/mcp-compatibility/overview) do not mention tasks.
+    checked: 2026-12-08
+  events:
+    value: n
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/tree/160afa00ac0eca6315aabe662b2e7673c8c96172/server/utils/MCP
+    evidence: |-
+      Searched `server/utils/MCP` and `server/utils/agents` at v1.20.0 for `events/subscribe`, `notifications/events` and `setNotificationHandler`: **nothing**.
+
+      The [MCP docs](https://docs.anythingllm.com/mcp-compatibility/overview) and the GitHub issue tracker (search "mcp events") have no events entry either.
+    checked: 2026-12-08
+  skills:
+    value: n
+    method: docs
+    source: https://docs.anythingllm.com/mcp-compatibility/overview
+    evidence: |-
+      Docs: the MCP page lists only tools, with **no `skill://` resources or `skills/list`**.
+
+      - Searched `server` and `frontend/src` at v1.20.0 for `skill://`, `skills/list` and `io.modelcontextprotocol/skills`: nothing. The AnythingLLM "Agent Skills" are its own built-in and custom plugins, not server-served skills.
+      - Searched open issues for "mcp skills": no request for SEP-2640.
+    checked: 2026-12-08
+  cimd:
+    value: n
+    method: issue
+    source: https://github.com/Mintplex-Labs/anything-llm/issues/6396
+    evidence: |-
+      **The client has no MCP OAuth at all**: issue 6396 (open since 2026-09-17) shows an OAuth 2.1 server failing with `401 This server requires OAuth authentication`.
+
+      - `hypervisor/index.js:497-520` passes only static `headers` to the HTTP transports, with no `authProvider`.
+      - Searched `server` at v1.20.0 for `authProvider`, `client_id_metadata` and `client-metadata`: nothing.
+    checked: 2026-12-08
+  id_jag:
+    value: n
+    method: issue
+    source: https://github.com/Mintplex-Labs/anything-llm/issues/6396
+    evidence: |-
+      Without any MCP OAuth (issue 6396, open), **there is no enterprise-managed authorization**. Remote servers get only static `headers` from `anythingllm_mcp_servers.json`.
+
+      Searched `server` at v1.20.0 for `id-jag`, `id_jag` and `jwt-bearer`: nothing.
+    checked: 2026-12-08
+  elicitation:
+    value: n
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/blob/160afa00ac0eca6315aabe662b2e7673c8c96172/server/utils/MCP/hypervisor/index.js#L536
+    evidence: |-
+      The SDK `Client` is built with no capabilities (`hypervisor/index.js:536`), so it **never declares `elicitation`**.
+
+      - Searched `server` and `frontend/src` at v1.20.0 for `elicit` and `ElicitRequest`: nothing.
+      - The [MCP docs](https://docs.anythingllm.com/mcp-compatibility/overview) and open issues ("mcp elicitation") have no entry.
+    checked: 2026-12-08
+  list_changed:
+    value: n
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/blob/160afa00ac0eca6315aabe662b2e7673c8c96172/server/utils/MCP/index.js#L76
+    evidence: |-
+      **No handler for `notifications/tools/list_changed`**; tools are listed again only when an agent session is built (`convertServerToolsToPlugins`, `MCP/index.js:76`).
+
+      - Searched `server` at v1.20.0 for `ToolListChanged`, `listChanged` and `setNotificationHandler`: nothing.
+      - A tool added mid-session therefore waits for the next agent session or a manual Refresh on the Agent Skills page.
+    checked: 2026-12-08
+  admin_policy:
+    value: p
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/blob/160afa00ac0eca6315aabe662b2e7673c8c96172/server/endpoints/mcpServers.js#L36
+    evidence: |-
+      Partial: in **Docker multi-user mode only admins** can add, start, stop, delete or turn off tools on the instance-wide MCP server list, but it is **not documented as a policy** and has no per-user or per-workspace scope.
+
+      - `server/endpoints/mcpServers.js:14,37,100` guard `force-reload`, `list` and `toggle-tool` with `flexUserRoleValid([ROLES.admin])`, and `anythingllm.suppressedTools` hides single tools for everyone.
+      - [Forwarding identity](https://docs.anythingllm.com/mcp-compatibility/forward-identity) says each server is one shared connection for the whole instance.
+      - [Security and access](https://docs.anythingllm.com/features/security-and-access) puts roles in **Docker only**; the Desktop app has no admin.
+      - Workspace scoped MCP access was requested in issue 7192 and closed in favour of open issue 6638.
+    checked: 2026-12-08

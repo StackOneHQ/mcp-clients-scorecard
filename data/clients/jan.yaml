@@ -1,0 +1,134 @@
+# Jan. Field reference: data/README.md. After editing, run npm run build.
+name: Jan
+group: app
+tier: C
+note: Rated on Jan Desktop v0.8.8 (Tauri app on the Rust rmcp SDK). The Jan Agent terminal console is a separate surface and is not rated.
+logo: gh-janhq.png
+website: https://jan.ai
+docs: https://jan.ai/docs/desktop/mcp
+repo: https://github.com/janhq/jan
+version_checked: "0.8.8"
+tracker:
+  repo: janhq/jan
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2025-11-25
+    method: source
+    source: https://github.com/janhq/jan/blob/a7752d5be16fc5d92df7809def274ffd2b27db07/src-tauri/src/core/mcp/helpers.rs#L787-L792
+    evidence: |-
+      Source: Jan builds its `initialize` request with the `rmcp` default, so it asks for **2025-11-25** and never tries 2026-07-28.
+
+      - `jan_client_info()` calls `ClientInfo::new(...)` with no `with_protocol_version`, and `Cargo.lock` pins `rmcp` **3.2.0** at v0.8.8.
+      - In `rmcp` 3.2.0 `ClientInfo::new` uses `ProtocolVersion::default()`, which is `LATEST` = `V_2025_11_25` ([model.rs](https://github.com/modelcontextprotocol/rust-sdk/blob/51ccb42993d6eb5075399672ce7a0c21a0e55eea/crates/rmcp/src/model.rs#L175)).
+      - Jan connects with `handler.serve(transport)` (`helpers.rs:808`), which runs the legacy `initialize` lifecycle (`ClientLifecycleMode::Initialize`), not `ClientLifecycleMode::Auto` with `server/discover`.
+      - Not probed live, so a server that only speaks 2026-07-28 is untested.
+    checked: 2026-12-08
+  code_mode:
+    value: n
+    method: docs
+    source: https://jan.ai/docs/desktop/mcp
+    evidence: |-
+      Docs: the MCP page does not mention a script or code mode, and **nothing in the source** lets the model write code that calls MCP tools. Searched the MCP and MCP servers docs pages, and `src-tauri/src` and `web-app/src` at v0.8.8 for `code_mode`, `execute_javascript` and `codemode`; nothing found.
+    checked: 2026-12-08
+  tool_search:
+    value: p
+    label: Server router
+    quality: basic
+    method: docs
+    source: https://jan.ai/docs/desktop/integrations/mcp-servers
+    evidence: |-
+      Docs: **Smart MCP tool routing** narrows which MCP servers are queried for tools each turn, so only the chosen servers' tool definitions reach the model.
+
+      - It is **on by default** (`enableSmartToolRouting: true`, `useMCPServers.ts:49`) but only acts above **5 connected servers** (`ROUTING_THRESHOLD`); at or below that the full tool list loads.
+      - It picks whole servers, at most 5, from each server's name, description and capability tags: an LLM step (`mcp-router-llm.ts`, 3.5 s timeout) with a keyword fallback (`intent-classifier.ts`).
+      - There is no search tool for the model and no per-tool ranking, so it is *partial*.
+    checked: 2026-12-08
+    since:
+      date: 2026-05-22
+      version: "0.8.0"
+      source: https://github.com/janhq/jan/releases/tag/v0.8.0
+  apps:
+    value: n
+    method: issue
+    source: https://github.com/janhq/jan/issues/7556
+    evidence: |-
+      Issue: support for MCP Apps (SEP-1865) is requested in issue #7556, **still open**, and Jan declares no `extensions` in its client capabilities.
+
+      - `jan_client_info()` passes `ClientCapabilities::default()` (`helpers.rs:789`).
+      - Searched `src-tauri` and `web-app/src` at v0.8.8 for `ui://`, `io.modelcontextprotocol` and `profile=mcp-app`; nothing found.
+    checked: 2026-12-08
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/janhq/jan/blob/a7752d5be16fc5d92df7809def274ffd2b27db07/src-tauri/src/core/mcp/helpers.rs#L787-L792
+    evidence: |-
+      Source: Jan's client info passes `ClientCapabilities::default()`, which declares **no tasks**.
+
+      - Searched `src-tauri` and `web-app/src` at v0.8.8 for `tasks/` and `enable_tasks`; nothing found.
+      - The MCP docs page does not mention tasks.
+    checked: 2026-12-08
+  events:
+    value: n
+    method: docs
+    source: https://jan.ai/docs/desktop/mcp
+    evidence: |-
+      Docs: the MCP page does not mention events, and the source has **no events handler**.
+
+      - Searched `src-tauri` and `web-app/src` at v0.8.8 for `events/subscribe`, `notifications/events` and `io.modelcontextprotocol/events`; nothing found.
+      - The only server notification Jan handles is progress (`on_progress`, `progress.rs:81`).
+    checked: 2026-12-08
+  skills:
+    value: n
+    method: docs
+    source: https://jan.ai/docs/desktop/mcp
+    evidence: |-
+      Docs: the MCP page does not mention skills served by a server, and the source never reads MCP resources.
+
+      - Searched `src-tauri` and `web-app/src` at v0.8.8 for `skill://`, `skills/list`, `resources/read`, `read_resource` and `list_resources`; nothing found.
+      - Jan Agent has its own local skill store, which does not count.
+    checked: 2026-12-08
+  cimd:
+    value: n
+    method: source
+    source: https://github.com/janhq/jan/blob/a7752d5be16fc5d92df7809def274ffd2b27db07/src-tauri/src/core/mcp/oauth.rs#L363
+    evidence: |-
+      Source: Jan signs in to remote MCP servers with **dynamic client registration only**, and refuses a server that offers no registration endpoint.
+
+      - `begin()` returns "requires a pre-registered OAuth client; no registration endpoint was advertised" when `registration_endpoint` is missing (`oauth.rs:361-363`), then POSTs `client_name: "Jan"` to it (`:376-385`).
+      - Searched `src-tauri` and `web-app/src` for `client_metadata`, `metadata_url` and `cimd`; nothing found.
+    checked: 2026-12-08
+  id_jag:
+    value: n
+    method: docs
+    source: https://jan.ai/docs/desktop/mcp
+    evidence: |-
+      Docs: the MCP page does not mention enterprise-managed authorization, and the OAuth code has **no ID-JAG flow**. Searched `src-tauri`, `web-app/src`, `core/src` and the docs at v0.8.8 for `id-jag`, `jwt-bearer`, `token-exchange` and `enterprise-managed`; the only `token_exchange` hits are Jan account tests, unrelated to MCP.
+    checked: 2026-12-08
+  elicitation:
+    value: n
+    method: source
+    source: https://github.com/janhq/jan/blob/a7752d5be16fc5d92df7809def274ffd2b27db07/src-tauri/src/core/mcp/helpers.rs#L787-L792
+    evidence: |-
+      Source: Jan declares **no elicitation capability** and its client handler implements no elicitation request.
+
+      - `JanClientHandler` overrides only `get_info` and `on_progress` (`progress.rs:76-88`), and the capabilities are `ClientCapabilities::default()`.
+      - The feature request, issue #7125, was closed as *not planned* by the stale bot on 2026-08-18; a user fork implements it.
+    checked: 2026-12-08
+  list_changed:
+    value: n
+    method: source
+    source: https://github.com/janhq/jan/blob/a7752d5be16fc5d92df7809def274ffd2b27db07/src-tauri/src/core/mcp/progress.rs#L76-L88
+    evidence: |-
+      Source: Jan ignores `notifications/tools/list_changed`, because `JanClientHandler` does not override `on_tool_list_changed`, whose `rmcp` default does nothing. Tools are listed again only when the app asks (`get_tools`), and with the default smart routing the routed list is **reused while the set of servers is unchanged** (`custom-chat-transport.ts:1114-1138`).
+    checked: 2026-12-08
+  admin_policy:
+    value: n
+    method: docs
+    source: https://jan.ai/docs/desktop/integrations/mcp-servers
+    evidence: |-
+      Docs: nothing documents an organization allowlist, denylist or managed server list for Jan; MCP settings are **per user**.
+
+      - Searched the MCP and MCP servers docs pages, the Jan Agent MCP page, `mcp_config.json` handling and the repo for allowlist, denylist, managed, policy, enterprise and admin; nothing found for desktop.
+      - The only controls are the per-user **Allow All MCP Tool Permissions** switch and, for the Jan Agent console, a per-project `[tools]` policy in `agent.toml` that the project owner edits.
+    checked: 2026-12-08

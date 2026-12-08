@@ -78,3 +78,9 @@
   definition: The client loads tool definitions on demand instead of putting every tool into the context window. The label says how it searches.
   ref: Client feature (described by Anthropic)
   url: https://www.anthropic.com/engineering/advanced-tool-use
+- id: admin_policy
+  kind: harness
+  label: Admin policy
+  definition: An organization admin can allow, block or pre-approve MCP servers for every user of the client, and the client enforces it (an allowlist, a denylist or a managed server list).
+  ref: Client feature (documented by Claude Code, Cursor, Copilot CLI, VS Code and Kiro)
+  url: https://code.claude.com/docs/en/managed-mcp
