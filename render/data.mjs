@@ -69,9 +69,8 @@ function fixRate(client, bugs) {
   return { kind: 'rate', ratio: r.completed / n, pct: Math.round((100 * r.completed) / n), n };
 }
 
-// Feature and client page cards print a cell's summary as plain text, so Markdown would show as literal characters.
-// summary_for records the value the summary was written for: when a recheck changes the value, the old sentence
-// would sit next to the new pill, so the check fails until someone rewrites or removes it
+// Cards print the summary as plain text, so Markdown would show as literal characters. summary_for pins it to
+// the value it describes, so a recheck that changes the value fails here instead of leaving a stale sentence
 export function summaryErrors(key, { value, summary, summary_for: written }) {
   if (summary === undefined) return written === undefined ? [] : ['summary_for without a summary: remove it'];
   if (key === 'protocol') return ['the spec version takes no summary'];
