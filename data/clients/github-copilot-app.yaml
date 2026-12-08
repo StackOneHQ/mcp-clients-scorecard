@@ -125,7 +125,7 @@ cells:
     evidence: |-
       The bundled 1.0.119-3 runtime **listens with `subscriptions/listen`** and handles `notifications/tools/list_changed`, and the app consumes the resulting tool list events.
 
-      - The runtime keeps the server connected without list-change subscriptions when a server refuses `subscriptions/listen`.
+      - A server that refuses `subscriptions/listen` cannot send change notices under 2026-07-28; the runtime keeps it connected instead of dropping it.
       - The app subscribes to `mcp.tools.list_changed` and `session.tools_updated` session events.
       - Changelog v1.2.0: plugins installed outside the app now apply to open chats, so their MCP tools are available without a new chat.
     checked: 2026-12-08
