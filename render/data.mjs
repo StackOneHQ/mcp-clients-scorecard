@@ -75,7 +75,7 @@ export function summaryErrors(key, { value, summary, summary_for: written }) {
   if (summary === undefined) return written === undefined ? [] : ['summary_for without a summary: remove it'];
   if (key === 'protocol') return ['the spec version takes no summary'];
   if (written === undefined) return [`summary needs summary_for: the value it was written for (${value})`];
-  if (String(written) !== String(value)) return [`summary was written for ${written} but the value is now ${value}: rewrite the summary and set summary_for: ${value}, or remove both`];
+  if (written !== value) return [`summary was written for ${typeof written === 'string' ? written : JSON.stringify(written)} but the value is now ${value}: rewrite the summary and set summary_for: ${value}, or remove both`];
   if (typeof summary !== 'string' || !summary.trim() || summary.length > 160) return ['summary must be one plain sentence of 160 characters or fewer'];
   if (/[\n`*[\]<>\u2013\u2014]/.test(summary)) return ['summary is plain text: no Markdown, HTML, line breaks or em and en dashes'];
   return [];

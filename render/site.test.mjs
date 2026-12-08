@@ -347,6 +347,8 @@ test('a summary written for another value fails the data check, so a recheck can
   assert.match(summaryErrors('events', { value: 'p', summary: 'Receives events by webhook only.' }).join(), /needs summary_for/);
   assert.match(summaryErrors('events', { value: 'p', summary_for: 'p' }).join(), /without a summary/);
   assert.deepEqual(summaryErrors('events', { value: 'n' }), []);
+  // only the value's own string matches: YAML can hand over a list or an object whose toString throws
+  for (const odd of [['y'], { toString: 7 }, null]) assert.equal(summaryErrors('events', { value: 'y', summary: 'Receives events.', summary_for: odd }).length, 1, JSON.stringify(odd));
   // and every summary in data/ matches the value it sits next to today
   for (const c of data.clients) for (const [k] of COLUMNS) if (c.cells[k].summary) assert.equal(String(c.cells[k].summary_for), String(c.cells[k].value), `${c.slug} ${k}`);
 });
