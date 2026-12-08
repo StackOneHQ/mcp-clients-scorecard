@@ -69,7 +69,7 @@ function fixRate(client, bugs) {
   return { kind: 'rate', ratio: r.completed / n, pct: Math.round((100 * r.completed) / n), n };
 }
 
-// The feature card prints a cell's summary as plain text, so Markdown would show as literal characters
+// Feature and client page cards print a cell's summary as plain text, so Markdown would show as literal characters
 export function summaryErrors(key, summary) {
   if (key === 'protocol') return ['the spec version takes no summary'];
   if (typeof summary !== 'string' || !summary.trim() || summary.length > 160) return ['summary must be one plain sentence of 160 characters or fewer'];

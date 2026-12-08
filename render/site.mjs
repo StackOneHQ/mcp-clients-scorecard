@@ -316,6 +316,7 @@ const VALUE_ID = { y: 'yes', p: 'partial', n: 'no', na: 'not-applicable' };
 // The status pill on a feature card, and the count words in the summary above the cards
 const VALUE_PILL = { y: 'Full', p: 'Partial', n: 'No support', na: 'n/a' };
 const VALUE_COUNT = { y: 'full', p: 'partial', n: 'not yet', na: 'n/a' };
+// Where an n cell looked; the fallback sentence states an absence, which is all most n evidence shows
 const FROM = { probe: 'a live probe', source: 'its source code', docs: 'its docs', changelog: 'its changelog', issue: 'its issue tracker' };
 
 function countLine(data, k, short = false) {
@@ -328,14 +329,15 @@ const valueGroups = (data, k) => ['y', 'p', 'n', 'na'].map(v => [v, withValue(da
 
 // The plain sentence a feature card opens with: the cell's own summary, else a line built from its value and evidence
 const stop = s => (/[.!?]["')]?$/.test(s) ? s : s.replace(/[;:,]?$/, '.'));
-const plainLine = cell => cell.summary || (cell.value === 'n' ? `Not supported, according to ${FROM[cell.method]}.` : stop(evidenceLead(cell.evidence).trim()));
+const plainLine = cell => cell.summary || (cell.value === 'n' ? `No support found in ${FROM[cell.method]}.` : stop(evidenceLead(cell.evidence).trim()));
 
 // Every logo on a feature page, grouped by value, each linking to its card further down
 function glance(data, k) {
-  const groups = valueGroups(data, k).filter(([, list]) => list.length);
+  // valueGroups keeps an empty Full group, so the summary still says when nobody fully supports it
+  const groups = valueGroups(data, k);
   const tile = (c, named) => `<li><a class="gl-c" href="#${attr(c.slug)}" title="${attr(c.name)}">${logoImg(c, 24)}<span class="${named ? 'gl-nm' : 'sr'}">${esc(c.name)}</span></a></li>`;
-  return `<div class="glance" aria-labelledby="glance-hd"><p class="gl-count" id="glance-hd">${groups.map(([v, list]) => `<span class="v-${v}"><b>${list.length}</b> ${VALUE_COUNT[v]}</span>`).join('<span class="sep" aria-hidden="true">·</span>')}</p>
-<div class="gl-cols">${groups.map(([v, list]) => `<div class="gl-col v-${v}"><p class="gl-h"><span class="pill v-${v}">${VALUE_PILL[v]}</span><span class="n">${list.length}</span></p><ul class="gl-logos${list.length > 8 ? ' dense' : ''}">${list.map(c => tile(c, list.length <= 8)).join('')}</ul></div>`).join('')}</div></div>`;
+  return `<section class="glance" aria-labelledby="glance-hd"><p class="gl-count" id="glance-hd">${groups.map(([v, list]) => `<span class="v-${v}"><b>${list.length}</b> ${VALUE_COUNT[v]}</span>`).join('<span class="sep" aria-hidden="true">·</span>')}</p>
+<div class="gl-cols">${groups.map(([v, list]) => `<div class="gl-col v-${v}"><p class="gl-h"><span class="pill v-${v}">${VALUE_PILL[v]}</span><span class="n">${list.length}</span></p>${list.length ? `<ul class="gl-logos${list.length > 8 ? ' dense' : ''}">${list.map(c => tile(c, list.length <= 8)).join('')}</ul>` : '<p class="gl-none">None yet</p>'}</div>`).join('')}</div></section>`;
 }
 
 function featurePage(data, f, own, qa) {

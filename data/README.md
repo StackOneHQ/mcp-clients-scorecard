@@ -65,7 +65,7 @@ The file name is the client name in lower case with hyphens: `Claude Code` is `c
 | `method` | yes | `probe`, `source`, `docs`, `changelog` or `issue` |
 | `source` | yes | https URL of the evidence |
 | `evidence` | yes | What the source shows, in Markdown: see [Writing evidence](#writing-evidence) |
-| `summary` | no | One plain sentence for the feature page card: what works and what does not, in words a non-specialist reads at a glance. Write it only from what `evidence` already says. Plain text, 160 characters at most: no Markdown, HTML, line breaks or em and en dashes. Not on the protocol cell. See [Writing `summary`](#writing-summary). |
+| `summary` | no | One plain sentence that leads the cell's card on the feature page and the client page: what works and what does not, in words a non-specialist reads at a glance. Write it only from what `evidence` already says. Plain text, 160 characters at most: no Markdown, HTML, line breaks or em and en dashes. Not on the protocol cell. See [Writing `summary`](#writing-summary). |
 | `checked` | yes | Date the source was last opened, YYYY-MM-DD |
 | `label` | tool_search only | How the client searches, shown in the table |
 | `quality` | tool_search only | `strong` or `basic`, colours the pill in the matrix image |
@@ -101,7 +101,7 @@ code_mode:
 
 ### Writing `summary`
 
-The feature page leads each card with a plain sentence and keeps the evidence behind an **Evidence** disclosure. Without a `summary`, a `y` or `p` card shows the opening sentence of `evidence` and an `n` card says "Not supported, according to its docs" (or source code, live probe, changelog, issue tracker). Add one where that line is too technical to scan:
+The feature page leads each card with a plain sentence and keeps the evidence behind an **Evidence** disclosure; the client page card leads with the same sentence. Without a `summary`, both show the opening sentence of `evidence`, except an `n` card on the feature page, which says "No support found in its docs" (or source code, a live probe, changelog, issue tracker). Add one where that line is too technical to scan:
 
 - Say what a user gets and what is missing, in that order: `Receives events by webhook in Work chats; polling and streaming are not supported.`
 - Use only facts already in `evidence`. No new claims, versions or dates that the evidence does not hold.

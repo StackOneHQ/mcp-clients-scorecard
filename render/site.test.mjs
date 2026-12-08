@@ -292,7 +292,7 @@ test('the Events page lists ChatGPT, Hermes Agent and OpenClaw as Partial and no
 test('a feature page opens with every logo grouped by value, each linking to its card', () => {
   for (const k of FEATURE_IDS) {
     const html = read(`features/${k}/index.html`);
-    const glance = html.match(/<div class="glance"[\s\S]*?<\/div><\/div><\/div>/)?.[0] ?? '';
+    const glance = html.match(/<section class="glance"[\s\S]*?<\/section>/)?.[0] ?? '';
     for (const c of data.clients) {
       assert.ok(glance.includes(`href="#${c.slug}"`), `${k} ${c.slug} in the summary`);
       assert.ok(html.includes(`<article class="fcell" id="${c.slug}" data-v="${c.cells[k].value}">`), `${k} ${c.slug} card`);
@@ -308,7 +308,8 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
     const cell = c.cells.events, a = card(c.slug);
     const sum = a.match(/<p class="fc-sum">([^<]*)<\/p>/)?.[1];
     assert.ok(sum, c.slug);
-    if (cell.summary) assert.equal(sum, cell.summary.replace(/&/g, '&amp;').replace(/'/g, "'"), c.slug);
+    if (cell.summary) assert.equal(sum, cell.summary.replace(/&/g, '&amp;'), c.slug);
+    else if (cell.value === 'n') assert.equal(sum, `No support found in ${{ probe: 'a live probe', source: 'its source code', docs: 'its docs', changelog: 'its changelog', issue: 'its issue tracker' }[cell.method]}.`, c.slug);
     assert.doesNotMatch(sum, /`|\*\*/, `${c.slug}: the sentence is plain text`);
     assert.match(a, /<details class="fc-ev"><summary>Evidence<\/summary>/, c.slug);
     assert.doesNotMatch(a, /<details class="fc-ev" open/, c.slug);
@@ -318,7 +319,18 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
   assert.ok(card('chatgpt').includes('<span class="pill v-p">Partial</span>'));
   assert.ok(card('opencode').includes('<span class="pill v-y">Full</span>'));
   assert.ok(card('claude-code').includes('<span class="pill v-n">No support</span>'));
-  assert.equal(JSON.parse(read('data.json')).clients.find(c => c.slug === 'chatgpt').cells.events.summary, data.clients.find(c => c.slug === 'chatgpt').cells.events.summary);
+  const chatgpt = data.clients.find(c => c.slug === 'chatgpt').cells.events.summary;
+  assert.equal(JSON.parse(read('data.json')).clients.find(c => c.slug === 'chatgpt').cells.events.summary, chatgpt);
+  assert.match(read('clients/chatgpt/index.html'), new RegExp(`<p class="ck-lead">${chatgpt}</p>`), 'client page cards lead with the summary too');
+});
+
+test('the summary still shows the Full group when nobody fully supports a feature', () => {
+  for (const k of FEATURE_IDS) {
+    const html = read(`features/${k}/index.html`);
+    const y = data.clients.filter(c => c.cells[k].value === 'y').length;
+    assert.ok(html.includes(`<span class="v-y"><b>${y}</b> full</span>`), k);
+    if (!y) assert.match(html, /<div class="gl-col v-y">[\s\S]*?<p class="gl-none">None yet<\/p>/, k);
+  }
 });
 
 test('a cell summary is plain text, so Markdown or a dash in it fails the data check', () => {
