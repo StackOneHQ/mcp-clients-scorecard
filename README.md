@@ -437,7 +437,7 @@ No time for a pull request? Use the [list a client form](../../issues/new?templa
 ### Update a cell with proof
 
 1. Edit the cell in your client's file: change `value`, point `source` at the page, release or permalink that shows it, and update `evidence` and `checked`.
-2. If a release note dates the feature, add `since` with its date, version and link.
+2. If a release note, or the first release whose code or package shows the feature, dates it, add `since` with its date, version and link.
 3. Run `npm run build` and open a pull request, or file the [submit evidence form](../../issues/new?template=submit-evidence.yml) with the feature, the value and the source link.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) lists every field and the sources we accept. Every client also gets a badge in [assets/badges/](assets/badges/) that follows its tier; [the snippet](CONTRIBUTING.md#badge-for-your-readme) shows how to embed it.
@@ -448,7 +448,7 @@ No time for a pull request? Use the [list a client form](../../issues/new?templa
 - The spec version is the newest protocol revision a client negotiates, graded against the list in [data/meta.yaml](data/meta.yaml).
 - MCP bugs fixed is completed issues over issues minus duplicates, for MCP issues opened since the current spec shipped. Below 20 issues no rate is shown.
 - Tiers come from the feature score, the spec grade and the fix rate, using the rules in [methodology/RUBRIC.md](methodology/RUBRIC.md).
-- Adoption charts count a cell from the first release that shipped it, and only when a release note or changelog dates that release.
+- Adoption charts count a cell from the first release that shipped it, and only when a release note, changelog or that release's code or package dates it.
 - Tool search is graded on whether the client has it and whether the vendor documents how it ranks. [bench/tool-search](bench/tool-search/README.md) measures how often each ranking method finds the right tool across 453 real MCP tools; the grade does not use those numbers.
 
 Full detail, including limitations, is in [methodology/METHODOLOGY.md](methodology/METHODOLOGY.md).

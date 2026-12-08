@@ -28,7 +28,7 @@ elicitation:
   since:                    # optional: the first release that shipped it
     date: 2025-07-09
     version: "1.102"
-    source: https://...     # a release note or changelog entry that dates it
+    source: https://...     # a release note, changelog entry, or the release or package whose code shows it
 ```
 
 What we accept as a source, best first:
