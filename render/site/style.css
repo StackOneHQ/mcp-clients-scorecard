@@ -252,6 +252,7 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-pt:hover circle,.tl-pt:focus-visible circle{r:10}
 .tl-pt.later,.tl-spec.later{opacity:.08;pointer-events:none}
 .tl-sec.dim .tl-line:not(.hl),.tl-sec.dim .tl-pt:not(.hl),.tl-sec.dim .tl-spec:not(.hl){opacity:.12}
+.tl-sec.dim .tl-pt.later,.tl-sec.dim .tl-spec.later{opacity:.08}
 .tl-name{font-size:14px;fill:var(--body)}.tl-row a:hover .tl-name{fill:var(--text)}
 .tl-tier{font-family:var(--mono);font-size:13px;font-weight:600;fill:var(--muted)}
 .tl-h{margin:32px 0 12px;font-size:20px;font-weight:500}
@@ -283,7 +284,7 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-badge.part circle{fill:var(--panel);stroke:currentColor;stroke-width:2;stroke-dasharray:4 3}.tl-badge.part use{color:inherit}
 .tl-tie{stroke:var(--line3);stroke-width:2}
 .tl-client .tl-pt:hover circle,.tl-client .tl-pt:focus-visible circle{r:15}
-.tl-client .tl-pt.later{opacity:0}
+.tl-client .tl-pt.later,.tl-client.dim .tl-pt.later{opacity:0}
 .tl-undated path{stroke:var(--green);stroke-width:3;stroke-dasharray:5 5}.tl-undated circle{fill:var(--green)}
 .tl-sum{font-family:var(--mono);font-size:34px;font-weight:500;fill:var(--text);font-variant-numeric:tabular-nums}
 .tl-of{font-family:var(--mono);font-size:12px;fill:var(--muted)}
