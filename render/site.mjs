@@ -397,7 +397,7 @@ function supportLine(c) {
   return `${y}${p ? ` (plus ${p} partly)` : ''} of ${FEATURES.length}`;
 }
 
-// ---------- answers for search and AI assistants: one plain-text source, shown on the page, in JSON-LD and in the Markdown copies
+// ---------- answers for search and AI assistants: one Markdown source, rendered on the page, flattened for JSON-LD, as-is in the Markdown copies
 
 // Keeps the Markdown: the FAQ renders it, so flattening first would let literal text turn into links
 const sentence = s => s.trim().replace(/[.;:,]?$/, '.');
@@ -438,7 +438,7 @@ function featureAnswer(data, k, l) {
 function featureFaq(data, f) {
   const na = withValue(data, f.id, 'na').length;
   return [[`Which MCP clients support ${f.label}?`, `${featureAnswer(data, f.id, f.label)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}`],
-    [`What is ${f.label} in MCP?`, `${sentence(f.definition)} It is defined in [${f.ref}](${f.url}).`],
+    [`What is ${f.label} in MCP?`, `${sentence(f.definition)}\n\nIt is defined in [${f.ref}](${f.url}).`],
     ...(f.spec_date && f.spec_event ? [[`When did ${f.label} enter the MCP spec?`, `${formatDate(f.spec_date)}: ${f.spec_event}.`]] : [])];
 }
 
@@ -661,7 +661,7 @@ function publicData(data) {
       mcp_bugs_fixed: c.fix, mcp_bugs_fixed_text: fixText(c.fix),
       cells: Object.fromEntries(COLUMNS.map(([k]) => {
         const { value, method, source, evidence, summary, checked, label, quality, fallback, since } = c.cells[k];
-        return [k, { value: String(value), method, source, ...(summary && { summary }), evidence, evidence_text: evidencePlain(evidence), evidence_html: evidenceHtml(evidence), checked: String(checked), ...(label && { label }), ...(quality && { quality }), ...(fallback && { fallback }), ...(since && { since: { ...since, date: String(since.date) } }) }];
+        return [k, { value: String(value), method, source, ...(summary && { summary }), evidence, evidence_text: evidencePlain(evidence), checked: String(checked), ...(label && { label }), ...(quality && { quality }), ...(fallback && { fallback }), ...(since && { since: { ...since, date: String(since.date) } }) }];
       })),
     })),
   };
