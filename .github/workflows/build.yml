@@ -25,14 +25,14 @@ jobs:
     outputs:
       base: ${{ steps.base.outputs.sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The branch tip, not the pushed commit: a queued run then builds on the previous run's commit
           ref: ${{ github.ref }}
           persist-credentials: false
       - id: base
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -42,7 +42,7 @@ jobs:
         run: CHROME_PATH="$(command -v google-chrome)" npm run build
       - run: npm run check
       - run: npm test
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: generated
           path: |
@@ -62,14 +62,14 @@ jobs:
       # The commit the build job tested and that main now points at; empty when a newer push will rebuild
       sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The commit the build job built on, so a push that landed since is never overwritten: the push below then fails as a race
           ref: ${{ needs.build.outputs.base }}
           persist-credentials: false
       # The generated folders are replaced whole, so a badge or share card the build deleted is deleted here too
       - run: rm -rf data/history assets/badges assets/og
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: generated
       - name: Commit generated files
@@ -127,7 +127,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           # History without file contents: enough to tell whether the live commit contains this one

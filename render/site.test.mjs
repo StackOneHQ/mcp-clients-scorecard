@@ -6,6 +6,8 @@ import path from 'node:path';
 import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, featureScore, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
 import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
+import { evidenceHtml } from './evidence.mjs';
+import { attr } from './images.mjs';
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-'));
 const SHA = 'c0ffee0000000000000000000000000000000000';
@@ -671,6 +673,25 @@ test('a client name cannot break out of the timeline markup', async () => {
   const html = clientTimeline(data, { ...c, name: 'X"><a href="https://evil.example/">y</a><i a="' }, k => `/features/${k}/`);
   assert.ok(!html.includes('<a href="https://evil.example/"'));
   assert.ok(!html.includes('<i a='));
+});
+
+test('hover cards and answers render the evidence Markdown, and search engines get it as plain text', () => {
+  const html = read('index.html');
+  const cells = [...html.matchAll(/<a href="[^"]*" data-evh="([^"]*)"/g)].map(m => m[1]);
+  assert.ok(cells.length > 100, 'matrix cells carry rendered evidence');
+  assert.ok(cells.some(h => h.includes('&lt;ul&gt;&lt;li&gt;')), 'a list renders as a list');
+  // What the browser hands app.js after decoding the attribute may hold only the renderer's own tags
+  const decode = h => h.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  assert.ok(cells.every(h => !h.includes('<')), 'evidence HTML stays attribute-escaped');
+  const tags = new Set(cells.flatMap(h => [...decode(h).matchAll(/<([a-z0-9]+)/gi)].map(m => m[1].toLowerCase())));
+  assert.deepEqual([...tags].filter(t => !['p', 'ul', 'li', 'strong', 'em', 'code', 'a'].includes(t)), []);
+  assert.ok(cells.every(h => [...decode(h).matchAll(/<a ([^>]*)>/g)].every(m => /^href="https:\/\/[^"]+"( rel="nofollow")?$/.test(m[1]))), 'links are https only');
+  const evil = decode(attr(evidenceHtml('Text <script>alert(1)</script> and <img src=x onerror=alert(1)> and [x](javascript:alert(1))')));
+  assert.ok(!/<script|<img|javascript:[^<]*<\/a>|href="javascript/i.test(evil), evil);
+  assert.match(html, /<div class="fa"><p>The highest ranked MCP clients as of [^<]+:<\/p><ul><li><strong>S tier:<\/strong>/);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])['@graph'] ?? [JSON.parse(m[1])]);
+  const answers = ld.filter(n => n['@type'] === 'FAQPage').flatMap(n => n.mainEntity.map(q => q.acceptedAnswer.text));
+  assert.ok(answers.length && answers.every(t => !t.includes('**') && !/^- /m.test(t)), 'JSON-LD answers are plain text');
 });
 
 test('a logo SVG may only draw', () => {
