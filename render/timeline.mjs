@@ -3,6 +3,7 @@
 // the feature highlight and the time scrubber on top. The README keeps the static PNGs from render/images.mjs.
 import { COLUMNS, TIERS, SCORED, baseScore, formatDate } from './data.mjs';
 import { esc, attr } from './images.mjs';
+import { fi } from './icons.mjs';
 
 // Live tool lists has been in the spec since its first release, so it has no since dates (render/history.mjs)
 const FEATURES = COLUMNS.filter(([k]) => k !== 'protocol' && k !== 'list_changed');
@@ -31,7 +32,7 @@ function releases(data) {
 const say = r => `${r.c.name} shipped ${r.label}${r.partial ? ' (partly)' : ''}${r.version ? ` in ${r.version}` : ''}, ${formatDate(r.date)}`;
 
 // A feature's icon (render/icons.mjs) drawn in its hue, as on the legend and the cards
-const icon = (k, color) => `<svg class="fi" aria-hidden="true" focusable="false" color="${attr(color)}"><use href="#fi-${attr(k)}"/></svg>`;
+const icon = (k, color) => fi(attr(k), 'fi', ` color="${attr(color)}"`);
 
 // What an announcement card shows: app.js builds the same card from these fields as the date passes each release
 const cardOf = r => ({ logo: r.c.logo, who: r.c.name, what: r.label, f: r.k, hue: hue(r.f), partly: r.partial, note: [r.version, formatDate(r.date)].filter(Boolean).join(' · ') });
@@ -169,16 +170,18 @@ export function clientTimeline(data, c, featureUrl) {
   let v = 0, d = `M${P.l},${y(0)}`;
   // A half step is closer than a badge is wide, so a badge that would cover an earlier one moves left along its
   // level, where the line has not reached yet, tied to the riser by a short line
-  const placed = [], R = 13;
+  // Phones draw badges 1.15 times larger (style.css), so the gap is measured at that size
+  const placed = [], R = 13, CLEAR = 2.3 * R + 2;
   const steps = groups.map(g => {
     const X = ax.x(day(g.date));
     const marks = g.rs.map(r => {
       v += r.partial ? 0.5 : 1;
       const Y = y(v);
-      let cx = X;
-      while (cx > X - 8 * R && placed.some(([px, py]) => Math.hypot(px - cx, py - Y) < 2 * R + 2)) cx -= R;
+      // The nearest free spot inside the plot, left before right at each distance
+      const slots = [X, ...Array.from({ length: 16 }, (_, i) => [X - (i + 1) * R, X + (i + 1) * R]).flat()].filter(x => x - R >= P.l && x + R <= X1);
+      const cx = slots.find(x => !placed.some(([px, py]) => Math.hypot(px - x, py - Y) < CLEAR)) ?? X;
       placed.push([cx, Y]);
-      const tie = cx < X ? `<line class="tl-tie" x1="${cx + R}" x2="${X}" y1="${Y}" y2="${Y}"/>` : '';
+      const tie = cx === X ? '' : `<line class="tl-tie" x1="${Math.min(cx + R, X)}" x2="${Math.max(cx - R, X)}" y1="${Y}" y2="${Y}"/>`;
       const badge = r.partial
         ? `<g class="tl-badge part" color="${hue(r.f)}"><circle cx="${cx}" cy="${Y}" r="${R}"/><use href="#fi-${r.k}" x="${cx - 8}" y="${Y - 8}" width="16" height="16"/>${tie}</g>`
         : `<g class="tl-badge"><circle cx="${cx}" cy="${Y}" r="${R}" fill="${hue(r.f)}"/><use href="#fi-${r.k}" x="${cx - 8}" y="${Y - 8}" width="16" height="16"/>${tie}</g>`;

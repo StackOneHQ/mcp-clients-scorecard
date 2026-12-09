@@ -526,6 +526,14 @@
     // The scrubber: points after the chosen day fade, lines are clipped there and the legend counts follow
     // The server draws today, so nothing needs updating until the date moves
     let shownDay = days;
+    // Measured once and again after a resize, never inside the frame loop, which would force a layout per frame
+    const scrollBox = $('.tl-a', tl), line = $('.tl-a .tl-cursor', tl), scroller = scrollBox && $('.tl-svg', scrollBox);
+    let measured = null;
+    const geom = () => measured ??= (() => {
+      const sr = scroller.getBoundingClientRect(), br = scrollBox.getBoundingClientRect();
+      return { scrolls: scrollBox.scrollWidth > scrollBox.clientWidth + 1, left: sr.left - br.left + scrollBox.scrollLeft, width: sr.width, vb: scroller.viewBox.baseVal.width, view: br.width };
+    })();
+    addEventListener('resize', () => { measured = null; }, { passive: true });
     const at = d => {
       if (d === shownDay) return;
       announce(shownDay, d);
@@ -546,10 +554,9 @@
         if (c.closest('.tl')) clip.setAttribute('width', String(x));
       }
       // On a phone the chart scrolls sideways, so the date line is kept in view as it moves (sideways only)
-      const box = $('.tl-a', tl), line = $('.tl-a .tl-cursor', tl);
-      if (box && line && box.scrollWidth > box.clientWidth + 1) {
-        const lr = line.getBoundingClientRect(), br = box.getBoundingClientRect();
-        box.scrollLeft += lr.left - (br.left + br.width / 2);
+      if (scroller && line) {
+        const g = geom();
+        if (g.scrolls) scrollBox.scrollLeft = g.left + (Number(line.getAttribute('x1')) / g.vb) * g.width - g.view / 2;
       }
       const shown = pts.filter(p => p.closest('.tl') && Number(p.dataset.t) <= d);
       for (const a of legend) { const n = $('.tl-n', a); if (n) n.textContent = String(shown.filter(p => p.dataset.f === a.dataset.f).length); }
