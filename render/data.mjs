@@ -269,7 +269,8 @@ export function dueColumns(asOf, features = FEATURES) {
 
 // Feature score: y = 1, p = 0.5 across every column except the spec version, less the overdue penalty, never below 0
 export const baseScore = c => SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
-export const featureScore = c => Math.max(0, baseScore(c) - OVERDUE_PENALTY * (c.overdue?.length ?? 0));
+export const overdueOff = c => OVERDUE_PENALTY * (c.overdue?.length ?? 0);
+export const featureScore = c => Math.max(0, baseScore(c) - overdueOff(c));
 
 // S needs this share of the feature columns, so the bar rises when a column is added
 export const S_SHARE = 0.6;

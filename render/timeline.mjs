@@ -1,7 +1,7 @@
 // The interactive adoption timeline on the home page: two SVG charts drawn on the server from the `since` dates, so they
 // read without JS. Every point is a link to its client with a <title> for a hover label; app.js adds the rich tooltip,
 // the feature highlight and the time scrubber on top. The README keeps the static PNGs from render/images.mjs.
-import { COLUMNS, TIERS, SCORED, OVERDUE_PENALTY, baseScore, featureScore, formatDate } from './data.mjs';
+import { COLUMNS, TIERS, SCORED, baseScore, featureScore, overdueOff, formatDate } from './data.mjs';
 import { esc, attr } from './images.mjs';
 import { fi } from './icons.mjs';
 
@@ -142,6 +142,7 @@ ${stage(ax, true, `${bar(data, ax, list.at(-1), 'the adoption charts')}
 // milestones sit faintly on the time axis, and today's count, tier and score close the line. Same Play button, slider and
 // announcement feed as the home page; without JS the chart shows today
 const num = v => String(+v.toFixed(1));
+const LABEL = Object.fromEntries(COLUMNS);
 export function clientTimeline(data, c, featureUrl) {
   const list = releases({ ...data, clients: [c] }).list;
   if (!list.length) return '';
@@ -193,12 +194,12 @@ export function clientTimeline(data, c, featureUrl) {
   d += `H${X1}`;
   const dated = v, total = baseScore(c);
   // Supported cells no release dates (Live tool lists never has one) join the line at today, dashed
-  const undated = SCORED.filter(k => ['y', 'p'].includes(c.cells[k].value) && !list.some(r => r.k === k)).map(k => COLUMNS.find(([id]) => id === k)[1]);
+  const undated = SCORED.filter(k => ['y', 'p'].includes(c.cells[k].value) && !list.some(r => r.k === k)).map(k => LABEL[k]);
   const rise = total > dated ? `<g class="tl-undated"><title>${esc(`${num(total - dated)} more supported today with no dated release: ${undated.join(', ')}`)}</title><path d="M${X1},${y(dated)}V${y(total)}"/><circle cx="${X1}" cy="${y(total)}" r="5"/></g>` : '';
   // Today's count, tier and score, stacked in the right margin from where the line ends. The score takes off the
   // overdue penalty the line leaves out, so it can be lower than the count
-  const score = featureScore(c), off = OVERDUE_PENALTY * c.overdue.length;
-  const why = off ? `${num(off)} off for lacking ${c.overdue.map(k => COLUMNS.find(([id]) => id === k)[1]).join(', ')}${off > total ? ', floored at 0' : ''}` : 'nothing overdue';
+  const score = featureScore(c), off = overdueOff(c);
+  const why = off ? `${num(off)} off for lacking ${c.overdue.map(k => LABEL[k]).join(', ')}${off > total ? ', floored at 0' : ''}` : 'nothing overdue';
   const endY = Math.min(H - P.b - 84, Math.max(P.t + 24, y(total)));
   const end = `<g class="tl-end"><text class="tl-sum" x="${X1 + 22}" y="${endY + 8}">${num(total)}</text><text class="tl-of" x="${X1 + 22}" y="${endY + 30}" data-top="${top}">of ${top} today</text><text class="tl-of" x="${X1 + 22}" y="${endY + 46}">supported</text><g class="tl-tierbox t-${attr(c.tier)}"><title>${esc(`${c.tier} tier today`)}</title><rect x="${X1 + 22}" y="${endY + 58}" width="36" height="36" rx="10"/><text x="${X1 + 40}" y="${endY + 84}" text-anchor="middle">${esc(c.tier)}</text></g><text class="tl-score" x="${X1 + 22}" y="${endY + 112}"><title>${esc(`Score ${num(score)} of ${top}: ${why}`)}</title>score ${num(score)}</text></g>`;
   const label = `How many of the ${top} scored MCP features ${c.name} supported over time: ${num(total)} today, scoring ${num(score)} (${why}), ${c.tier} tier. ${list.map(say).join('. ')}.`;

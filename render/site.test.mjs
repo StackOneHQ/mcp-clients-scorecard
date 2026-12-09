@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, featureScore, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, baseScore, featureScore, overdueOff, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
 import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 import { evidenceHtml } from './evidence.mjs';
@@ -682,7 +682,7 @@ test('each client page with a dated release gets its own step chart: one step pe
     const ring = html.match(/<div class="ring"[\s\S]*?<b>([\d.]+)<\/b>/)[1];
     assert.equal(ring, String(featureScore(c)), c.slug);
     // The tooltip states the whole penalty, even where the score floors at 0
-    const off = OVERDUE_PENALTY * c.overdue.length;
+    const off = overdueOff(c);
     if (off) assert.match(sec, new RegExp(`<title>Score [\\d.]+ of \\d+: ${off} off for lacking [^<]+${off > total ? ', floored at 0' : ''}</title>`), c.slug);
     assert.match(sec, new RegExp(`<text class="tl-score"[^>]*><title>Score ${ring.replace('.', '\\.')} of ${SCORED.length}: [^<]+</title>score ${ring.replace('.', '\\.')}</text>`), c.slug);
   }
@@ -778,7 +778,7 @@ test('the worker sends the hardening headers, and sandboxes SVGs', async () => {
 test('the tier explanation states the whole overdue penalty, and says when the score floors at 0', () => {
   let floored = 0;
   for (const c of data.clients.filter(c => c.overdue.length && !c.tier_note)) {
-    const off = OVERDUE_PENALTY * c.overdue.length, base = featureScore({ ...c, overdue: [] });
+    const off = overdueOff(c), base = baseScore(c);
     const html = read(`clients/${c.slug}/index.html`);
     // An unmaintained client's explanation names that instead of its points
     if (!html.includes('feature points (')) continue;
