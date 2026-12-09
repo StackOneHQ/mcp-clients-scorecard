@@ -2,6 +2,8 @@
 // Cloudflare does not apply _headers to responses that pass through a Worker.
 // AI agents get each page's Markdown copy (index.md): when they ask with `Accept: text/markdown`,
 // when their User-Agent names a known AI fetcher, or when they add .md to a page URL (/clients/codex.md).
+import { serveMcp } from './mcp.js';
+
 // The canonical host, also for copies served from the workers.dev address
 const SITE = 'https://mcpclients.dev';
 const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
@@ -16,6 +18,7 @@ export default {
     // https on the domain only, so wrangler dev keeps working over http on localhost
     if (url.protocol === 'http:' && /(^|\.)mcpclients\.dev$/.test(url.hostname)) { url.protocol = 'https:'; return Response.redirect(url.toString(), 301); }
     const local = `/${url.pathname.replace(/^\/+/, '')}`; // never //host, which would point at another site
+    if (/^\/(mcp(\/server-card)?|\.well-known\/ai-catalog\.json)$/.test(local)) return serveMcp(request, env, local);
     const isPage = url.pathname.endsWith('/');
     const markdown = isPage && (/\btext\/markdown\b/.test(request.headers.get('Accept') || '') || AGENT_UA.test(request.headers.get('User-Agent') || ''));
     // /clients/codex.md is the copy of /clients/codex/; index.md and sitemap.md are real files

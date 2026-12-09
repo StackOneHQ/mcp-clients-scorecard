@@ -803,3 +803,59 @@ test('the IndexNow key file is served at the site root, and every sitemap page o
   assert.ok(performance.now() - t < 2000, 'an unclosed sitemap stays linear');
   assert.ok((await cappedText(new Response('x'.repeat(12_000_000)))).length < 12_000_000, 'a huge sitemap is cut while it downloads');
 });
+
+test('the MCP server at /mcp answers 2026-07-28 and initialize-era clients from data.json, read-only', async () => {
+  const { default: worker } = await import('../worker/index.js');
+  const ASSETS = { fetch: async req => new URL(req.url).pathname === '/data.json' ? new Response(read('data.json')) : new Response('', { status: 404 }) };
+  const rpc = async (method, params, headers) => {
+    const res = await worker.fetch(new Request('https://mcpclients.dev/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...headers }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }), { ASSETS });
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+    const body = await res.text();
+    return JSON.parse(body.startsWith('{') ? body : body.match(/^data: (.*)$/m)[1]);
+  };
+  const _meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': {} };
+  const modern = (method, params, name) => rpc(method, { ...params, _meta }, { 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': method, ...(name && { 'Mcp-Name': name }) });
+
+  const discover = (await modern('server/discover', {})).result;
+  assert.deepEqual(discover.supportedVersions, ['2026-07-28']);
+  assert.equal(discover._meta['io.modelcontextprotocol/serverInfo'].version, data.as_of);
+  const { tools } = (await modern('tools/list', {})).result;
+  assert.deepEqual(tools.map(t => t.name), ['list_features', 'find_clients', 'get_client', 'compare_clients']);
+  assert.ok(tools.every(t => t.annotations.readOnlyHint && !t.annotations.destructiveHint));
+
+  const call = async (name, args) => (await modern('tools/call', { name, arguments: args }, name)).result;
+  const tasks = await call('find_clients', { feature: 'tasks' });
+  const yes = JSON.parse(read('data.json')).clients.filter(c => c.cells.tasks.value === 'y');
+  assert.equal(tasks.content[0].text.split('\n').filter(l => l.startsWith('- ')).length, yes.length);
+  for (const c of yes) assert.ok(tasks.content[0].text.includes(c.url), c.slug);
+  const zed = (await call('get_client', { client: 'Zed' })).content[0].text;
+  for (const k of Object.keys(data.clients.find(c => c.slug === 'zed').cells)) assert.ok(zed.includes(data.clients.find(c => c.slug === 'zed').cells[k].source), k);
+  assert.equal((await call('get_client', { client: 'copilot' })).isError, true, 'two clients match, so it asks which');
+  assert.equal((await call('compare_clients', { clients: ['codex', 'nope'] })).isError, true);
+  assert.match((await call('compare_clients', { clients: ['codex', 'zed'] })).content[0].text, /^\| Feature \| Codex \| Zed \|/);
+
+  const legacy = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } });
+  assert.equal(legacy.result.protocolVersion, '2025-06-18');
+  const old = await rpc('tools/call', { name: 'list_features', arguments: {} }, { 'MCP-Protocol-Version': '2025-06-18' });
+  for (const f of data.features) assert.ok(old.result.content[0].text.includes(`(\`${f.id}\`)`), f.id);
+});
+
+test('the MCP server card and AI Catalog describe the live endpoint and are cacheable', async () => {
+  const { default: worker } = await import('../worker/index.js');
+  const ASSETS = { fetch: async () => new Response(read('data.json')) };
+  const get = (p, headers) => worker.fetch(new Request(`https://mcpclients.dev${p}`, { headers }), { ASSETS });
+  const catalog = await get('/.well-known/ai-catalog.json');
+  assert.equal(catalog.headers.get('Content-Type'), 'application/ai-catalog+json');
+  const entry = (await catalog.json()).entries[0];
+  assert.equal(entry.type, 'application/mcp-server-card+json');
+  const res = await get(new URL(entry.url).pathname);
+  assert.equal(res.headers.get('Content-Type'), 'application/mcp-server-card+json');
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+  const card = await res.json();
+  for (const k of ['$schema', 'name', 'version', 'description']) assert.ok(card[k], k);
+  assert.ok(card.description.length <= 100 && /^[\w.-]+\/[\w.-]+$/.test(card.name));
+  assert.deepEqual(card.remotes.map(r => [r.type, r.url]), [['streamable-http', 'https://mcpclients.dev/mcp']]);
+  assert.ok(card.remotes[0].supportedProtocolVersions.includes('2026-07-28'));
+  assert.equal((await get('/mcp/server-card', { 'If-None-Match': res.headers.get('ETag') })).status, 304);
+  assert.equal((await worker.fetch(new Request('https://mcpclients.dev/mcp', { method: 'OPTIONS' }), { ASSETS })).status, 204);
+});
