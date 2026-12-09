@@ -141,6 +141,11 @@
       "issues": 24,
       "completed": 4,
       "duplicates": 2
+    },
+    "github/app": {
+      "issues": 151,
+      "completed": 39,
+      "duplicates": 15
     }
   }
 }
