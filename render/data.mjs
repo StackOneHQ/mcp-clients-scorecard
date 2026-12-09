@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 
@@ -101,9 +102,10 @@ function validate(data, bugs) {
   const errs = [];
   // Every file in these folders is published, used or not, so all of them are checked
   for (const dir of ['assets/logos', 'assets/icons']) {
-    for (const e of fs.readdirSync(ROOT + dir, { withFileTypes: true })) {
-      const at = `${dir}/${e.name}`;
-      if (!e.isFile() || !/^[\w.-]+\.(svg|png)$/.test(e.name)) { errs.push(`${at}: only .svg and .png files, no folders`); continue; }
+    for (const e of fs.readdirSync(ROOT + dir, { withFileTypes: true, recursive: true })) {
+      if (e.isDirectory()) continue;
+      const at = `${path.relative(ROOT, e.parentPath)}/${e.name}`;
+      if (!e.isFile() || !/^([\w.-]+\.(svg|png)|LICENSE)$/.test(e.name)) { errs.push(`${at}: only .svg and .png files and a LICENSE`); continue; }
       const why = e.name.endsWith('.svg') && svgProblem(fs.readFileSync(ROOT + at, 'utf8'));
       if (why) errs.push(`${at}: an SVG may only draw, but it has ${why}`);
     }
