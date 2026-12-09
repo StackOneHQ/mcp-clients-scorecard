@@ -37,6 +37,8 @@ const isUrl = v => {
   if (typeof v !== 'string' || !HTTPS.test(v)) return false;
   try { decodeURI(v); return true; } catch { return false; }
 };
+// Names and labels go into FAQ answers that are rendered as Markdown, so they must not carry its markup
+const MARKUP = /[*`[\]<>]/;
 const slugOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // Pass { counts: false } to load the clients without data/bugs.json (npm run bugs does this to rebuild it)
@@ -112,6 +114,7 @@ function validate(data, bugs) {
     ids.add(f.id);
     for (const k of Object.keys(f)) if (!FEATURE_KEYS.has(k)) errs.push(`${at}: unknown key ${k}`);
     for (const k of ['id', 'label', 'definition', 'ref']) if (!f[k]) errs.push(`${at}: ${k} is empty`);
+    if (MARKUP.test(f.label) || MARKUP.test(f.ref)) errs.push(`${at}: label and ref are plain text: no *, \`, [, ], < or >`);
     if (f.kind !== undefined && f.kind !== 'harness') errs.push(`${at}: kind must be harness when set`);
     if (!isUrl(f.url)) errs.push(`${at}: url must be an https URL`);
     if (f.spec_date !== undefined && (!isDate(f.spec_date) || !isUrl(f.spec_source))) errs.push(`${at}: spec_date must be YYYY-MM-DD with an https spec_source`);
@@ -132,6 +135,7 @@ function validate(data, bugs) {
   for (const c of data.clients) {
     const at = `data/clients/${c.file}`;
     if (!c.name) { errs.push(`${at}: name is required`); continue; }
+    if (MARKUP.test(c.name)) errs.push(`${at}: name is plain text: no *, \`, [, ], < or >`);
     if (c.file !== slugOf(c.name) + '.yaml') errs.push(`${at}: file name must be ${slugOf(c.name)}.yaml for "${c.name}"`);
     if (seen.has(c.name)) errs.push(`${at}: duplicate name ${c.name}`);
     seen.add(c.name);

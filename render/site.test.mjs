@@ -672,3 +672,15 @@ test('a client name cannot break out of the timeline markup', async () => {
   assert.ok(!html.includes('<a href="https://evil.example/"'));
   assert.ok(!html.includes('<i a='));
 });
+
+test('hover cards and answers render the evidence Markdown, and search engines get it as plain text', () => {
+  const html = read('index.html');
+  const cells = [...html.matchAll(/<a href="[^"]*" data-evh="([^"]*)"/g)].map(m => m[1]);
+  assert.ok(cells.length > 100, 'matrix cells carry rendered evidence');
+  assert.ok(cells.some(h => h.includes('&lt;ul&gt;&lt;li&gt;')), 'a list renders as a list');
+  assert.ok(cells.every(h => !/<|&lt;script/i.test(h)), 'evidence HTML stays attribute-escaped');
+  assert.match(html, /<div class="fa"><p>The highest ranked MCP clients as of [^<]+:<\/p><ul><li><strong>S tier:<\/strong>/);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])['@graph'] ?? [JSON.parse(m[1])]);
+  const answers = ld.filter(n => n['@type'] === 'FAQPage').flatMap(n => n.mainEntity.map(q => q.acceptedAnswer.text));
+  assert.ok(answers.length && answers.every(t => !t.includes('**') && !/^- /m.test(t)), 'JSON-LD answers are plain text');
+});

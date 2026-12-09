@@ -251,7 +251,7 @@ function matrix(data) {
       + `<td><span class="tb t-${c.tier}">${c.tier}</span></td><td class="fix">${esc(fixText(c.fix))}</td>`
       + COLUMNS.map(([k]) => {
         const cell = c.cells[k];
-        return `<td data-k="${k}"${HARNESS.has(k) ? ' class="h"' : ''}><a href="${attr(cell.source)}" title="${attr(evidencePlain(cell.evidence))}" data-v="${k === 'protocol' ? '' : cell.value}" data-m="${METHOD[cell.method]}" data-ck="${formatDate(cell.checked)}" data-head="${attr(`${c.name}, ${LABEL[k]}`)}" rel="nofollow">${cellHtml(data, k, cell)}</a></td>`;
+        return `<td data-k="${k}"${HARNESS.has(k) ? ' class="h"' : ''}><a href="${attr(cell.source)}" data-evh="${attr(evidenceHtml(cell.evidence))}" data-v="${k === 'protocol' ? '' : cell.value}" data-m="${METHOD[cell.method]}" data-ck="${formatDate(cell.checked)}" data-head="${attr(`${c.name}, ${LABEL[k]}`)}" rel="nofollow">${cellHtml(data, k, cell)}</a></td>`;
       }).join('')
       + '</tr>').join('') + '</tbody>').join('');
   return `<table class="matrix"><thead>${head}</thead>${bodies}</table>`;
@@ -419,25 +419,25 @@ function homeFaq(data) {
   const latest = String(data.spec_versions[0]); // newest first (data/meta.yaml)
   const current = byRank(data).filter(c => protocolGrade(c.cells.protocol.value, data.spec_versions) === 'g').map(c => c.name);
   return [
-    ['What is the best MCP client?', `As of ${formatDate(data.as_of)}, the highest ranked MCP clients, in ${top[0]} tier, are ${list(tier(top[0]))}${top[1] ? `, followed in ${top[1]} tier by ${list(tier(top[1]))}` : ''}. Tiers come from ${COLUMNS.length} checks: the MCP spec version and features such as MCP Apps, Skills, Tasks, Events, CIMD and elicitation, plus how the client handles tools (code mode, tool search). Every cell links to a dated source.`],
-    ['How are the tiers calculated?', `Each client gets a point for each of the ${SCORED.length} feature columns it supports and half a point for partial support, and loses ${points(OVERDUE_PENALTY)} for each spec feature it lacks once that feature has been in the spec or an official extension for ${DUE_MONTHS} months. S needs ${S_PCT}% of the points (${points(S_POINTS)}) on the current MCP spec or the one before it, A needs 3, B needs 2 and the rest is C. A client with 3 points or more on an older spec (two or more versions behind) that fixes under 15% of its MCP issues is C, one that publishes neither a spec version nor an issue tracker is B at most, and a client that is unmaintained, or scores 1 point or less on an older spec, is D. The full rules and the reasons for them: ${REPO}/blob/main/methodology/RUBRIC.md`],
+    ['What is the best MCP client?', `The highest ranked MCP clients as of ${formatDate(data.as_of)}:\n\n${top.map(t => `- **${t} tier:** ${list(tier(t))}`).join('\n')}\n\nTiers come from ${COLUMNS.length} checks: the MCP spec version and features such as MCP Apps, Skills, Tasks, Events, CIMD and elicitation, plus how the client handles tools (code mode, tool search). Every cell links to a dated source.`],
+    ['How are the tiers calculated?', `Each client scores points over the ${SCORED.length} feature columns:\n\n- **1 point** for each feature it supports, **half a point** for partial support.\n- **Minus ${points(OVERDUE_PENALTY)}** for each spec feature it lacks once that feature has been in the spec or an official extension for ${DUE_MONTHS} months.\n\nThen the tier:\n\n- **S** needs ${S_PCT}% of the points (${points(S_POINTS)}) on the current MCP spec or the one before it.\n- **A** needs 3 points, **B** needs 2, and the rest is **C**.\n- On an older spec (two or more versions behind), 3 points or more is C when the client fixes under 15% of its MCP issues.\n- A client that publishes neither a spec version nor an issue tracker is B at most.\n- An unmaintained client, or one with 1 point or less on an older spec, is **D**.\n\nThe full rules and the reasons for them are in [the rubric](${REPO}/blob/main/methodology/RUBRIC.md).`],
     ...FEATURES.map(([k, l]) => [`Which MCP clients support ${l}?`, featureAnswer(data, k, l)]),
-    ['Which MCP clients support the latest MCP spec?', current.length ? `${current.length} of ${n} clients speak the current MCP spec, ${latest}: ${list(current)}.` : `None of the ${n} clients speaks the current MCP spec, ${latest}, yet.`],
-    ['How often is the MCP clients scorecard updated?', `Every Monday. Each cell records the date it was last checked and links to its source: a live probe, the client's source code, its docs or a changelog. The last refresh was on ${formatDate(data.as_of)}.`],
+    ['Which MCP clients support the latest MCP spec?', current.length ? `**${current.length} of ${n}** clients speak the current MCP spec, ${latest}: ${list(current)}.` : `None of the ${n} clients speaks the current MCP spec, ${latest}, yet.`],
+    ['How often is the MCP clients scorecard updated?', `**Every Monday.** Each cell records the date it was last checked and links to its source: a live probe, the client's source code, its docs or a changelog. The last refresh was on ${formatDate(data.as_of)}.`],
   ];
 }
 
 function featureAnswer(data, k, l) {
   const n = data.clients.length;
   const y = withValue(data, k, 'y').map(c => c.name), p = withValue(data, k, 'p').map(c => c.name);
-  const lead = y.length ? `${y.length} of ${n} MCP clients support${y.length === 1 ? 's' : ''} ${l}: ${list(y)}.` : `None of the ${n} MCP clients fully supports ${l} yet.`;
+  const lead = y.length ? `**${y.length} of ${n}** MCP clients support${y.length === 1 ? 's' : ''} ${l}: ${list(y)}.` : `None of the ${n} MCP clients fully supports ${l} yet.`;
   return `${lead}${p.length ? ` ${list(p)} support${p.length === 1 ? 's' : ''} it partly.` : ''}`;
 }
 
 function featureFaq(data, f) {
   const na = withValue(data, f.id, 'na').length;
   return [[`Which MCP clients support ${f.label}?`, `${featureAnswer(data, f.id, f.label)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}`],
-    [`What is ${f.label} in MCP?`, `${sentence(f.definition)} It is defined in ${f.ref}: ${f.url}`],
+    [`What is ${f.label} in MCP?`, `${sentence(f.definition)} It is defined in [${f.ref}](${f.url}).`],
     ...(f.spec_date && f.spec_event ? [[`When did ${f.label} enter the MCP spec?`, `${formatDate(f.spec_date)}: ${f.spec_event}.`]] : [])];
 }
 
@@ -448,9 +448,9 @@ function clientFaq(data, c) {
     const when = `Checked ${formatDate(cell.checked)}${s ? `, shipped ${formatDate(s.date)}${s.version ? ` in ${s.version}` : ''}` : ''}.`;
     if (k === 'protocol') {
       const g = protocolGrade(cell.value, data.spec_versions);
-      return [`Which MCP spec version does ${c.name} support?`, `${g === 'x' ? `${c.name} has not published it` : `${cell.value} (${GRADE[g]})`}. ${sentence(cell.evidence)} ${when}`];
+      return [`Which MCP spec version does ${c.name} support?`, `**${g === 'x' ? `${c.name} has not published it` : `${cell.value} (${GRADE[g]})`}.** ${when}\n\n${cell.evidence}`];
     }
-    return [`Does ${c.name} support ${l}?`, `${MARK[cell.value]}. ${sentence(cell.evidence)} ${when}`];
+    return [`Does ${c.name} support ${l}?`, `**${MARK[cell.value]}.** ${when}\n\n${cell.evidence}`];
   })];
 }
 
@@ -502,8 +502,8 @@ const FIRST_SNAPSHOT = fs.readdirSync(ROOT + 'data/history').filter(f => /^\d{4}
 const ORG = { '@type': 'Organization', '@id': `${SO}/#organization`, name: 'StackOne', url: `${SO}/`, logo: `${SO}/stackone-logo.svg`, sameAs: ['https://github.com/StackOneHQ', 'https://x.com/StackOneHQ'] };
 const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: TITLE, inLanguage: 'en', publisher: { '@id': ORG['@id'] } };
 // The questions the FAQPage JSON-LD carries, shown on the page as well, since search engines only accept visible ones
-const faqSection = (faq, cls) => `<section id="faq" class="${cls}"><h2>Questions</h2><div class="faq">${faq.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('')}</div></section>`;
-const faqLd = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+const faqSection = (faq, cls) => `<section id="faq" class="${cls}"><h2>Questions</h2><div class="faq">${faq.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary><h3>${esc(q)}</h3></summary><div class="fa">${evidenceHtml(a)}</div></details>`).join('')}</div></section>`;
+const faqLd = faq => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: evidencePlain(a) } })) });
 
 function homeJsonld(data, faq) {
   const ranked = byRank(data);
@@ -660,7 +660,7 @@ function publicData(data) {
       mcp_bugs_fixed: c.fix, mcp_bugs_fixed_text: fixText(c.fix),
       cells: Object.fromEntries(COLUMNS.map(([k]) => {
         const { value, method, source, evidence, summary, checked, label, quality, fallback, since } = c.cells[k];
-        return [k, { value: String(value), method, source, ...(summary && { summary }), evidence, evidence_text: evidencePlain(evidence), checked: String(checked), ...(label && { label }), ...(quality && { quality }), ...(fallback && { fallback }), ...(since && { since: { ...since, date: String(since.date) } }) }];
+        return [k, { value: String(value), method, source, ...(summary && { summary }), evidence, evidence_text: evidencePlain(evidence), evidence_html: evidenceHtml(evidence), checked: String(checked), ...(label && { label }), ...(quality && { quality }), ...(fallback && { fallback }), ...(since && { since: { ...since, date: String(since.date) } }) }];
       })),
     })),
   };

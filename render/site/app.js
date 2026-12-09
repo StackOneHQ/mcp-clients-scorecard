@@ -128,7 +128,7 @@
 
   // ---------- evidence popover (matrix and compare cells)
   // Hidden from assistive tech until it shows: an empty tooltip has no accessible name
-  const pop = Object.assign(document.createElement('div'), { className: 'pop', role: 'tooltip' });
+  const pop = Object.assign(document.createElement('div'), { className: 'pop', id: 'pop', role: 'tooltip' });
   pop.setAttribute('aria-hidden', 'true');
   pop.inert = true;
   document.body.append(pop);
@@ -136,15 +136,19 @@
   // Mouse shows the popover on hover; touch and pen show it on the first tap, with a link to the source
   let touch = matchMedia('(hover: none)').matches;
   document.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; }, { passive: true, capture: true });
-  $$('.matrix td a[title]').forEach(a => { a.dataset.ev = a.title; a.removeAttribute('title'); });
   function showPop(el) {
+    popFor?.removeAttribute('aria-describedby');
     popFor = el;
+    el.setAttribute('aria-describedby', 'pop');
     const v = el.dataset.v;
     const head = el.dataset.head || '';
     pop.innerHTML = `<div class="ph">${v && MARK[v] ? `<img src="/assets/icons/${v}.svg" alt="">${MARK[v]}` : esc(el.textContent.trim())}${head ? ` <span class="muted">· ${esc(head)}</span>` : ''}</div>`
-      + `<div>${esc(el.dataset.ev)}</div>`
+      + '<div class="pb"></div>'
       + `<div class="pm">${esc(el.dataset.m)}${el.dataset.ck ? ` · checked ${esc(el.dataset.ck)}` : ''}</div>`
       + (touch && el.href ? `<div class="pm"><a href="${esc(el.href)}" rel="nofollow">Open source ↗</a></div>` : '');
+    // data-evh is the evidence Markdown rendered and escaped by the build (render/evidence.mjs); plain text otherwise
+    const body = $('.pb', pop);
+    if (el.dataset.evh) body.innerHTML = el.dataset.evh; else body.textContent = el.dataset.ev;
     pop.classList.toggle('touch', touch);
     const r = el.getBoundingClientRect();
     pop.classList.add('on');
@@ -157,15 +161,28 @@
     pop.style.left = `${x}px`;
     pop.style.top = `${Math.max(8, y)}px`;
   }
-  const hidePop = () => { pop.classList.remove('on'); pop.setAttribute('aria-hidden', 'true'); pop.inert = true; popFor = null; };
-  document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; touch = false; const el = e.target.closest('[data-ev]'); if (el) showPop(el); });
-  document.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest('[data-ev]'); if (el && !el.contains(e.relatedTarget)) hidePop(); });
+  const hidePop = () => { clearTimeout(hideTimer); popFor?.removeAttribute('aria-describedby'); pop.classList.remove('on'); pop.setAttribute('aria-hidden', 'true'); pop.inert = true; popFor = null; };
+  // The evidence can hold links, so the pointer may cross the gap into the card: it hides only once the pointer is in neither
+  let hideTimer;
+  const hideSoon = () => { clearTimeout(hideTimer); hideTimer = setTimeout(hidePop, 200); };
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    touch = false;
+    if (pop.contains(e.target)) return clearTimeout(hideTimer);
+    const el = e.target.closest('[data-ev],[data-evh]');
+    if (el) { clearTimeout(hideTimer); if (el !== popFor) showPop(el); }
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse' || !popFor) return;
+    const from = pop.contains(e.target) ? pop : e.target.closest('[data-ev],[data-evh]');
+    if (from && !from.contains(e.relatedTarget)) hideSoon();
+  });
   // A tap focuses the cell before its click; leave touch to the click handler so the first tap shows the evidence
-  document.addEventListener('focusin', e => { const el = e.target.closest('[data-ev]'); if (el && !touch) showPop(el); });
-  document.addEventListener('focusout', e => { if (e.target.closest('[data-ev]')) hidePop(); });
+  document.addEventListener('focusin', e => { const el = e.target.closest('[data-ev],[data-evh]'); if (el && !touch) showPop(el); });
+  document.addEventListener('focusout', e => { if (e.target.closest('[data-ev],[data-evh]')) hidePop(); });
   document.addEventListener('click', e => {
     if (!touch) return;
-    const el = e.target.closest('[data-ev]');
+    const el = e.target.closest('[data-ev],[data-evh]');
     if (el && popFor !== el) { e.preventDefault(); showPop(el); } else if (!e.target.closest('.pop')) hidePop();
   });
   addEventListener('scroll', () => { if (!touch) hidePop(); }, { passive: true, capture: true });
@@ -287,7 +304,7 @@
     const row = f => {
       const vals = cs.map(c => c.cells[f.id]);
       const same = vals.every(v => v.value === vals[0].value);
-      return `<tr class="${same ? 'same' : 'diff'}"><th>${esc(f.label)}${f.kind === 'harness' ? ' <span class="tag">harness</span>' : ''}</th>${vals.map(v => `<td data-k="${f.id}"><span data-ev="${esc(v.evidence_text)}" data-v="${f.id === 'protocol' ? '' : v.value}" data-m="${esc(v.method)}" data-ck="${esc(v.checked)}" tabindex="0">${f.id === 'protocol' ? `<span class="pv">${esc(v.value)}</span>` : `<img src="/assets/icons/${v.value}.svg" alt="${MARK[v.value]}" width="18" height="18">${v.label ? `<span class="lbl">${esc(v.label)}</span>` : ''}`}</span></td>`).join('')}</tr>`;
+      return `<tr class="${same ? 'same' : 'diff'}"><th>${esc(f.label)}${f.kind === 'harness' ? ' <span class="tag">harness</span>' : ''}</th>${vals.map(v => `<td data-k="${f.id}"><span data-ev="${esc(v.evidence_text)}" data-evh="${esc(v.evidence_html)}" data-v="${f.id === 'protocol' ? '' : v.value}" data-m="${esc(v.method)}" data-ck="${esc(v.checked)}" tabindex="0">${f.id === 'protocol' ? `<span class="pv">${esc(v.value)}</span>` : `<img src="/assets/icons/${v.value}.svg" alt="${MARK[v.value]}" width="18" height="18">${v.label ? `<span class="lbl">${esc(v.label)}</span>` : ''}`}</span></td>`).join('')}</tr>`;
     };
     const fixSame = cs.every(c => c.mcp_bugs_fixed_text === cs[0].mcp_bugs_fixed_text);
     const fixRow = `<tr class="${fixSame ? 'same' : 'diff'}"><th>MCP bugs fixed</th>${cs.map(c => `<td class="fix">${esc(c.mcp_bugs_fixed_text)}</td>`).join('')}</tr>`;

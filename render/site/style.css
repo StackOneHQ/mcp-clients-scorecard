@@ -276,7 +276,7 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 
 /* ---------- evidence popover */
 .pop{position:fixed;z-index:60;max-width:360px;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;color:var(--body);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s var(--ease),transform .16s var(--ease)}
-.pop.on{opacity:1;transform:none}.pop.touch{pointer-events:auto}
+.pop.on{opacity:1;transform:none;pointer-events:auto}.pop.touch{pointer-events:auto}
 .pop .ph{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--text);margin-bottom:4px}
 .pop .ph img{width:16px;height:16px}
 .pop .pm{margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--muted)}
@@ -493,3 +493,8 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
   .tray{left:12px;right:12px;transform:translateY(140%)}.tray.on{transform:none}.tray .txt{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* Evidence Markdown in the cell popover and the answers to questions */
+.pop .pb p,.faq .fa p{margin:0 0 6px}.pop .pb ul,.faq .fa ul{margin:4px 0 6px;padding-left:18px}.pop .pb li,.faq .fa li{margin:2px 0}
+.pop .pb code,.faq .fa code{font-family:var(--mono);font-size:.92em}.pop .pb strong,.faq .fa strong{color:var(--text);font-weight:600}
+.pop .pb>:last-child,.faq .fa>:last-child{margin-bottom:0}
+.pop .pb code{padding:0 2px}
