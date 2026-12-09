@@ -1,7 +1,7 @@
 # opencode. Field reference: data/README.md. After editing, run npm run build.
 name: opencode
 group: cli
-tier: S
+tier: A
 note: Rated on V2 2.4.6 (npm `@opencode/cli`), the build the README and docs now install. The V1 package `opencode-ai` stays on 1.19.6 (2026-11-17), where code mode sits behind an experimental flag and elicitation, CIMD and MCP events are absent.
 logo: icon-opencode.svg
 website: https://opencode.ai

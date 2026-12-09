@@ -4,7 +4,7 @@
 //   replaces the check-dated event of the cell's first support, so the timeline shows when the vendor shipped, not when we noticed
 // - data/features.yaml and data/meta.yaml: spec milestones, spec releases and rubric changes
 import fs from 'node:fs';
-import { ROOT, COLUMNS, TIERS, SCORED, protocolGrade } from './data.mjs';
+import { ROOT, COLUMNS, TIERS, SCORED, OVERDUE_PENALTY, dueColumns, protocolGrade } from './data.mjs';
 import { evidenceLead } from './evidence.mjs';
 import { snapshot } from './history.mjs';
 
@@ -34,18 +34,22 @@ function readSnapshots(asOf) {
 }
 
 const GRADE = { g: 'current', a: 'one behind', rd: 'older', x: 'not published' };
-// A snapshot's feature score, over the scored columns that snapshot has: columns added later count from the week they appear
+// A snapshot's feature score, over the scored columns that snapshot has: columns added later count from the week they appear,
+// and the overdue penalty from the week it took effect, so each week reads as the rubric scored it then
 const scoreOf = (snap, c) => {
   const cols = scoredIn(snap);
-  return { score: cols.reduce((n, k) => n + ({ y: 1, p: 0.5 }[c[k]] || 0), 0), of: cols.length };
+  const base = cols.reduce((n, k) => n + ({ y: 1, p: 0.5 }[c[k]] || 0), 0);
+  const late = dueColumns(snap.as_of).filter(k => cols.includes(k) && c[k] === 'n');
+  return { score: Math.max(0, base - OVERDUE_PENALTY * late.length), base, late, of: cols.length };
 };
 const specOf = (snap, c) => { const g = protocolGrade(c.protocol, snap.spec_versions); return g === 'x' ? 'not published' : `${c.protocol} (${GRADE[g]})`; };
 const scoredIn = snap => SCORED.filter(k => Object.values(snap.clients).some(x => x[k] !== undefined));
 
-// Whether the inputs the rubric reads stayed the same between two snapshots, so only a rule change can explain a move
+// Whether the cells and spec grade the rubric reads stayed the same between two snapshots (the overdue penalty set aside),
+// so only a rule change or a feature coming due can explain a move
 const sameInputs = (prev, cur, was, c) => {
   const [a, b] = [scoreOf(prev, was), scoreOf(cur, c)];
-  return a.score === b.score && a.of === b.of && specOf(prev, was) === specOf(cur, c) && prev.spec_versions[0] === cur.spec_versions[0];
+  return a.base === b.base && a.of === b.of && specOf(prev, was) === specOf(cur, c) && prev.spec_versions[0] === cur.spec_versions[0];
 };
 
 // Why a tier moved between two snapshots: what changed in the inputs the rubric reads, in the order a reader checks them
@@ -58,8 +62,10 @@ function tierDetail(prev, cur, was, c, moved, rubricChange) {
   if (added.length) lines.push(`New column${added.length === 1 ? '' : 's'} that week, scored from then on: ${added.map(k => `${LABEL[k]} ${WORD[c[k]]}`).join(', ')}.`);
   const cells = moved.filter(k => k !== 'protocol');
   lines.push(cells.length ? `Cells that changed: ${cells.map(k => flip(k, was[k], c[k])).join(', ')}.` : 'No feature cell changed.');
+  const newlyDue = b.late.filter(k => !a.late.includes(k));
+  if (newlyDue.length) lines.push(`Spec feature${newlyDue.length === 1 ? '' : 's'} it lacks that became due that week, ${OVERDUE_PENALTY} points off each: ${newlyDue.map(k => LABEL[k]).join(', ')}.`);
   if (rubricChange) lines.push(`The rubric changed that day: ${rubricChange.change}`);
-  if (sameInputs(prev, cur, was, c) && !rubricChange) lines.push('Its score, its spec grade and the rubric are unchanged, so the move comes from something the weekly snapshots do not keep: its MCP bug fix rate, its maintenance status, or a tier set by hand with a tier_note.');
+  if (sameInputs(prev, cur, was, c) && !rubricChange && !newlyDue.length) lines.push('Its score, its spec grade and the rubric are unchanged, so the move comes from something the weekly snapshots do not keep: its MCP bug fix rate, its maintenance status, or a tier set by hand with a tier_note.');
   return lines;
 }
 

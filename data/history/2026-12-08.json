@@ -79,7 +79,7 @@
     "auggie": {
       "name": "Auggie",
       "group": "cli",
-      "tier": "B",
+      "tier": "C",
       "protocol": "2025-11-25",
       "apps": "na",
       "tasks": "n",
@@ -96,7 +96,7 @@
     "chatgpt": {
       "name": "ChatGPT",
       "group": "app",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "y",
       "tasks": "n",
@@ -130,7 +130,7 @@
     "claude-app": {
       "name": "Claude app",
       "group": "app",
-      "tier": "S",
+      "tier": "A",
       "protocol": "2026-07-28",
       "apps": "y",
       "tasks": "y",
@@ -164,7 +164,7 @@
     "cline": {
       "name": "Cline",
       "group": "app",
-      "tier": "B",
+      "tier": "C",
       "protocol": "2025-11-25",
       "apps": "n",
       "tasks": "n",
@@ -215,7 +215,7 @@
     "copilot-cli": {
       "name": "Copilot CLI",
       "group": "cli",
-      "tier": "S",
+      "tier": "A",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "p",
@@ -249,7 +249,7 @@
     "cursor": {
       "name": "Cursor",
       "group": "app",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "y",
       "tasks": "n",
@@ -266,7 +266,7 @@
     "droid": {
       "name": "Droid",
       "group": "cli",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2025-11-25",
       "apps": "na",
       "tasks": "n",
@@ -351,7 +351,7 @@
     "hermes-agent": {
       "name": "Hermes Agent",
       "group": "cli",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "n",
@@ -402,7 +402,7 @@
     "kilo-code": {
       "name": "Kilo Code",
       "group": "app",
-      "tier": "A",
+      "tier": "C",
       "protocol": "2025-11-25",
       "apps": "n",
       "tasks": "n",
@@ -436,7 +436,7 @@
     "librechat": {
       "name": "LibreChat",
       "group": "app",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2025-11-25",
       "apps": "y",
       "tasks": "n",
@@ -521,7 +521,7 @@
     "open-webui": {
       "name": "Open WebUI",
       "group": "app",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "y",
       "tasks": "n",
@@ -555,7 +555,7 @@
     "opencode": {
       "name": "opencode",
       "group": "cli",
-      "tier": "S",
+      "tier": "A",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "n",
@@ -589,7 +589,7 @@
     "pi": {
       "name": "Pi",
       "group": "cli",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "n",
@@ -606,7 +606,7 @@
     "qwen-code": {
       "name": "Qwen Code",
       "group": "cli",
-      "tier": "A",
+      "tier": "C",
       "protocol": "2025-11-25",
       "apps": "p",
       "tasks": "n",
@@ -657,7 +657,7 @@
     "windsurf": {
       "name": "Windsurf",
       "group": "app",
-      "tier": "B",
+      "tier": "C",
       "protocol": "2026-07-28",
       "apps": "n",
       "tasks": "n",
@@ -674,7 +674,7 @@
     "zed": {
       "name": "Zed",
       "group": "app",
-      "tier": "B",
+      "tier": "C",
       "protocol": "2025-11-25",
       "apps": "n",
       "tasks": "n",

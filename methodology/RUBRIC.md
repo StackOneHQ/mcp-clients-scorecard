@@ -6,6 +6,27 @@ Tiers come from three numbers. The rules below are the same ones in `rubricTier`
 
 Each of the eleven feature columns (everything except the spec version) scores 1 for yes, 0.5 for partial and 0 for no or not applicable. The maximum is 11.
 
+## Overdue features
+
+A spec feature becomes **due** two months after it entered the MCP spec or became an official extension. From then on, a client marked no on it loses 0.5 points instead of scoring 0. The score never goes below 0.
+
+| | Points |
+| --- | --- |
+| Yes | 1 |
+| Partial | 0.5 |
+| No, feature not yet due | 0 |
+| Not applicable (MCP Apps in a terminal CLI) | 0 |
+| No, feature due | -0.5 |
+
+- **The date is `spec_date`** in [data/features.yaml](../data/features.yaml): when the feature entered the spec, or when its extension became official. A `spec_date` whose `spec_event` names a draft dates a draft, so that feature is not due until the date moves to the official release. A spec column with no `spec_date` (Live tool lists) has been in the spec since its first release, so it is always due.
+- **Only spec features are due.** Code mode, Tool search and Admin policy are client designs outside the spec (`kind: harness`), so lacking them costs nothing beyond the point.
+- **Partial support is never penalised.** Shipping a feature behind a flag counts as starting.
+- **Each client page says what it lost.** The tier explanation lists the due features the client lacks and the points they cost, and the changelog names the features that became due in a week a client moved.
+
+Today the due columns are MCP Apps, Tasks, Skills, CIMD, ID-JAG, Elicitation and Live tool lists. Events (official Beta on 2026-11-19) becomes due on 2027-01-19.
+
+The rule is `DUE_MONTHS`, `OVERDUE_PENALTY` and `dueColumns` in [render/data.mjs](../render/data.mjs). It took effect on 2026-12-08: history snapshots before that date are scored without it, so the changelog explains older moves as the rubric scored them at the time.
+
 ## Spec grade
 
 The newest protocol version the client negotiates, compared with the list in `spec_versions` in [data/meta.yaml](../data/meta.yaml):
@@ -44,6 +65,7 @@ Every client page answers "Why is this client in this tier?" with the rule that 
 The board answers one question: which clients can a server author count on for MCP today. Each rule serves that question.
 
 - **Every feature column counts the same.** Weighting MCP Apps above Elicitation would be our opinion, and readers could not check it. A flat point per column, half for partial support, is a sum anyone can redo from the matrix.
+- **A feature the spec has had for two months costs points to skip.** Without it, a client that ignores every new feature loses nothing but the point it never had, and keeps its tier while the rest of the field moves on. Two months is enough for a client to ship a first version or put it behind a flag, which already scores 0.5. The penalty is half a point, the value of partial support, so lacking a due feature costs as much as shipping it behind a flag earns. Few clients ship Tasks, Skills or ID-JAG yet, so the rule moved 16 clients down a tier when it took effect, Copilot CLI and opencode out of S among them.
 - **The spec version is a gate, not a point.** It is the version a server agrees in the handshake, so it decides what a server can rely on, whatever features the client lists. A client on an older spec, or one that publishes no version, cannot reach S however many features it has.
 - **S allows one version behind.** New spec versions have shipped three to eight months apart (see `spec_versions`), and clients take weeks or months to catch up. If S required the current version only, S would be empty for a while after each release, which says more about the release date than about the clients.
 - **S is a share of the columns, not a count.** S should mean the client supports most of what MCP offers. A fixed count gets easier every time a column is added: the old bar of 5 out of 8 became 5 out of 10 when Live tool lists and Skills were added. At 60%, the bar rises with each new column.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, METHODS, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, featureScore, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
 import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 
@@ -490,7 +490,7 @@ test('rubricLifts names only changes that really lift a client, and the tier eac
   assert.deepEqual(lifts(client(2, older, low)), []);
   // a move between two older versions is not a lift; the spec step means one behind or newer
   assert.equal(rubric(client(1, oldest), data.spec_versions).tier, 'D');
-  assert.deepEqual(lifts(client(1, oldest)), [{ change: 'score', by: 0.5, tier: 'C' }, { change: 'spec', tier: 'C' }]);
+  assert.deepEqual(lifts(client(1, oldest)), [{ change: 'score', by: SCORE_STEP, tier: 'C' }, { change: 'spec', tier: 'C' }]);
   // unpublished spec and no tracker stays B however many points it adds; publishing either reaches A
   assert.deepEqual(lifts(client(3, 'not published')), [{ change: 'spec', tier: 'A' }, { change: 'tracker', tier: 'A' }]);
   assert.deepEqual(lifts(client(Math.ceil(S_SHARE * SCORED.length), current)), []);
@@ -600,6 +600,36 @@ test('the adoption timeline places every dated release, each a link to its clien
   }
   // Each client row in the second chart carries the same releases
   assert.equal([...sec.slice(sec.indexOf('class="tl-b"')).matchAll(/class="tl-pt"/g)].length, dated.length);
+});
+
+test('a spec feature is due DUE_MONTHS after its spec_date, and each one a client lacks costs OVERDUE_PENALTY', () => {
+  assert.equal(addMonths('2027-03-10', 2), '2027-05-10');
+  assert.equal(addMonths('2027-07-31', 2), '2027-09-30');
+  assert.equal(addMonths('2027-12-31', 2), '2028-02-29');
+  assert.equal(addMonths('2026-11-19', 2), '2027-01-19');
+  const due = (spec_date, asOf) => dueColumns(asOf, [{ id: 'x', spec_date }]);
+  assert.deepEqual(due('2027-07-31', '2027-09-29'), []);
+  assert.deepEqual(due('2027-07-31', '2027-09-30'), ['x']);
+  assert.ok(DUE_MONTHS === 2, 'the literal dates above assume two months');
+  assert.deepEqual(dueColumns('2100-01-01', [{ id: 'x', spec_date: '2027-01-01', spec_event: 'X published as a draft' }]), []);
+  const all = dueColumns('2100-01-01');
+  for (const f of data.features) {
+    if (f.id === 'protocol' || f.kind === 'harness') assert.ok(!all.includes(f.id), f.id);
+    else assert.ok(all.includes(f.id), f.id);
+  }
+  assert.ok(OVERDUE_SINCE > '2026-01-01');
+  assert.deepEqual(dueColumns('2026-01-01'), []);
+  const cells = v => Object.fromEntries(SCORED.map(k => [k, { value: v }]));
+  assert.equal(featureScore({ cells: cells('y'), overdue: [] }), SCORED.length);
+  assert.equal(featureScore({ cells: cells('n'), overdue: [] }), 0);
+  assert.equal(featureScore({ cells: { ...cells('n'), [SCORED[0]]: { value: 'y' } }, overdue: SCORED.slice(1, 3) }), 1 - 2 * OVERDUE_PENALTY);
+  assert.equal(featureScore({ cells: cells('n'), overdue: SCORED }), 0);
+  assert.ok(S_POINTS >= S_SHARE * SCORED.length && S_POINTS - SCORE_STEP < S_SHARE * SCORED.length);
+});
+
+test('load marks each client with the due spec columns it lacks', () => {
+  const due = dueColumns(data.as_of);
+  for (const c of data.clients) assert.deepEqual(c.overdue, due.filter(k => c.cells[k].value === 'n'), c.name);
 });
 
 test('the timeline announces the latest releases, newest first, and every point carries its card for app.js', () => {
