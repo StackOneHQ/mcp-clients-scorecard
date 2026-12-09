@@ -48,14 +48,14 @@ cells:
     checked: 2026-12-09
   apps:
     value: p
-    method: changelog
-    source: https://www.postman.com/release-notes/postman-app/v11/
+    method: source
+    source: https://dl.pstmn.io/download/version/12.40.2/linux64
     evidence: |-
       Partial: MCP requests render a server's UI, but the 12.40.2 client **does not declare** `io.modelcontextprotocol/ui`, so a server that checks for it holds its UI back.
 
-      - Release notes 11.79.5 add **MCP Apps support for MCP requests**.
-      - The [interact docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/interact/) describe opening **Preview** in the response pane to use a server's interactive UI.
-      - The 12.40.2 runtime declares only the Skills and Events extensions.
+      - The MCP client in `@postman/runtime.platform` declares only the Skills and Events extensions in its capabilities.
+      - [Release notes 11.79.5](https://www.postman.com/release-notes/postman-app/v11/) add **MCP Apps support for MCP requests**.
+      - The [interact docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/interact/) describe opening Preview in the response pane to use a server's interactive UI.
     checked: 2026-12-09
     since:
       date: 2026-01-09
@@ -160,11 +160,11 @@ cells:
     method: docs
     source: https://learning.postman.com/docs/administration/managing-your-team/manage-team-product-access/#manage-ai-access-and-guardrails
     evidence: |-
-      Partial: admins can limit Agent Mode to **specific MCP servers only**, but the policy covers **Agent Mode only**, not MCP requests.
+      Partial: admins can limit Agent Mode to **specific MCP servers only**, but the docs scope the policy to Agent Mode and name **no control over MCP requests**.
 
       - An empty allowlist blocks every MCP server in Agent Mode.
       - The [Agent Mode enterprise page](https://learning.postman.com/docs/use/agent-mode/enterprise/) describes MCP governance as an Agent Mode Enterprise feature.
-      - The [MCP requests docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/overview/) let a user connect to an MCP server of their choice and name no admin control.
+      - The [MCP requests docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/overview/) let a user connect to an MCP server of their choice and do not mention the policy.
     checked: 2026-12-09
     since:
       date: 2026-03-01
