@@ -678,6 +678,13 @@ test('each client page with a dated release gets its own step chart: one step pe
     const total = SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
     assert.match(sec, new RegExp(`<text class="tl-sum"[^>]*>${String(total).replace('.', '\\.')}</text>`), c.slug);
     assert.match(sec, new RegExp(`<g class="tl-tierbox t-${c.tier}">`), c.slug);
+    // and on the score the tier reads, the same number as the score ring, so the overdue penalty never makes them disagree
+    const ring = html.match(/<div class="ring"[\s\S]*?<b>([\d.]+)<\/b>/)[1];
+    assert.equal(ring, String(featureScore(c)), c.slug);
+    // The tooltip states the whole penalty, even where the score floors at 0
+    const off = OVERDUE_PENALTY * c.overdue.length;
+    if (off) assert.match(sec, new RegExp(`<title>Score [\\d.]+ of \\d+: ${off} off for lacking [^<]+${off > total ? ', floored at 0' : ''}</title>`), c.slug);
+    assert.match(sec, new RegExp(`<text class="tl-score"[^>]*><title>Score ${ring.replace('.', '\\.')} of ${SCORED.length}: [^<]+</title>score ${ring.replace('.', '\\.')}</text>`), c.slug);
   }
 });
 

@@ -467,8 +467,8 @@ const S_PCT = Math.round(S_SHARE * 100);
 function tierWhy(data, c) {
   if (c.tier_note) return c.tier_note;
   const r = rubric(c, data.spec_versions);
-  const off = baseScore(c) - r.score;
-  const late = off > 0 ? ` (${points(off)} off for lacking ${list(c.overdue.map(k => LABEL[k]))}, in the spec for ${DUE_MONTHS} months or more)` : '';
+  const off = OVERDUE_PENALTY * c.overdue.length;
+  const late = off > 0 ? ` (${points(off)} off for lacking ${list(c.overdue.map(k => LABEL[k]))}, in the spec for ${DUE_MONTHS} months or more${off > baseScore(c) ? ', floored at 0' : ''})` : '';
   const has = `It scores ${r.score} of ${SCORED.length} feature points${late} and ${r.spec === 'x' ? 'publishes no MCP spec version' : `speaks MCP spec ${c.cells.protocol.value}, ${{ g: 'the current spec', a: 'one version behind', rd: 'an older spec' }[r.spec]}`}`;
   const WHY = {
     inactive: r.unmaintained ? `${c.name} is no longer maintained, which puts a client in D whatever it supports.` : `${has}. One point or less on an older spec is D.`,
