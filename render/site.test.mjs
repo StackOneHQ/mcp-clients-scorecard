@@ -678,6 +678,11 @@ test('a logo SVG may only draw', () => {
     '<svg><use href="&#x6a;avascript:x"/></svg>', '<svg><style>*{}</style></svg>', '<svg><use xlink:href="https://evil.example/x.svg#a"/></svg>', '<svg><rect fill="url(https://evil.example/a)"/></svg>', '<svg><rect fill="u\\72l(https://evil.example/a)"/></svg>', '<svg><desc> a="</desc><svg onload="x()"/></svg>', '<svg><desc> a="</desc><rect fill="url(https://evil.example/a)"/></svg>',
     '<svg><rect style="mask-image:image-set(\'https://evil.example/a.png\' 1x)"/></svg>', '<svg><rect fill=red onload=x/></svg>', '<?xml-stylesheet href="https://evil.example/a.css"?><svg/>', '<svg xml:base="https://evil.example/"><rect fill="url(\'#g\')"/></svg>'])
     assert.ok(svgProblem(bad), bad);
+  // A hostile file at the size cap is still checked in linear time
+  const t0 = performance.now();
+  assert.ok(svgProblem('<svg>' + '<!--'.repeat(24_000)));
+  assert.ok(svgProblem('<?xml ' + '?'.repeat(99_000)));
+  assert.ok(performance.now() - t0 < 500, 'linear');
   assert.equal(svgProblem('<svg viewBox="0 0 24 24"><defs><linearGradient id="g"/></defs><path d="M0 0h24v24H0z" fill="url(#g)" stroke="url(\'#g\')"/><use href="#g"/></svg>'), null);
 });
 
