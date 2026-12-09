@@ -790,7 +790,8 @@ test('the tier explanation states the whole overdue penalty, and says when the s
 });
 
 test('the IndexNow key file is served at the site root, and every sitemap page on this host is pinged', async () => {
-  const { KEY, sitemapUrls, cappedText } = await import('../scripts/indexnow.mjs');
+  const { KEY, sitemapUrls, cappedText, warning } = await import('../scripts/indexnow.mjs');
+  assert.equal(warning('bad\n::add-mask::x\r50%'), '::warning::bad%0A::add-mask::x%0D50%25', 'a remote body cannot start its own workflow command');
   assert.match(KEY, /^[a-f0-9]{32}$/);
   assert.equal(read(`${KEY}.txt`), KEY);
   const xml = read('sitemap.xml');

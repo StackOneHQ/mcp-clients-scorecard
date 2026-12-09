@@ -46,5 +46,8 @@ async function ping() {
   if (!out.ok) throw new Error(`IndexNow answered ${out.status}: ${(await cappedText(out)).slice(0, 300)}`);
 }
 
+// Escaped like @actions/core does, so a newline in a remote error body cannot start a workflow command of its own
+export const warning = msg => `::warning::${String(msg).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`;
+
 // A failed ping is reported as a warning and never fails the job: the deploy itself is already checked
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await ping().catch(e => console.log(`::warning::${e.message}`));
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await ping().catch(e => console.log(warning(e.message)));
