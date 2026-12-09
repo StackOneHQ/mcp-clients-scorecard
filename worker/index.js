@@ -4,7 +4,7 @@
 // when their User-Agent names a known AI fetcher, or when they add .md to a page URL (/clients/codex.md).
 // The canonical host, also for copies served from the workers.dev address
 const SITE = 'https://mcpclients.dev';
-const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
 // Data other sites may fetch from the browser: badges in READMEs, the JSON, the feeds (site-wide and per feature), the text copies
 const OPEN = /^\/(badges\/.*|data\.json|((features\/[\w-]+\/)?changelog|changelog\/[\w-]+)\.(json|xml)|llms(-full)?\.txt|sitemap\.md|(.*\/)?index\.md)$/;
 // AI crawlers and fetchers that read text. Search engine crawlers (Googlebot, Bingbot) are not on the list and get HTML.
@@ -31,8 +31,12 @@ export default {
     const h = res.headers;
     h.set('X-Content-Type-Options', 'nosniff');
     h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    h.set('Content-Security-Policy', CSP);
-    h.set('Strict-Transport-Security', 'max-age=31536000');
+    // An SVG opened on its own runs as a page of this origin: sandboxed, it can never run script
+    h.set('Content-Security-Policy', url.pathname.endsWith('.svg') ? `${CSP}; sandbox` : CSP);
+    h.set('Strict-Transport-Security', 'max-age=63072000');
+    h.set('X-Frame-Options', 'DENY');
+    h.set('Cross-Origin-Opener-Policy', 'same-origin');
+    h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
     if (asset.ok && (target || url.pathname.endsWith('.md'))) {
       h.set('Content-Type', 'text/markdown; charset=utf-8');
       // A Markdown copy points search engines at its HTML page, so the two are never indexed as duplicates
