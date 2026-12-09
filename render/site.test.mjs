@@ -555,34 +555,27 @@ test('the adoption timeline places every dated release, each a link to its clien
 });
 
 test('a spec feature is due DUE_MONTHS after its spec_date, and each one a client lacks costs OVERDUE_PENALTY', () => {
-  // calendar months, clamped at month end and across a leap day
   assert.equal(addMonths('2027-03-10', 2), '2027-05-10');
   assert.equal(addMonths('2027-07-31', 2), '2027-09-30');
   assert.equal(addMonths('2027-12-31', 2), '2028-02-29');
   assert.equal(addMonths('2026-11-19', 2), '2027-01-19');
-  // a feature is not due the day before its months are up, and is due on the day
   const due = (spec_date, asOf) => dueColumns(asOf, [{ id: 'x', spec_date }]);
   assert.deepEqual(due('2027-07-31', '2027-09-29'), []);
   assert.deepEqual(due('2027-07-31', '2027-09-30'), ['x']);
   assert.ok(DUE_MONTHS === 2, 'the literal dates above assume two months');
-  // a date that only marks a draft never makes the feature due
   assert.deepEqual(dueColumns('2100-01-01', [{ id: 'x', spec_date: '2027-01-01', spec_event: 'X published as a draft' }]), []);
-  // harness columns and the spec version are never due; a spec column without spec_date always is
   const all = dueColumns('2100-01-01');
   for (const f of data.features) {
     if (f.id === 'protocol' || f.kind === 'harness') assert.ok(!all.includes(f.id), f.id);
     else assert.ok(all.includes(f.id), f.id);
   }
-  // nothing is due before the rule took effect
   assert.ok(OVERDUE_SINCE > '2026-01-01');
   assert.deepEqual(dueColumns('2026-01-01'), []);
-  // the penalty comes off the score, which never goes below 0
   const cells = v => Object.fromEntries(SCORED.map(k => [k, { value: v }]));
   assert.equal(featureScore({ cells: cells('y'), overdue: [] }), SCORED.length);
   assert.equal(featureScore({ cells: cells('n'), overdue: [] }), 0);
   assert.equal(featureScore({ cells: { ...cells('n'), [SCORED[0]]: { value: 'y' } }, overdue: SCORED.slice(1, 3) }), 1 - 2 * OVERDUE_PENALTY);
   assert.equal(featureScore({ cells: cells('n'), overdue: SCORED }), 0);
-  // the S bar as printed is the lowest reachable score that meets 60%
   assert.ok(S_POINTS >= S_SHARE * SCORED.length && S_POINTS - SCORE_STEP < S_SHARE * SCORED.length);
 });
 
