@@ -205,14 +205,14 @@ export const addMonths = (iso, n) => {
 
 export function dueColumns(asOf, features = FEATURES) {
   if (String(asOf) < OVERDUE_SINCE) return [];
-  return features.filter(f => f.id !== 'protocol' && f.kind !== 'harness' && (!f.spec_date || addMonths(String(f.spec_date), DUE_MONTHS) <= String(asOf))).map(f => f.id);
+  // A spec_event that names a draft dates a draft, not an official release, so the feature is not due yet
+  return features.filter(f => f.id !== 'protocol' && f.kind !== 'harness' && !/\bdraft\b/i.test(f.spec_event ?? '')
+    && (!f.spec_date || addMonths(String(f.spec_date), DUE_MONTHS) <= String(asOf))).map(f => f.id);
 }
 
 // Feature score: y = 1, p = 0.5 across every column except the spec version, less the overdue penalty, never below 0
-export function featureScore(c) {
-  const base = SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
-  return Math.max(0, base - OVERDUE_PENALTY * (c.overdue?.length ?? 0));
-}
+export const baseScore = c => SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
+export const featureScore = c => Math.max(0, baseScore(c) - OVERDUE_PENALTY * (c.overdue?.length ?? 0));
 
 // S needs this share of the feature columns, so the bar rises when a column is added
 export const S_SHARE = 0.6;

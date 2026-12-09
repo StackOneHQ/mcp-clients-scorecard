@@ -565,6 +565,8 @@ test('a spec feature is due DUE_MONTHS after its spec_date, and each one a clien
   assert.deepEqual(due('2027-07-31', '2027-09-29'), []);
   assert.deepEqual(due('2027-07-31', '2027-09-30'), ['x']);
   assert.ok(DUE_MONTHS === 2, 'the literal dates above assume two months');
+  // a date that only marks a draft never makes the feature due
+  assert.deepEqual(dueColumns('2100-01-01', [{ id: 'x', spec_date: '2027-01-01', spec_event: 'X published as a draft' }]), []);
   // harness columns and the spec version are never due; a spec column without spec_date always is
   const all = dueColumns('2100-01-01');
   for (const f of data.features) {

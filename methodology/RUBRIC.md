@@ -18,10 +18,10 @@ A spec feature becomes **due** two months after it entered the MCP spec or becam
 | Not applicable (MCP Apps in a terminal CLI) | 0 |
 | No, feature due | -0.25 |
 
-- **The date is `spec_date`** in [data/features.yaml](../data/features.yaml): when the feature entered the spec, or when its extension became official. A spec column with no `spec_date` (Live tool lists) has been in the spec since its first release, so it is always due.
+- **The date is `spec_date`** in [data/features.yaml](../data/features.yaml): when the feature entered the spec, or when its extension became official. A `spec_date` whose `spec_event` names a draft dates a draft, so that feature is not due until the date moves to the official release. A spec column with no `spec_date` (Live tool lists) has been in the spec since its first release, so it is always due.
 - **Only spec features are due.** Code mode, Tool search and Admin policy are client designs outside the spec (`kind: harness`), so lacking them costs nothing beyond the point.
 - **Partial support is never penalised.** Shipping a feature behind a flag counts as starting.
-- **Each client page says what it lost.** The tier explanation lists the due features the client lacks and the points they cost.
+- **Each client page says what it lost.** The tier explanation lists the due features the client lacks and the points they cost, and the changelog names the features that became due in a week a client moved.
 
 Today the due columns are MCP Apps, Tasks, Skills, CIMD, ID-JAG, Elicitation and Live tool lists. Events (official Beta on 2026-11-19) becomes due on 2027-01-19.
 

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, COLUMNS, HARNESS, TIERS, GROUPS, SCORED, S_SHARE, S_POINTS, DUE_MONTHS, OVERDUE_PENALTY, load, protocolGrade, formatDate, featureScore, rubric, rubricLifts } from './data.mjs';
+import { ROOT, COLUMNS, HARNESS, TIERS, GROUPS, SCORED, S_SHARE, S_POINTS, DUE_MONTHS, OVERDUE_PENALTY, load, protocolGrade, formatDate, baseScore, featureScore, rubric, rubricLifts } from './data.mjs';
 import { TIER_COLOR, logo, esc, attr } from './images.mjs';
 import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
@@ -453,7 +453,8 @@ const S_PCT = Math.round(S_SHARE * 100);
 function tierWhy(data, c) {
   if (c.tier_note) return inlinePlain(c.tier_note);
   const r = rubric(c, data.spec_versions);
-  const late = c.overdue?.length ? ` (${points(OVERDUE_PENALTY * c.overdue.length)} off for lacking ${list(c.overdue.map(k => LABEL[k]))}, in the spec for ${DUE_MONTHS} months or more)` : '';
+  const off = baseScore(c) - r.score;
+  const late = off > 0 ? ` (${points(off)} off for lacking ${list(c.overdue.map(k => LABEL[k]))}, in the spec for ${DUE_MONTHS} months or more)` : '';
   const has = `It scores ${r.score} of ${SCORED.length} feature points${late} and ${r.spec === 'x' ? 'publishes no MCP spec version' : `speaks MCP spec ${c.cells.protocol.value}, ${{ g: 'the current spec', a: 'one version behind', rd: 'an older spec' }[r.spec]}`}`;
   const WHY = {
     inactive: r.unmaintained ? `${c.name} is no longer maintained, which puts a client in D whatever it supports.` : `${has}. One point or less on an older spec is D.`,
