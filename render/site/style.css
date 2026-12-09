@@ -33,7 +33,7 @@ h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;margin:
 .ask-q .fi{width:22px;height:22px;margin-right:10px;vertical-align:-2px;color:var(--green)}
 .defs dt .fi,.ck-hd h3 .fi,.reading .fi,.cmp-table th .fi{margin-right:7px;color:var(--muted)}
 .legend .dots-order{flex-wrap:wrap;gap:4px 14px}.legend .fl{gap:6px}
-.ck-hd h3 .fi{color:var(--body)}
+.ck-hd h3 .fi{color:var(--body)}.check .ck-hd h3{flex:1 0 auto}
 .matrix thead .fi{width:14px;height:14px;margin-right:2px}
 .fh1{display:flex;align-items:center;gap:16px}.fh-ico{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;flex:none;border-radius:.3em;background:var(--card);color:var(--green)}.fh-ico .fi{width:.7em;height:.7em}
 
@@ -281,6 +281,7 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-badge circle{stroke:var(--panel);stroke-width:3;transition:r .15s}
 .tl-badge use{color:#222121}
 .tl-badge.part circle{fill:var(--panel);stroke:currentColor;stroke-width:2;stroke-dasharray:4 3}.tl-badge.part use{color:inherit}
+.tl-tie{stroke:var(--line3);stroke-width:2}
 .tl-client .tl-pt:hover circle,.tl-client .tl-pt:focus-visible circle{r:15}
 .tl-client .tl-pt.later{opacity:0}
 .tl-undated path{stroke:var(--green);stroke-width:3;stroke-dasharray:5 5}.tl-undated circle{fill:var(--green)}

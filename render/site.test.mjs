@@ -669,6 +669,9 @@ test('each client page with a dated release gets its own step chart: one step pe
       assert.equal(icon, k, `${c.slug} ${k} is marked with its own icon`);
       assert.equal(Number(w), c.cells[k].value === 'p' ? 0.5 : 1, `${c.slug} ${k} counts as the rubric does`);
     }
+    // Badges never cover each other, even for two half steps in one release
+    const centers = [...sec.matchAll(/<g class="tl-badge(?: part)?"[^>]*><circle cx="([\d.]+)" cy="([\d.]+)" r="(\d+)"/g)].map(m => m.slice(1).map(Number));
+    for (const [i, [x, y, r]] of centers.entries()) for (const [x2, y2] of centers.slice(0, i)) assert.ok(Math.hypot(x - x2, y - y2) >= 2 * r, `${c.slug}: badges at ${x},${y} and ${x2},${y2} overlap`);
     // The line ends on today's count of supported features and the tier
     const total = SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
     assert.match(sec, new RegExp(`<text class="tl-sum"[^>]*>${String(total).replace('.', '\\.')}</text>`), c.slug);

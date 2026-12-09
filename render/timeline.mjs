@@ -167,14 +167,21 @@ export function clientTimeline(data, c, featureUrl) {
   }
   const groups = [...byRelease.values()];
   let v = 0, d = `M${P.l},${y(0)}`;
+  // A half step is closer than a badge is wide, so a badge that would cover an earlier one moves left along its
+  // level, where the line has not reached yet, tied to the riser by a short line
+  const placed = [], R = 13;
   const steps = groups.map(g => {
     const X = ax.x(day(g.date));
     const marks = g.rs.map(r => {
       v += r.partial ? 0.5 : 1;
       const Y = y(v);
+      let cx = X;
+      while (cx > X - 8 * R && placed.some(([px, py]) => Math.hypot(px - cx, py - Y) < 2 * R + 2)) cx -= R;
+      placed.push([cx, Y]);
+      const tie = cx < X ? `<line class="tl-tie" x1="${cx + R}" x2="${X}" y1="${Y}" y2="${Y}"/>` : '';
       const badge = r.partial
-        ? `<g class="tl-badge part" color="${hue(r.f)}"><circle cx="${X}" cy="${Y}" r="13"/><use href="#fi-${r.k}" x="${X - 8}" y="${Y - 8}" width="16" height="16"/></g>`
-        : `<g class="tl-badge"><circle cx="${X}" cy="${Y}" r="13" fill="${hue(r.f)}"/><use href="#fi-${r.k}" x="${X - 8}" y="${Y - 8}" width="16" height="16"/></g>`;
+        ? `<g class="tl-badge part" color="${hue(r.f)}"><circle cx="${cx}" cy="${Y}" r="${R}"/><use href="#fi-${r.k}" x="${cx - 8}" y="${Y - 8}" width="16" height="16"/>${tie}</g>`
+        : `<g class="tl-badge"><circle cx="${cx}" cy="${Y}" r="${R}" fill="${hue(r.f)}"/><use href="#fi-${r.k}" x="${cx - 8}" y="${Y - 8}" width="16" height="16"/>${tie}</g>`;
       return `<a class="tl-pt" href="${featureUrl(r.k)}" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-w="${r.partial ? 0.5 : 1}" data-tip="${attr(say(r))}" data-logo="${attr(c.logo)}" data-card="${attr(JSON.stringify(cardOf(r)))}"><title>${esc(say(r))}</title>${badge}</a>`;
     });
     d += `H${X}V${y(v)}`;
