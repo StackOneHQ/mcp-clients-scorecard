@@ -96,7 +96,7 @@
     "chatgpt": {
       "name": "ChatGPT",
       "group": "app",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "y",
       "tasks": "n",
@@ -215,7 +215,7 @@
     "copilot-cli": {
       "name": "Copilot CLI",
       "group": "cli",
-      "tier": "S",
+      "tier": "A",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "p",
@@ -249,7 +249,7 @@
     "cursor": {
       "name": "Cursor",
       "group": "app",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "y",
       "tasks": "n",
@@ -266,7 +266,7 @@
     "droid": {
       "name": "Droid",
       "group": "cli",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2025-11-25",
       "apps": "na",
       "tasks": "n",
@@ -351,7 +351,7 @@
     "hermes-agent": {
       "name": "Hermes Agent",
       "group": "cli",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "n",
@@ -436,7 +436,7 @@
     "librechat": {
       "name": "LibreChat",
       "group": "app",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2025-11-25",
       "apps": "y",
       "tasks": "n",
@@ -521,7 +521,7 @@
     "open-webui": {
       "name": "Open WebUI",
       "group": "app",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "y",
       "tasks": "n",
@@ -555,7 +555,7 @@
     "opencode": {
       "name": "opencode",
       "group": "cli",
-      "tier": "S",
+      "tier": "A",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "n",
@@ -589,7 +589,7 @@
     "pi": {
       "name": "Pi",
       "group": "cli",
-      "tier": "A",
+      "tier": "B",
       "protocol": "2026-07-28",
       "apps": "na",
       "tasks": "n",

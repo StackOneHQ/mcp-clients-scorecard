@@ -1,7 +1,7 @@
 # Hermes Agent. Field reference: data/README.md. After editing, run npm run build.
 name: Hermes Agent
 group: cli
-tier: A
+tier: B
 note: At v1.0.0 the default tries 2026-07-28 server/discover first and falls back to the 2025-11-25 handshake; the config reference still says the reverse.
 logo: gh-NousResearch.png
 website: https://hermes-agent.nousresearch.com

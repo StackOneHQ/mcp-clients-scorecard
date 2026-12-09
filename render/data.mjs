@@ -191,7 +191,7 @@ export function formatDate(iso) {
 
 // Overdue features (methodology/RUBRIC.md): a spec column with no spec_date has been in the spec from the start, so is always due
 export const DUE_MONTHS = 2;
-export const OVERDUE_PENALTY = 0.25;
+export const OVERDUE_PENALTY = 0.5;
 // History snapshots before this day were scored without the rule
 export const OVERDUE_SINCE = '2026-12-08';
 export const SCORE_STEP = Math.min(0.5, OVERDUE_PENALTY);

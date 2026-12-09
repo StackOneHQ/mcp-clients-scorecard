@@ -1,7 +1,7 @@
 # Open WebUI. Field reference: data/README.md. After editing, run npm run build.
 name: Open WebUI
 group: app
-tier: A
+tier: B
 logo: gh-open-webui.png
 website: https://openwebui.com
 docs: https://docs.openwebui.com/features/extensibility/mcp/

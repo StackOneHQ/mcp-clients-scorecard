@@ -12,7 +12,7 @@ rubric_changes:
     why: Live tool lists and Skills added two columns, which made a fixed bar of 5 easier to reach. A share of the columns rises with each new one.
     source: https://github.com/StackOneHQ/mcp-clients-scorecard/pull/23
   - date: 2026-12-08
-    change: A client loses 0.25 points for each spec feature it lacks once that feature has been in the spec or an official extension for two months, and S needs 6.75 points instead of 7.
+    change: A client loses 0.5 points for each spec feature it lacks once that feature has been in the spec or an official extension for two months.
     why: Without a cost for skipping new spec features, a client that ignored them kept its tier while the rest of the field moved on.
     source: https://github.com/StackOneHQ/mcp-clients-scorecard/pull/40
 # Footnote printed under assets/matrix.png

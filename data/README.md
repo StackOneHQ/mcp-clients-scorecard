@@ -32,7 +32,7 @@ A list, in column order.
 | `ref` | yes | Where the feature is defined, or "Client feature" when it is not in the spec |
 | `kind` | no | `harness` for a client design that is not part of the MCP spec. Harness features go last and are drawn as their own group. |
 | `url` | yes | https link to that definition |
-| `spec_date` | no | Date the feature entered the spec, became an official extension, or was first published as a draft, YYYY-MM-DD. Two months later the feature is due: a client marked `n` on it loses 0.25 points ([Overdue features](../methodology/RUBRIC.md#overdue-features)). A date whose `spec_event` names a draft never makes the feature due. A spec column without `spec_date` counts as due from the start. |
+| `spec_date` | no | Date the feature entered the spec, became an official extension, or was first published as a draft, YYYY-MM-DD. Two months later the feature is due: a client marked `n` on it loses 0.5 points ([Overdue features](../methodology/RUBRIC.md#overdue-features)). A date whose `spec_event` names a draft never makes the feature due. A spec column without `spec_date` counts as due from the start. |
 | `spec_source` | with `spec_date` | https link that dates it |
 | `spec_event` | with `spec_date` | What happened on that date, shown in the README timeline. Say so when it is a draft and not a released spec. |
 
