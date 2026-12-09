@@ -496,7 +496,7 @@ Agents can ask the scorecard directly. https://mcpclients.dev/mcp is a public, r
 | Tool | What it returns |
 | --- | --- |
 | `list_features` | Every feature the scorecard checks, with its definition and how many clients support it |
-| `find_clients` | The clients that support a feature (yes, partial or no), best tier first, each with its verdict and page |
+| `find_clients` | The clients with one answer for a feature (yes by default; partial, yes or partial, no, or not applicable), best tier first, each with its verdict and page |
 | `get_client` | One client's tier and every cell with its evidence, source and checked date |
 | `compare_clients` | Two to six clients side by side, feature by feature |
 

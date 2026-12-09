@@ -26,11 +26,12 @@ function load(env) {
   return loading;
 }
 
-// The protocol cell holds a version: the current spec counts as yes, one version behind as partial
+// The protocol cell holds a version: the current spec counts as yes, one version behind as partial, an older one as
+// no, and 'not published' as unknown, which the site leaves ungraded too
 function mark(d, key, cell) {
   if (key !== 'protocol') return cell.value;
   const i = d.spec_versions.indexOf(cell.value);
-  return i === 0 ? 'y' : i === 1 ? 'p' : 'n';
+  return ['y', 'p'][i] ?? (i > 1 ? 'n' : 'unknown');
 }
 const shown = (key, cell) => key === 'protocol' ? cell.value : WORD[cell.value];
 // A cell's verdict is its summary, else the first line of its evidence
@@ -63,9 +64,11 @@ function server(d) {
     annotations: READ_ONLY,
   }, async () => text(d.features.map(f => {
     const n = v => d.clients.filter(c => mark(d, f.id, c.cells[f.id]) === v).length;
+    const counts = [['yes', 'y'], ['partial', 'p'], ['no', 'n'], ['not applicable', 'na'], ['not published', 'unknown']]
+      .map(([word, v]) => [word, n(v)]).filter(([, k], i) => i < 3 || k).map(([word, k]) => `${word}: ${k}`).join(', ');
     // The site gives every feature a page except the spec version
     const page = f.id === 'protocol' ? '' : ` Page: ${SITE}/features/${f.id}/`;
-    return `## ${f.label} (\`${f.id}\`)\n\n${f.definition}\n\nYes: ${n('y')}, partial: ${n('p')}, no: ${n('n')} of ${d.clients.length} clients. Defined by: ${f.ref}, ${f.url}.${page}`;
+    return `## ${f.label} (\`${f.id}\`)\n\n${f.definition}\n\n${counts} (of ${d.clients.length} clients). Defined by: ${f.ref}, ${f.url}.${page}`;
   }).join('\n\n')));
 
   s.registerTool('find_clients', {
@@ -73,12 +76,12 @@ function server(d) {
     description: 'MCP clients that support a feature, best tier first, each with the evidence verdict and its page. For `protocol`, yes means the client negotiates the current spec and partial one version behind.',
     inputSchema: z.object({
       feature: z.enum(features).describe('Feature id, from list_features'),
-      support: z.enum(['yes', 'partial', 'yes_or_partial', 'no']).default('yes'),
+      support: z.enum(['yes', 'partial', 'yes_or_partial', 'no', 'not_applicable']).default('yes').describe('not_applicable is MCP Apps on terminal CLIs'),
       group: z.enum(['cli', 'app']).optional().describe('cli for terminal agents, app for desktop, IDE and web apps'),
     }),
     annotations: READ_ONLY,
   }, async ({ feature, support, group }) => {
-    const want = { yes: ['y'], partial: ['p'], yes_or_partial: ['y', 'p'], no: ['n'] }[support];
+    const want = { yes: ['y'], partial: ['p'], yes_or_partial: ['y', 'p'], no: ['n'], not_applicable: ['na'] }[support];
     const hits = d.clients.filter(c => (!group || c.group === group) && want.includes(mark(d, feature, c.cells[feature])))
       .sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
     if (!hits.length) return text(`No ${group ? `${group} ` : ''}client matches ${support} for ${label[feature]}.`);

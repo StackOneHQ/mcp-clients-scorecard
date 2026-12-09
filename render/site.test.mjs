@@ -833,6 +833,16 @@ test('the MCP server at /mcp answers 2026-07-28 and initialize-era clients from 
   const features = (await call('list_features', {})).content[0].text;
   for (const k of FEATURE_IDS) assert.ok(features.includes(`/features/${k}/`), k);
   assert.ok(!features.includes('/features/protocol/'), 'the spec version has no feature page');
+  // Every client lands in exactly one bucket, so the counts add up for apps (n/a on CLIs) and protocol (not published)
+  for (const block of features.split('\n## ')) {
+    const nums = [...block.matchAll(/(?:yes|partial|no|not applicable|not published): (\d+)/g)].map(m => +m[1]);
+    assert.equal(nums.reduce((a, b) => a + b, 0), data.clients.length, block.slice(0, 40));
+  }
+  const unpublished = JSON.parse(read('data.json')).clients.filter(c => c.cells.protocol.value === 'not published');
+  const noProtocol = (await call('find_clients', { feature: 'protocol', support: 'no' })).content[0].text;
+  for (const c of unpublished) assert.ok(!noProtocol.includes(c.url), `${c.slug} is unknown, not no`);
+  const na = (await call('find_clients', { feature: 'apps', support: 'not_applicable' })).content[0].text;
+  assert.ok(data.clients.filter(c => c.cells.apps.value === 'na').every(c => na.includes(c.name)));
   const zed = (await call('get_client', { client: 'Zed' })).content[0].text;
   for (const k of Object.keys(data.clients.find(c => c.slug === 'zed').cells)) assert.ok(zed.includes(data.clients.find(c => c.slug === 'zed').cells[k].source), k);
   assert.equal((await call('get_client', { client: 'copilot' })).isError, true, 'two clients match, so it asks which');
@@ -856,6 +866,7 @@ test('the MCP server card and AI Catalog describe the live endpoint and are cach
   const res = await get(new URL(entry.url).pathname);
   assert.equal(res.headers.get('Content-Type'), 'application/mcp-server-card+json');
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+  for (const h of ['Strict-Transport-Security', 'X-Content-Type-Options', 'Content-Security-Policy', 'X-Frame-Options']) assert.ok(res.headers.get(h), h);
   const card = await res.json();
   for (const k of ['$schema', 'name', 'version', 'description']) assert.ok(card[k], k);
   assert.ok(card.description.length <= 100 && /^[\w.-]+\/[\w.-]+$/.test(card.name));
