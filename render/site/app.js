@@ -470,12 +470,14 @@
     const tipImg = document.createElement('img'), tipText = document.createElement('span');
     tipImg.alt = '';
     tip.append(tipImg, tipText);
-    const pts = $$('.tl-pt', adoption), marks = [...pts, ...$$('.tl-spec', adoption)];
+    const pts = $$('.tl-pt', adoption);
     const range = $('.tl-range input', tl), label = $('.tl-date', tl), now = $('.tl-now', tl), clip = $('.tl-clip', tl);
     const legend = $$('.tl-legend a', tl);
     const sum = $('.tl-sum', tl), of = $('.tl-of', tl), undated = Number($('.tl-steps', tl)?.dataset.undated || 0);
     const days = Number(tl.dataset.days), start = Date.parse(`${tl.dataset.start}T00:00:00Z`);
-    const fmt = d => new Date(start + d * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    // One formatter for every frame: toLocaleDateString builds a new one on each call
+    const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const fmt = d => dateFormat.format(start + d * 864e5);
 
     const showTip = (a, x, y) => {
       tipImg.src = `/assets/logos/${a.dataset.logo}`;
@@ -514,6 +516,11 @@
     // The server renders the latest four as of today; each card is built from the data-card of its point
     const news = $('.tl-news', tl);
     const feed = $$('.tl-a [data-card]', tl).map(n => ({ t: Number(n.dataset.t), c: JSON.parse(n.dataset.card), n })).sort((a, b) => a.t - b.t);
+    const upto = (list, d) => {
+      let lo = 0, hi = list.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (list[m].t <= d) lo = m + 1; else hi = m; }
+      return lo;
+    };
     const svgEl = (tag, attrs) => {
       const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
       for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -541,30 +548,94 @@
       li.append(body);
       return li;
     };
+    // The Web Animations API restarts a pop without the forced reflow a class toggle needs
+    const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease';
+    const POP = [{ transform: 'scale(.2)', easing: ease }, { transform: 'scale(2)', offset: 0.55, easing: ease }, { transform: 'scale(1)' }];
+    const pop = n => { if (!reduce) for (const e of $$(':scope > circle, .tl-badge', n)) e.animate(POP, 600); };
     const SHOWN = 4;
+    // Where the feed sits in the page flow (client pages, phones), it holds the tallest height it has had at this width,
+    // so cards coming and going never push the chart below it
+    let feedWidth = 0, feedTallest = 0;
+    new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      if (width !== feedWidth) {
+        feedWidth = width;
+        news.style.minHeight = '';
+        feedTallest = news.offsetHeight;
+      } else if (height > feedTallest) feedTallest = height;
+      else return;
+      news.style.minHeight = `${feedTallest}px`;
+    }).observe(news);
+    // The feed is redrawn rather than reordered: a card that moves counts as a layout shift, a new one does not.
+    // A card still on show carries on its entrance, or fades from its old place's opacity to its new one's
+    const entryOf = new WeakMap();
+    [...news.children].forEach((li, i) => entryOf.set(li, feed[feed.length - 1 - i]));
+    const draw = entries => news.replaceChildren(...entries.map(e => {
+      const li = cardEl(e.c);
+      entryOf.set(li, e);
+      return li;
+    }));
     const announce = (from, to) => {
-      if (to < from) {
-        // Going back in time rebuilds the feed as it stood on that day, without the pop
-        news.replaceChildren(...feed.filter(e => e.t <= to).slice(-SHOWN).reverse().map(e => cardEl(e.c)));
-        return;
+      const was = upto(feed, from), is = upto(feed, to);
+      if (is === was) return;
+      const entries = feed.slice(Math.max(0, is - SHOWN), is).reverse();
+      // Going back in time redraws the feed as it stood on that day, without the pop
+      if (is < was) { draw(entries); return; }
+      const before = new Map([...news.children].map(li => {
+        const entering = li.getAnimations().find(a => a.animationName === 'tl-in' && a.playState === 'running');
+        return [entryOf.get(li), { opacity: getComputedStyle(li).opacity, entering: entering?.currentTime }];
+      }));
+      draw(entries);
+      for (const li of news.children) {
+        const old = before.get(entryOf.get(li));
+        if (!old || old.entering != null) li.classList.add('new');
+        if (old?.entering != null) {
+          const a = li.getAnimations().find(a => a.animationName === 'tl-in');
+          if (a) a.currentTime = old.entering;
+        } else if (old && !reduce) li.animate([{ opacity: old.opacity }], { duration: 300, easing: ease });
       }
-      for (const e of feed.filter(e => e.t > from && e.t <= to).slice(-SHOWN)) {
-        const li = cardEl(e.c);
-        li.classList.add('new');
-        news.prepend(li);
-        if (e.n.matches('.tl-pt')) {
-          e.n.classList.remove('tl-pop');
-          // A reflow restarts the animation on a point that popped before
-          void e.n.getBoundingClientRect();
-          e.n.classList.add('tl-pop');
-        }
-      }
-      while (news.children.length > SHOWN) news.lastElementChild.remove();
+      for (const e of feed.slice(Math.max(was, is - SHOWN), is)) if (e.n.matches('.tl-pt')) pop(e.n);
     };
 
-    // The scrubber: points after the chosen day fade, lines are clipped there and the legend counts follow
-    // The server draws today, so nothing needs updating until the date moves
-    let shownDay = days;
+    // The scrubber: points after the chosen day fade, lines are clipped there and the legend counts follow.
+    // Marks are sorted by day, so a move only touches the ones between the old and the new day.
+    // The main chart follows every frame; the home page's client by client chart below it only while it is near the screen
+    const chart = within => {
+      const marks = [...pts, ...$$('.tl-spec', adoption)].filter(n => tl.contains(n) === within).map(n => ({ n, t: Number(n.dataset.t), pt: n.matches('.tl-pt'), f: n.dataset.f, w: Number(n.dataset.w || 0) })).sort((a, b) => a.t - b.t);
+      const cursors = $$('.tl-cursor', adoption).filter(c => tl.contains(c) === within).map(c => ({ c, l: Number(c.dataset.l), r: Number(c.dataset.r) }));
+      // The server draws today with nothing faded: marks before index lit are shown, the rest faded
+      return { marks, cursors, lit: marks.length };
+    };
+    const main = chart(true), side = chart(false);
+    const own = main.marks.filter(m => m.pt);
+    const counts = {};
+    for (const m of own) counts[m.f] = (counts[m.f] || 0) + 1;
+    let weight = own.reduce((s, m) => s + m.w, 0);
+    const legendN = legend.map(a => ({ f: a.dataset.f, n: $('.tl-n', a) })).filter(x => x.n);
+    const setText = (n, s) => { if (n.textContent !== s) n.textContent = s; };
+    const move = (g, d) => {
+      const k = upto(g.marks, d), later = k < g.lit;
+      for (let i = Math.min(k, g.lit); i < Math.max(k, g.lit); i++) {
+        const m = g.marks[i];
+        m.n.classList.toggle('later', later);
+        // A faded release is out of reach for the pointer, so keep it out of the tab order too
+        if (m.pt) later ? m.n.setAttribute('tabindex', '-1') : m.n.removeAttribute('tabindex');
+        if (g === main && m.pt) { counts[m.f] += later ? -1 : 1; weight += later ? -m.w : m.w; }
+      }
+      g.lit = k;
+      for (const { c, l, r } of g.cursors) {
+        const x = String(l + (r - l) * (d / days));
+        c.setAttribute('x1', x);
+        c.setAttribute('x2', x);
+        if (g === main) clip.setAttribute('width', x);
+      }
+    };
+    let shownDay = days, sideNear = false;
+    const sideBox = $('.tl-b', adoption);
+    if (sideBox && side.marks.length) new IntersectionObserver(([e]) => {
+      sideNear = e.isIntersecting;
+      if (sideNear) move(side, shownDay);
+    }, { rootMargin: '50% 0px' }).observe(sideBox);
     // Measured once and again after a resize, never inside the frame loop, which would force a layout per frame
     const scrollBox = $('.tl-a', tl), line = $('.tl-a .tl-cursor', tl), scroller = scrollBox && $('.tl-svg', scrollBox);
     let measured = null;
@@ -580,34 +651,22 @@
       adoption.classList.toggle('scrub', d < days);
       label.textContent = fmt(d);
       if (range.value !== String(d)) range.value = String(d);
-      for (const n of marks) {
-        const later = Number(n.dataset.t) > d;
-        n.classList.toggle('later', later);
-        // A faded release is out of reach for the pointer, so keep it out of the tab order too
-        if (n.matches('.tl-pt')) later ? n.setAttribute('tabindex', '-1') : n.removeAttribute('tabindex');
-      }
-      for (const c of $$('.tl-cursor', adoption)) {
-        const x = Number(c.dataset.l) + (Number(c.dataset.r) - Number(c.dataset.l)) * (d / days);
-        c.setAttribute('x1', String(x));
-        c.setAttribute('x2', String(x));
-        if (c.closest('.tl')) clip.setAttribute('width', String(x));
-      }
+      move(main, d);
+      if (sideNear) move(side, d);
       // On a phone the chart scrolls sideways, so the date line is kept in view as it moves (sideways only)
       if (scroller && line) {
         const g = geom();
         if (g.scrolls) scrollBox.scrollLeft = g.left + (Number(line.getAttribute('x1')) / g.vb) * g.width - g.view / 2;
       }
-      const shown = pts.filter(p => p.closest('.tl') && Number(p.dataset.t) <= d);
-      for (const a of legend) { const n = $('.tl-n', a); if (n) n.textContent = String(shown.filter(p => p.dataset.f === a.dataset.f).length); }
+      for (const { f, n } of legendN) setText(n, String(counts[f] || 0));
       // A client's step chart closes on its count: as of the chosen day, plus the undated cells once it reaches today
       if (sum) {
-        const v = shown.reduce((s, p) => s + Number(p.dataset.w || 0), 0) + (d >= days ? undated : 0);
-        sum.textContent = String(+v.toFixed(1));
-        of.textContent = `of ${of.dataset.top} ${d >= days ? 'today' : 'then'}`;
+        setText(sum, String(+(weight + (d >= days ? undated : 0)).toFixed(1)));
+        setText(of, `of ${of.dataset.top} ${d >= days ? 'today' : 'then'}`);
       }
-      // A client page lists its points lane by lane, so the latest is the one with the highest day, not the last one
-      const latest = shown.reduce((a, b) => (a && Number(a.dataset.t) > Number(b.dataset.t) ? a : b), null);
-      now.textContent = latest ? `Latest: ${latest.getAttribute('aria-label')}` : 'Before the first release on the board';
+      // Ties keep page order, so the latest is the last of the main chart's points shown
+      const latest = own[upto(own, d) - 1]?.n;
+      setText(now, latest ? `Latest: ${latest.getAttribute('aria-label')}` : 'Before the first release on the board');
     };
     // Play runs the charts from the first release to today, whatever the screen size
     const play = $('.tl-play', tl), playLabel = $('span', play);
@@ -618,11 +677,12 @@
       cancelAnimationFrame(raf);
       raf = 0;
       play.setAttribute('aria-pressed', 'false');
-      playLabel.textContent = shownDay < days ? 'Resume' : 'Play';
+      idle();
     };
+    const idle = () => { playLabel.textContent = shownDay < days ? 'Resume' : 'Play'; };
     const step = now => {
       // Weeks with nothing to announce pass four times faster, so the busy months get the screen time
-      const next = feed.find(e => e.t > pos);
+      const next = feed[upto(feed, pos)];
       const quiet = !next || next.t - pos > 7 ? 4 : 1;
       pos = Math.min(days, pos + (Math.min(100, now - last) * days * quiet) / PLAY_MS);
       last = now;
@@ -630,8 +690,17 @@
       if (pos >= days) { stop(); return; }
       raf = requestAnimationFrame(step);
     };
+    // A drag fires input several times a frame: draw the latest value once per frame
+    let dragFrame = 0;
+    const drawDrag = () => {
+      cancelAnimationFrame(dragFrame);
+      dragFrame = 0;
+      at(Number(range.value));
+    };
     play.addEventListener('click', () => {
       if (raf) { stop(); return; }
+      // Play starts from the slider's latest value, even when its frame has not been drawn yet
+      if (dragFrame) drawDrag();
       pos = shownDay >= days ? 0 : shownDay;
       if (pos === 0) at(0);
       last = performance.now();
@@ -639,7 +708,13 @@
       playLabel.textContent = 'Pause';
       raf = requestAnimationFrame(step);
     });
-    range.addEventListener('input', () => { at(Number(range.value)); stop(); });
+    range.addEventListener('input', () => {
+      stop();
+      dragFrame ||= requestAnimationFrame(() => {
+        drawDrag();
+        if (!raf) idle();
+      });
+    });
     // The replay link in Recent changes jumps to the charts and plays them from the start
     for (const a of $$('[data-play]')) a.addEventListener('click', e => {
       e.preventDefault();
