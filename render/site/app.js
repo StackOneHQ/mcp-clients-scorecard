@@ -477,7 +477,6 @@
     // The server renders the latest four as of today; each card is built from the data-card of its point
     const news = $('.tl-news', tl);
     const feed = $$('.tl-a [data-card]', tl).map(n => ({ t: Number(n.dataset.t), c: JSON.parse(n.dataset.card), n })).sort((a, b) => a.t - b.t);
-    // How many entries of a list sorted by day fall on or before day d
     const upto = (list, d) => {
       let lo = 0, hi = list.length;
       while (lo < hi) { const m = (lo + hi) >> 1; if (list[m].t <= d) lo = m + 1; else hi = m; }
@@ -510,7 +509,7 @@
       li.append(body);
       return li;
     };
-    // A point pops as its card comes in. The Web Animations API restarts the pop without a forced reflow
+    // The Web Animations API restarts a pop without the forced reflow a class toggle needs
     const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease';
     const POP = [{ transform: 'scale(.2)', easing: ease }, { transform: 'scale(2)', offset: 0.55, easing: ease }, { transform: 'scale(1)' }];
     const pop = n => { if (!reduce) for (const e of $$(':scope > circle, .tl-badge', n)) e.animate(POP, 600); };
@@ -569,7 +568,6 @@
       return { marks, cursors, lit: marks.length };
     };
     const main = chart(true), side = chart(false);
-    // The main chart's points, for the legend counts, the step chart's sum and the latest release
     const own = main.marks.filter(m => m.pt);
     const counts = {};
     for (const m of own) counts[m.f] = (counts[m.f] || 0) + 1;
