@@ -489,6 +489,31 @@ Setup, once, in the Cloudflare dashboard:
 1. Connect this repository to the `mcp-clients-scorecard` Worker under *Settings > Builds*, with the build command `npm ci && npm run site`, the deploy command `npx wrangler deploy` and `main` as the production branch.
 2. Attach `mcpclients.dev` as a Custom Domain on the Worker. The `live` job reads https://mcpclients.dev/version.json, so a fork without that domain sees the job fail.
 
+## MCP server
+
+Agents can ask the scorecard directly. https://mcpclients.dev/mcp is a public, read-only MCP server over Streamable HTTP, with no sign-in. It serves clients on the 2026-07-28 spec and older clients that start with `initialize`, and answers from the same `data.json` as the site.
+
+| Tool | What it returns |
+| --- | --- |
+| `list_features` | Every feature the scorecard checks, with its definition and how many clients support it |
+| `find_clients` | The clients with one answer for a feature (yes by default; partial, yes or partial, no, or not applicable), best tier first, each with its verdict and page |
+| `get_client` | One client's tier and every cell with its evidence, source and checked date |
+| `compare_clients` | Two to six clients side by side, feature by feature |
+
+Add it to Claude Code:
+
+```bash
+claude mcp add --transport http mcpclients https://mcpclients.dev/mcp
+```
+
+Or to VS Code, in `.vscode/mcp.json`:
+
+```json
+{ "servers": { "mcpclients": { "type": "http", "url": "https://mcpclients.dev/mcp" } } }
+```
+
+Clients that discover servers find it through the AI Catalog at [/.well-known/ai-catalog.json](https://mcpclients.dev/.well-known/ai-catalog.json), which points to its server card at [/mcp/server-card](https://mcpclients.dev/mcp/server-card). The server is [worker/mcp.js](worker/mcp.js), built on the official [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk).
+
 ## Repository layout
 
 | Path | What it holds |
@@ -503,6 +528,7 @@ Setup, once, in the Cloudflare dashboard:
 | [bench/tool-search/](bench/tool-search/README.md) | Benchmark of tool-search ranking methods (substring, regex, BM25, embeddings) on 453 real MCP tools |
 | [scripts/](scripts/) | `bugs.mjs`, which recounts MCP issues per tracker |
 | [render/](render/) | Loader, validation and generators for the README, EVIDENCE.md, images and the website |
+| [worker/](worker/) | The Worker that serves the website and the MCP server at `/mcp` |
 | [wrangler.jsonc](wrangler.jsonc) | Cloudflare config for the website |
 
 Field reference for every data file: [data/README.md](data/README.md).

@@ -157,7 +157,7 @@ ${body}
 <footer class="foot"><div class="wrap foot-in">
 <div class="foot-brand"><a href="${SO}/">${STACKONE.replace('width="90" height="12"', 'width="120" height="16"')}</a>
 <p>We test the <a href="${SO}/platform/mcp/">StackOne MCP server</a> against every client on this board, so we keep this list up to date for ourselves anyway, and publish it. StackOne is integration infrastructure for AI agents.</p></div>
-<nav class="foot-links" aria-label="Project"><a href="${REPO}">${GITHUB}GitHub repo</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Fix a wrong cell</a><a href="${REPO}/blob/main/methodology/RUBRIC.md">How tiers are scored</a><a href="/data.json">data.json</a><a href="/llms.txt">llms.txt</a><a href="/index.md">Markdown</a></nav>
+<nav class="foot-links" aria-label="Project"><a href="${REPO}">${GITHUB}GitHub repo</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Fix a wrong cell</a><a href="${REPO}/blob/main/methodology/RUBRIC.md">How tiers are scored</a><a href="/data.json">data.json</a><a href="${REPO}#mcp-server">MCP server</a><a href="/llms.txt">llms.txt</a><a href="/index.md">Markdown</a></nav>
 <p class="foot-meta">Data MIT licensed · <kbd data-mod>Ctrl</kbd> <kbd>K</kbd> search · <kbd>/</kbd> filter</p></div></footer>
 <dialog class="dlg palette" id="palette" aria-label="Search" data-repo="${attr(REPO)}"><div class="pal-in">${SEARCH}<input id="pal-q" type="search" placeholder="Search clients, tiers, features…" autocomplete="off" spellcheck="false" role="combobox" aria-controls="pal-list" aria-expanded="true"><kbd>esc</kbd></div>
 <ul class="pal-list" id="pal-list" role="listbox"></ul><div class="pal-ft"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd data-mod>Ctrl</kbd><kbd>↵</kbd> new tab</span></div></dialog>
@@ -675,7 +675,7 @@ function publicData(data) {
 
 function llms(data) {
   return [`# ${TITLE}`, '', `> Which MCP clients support which parts of the Model Context Protocol, with a linked source for every cell. As of ${data.as_of}. Maintained by StackOne.`, '',
-    `Full data as JSON: ${SITE}/data.json`, `Every change, dated: ${SITE}/changelog.json (Atom: ${SITE}/changelog.xml)`, `Every page with its Markdown copy: ${SITE}/sitemap.md`, `Source and methodology: ${REPO}`, '', '## Clients', '', 'Best first: S tier to D tier, each with its Markdown copy.', '',
+    `Full data as JSON: ${SITE}/data.json`, `Read-only MCP server (Streamable HTTP, no sign-in) with the tools list_features, find_clients, get_client and compare_clients: ${SITE}/mcp`, `Every change, dated: ${SITE}/changelog.json (Atom: ${SITE}/changelog.xml)`, `Every page with its Markdown copy: ${SITE}/sitemap.md`, `Source and methodology: ${REPO}`, '', '## Clients', '', 'Best first: S tier to D tier, each with its Markdown copy.', '',
     ...byRank(data).map(c => `- [${c.name}](${SITE + clientUrl(c)}index.md): ${c.tier} tier, ${supportLine(c)} features`), '',
     '## Features', '', 'One page per feature, every client\'s cell with its evidence, and a feed of its changes.', '',
     ...FEATURES.map(([k, l]) => `- [${l}](${SITE + featureUrl(k)}index.md): ${countLine(data, k)}. Feed: ${SITE + featureUrl(k)}changelog.xml`), '',
