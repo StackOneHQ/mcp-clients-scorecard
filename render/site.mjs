@@ -9,7 +9,7 @@ import { TIER_COLOR, logo, esc, attr } from './images.mjs';
 import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
 import { changelog, splitRecent, plainEvent, forFeature, KINDS, KIND_LABEL, RECENT_DAYS, CHANGES_PAGE } from './changelog.mjs';
-import { timelineSection } from './timeline.mjs';
+import { timelineSection, clientTimeline } from './timeline.mjs';
 
 const pkg = JSON.parse(fs.readFileSync(ROOT + 'package.json', 'utf8'));
 const SITE = pkg.homepage.replace(/\/$/, '');
@@ -298,6 +298,7 @@ ${s ? `<dt>Shipped</dt><dd><a href="${attr(s.source)}" rel="nofollow">${formatDa
 <p class="summary"><strong>Why ${c.tier} tier:</strong> ${esc(tierWhy(data, c))}</p>
 ${c.tier_note ? `<p class="callout">${inlineHtml(c.tier_note)}</p>` : ''}${c.note ? `<p class="callout">${inlineHtml(c.note)}</p>` : ''}
 <div class="ctas"><a class="btn" href="/#compare=${attr(c.slug)}">Compare with another client</a><a class="btn" href="${REPO}/edit/main/data/clients/${c.slug}.yaml">${GITHUB}Wrong? Edit ${esc(c.slug)}.yaml</a><p class="share-line">Share ${share(`${c.name} is ${c.tier} tier on the MCP clients scorecard`, pageUrl)}</p></div>
+${clientTimeline(data, c, featureUrl)}
 <h2 class="checks-hd">Every check, with its source</h2>
 <div class="checks">${checks}</div>
 ${SO_GUIDE[c.slug] ? `<p class="so-note">Connect ${esc(c.name)} to the business apps your team already uses: <a href="${SO}/platform/mcp/ai-agent/${SO_GUIDE[c.slug]}/">set up the StackOne MCP server in ${esc(c.name)}</a>.</p>` : ''}
