@@ -788,3 +788,18 @@ test('the tier explanation states the whole overdue penalty, and says when the s
   }
   assert.ok(floored > 0, 'at least one client floors at 0, so the wording is exercised');
 });
+
+test('the IndexNow key file is served at the site root, and every sitemap page on this host is pinged', async () => {
+  const { KEY, sitemapUrls, cappedText, warning } = await import('../scripts/indexnow.mjs');
+  assert.equal(warning('bad\n::add-mask::x\r50%'), '::warning::bad%0A::add-mask::x%0D50%25', 'a remote body cannot start its own workflow command');
+  assert.match(KEY, /^[a-f0-9]{32}$/);
+  assert.equal(read(`${KEY}.txt`), KEY);
+  const xml = read('sitemap.xml');
+  assert.deepEqual(sitemapUrls(xml), [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
+  const s = '<url><loc>https://mcpclients.dev/a/</loc></url><url><loc>https://other.example/b/</loc></url><url><loc>https://mcpclients.dev/c/</loc>';
+  assert.deepEqual(sitemapUrls(s), ['https://mcpclients.dev/a/'], 'this host only, and only closed entries');
+  const t = performance.now();
+  sitemapUrls('<url>'.repeat(1_000_000));
+  assert.ok(performance.now() - t < 2000, 'an unclosed sitemap stays linear');
+  assert.ok((await cappedText(new Response('x'.repeat(12_000_000)))).length < 12_000_000, 'a huge sitemap is cut while it downloads');
+});
