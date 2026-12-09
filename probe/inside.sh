@@ -89,7 +89,7 @@ opencode() {
   (cd "$H" && run opencode env HOME="$H" XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" timeout -k 5 "$T" "$BIN/opencode" mcp list)
   # `mcp list` leaves the connecting to a background service it starts, which outlives it: give that service up to $T seconds
   # to reach the probe server, then time to relist after the change notice, before the container ends it
-  local i; for ((i = 0; i < T; i++)); do grep -q '"label":"@opencode/cli"' "$PROBE_LOG" 2> /dev/null && break; sleep 1; done
+  local i; for ((i = 0; i < T; i++)); do timeout 2 grep -q '"label":"@opencode/cli"' "$PROBE_LOG" 2> /dev/null && break; sleep 1; done
   sleep 10
 }
 
@@ -117,12 +117,14 @@ snap() {
   if [ "$ok" = 0 ] && [ "$size" -gt 0 ] && [ "$size" -le 200000 ]; then mv "$h/settings.txt" "$WORK/settings/$name.txt"; fi
 }
 
+# Every file under /all was written by package code: each step is time-limited, so a FIFO cannot hang it
 report() {
-  node /probe/settings.mjs /all/settings/settings /res/cli-settings.json || echo "settings snapshot failed; handshake results still follow" >&2
-  cat /all/*/probe.log > /tmp/probe.log 2> /dev/null || true
-  node /probe/report.mjs /tmp/probe.log "$INST/clients" /res/results.json
+  timeout -k 5 60 node /probe/settings.mjs /all/settings/settings /res/cli-settings.json || echo "settings snapshot failed; handshake results still follow" >&2
+  timeout -k 5 60 node /probe/merge.mjs /all /tmp/probe.log
+  timeout -k 5 60 node /probe/report.mjs /tmp/probe.log "$INST/clients" /res/results.json
 }
 
-PHASES="install claude codex antigravity opencode droid copilot settings report"
-[[ " $PHASES " == *" ${1:-} "* ]] || { echo "usage: inside.sh <$PHASES>" >&2; exit 2; }
-"$1"
+case "${1:-}" in
+  install|claude|codex|antigravity|opencode|droid|copilot|settings|report) "$1" ;;
+  *) echo "usage: inside.sh install|claude|codex|antigravity|opencode|droid|copilot|settings|report" >&2; exit 2 ;;
+esac
