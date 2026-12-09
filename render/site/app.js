@@ -651,8 +651,17 @@
       if (pos >= days) { stop(); return; }
       raf = requestAnimationFrame(step);
     };
+    // A drag fires input several times a frame: draw the latest value once per frame
+    let dragFrame = 0;
+    const drawDrag = () => {
+      cancelAnimationFrame(dragFrame);
+      dragFrame = 0;
+      at(Number(range.value));
+    };
     play.addEventListener('click', () => {
       if (raf) { stop(); return; }
+      // Play starts from the slider's latest value, even when its frame has not been drawn yet
+      if (dragFrame) drawDrag();
       pos = shownDay >= days ? 0 : shownDay;
       if (pos === 0) at(0);
       last = performance.now();
@@ -660,13 +669,10 @@
       playLabel.textContent = 'Pause';
       raf = requestAnimationFrame(step);
     });
-    // A drag fires input several times a frame: draw the latest value once per frame
-    let dragFrame = 0;
     range.addEventListener('input', () => {
       stop();
       dragFrame ||= requestAnimationFrame(() => {
-        dragFrame = 0;
-        at(Number(range.value));
+        drawDrag();
         if (!raf) idle();
       });
     });
