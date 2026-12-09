@@ -1,0 +1,31 @@
+name: eng-review
+on:
+  # One review when a PR opens or leaves draft, then only on request: a `/eng-review` or
+  # @eng-review comment, or the `eng-review` label. Not on every push.
+  pull_request: { types: [opened, ready_for_review, labeled] }
+  issue_comment: { types: [created] }
+  # Replies under eng-review's findings: it answers, and resolves what is fixed or settled.
+  pull_request_review_comment: { types: [created] }
+permissions:
+  contents: read
+  pull-requests: write
+  # The 👀 reaction on an `@eng-review` or `/eng-review` comment.
+  issues: write
+  # Gemini on Vertex AI (stackone-dev) through workload identity, no stored key.
+  id-token: write
+jobs:
+  eng-review:
+    # Automatic reviews only for branches of this repository (StackOne people and s2d2): a fork's PR gets no secrets.
+    # A maintainer can still ask for one on any PR with a comment, which the shared workflow allows only from people who can push.
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.pull_request.head.repo.full_name == github.repository
+        && (github.event.action != 'labeled' || github.event.label.name == 'eng-review'))
+    uses: StackOneHQ/stackone-actions/.github/workflows/eng-review.yml@36d957b680f1460ac7cbd5b9a5b2cfbe474225d2 # eng-review with Logfire
+    # Only what the review needs; the rest of this repository's secrets stay here.
+    secrets:
+      LOGFIRE_TOKEN: ${{ secrets.LOGFIRE_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN_2: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_2 }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      DEVOPS_APP_PRIVATE_KEY: ${{ secrets.DEVOPS_APP_PRIVATE_KEY }}
