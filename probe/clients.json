@@ -1,0 +1,10 @@
+{
+  "min_age_hours": 24,
+  "packages": {
+    "@anthropic-ai/claude-code": { "publisher": "github" },
+    "@github/copilot": { "publisher": "github" },
+    "@openai/codex": { "publisher": "github", "repository": "https://github.com/openai/codex" },
+    "@opencode/cli": { "publisher": "github" },
+    "@factory/cli": { "publisher": "github" }
+  }
+}
