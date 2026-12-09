@@ -295,7 +295,7 @@ ${s ? `<dt>Shipped</dt><dd><a href="${attr(s.source)}" rel="nofollow">${formatDa
 <div class="scorebox"><div class="ring" title="Feature score: yes counts 1, partly counts half, and a spec feature missing ${DUE_MONTHS} months after it shipped costs ${OVERDUE_PENALTY}"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="trk" cx="56" cy="56" r="${R}" fill="none" stroke-width="9"/><circle class="val" cx="56" cy="56" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><b>${score}</b><span>of ${FEATURES.length}</span></div></div>
 <div class="tierbig" title="Tier ${c.tier}">${c.tier}</div></div></section>
 <p class="summary">${esc(summary(data, c))}</p>
-<p class="summary"><strong>Why ${c.tier} tier:</strong> ${esc(tierWhy(data, c))}</p>
+<p class="summary"><strong>Why ${c.tier} tier:</strong> ${inlineHtml(tierWhy(data, c))}</p>
 ${c.tier_note ? `<p class="callout">${inlineHtml(c.tier_note)}</p>` : ''}${c.note ? `<p class="callout">${inlineHtml(c.note)}</p>` : ''}
 <div class="ctas"><a class="btn" href="/#compare=${attr(c.slug)}">Compare with another client</a><a class="btn" href="${REPO}/edit/main/data/clients/${c.slug}.yaml">${GITHUB}Wrong? Edit ${esc(c.slug)}.yaml</a><p class="share-line">Share ${share(`${c.name} is ${c.tier} tier on the MCP clients scorecard`, pageUrl)}</p></div>
 ${clientTimeline(data, c, featureUrl)}
@@ -399,7 +399,8 @@ function supportLine(c) {
 
 // ---------- answers for search and AI assistants: one plain-text source, shown on the page, in JSON-LD and in the Markdown copies
 
-const sentence = s => evidencePlain(s).trim().replace(/[.;:,]?$/, '.');
+// Keeps the Markdown: the FAQ renders it, so flattening first would let literal text turn into links
+const sentence = s => s.trim().replace(/[.;:,]?$/, '.');
 const list = (names, and = 'and') => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1)}`);
 const byRank = data => [...data.clients].sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || featureScore(b) - featureScore(a) || a.name.localeCompare(b.name));
 const withValue = (data, k, v) => byRank(data).filter(c => c.cells[k].value === v);
@@ -461,7 +462,7 @@ const S_PCT = Math.round(S_SHARE * 100);
 
 // Which rubric rule placed the client, in the words of methodology/RUBRIC.md, and what would move it up
 function tierWhy(data, c) {
-  if (c.tier_note) return inlinePlain(c.tier_note);
+  if (c.tier_note) return c.tier_note;
   const r = rubric(c, data.spec_versions);
   const off = baseScore(c) - r.score;
   const late = off > 0 ? ` (${points(off)} off for lacking ${list(c.overdue.map(k => LABEL[k]))}, in the spec for ${DUE_MONTHS} months or more)` : '';
