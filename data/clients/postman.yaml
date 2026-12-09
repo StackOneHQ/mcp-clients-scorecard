@@ -47,14 +47,15 @@ cells:
       - The search box in MCP requests filters the tools, prompts and resources a person sees; it does not load tools for a model.
     checked: 2026-12-09
   apps:
-    value: y
+    value: p
     method: changelog
     source: https://www.postman.com/release-notes/postman-app/v11/
     evidence: |-
-      Release notes 11.79.5 add **MCP Apps support for MCP requests**, and the docs render a server's UI in the response pane's Preview.
+      Partial: MCP requests render a server's UI, but the 12.40.2 client **does not declare** `io.modelcontextprotocol/ui`, so a server that checks for it holds its UI back.
 
-      - The [interact docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/interact/) describe opening **Preview** to use a server's interactive UI.
-      - The 12.40.2 runtime declares only the Skills and Events extensions, *not* `io.modelcontextprotocol/ui`, so a server that checks for it may hold its UI back.
+      - Release notes 11.79.5 add **MCP Apps support for MCP requests**.
+      - The [interact docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/interact/) describe opening **Preview** in the response pane to use a server's interactive UI.
+      - The 12.40.2 runtime declares only the Skills and Events extensions.
     checked: 2026-12-09
     since:
       date: 2026-01-09
@@ -155,15 +156,15 @@ cells:
     summary_for: p
     checked: 2026-12-09
   admin_policy:
-    value: y
+    value: p
     method: docs
     source: https://learning.postman.com/docs/administration/managing-your-team/manage-team-product-access/#manage-ai-access-and-guardrails
     evidence: |-
-      Docs: admins set an **MCP Policy** for Agent Mode, either all MCP servers or **specific MCP servers only**.
+      Partial: admins can limit Agent Mode to **specific MCP servers only**, but the policy covers **Agent Mode only**, not MCP requests.
 
-      - An empty allowlist blocks every MCP server.
-      - The [Agent Mode enterprise page](https://learning.postman.com/docs/use/agent-mode/enterprise/) lists MCP governance as an Enterprise feature.
-      - The policy covers Agent Mode; the docs do not say it applies to MCP requests.
+      - An empty allowlist blocks every MCP server in Agent Mode.
+      - The [Agent Mode enterprise page](https://learning.postman.com/docs/use/agent-mode/enterprise/) describes MCP governance as an Agent Mode Enterprise feature.
+      - The [MCP requests docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/overview/) let a user connect to an MCP server of their choice and name no admin control.
     checked: 2026-12-09
     since:
       date: 2026-03-01

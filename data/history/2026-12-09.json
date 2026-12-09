@@ -608,7 +608,7 @@
       "group": "app",
       "tier": "A",
       "protocol": "2026-07-28",
-      "apps": "y",
+      "apps": "p",
       "tasks": "n",
       "events": "y",
       "skills": "p",
@@ -618,7 +618,7 @@
       "list_changed": "p",
       "code_mode": "n",
       "tool_search": "n",
-      "admin_policy": "y"
+      "admin_policy": "p"
     },
     "qwen-code": {
       "name": "Qwen Code",
