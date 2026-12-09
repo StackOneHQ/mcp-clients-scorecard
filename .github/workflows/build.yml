@@ -153,3 +153,12 @@ jobs:
           done
           echo "::error::mcpclients.dev serves $seen, expected $WANT. Check the Workers Builds run for this commit in the Cloudflare dashboard."
           exit 1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Ask IndexNow engines to recrawl the site
+        # Bing (which also feeds ChatGPT search and Copilot), Yandex and others. A failed ping is only a warning: the
+        # deploy itself is checked above
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/indexnow.mjs

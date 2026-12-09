@@ -10,6 +10,7 @@ import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
 import { changelog, splitRecent, plainEvent, forFeature, KINDS, KIND_LABEL, RECENT_DAYS, CHANGES_PAGE } from './changelog.mjs';
 import { timelineSection, clientTimeline } from './timeline.mjs';
+import { KEY as INDEXNOW_KEY } from '../scripts/indexnow.mjs';
 import { fi, sprite } from './icons.mjs';
 
 const pkg = JSON.parse(fs.readFileSync(ROOT + 'package.json', 'utf8'));
@@ -98,6 +99,8 @@ export function buildSite(out) {
   write('llms.txt', llms(data));
   write('llms-full.txt', llmsFull(data, events));
   write('robots.txt', ROBOTS);
+  // IndexNow engines fetch the key here to confirm a ping comes from this site (scripts/indexnow.mjs)
+  write(`${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   write('sitemap.xml', sitemap(data, events));
   write('sitemap.md', sitemapMd(data));
   write('changelog.json', JSON.stringify(changelogJson(data, events), null, 2) + '\n');
