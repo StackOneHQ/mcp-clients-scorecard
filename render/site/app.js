@@ -136,7 +136,9 @@
   // Mouse shows the popover on hover; touch and pen show it on the first tap, with a link to the source
   let touch = matchMedia('(hover: none)').matches;
   document.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; }, { passive: true, capture: true });
+  let hideTimer;
   function showPop(el) {
+    clearTimeout(hideTimer);
     popFor?.removeAttribute('aria-describedby');
     popFor = el;
     el.setAttribute('aria-describedby', 'pop');
@@ -163,7 +165,6 @@
   }
   const hidePop = () => { clearTimeout(hideTimer); popFor?.removeAttribute('aria-describedby'); pop.classList.remove('on'); pop.setAttribute('aria-hidden', 'true'); pop.inert = true; popFor = null; };
   // The evidence can hold links, so the pointer may cross the gap into the card: it hides only once the pointer is in neither
-  let hideTimer;
   const hideSoon = () => { clearTimeout(hideTimer); hideTimer = setTimeout(hidePop, 200); };
   document.addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;
@@ -179,7 +180,10 @@
   });
   // A tap focuses the cell before its click; leave touch to the click handler so the first tap shows the evidence
   document.addEventListener('focusin', e => { const el = e.target.closest('[data-ev],[data-evh]'); if (el && !touch) showPop(el); });
-  document.addEventListener('focusout', e => { if (e.target.closest('[data-ev],[data-evh]')) hidePop(); });
+  document.addEventListener('focusout', e => {
+    const from = pop.contains(e.target) ? pop : e.target.closest('[data-ev],[data-evh]');
+    if (from && !pop.contains(e.relatedTarget) && !popFor?.contains(e.relatedTarget)) hidePop();
+  });
   document.addEventListener('click', e => {
     if (!touch) return;
     const el = e.target.closest('[data-ev],[data-evh]');
