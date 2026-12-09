@@ -261,7 +261,7 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 @keyframes tl-in{from{opacity:0;transform:translateY(-12px) scale(.95)}}
 .tl-pt.tl-pop circle{animation:tl-pop .6s var(--ease);transform-box:fill-box;transform-origin:center}
 @keyframes tl-pop{0%{transform:scale(.2)}55%{transform:scale(2)}100%{transform:scale(1)}}
-@media (max-width:720px){.tl-news{position:static;width:auto;margin:8px 0 12px}.tl-card:nth-child(n+3){display:none}}
+@media (max-width:899px){.tl-news{position:static;width:auto;margin:8px 0 12px}.tl-card:nth-child(n+3){display:none}}
 /* The charts scale down with the screen, so their text grows in chart units to stay readable on a phone */
 @media (max-width:720px){.tl-a .tl-svg{min-width:640px}.tl-ax{font-size:24px}.tl-name,.tl-tier{font-size:20px}.tl-b .tl-svg{min-width:900px}.tl-date{font-size:22px}.tl-a .tl-odd{display:none}}
 .tl-tip{position:fixed;z-index:30;pointer-events:none;max-width:280px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#111;border:1px solid var(--line);color:var(--text);font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35)}
