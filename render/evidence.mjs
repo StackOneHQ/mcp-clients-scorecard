@@ -51,7 +51,7 @@ export const inlinePlain = s => inline(s, same, same, same, same, same);
 const inlineWithUrls = s => inline(s, same, (t, u) => `${t} (${u})`, same, same, same);
 const plainBlocks = s => blocks(s).flatMap(b => (b.list ? b.list.map(inlineWithUrls) : [inlineWithUrls(b.text)]));
 
-// One line of plain text, for the matrix popover, FAQ answers, llms.txt, JSON-LD and data.json
+// One line of plain text, for llms.txt, JSON-LD, data.json and the compare popover's fallback
 export const evidencePlain = s => {
   const parts = plainBlocks(s);
   return (parts.length > 1 ? parts.map(p => (/[.!?:;]$/.test(p) ? p : p + '.')) : parts).join(' ').replace(/\s+/g, ' ').trim();
