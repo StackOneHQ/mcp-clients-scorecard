@@ -21,6 +21,7 @@
     pr: '<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v8M18 16V9a3 3 0 0 0-3-3h-4m2-2-2 2 2 2"/>',
     star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   };
+  const featIcon = id => (id && document.getElementById(`fi-${id}`) ? `<svg class="ico fi" aria-hidden="true" focusable="false"><use href="#fi-${esc(id)}"/></svg>` : '');
   let data;
   const getData = () => (data ||= fetch('/data.json').then(r => r.json()));
   const path = u => new URL(u, location.href).pathname;
@@ -326,7 +327,7 @@
     const row = f => {
       const vals = cs.map(c => c.cells[f.id]);
       const same = vals.every(v => v.value === vals[0].value);
-      return `<tr class="${same ? 'same' : 'diff'}"><th>${esc(f.label)}${f.kind === 'harness' ? ' <span class="tag">harness</span>' : ''}</th>${vals.map((v, i) => `<td data-k="${esc(f.id)}"><span data-ev="${esc(v.evidence_text)}" data-evh="${esc(matrixEvidence(cs[i].slug, f.id))}" data-v="${f.id === 'protocol' ? '' : esc(v.value)}" data-m="${esc(v.method)}" data-ck="${esc(v.checked)}" tabindex="0">${f.id === 'protocol' ? `<span class="pv">${esc(v.value)}</span>` : `<img src="/assets/icons/${esc(v.value)}.svg" alt="${esc(MARK[v.value] ?? '')}" width="18" height="18">${v.label ? `<span class="lbl">${esc(v.label)}</span>` : ''}`}</span></td>`).join('')}</tr>`;
+      return `<tr class="${same ? 'same' : 'diff'}"><th>${featIcon(f.id)}${esc(f.label)}${f.kind === 'harness' ? ' <span class="tag">harness</span>' : ''}</th>${vals.map((v, i) => `<td data-k="${esc(f.id)}"><span data-ev="${esc(v.evidence_text)}" data-evh="${esc(matrixEvidence(cs[i].slug, f.id))}" data-v="${f.id === 'protocol' ? '' : esc(v.value)}" data-m="${esc(v.method)}" data-ck="${esc(v.checked)}" tabindex="0">${f.id === 'protocol' ? `<span class="pv">${esc(v.value)}</span>` : `<img src="/assets/icons/${esc(v.value)}.svg" alt="${esc(MARK[v.value] ?? '')}" width="18" height="18">${v.label ? `<span class="lbl">${esc(v.label)}</span>` : ''}`}</span></td>`).join('')}</tr>`;
     };
     const fixSame = cs.every(c => c.mcp_bugs_fixed_text === cs[0].mcp_bugs_fixed_text);
     const fixRow = `<tr class="${fixSame ? 'same' : 'diff'}"><th>MCP bugs fixed</th>${cs.map(c => `<td class="fix">${esc(c.mcp_bugs_fixed_text)}</td>`).join('')}</tr>`;
@@ -409,7 +410,7 @@
       html += `<li class="pal-sec" role="presentation">${kind}</li>`;
       for (const { it } of group) {
         const i = shown.push(it) - 1;
-        const icon = it.logo ? `<span class="lg"><img src="${esc(it.logo)}" alt=""></span>` : `<span class="gl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${GLYPH[it.glyph] || ''}</svg></span>`;
+        const icon = it.logo ? `<span class="lg"><img src="${esc(it.logo)}" alt=""></span>` : `<span class="gl">${featIcon(it.feature) || `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${GLYPH[it.glyph] || ''}</svg>`}</span>`;
         html += `<li class="pal-item" role="option" id="pi-${i}" data-i="${i}" aria-selected="false">${icon}<span class="tt"><b>${hl(it.title, q)}</b><small>${esc(it.sub)}</small></span>${it.tier ? `<span class="tb t-${it.tier}">${it.tier}</span>` : ''}<span class="go">↵</span></li>`;
       }
     }
@@ -469,9 +470,10 @@
     const tipImg = document.createElement('img'), tipText = document.createElement('span');
     tipImg.alt = '';
     tip.append(tipImg, tipText);
-    const pts = $$('.tl-pt', adoption), marks = [...pts, ...$$('.tl-spec', adoption), ...$$('.tl-lane[data-t]', adoption)];
+    const pts = $$('.tl-pt', adoption), marks = [...pts, ...$$('.tl-spec', adoption)];
     const range = $('.tl-range input', tl), label = $('.tl-date', tl), now = $('.tl-now', tl), clip = $('.tl-clip', tl);
     const legend = $$('.tl-legend a', tl);
+    const sum = $('.tl-sum', tl), of = $('.tl-of', tl), undated = Number($('.tl-steps', tl)?.dataset.undated || 0);
     const days = Number(tl.dataset.days), start = Date.parse(`${tl.dataset.start}T00:00:00Z`);
     const fmt = d => new Date(start + d * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
@@ -530,8 +532,8 @@
         tri.append(svgEl('path', { d: 'M7,9h14l-7,12z', fill: c.hue }));
         li.append(tri);
       }
-      const chip = svgEl('svg', { width: 10, height: 10, 'aria-hidden': 'true' });
-      chip.append(svgEl('rect', { width: 10, height: 10, rx: 3, fill: c.hue }));
+      const chip = svgEl('svg', { class: 'fi', 'aria-hidden': 'true', focusable: 'false', color: c.hue });
+      chip.append(svgEl('use', { href: `#fi-${c.f}` }));
       who.textContent = c.who;
       what.append(chip, c.what);
       note.textContent = c.note;
@@ -563,6 +565,14 @@
     // The scrubber: points after the chosen day fade, lines are clipped there and the legend counts follow
     // The server draws today, so nothing needs updating until the date moves
     let shownDay = days;
+    // Measured once and again after a resize, never inside the frame loop, which would force a layout per frame
+    const scrollBox = $('.tl-a', tl), line = $('.tl-a .tl-cursor', tl), scroller = scrollBox && $('.tl-svg', scrollBox);
+    let measured = null;
+    const geom = () => measured ??= (() => {
+      const sr = scroller.getBoundingClientRect(), br = scrollBox.getBoundingClientRect();
+      return { scrolls: scrollBox.scrollWidth > scrollBox.clientWidth + 1, left: sr.left - br.left + scrollBox.scrollLeft, width: sr.width, vb: scroller.viewBox.baseVal.width, view: br.width };
+    })();
+    addEventListener('resize', () => { measured = null; }, { passive: true });
     const at = d => {
       if (d === shownDay) return;
       announce(shownDay, d);
@@ -582,8 +592,19 @@
         c.setAttribute('x2', String(x));
         if (c.closest('.tl')) clip.setAttribute('width', String(x));
       }
+      // On a phone the chart scrolls sideways, so the date line is kept in view as it moves (sideways only)
+      if (scroller && line) {
+        const g = geom();
+        if (g.scrolls) scrollBox.scrollLeft = g.left + (Number(line.getAttribute('x1')) / g.vb) * g.width - g.view / 2;
+      }
       const shown = pts.filter(p => p.closest('.tl') && Number(p.dataset.t) <= d);
-      for (const a of legend) $('.tl-n', a).textContent = String(shown.filter(p => p.dataset.f === a.dataset.f).length);
+      for (const a of legend) { const n = $('.tl-n', a); if (n) n.textContent = String(shown.filter(p => p.dataset.f === a.dataset.f).length); }
+      // A client's step chart closes on its count: as of the chosen day, plus the undated cells once it reaches today
+      if (sum) {
+        const v = shown.reduce((s, p) => s + Number(p.dataset.w || 0), 0) + (d >= days ? undated : 0);
+        sum.textContent = String(+v.toFixed(1));
+        of.textContent = `of ${of.dataset.top} ${d >= days ? 'today' : 'then'}`;
+      }
       // A client page lists its points lane by lane, so the latest is the one with the highest day, not the last one
       const latest = shown.reduce((a, b) => (a && Number(a.dataset.t) > Number(b.dataset.t) ? a : b), null);
       now.textContent = latest ? `Latest: ${latest.getAttribute('aria-label')}` : 'Before the first release on the board';
