@@ -168,8 +168,8 @@ export function clientTimeline(data, c, featureUrl) {
   }
   const groups = [...byRelease.values()];
   let v = 0, d = `M${P.l},${y(0)}`;
-  // A half step is closer than a badge is wide, so a badge that would cover an earlier one moves left along its
-  // level, where the line has not reached yet, tied to the riser by a short line
+  // A half step is closer than a badge is wide, so a badge that would cover an earlier one takes the nearest free
+  // spot along its level, left or right, tied to the riser by a short line
   // Phones draw badges 1.15 times larger (style.css), so the gap is measured at that size
   const placed = [], R = 13, CLEAR = 2.3 * R + 2;
   const steps = groups.map(g => {

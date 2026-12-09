@@ -14,12 +14,7 @@ const ATTRS = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'hei
 const okValue = (k, v) => (k === 'fill' ? v === 'none' || v === 'currentColor' : /^[\d\s.,a-zA-Z-]*$/.test(v));
 
 // The inner shapes of one vendored icon, or an error that says what is wrong with it
-const parsed = new Map();
 export function iconShapes(name) {
-  if (!parsed.has(name)) parsed.set(name, readShapes(name));
-  return parsed.get(name);
-}
-function readShapes(name) {
   if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(name)) return { error: 'icon must be a Lucide icon name in kebab case' };
   const file = `${ICON_DIR}${name}.svg`;
   if (!fs.existsSync(ROOT + file)) return { error: `${file} is missing: download it from lucide-static (see ${ICON_DIR}LICENSE)` };
@@ -56,10 +51,15 @@ function readShapes(name) {
 
 // The sprite for a page: one <symbol id="fi-<feature id>"> per feature (ids are checked to be [a-z0-9_])
 export const sprite = features => `<svg class="sprite" aria-hidden="true" focusable="false"><defs>${features.map(f => `<symbol id="fi-${f.id}" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapesOf(f)}</g></symbol>`).join('')}</defs></svg>`;
+// Every page carries the sprite, so each icon is read once per build here; iconShapes itself always reads the file
+const sprited = new Map();
 const shapesOf = f => {
-  const { shapes, error } = iconShapes(f.icon);
-  if (error) throw new Error(`data/features.yaml ${f.id}: ${error}`);
-  return shapes;
+  if (!sprited.has(f.icon)) {
+    const { shapes, error } = iconShapes(f.icon);
+    if (error) throw new Error(`data/features.yaml ${f.id}: ${error}`);
+    sprited.set(f.icon, shapes);
+  }
+  return sprited.get(f.icon);
 };
 
 // One feature's icon as HTML: decorative, sized by CSS through its class; `extra` is attribute markup the caller escaped
