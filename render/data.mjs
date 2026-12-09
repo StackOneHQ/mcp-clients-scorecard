@@ -4,15 +4,15 @@ import YAML from 'yaml';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Logos are served from this site and anyone can propose one, so an SVG may only draw: drawing elements, no event
-// handlers, links only to its own #ids, no outside url() and no entities (which could spell javascript: or a tag)
+// handlers, links only to its own #ids, no outside url(), and no entities or CSS escapes (which could spell a tag or a url)
 const DRAW = new Set(['svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'title', 'desc', 'use', 'symbol', 'pattern', 'filter', 'fegaussianblur', 'feoffset', 'feblend', 'fecolormatrix', 'feflood', 'fecomposite', 'femerge', 'femergenode', 'metadata']);
 export function svgProblem(src) {
-  if (/&#|<!ENTITY|<!DOCTYPE/i.test(src)) return 'a character reference or a DOCTYPE';
+  if (/&#|\\|<!ENTITY|<!DOCTYPE/i.test(src)) return 'a character reference, a backslash escape or a DOCTYPE';
   for (const [, name] of src.matchAll(/<([A-Za-z][\w:.-]*)/g)) if (!DRAW.has(name.toLowerCase())) return `the element <${name}>`;
   for (const [, attr, val] of src.matchAll(/\s([\w:.-]+)\s*=\s*("[^"]*"|'[^']*')/g)) {
     if (/^on/i.test(attr)) return `the attribute ${attr}`;
     if (/(^|:)href$/i.test(attr) && !/^["']#/.test(val)) return `${attr} to ${val}`;
-    if (/url\(\s*['"]?(?!#)/i.test(val)) return `an outside url() in ${attr}`;
+    if (/url\(\s*(?!['"]?#)/i.test(val)) return `an outside url() in ${attr}`;
   }
   return null;
 }
@@ -99,10 +99,14 @@ export function summaryErrors(key, { value, summary, summary_for: written }) {
 
 function validate(data, bugs) {
   const errs = [];
-  // Every SVG in assets/logos is published, used or not, so all of them are checked
-  for (const f of fs.readdirSync(ROOT + 'assets/logos').filter(f => f.endsWith('.svg'))) {
-    const why = svgProblem(fs.readFileSync(ROOT + 'assets/logos/' + f, 'utf8'));
-    if (why) errs.push(`assets/logos/${f}: an SVG logo may only draw, but it has ${why}`);
+  // Every file in these folders is published, used or not, so all of them are checked
+  for (const dir of ['assets/logos', 'assets/icons']) {
+    for (const e of fs.readdirSync(ROOT + dir, { withFileTypes: true })) {
+      const at = `${dir}/${e.name}`;
+      if (!e.isFile() || !/^[\w.-]+\.(svg|png)$/.test(e.name)) { errs.push(`${at}: only .svg and .png files, no folders`); continue; }
+      const why = e.name.endsWith('.svg') && svgProblem(fs.readFileSync(ROOT + at, 'utf8'));
+      if (why) errs.push(`${at}: an SVG may only draw, but it has ${why}`);
+    }
   }
   const asOf = String(data.as_of);
   for (const k of Object.keys(data)) if (k !== 'features' && k !== 'clients' && !META_KEYS.has(k)) errs.push(`data/meta.yaml: unknown key ${k}`);

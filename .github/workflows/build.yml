@@ -10,7 +10,7 @@ on:
     branches: ['**']
   # Rebuild by hand
   workflow_dispatch:
-# Nothing by default; the build job asks for what its push and its check dispatch need
+# Nothing by default; each job asks for what it needs
 permissions: {}
 concurrency:
   group: build-${{ github.ref }}
@@ -18,28 +18,60 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
+    # Runs npm and Chrome, so it gets no write token: it hands the generated files to the commit job
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      actions: write
+      contents: read
     outputs:
-      # The commit this job tested and that main now points at; empty when a newer push will rebuild
-      sha: ${{ steps.commit.outputs.sha }}
+      base: ${{ steps.base.outputs.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # The branch tip, not the pushed commit: a queued run then builds on the previous run's commit
           ref: ${{ github.ref }}
-          # The write token stays out of .git/config while npm and Chrome run; the push step passes it itself
           persist-credentials: false
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
-      # wrangler is a dev dependency for local previews only; keep its install scripts away from this job's write token
+      # wrangler is a dev dependency for local previews only
       - run: npm ci --omit=dev
       - name: Build tables and charts
         run: CHROME_PATH="$(command -v google-chrome)" npm run build
+      - run: npm run check
+      - run: npm test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: generated
+          path: |
+            README.md
+            EVIDENCE.md
+            data/history
+            assets
+          retention-days: 1
+  commit:
+    # Holds the write token and runs no repository code: it copies the generated files in and pushes them
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      # The commit the build job tested and that main now points at; empty when a newer push will rebuild
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The commit the build job built on, so a push that landed since is never overwritten: the push below then fails as a race
+          ref: ${{ needs.build.outputs.base }}
+          persist-credentials: false
+      # The build job's copy replaces these paths whole, so a badge or share card it deleted is deleted here too
+      - run: rm -rf README.md EVIDENCE.md data/history assets
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: generated
       - name: Commit generated files
         id: commit
         env:
@@ -77,15 +109,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
-        # Best effort: the npm run check and npm test steps below already validate this commit
+        # Best effort: the build job already ran npm run check and npm test on these files
         run: gh workflow run check.yml --ref "$BRANCH" || echo "::warning::Could not start the check workflow on the regenerated commit"
-      - run: npm run check
-      - run: npm test
   live:
     # Cloudflare Workers Builds deploys every push to main (README.md#website). This job only checks
     # that mcpclients.dev ends up serving the commit the build job tested, or a newer one.
-    needs: build
-    if: github.ref == 'refs/heads/main' && needs.build.outputs.sha != ''
+    needs: commit
+    if: github.ref == 'refs/heads/main' && needs.commit.outputs.sha != ''
     runs-on: ubuntu-latest
     # Above the polling loop's worst case (30 x (15 s sleep + 10 s curl)), so its error annotation always prints
     timeout-minutes: 20
@@ -101,7 +131,7 @@ jobs:
           persist-credentials: false
       - name: Check the live site serves this commit
         env:
-          WANT: ${{ needs.build.outputs.sha }}
+          WANT: ${{ needs.commit.outputs.sha }}
         run: |
           seen=nothing
           for i in $(seq 1 30); do
