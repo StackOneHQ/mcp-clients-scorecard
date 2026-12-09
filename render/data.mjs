@@ -114,7 +114,7 @@ function validate(data, bugs) {
     ids.add(f.id);
     for (const k of Object.keys(f)) if (!FEATURE_KEYS.has(k)) errs.push(`${at}: unknown key ${k}`);
     for (const k of ['id', 'label', 'definition', 'ref']) if (!f[k]) errs.push(`${at}: ${k} is empty`);
-    if (MARKUP.test(f.label) || MARKUP.test(f.ref)) errs.push(`${at}: label and ref are plain text: no *, \`, [, ], < or >`);
+    if ([f.label, f.ref, f.spec_event].some(v => MARKUP.test(v ?? ''))) errs.push(`${at}: label, ref and spec_event are plain text: no *, \`, [, ], < or >`);
     if (f.kind !== undefined && f.kind !== 'harness') errs.push(`${at}: kind must be harness when set`);
     if (!isUrl(f.url)) errs.push(`${at}: url must be an https URL`);
     if (f.spec_date !== undefined && (!isDate(f.spec_date) || !isUrl(f.spec_source))) errs.push(`${at}: spec_date must be YYYY-MM-DD with an https spec_source`);

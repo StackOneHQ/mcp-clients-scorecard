@@ -199,8 +199,8 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .matrix tbody th{position:sticky;left:0;z-index:2;background:var(--panel);white-space:nowrap}
 .matrix tbody th a:not(.ext){display:inline-flex;align-items:center;vertical-align:middle;gap:10px;text-decoration:none;font-weight:500}
 .matrix tbody th img{background:#fff;border-radius:6px;padding:2px;width:24px;height:24px}
-.matrix td a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;padding:4px;border-radius:6px}
-.matrix td a:hover{background:var(--card)}
+.matrix td>a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;padding:4px;border-radius:6px}
+.matrix td>a:hover{background:var(--card)}
 .matrix tbody tr:hover td,.matrix tbody tr:hover th{background-color:#313131}
 .matrix .h{background-color:rgba(244,242,240,.025)}
 .matrix td.hl,.matrix th.hl{background-color:rgba(118,214,174,.08)}
@@ -275,8 +275,8 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 @media (min-width:900px) and (prefers-reduced-motion:no-preference){.js .tl.scrolly{height:240vh}.js .tl.scrolly .tl-stage{position:sticky;top:76px}.js .tl.scrolly .tl-a .tl-svg{max-height:calc(100vh - 230px)}}
 
 /* ---------- evidence popover */
-.pop{position:fixed;z-index:60;max-width:360px;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;color:var(--body);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s var(--ease),transform .16s var(--ease)}
-.pop.on{opacity:1;transform:none;pointer-events:auto}.pop.touch{pointer-events:auto}
+.pop{position:fixed;z-index:60;max-width:360px;text-align:left;white-space:normal;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;color:var(--body);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s var(--ease),transform .16s var(--ease)}
+.pop.on{opacity:1;transform:none}.pop.on.live{pointer-events:auto}.pop.touch{pointer-events:auto}
 .pop .ph{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--text);margin-bottom:4px}
 .pop .ph img{width:16px;height:16px}
 .pop .pm{margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--muted)}

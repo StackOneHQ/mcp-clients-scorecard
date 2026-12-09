@@ -76,7 +76,7 @@ export function buildSite(out) {
     const qa = featureFaq(data, f);
     both(dir.slice(1), {
       title: `${f.label} support in MCP clients: ${countLine(data, f.id, true)}`,
-      description: `${featureAnswer(data, f.id, f.label)} Every cell links to a dated source.`,
+      description: `${inlinePlain(featureAnswer(data, f.id, f.label))} Every cell links to a dated source.`,
       path: dir,
       image: ogImage('index'),
       modified: featureModified(data, f.id, events),
@@ -370,7 +370,7 @@ ${list.length ? `<div class="fcells${v === 'n' || v === 'na' ? ' dense' : ''}">$
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>${esc(f.label)}</nav>
 <section class="fhero"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday${HARNESS.has(k) ? ' <span class="tag">harness</span>' : ''}</p>
 <h1>Which MCP clients support ${esc(f.label)}?</h1>
-<p class="fanswer">${esc(featureAnswer(data, k, f.label))}</p>
+<p class="fanswer">${inlineHtml(featureAnswer(data, k, f.label))}</p>
 ${glance(data, k)}
 <p class="fdef">${inlineHtml(f.definition)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}</p>
 <dl class="proof-meta"><dt>Defined in</dt><dd><a href="${attr(f.url)}" rel="nofollow">${esc(f.ref)} ↗</a></dd>
@@ -534,7 +534,7 @@ function clientJsonld(data, c, qa, events) {
 function featureJsonld(data, f, qa, events) {
   const url = SITE + featureUrl(f.id);
   return { '@context': 'https://schema.org', '@graph': [ORG, WEBSITE,
-    { '@type': 'WebPage', '@id': url, url, name: `${f.label} support in MCP clients`, description: featureAnswer(data, f.id, f.label), dateModified: featureModified(data, f.id, events), isPartOf: { '@id': WEBSITE['@id'] },
+    { '@type': 'WebPage', '@id': url, url, name: `${f.label} support in MCP clients`, description: inlinePlain(featureAnswer(data, f.id, f.label)), dateModified: featureModified(data, f.id, events), isPartOf: { '@id': WEBSITE['@id'] },
       publisher: { '@id': ORG['@id'] }, author: { '@id': ORG['@id'] }, breadcrumb: { '@id': `${url}#breadcrumb` }, citation: sources([f.url, ...data.clients.map(c => c.cells[f.id].source)]),
       about: { '@type': 'Thing', name: f.label, description: inlinePlain(f.definition), url: f.url } },
     { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tier list', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: f.label, item: url }] },

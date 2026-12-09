@@ -142,6 +142,8 @@
     popFor?.removeAttribute('aria-describedby');
     popFor = el;
     el.setAttribute('aria-describedby', 'pop');
+    // Right after its trigger in the DOM, so Tab moves from the cell into the evidence links
+    if (el.nextElementSibling !== pop) el.after(pop);
     const v = el.dataset.v;
     const head = el.dataset.head || '';
     pop.innerHTML = `<div class="ph">${v && MARK[v] ? `<img src="/assets/icons/${v}.svg" alt="">${MARK[v]}` : esc(el.textContent.trim())}${head ? ` <span class="muted">· ${esc(head)}</span>` : ''}</div>`
@@ -152,6 +154,8 @@
     const body = $('.pb', pop);
     if (el.dataset.evh) body.innerHTML = el.dataset.evh; else body.textContent = el.dataset.ev;
     pop.classList.toggle('touch', touch);
+    // Only a popover with links takes the pointer; one without lets it pass to the cells beneath
+    pop.classList.toggle('live', !!$('a', pop));
     const r = el.getBoundingClientRect();
     pop.classList.add('on');
     pop.setAttribute('aria-hidden', 'false');
@@ -179,7 +183,7 @@
     if (from && !from.contains(e.relatedTarget)) hideSoon();
   });
   // A tap focuses the cell before its click; leave touch to the click handler so the first tap shows the evidence
-  document.addEventListener('focusin', e => { const el = e.target.closest('[data-ev],[data-evh]'); if (el && !touch) showPop(el); });
+  document.addEventListener('focusin', e => { const el = !pop.contains(e.target) && e.target.closest('[data-ev],[data-evh]'); if (el && !touch) showPop(el); });
   document.addEventListener('focusout', e => {
     const from = pop.contains(e.target) ? pop : e.target.closest('[data-ev],[data-evh]');
     if (from && !pop.contains(e.relatedTarget) && !popFor?.contains(e.relatedTarget)) hidePop();
