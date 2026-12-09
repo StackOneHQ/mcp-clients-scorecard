@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# One phase of the probe, run by run.sh inside a throwaway container with /probe (this directory, read-only), /inst (the installed CLIs), /work and /out mounted.
-#   install:  the server's dependencies, the CLIs pick.mjs allows, and Antigravity CLI
-#   clients:  every CLI except Copilot CLI, then each CLI's settings
-#   copilot:  Copilot CLI, the only phase given a credential (COPILOT_GITHUB_TOKEN)
-#   report:   results.json and cli-settings.json into /res, which no other phase sees
+# One phase of the probe, run by run.sh inside a throwaway container with /probe (this directory, read-only) and /out mounted.
+#   install:  the server's dependencies, the CLIs pick.mjs allows and Antigravity CLI, into /inst
+#   claude, codex, antigravity, opencode, droid, copilot: one CLI each, with /inst read-only and a /work of its own,
+#             so no CLI can touch another's log or home. Only copilot gets a credential (COPILOT_GITHUB_TOKEN)
+#   settings: each CLI's settings and flags
+#   report:   every phase's /work read-only under /all; writes results.json and cli-settings.json into /res, which no other phase sees
 set -euo pipefail
 WORK=/work INST=/inst OUT=/out T=${PROBE_TIMEOUT:-90}
 export PROBE_LOG="$WORK/probe.log"
@@ -20,7 +21,7 @@ install() {
   [ ${#PKGS[@]} -gt 0 ] || { echo "no CLI passed the checks in pick.mjs" >&2; exit 1; }
   # The cool-off applies to every dependency too, not only to the release pick.mjs chose
   local before
-  before=$(node -p 'new Date(Date.now() - 3600e3 * Number(process.env.PROBE_MIN_AGE_HOURS || require("/probe/clients.json").min_age_hours)).toISOString()')
+  before=$(node /probe/pick.mjs /probe/clients.json --before)
   npm install --prefix "$INST/clients" --before "$before" --ignore-scripts --no-audit --no-fund --silent "${PKGS[@]}"
   npm audit signatures --prefix "$INST/clients" > "$OUT/signatures.out" 2>&1 || { cat "$OUT/signatures.out" >&2; echo "registry signature check failed" >&2; exit 1; }
   # Only the allowlisted CLIs run their install scripts: by directory, so no nested copy or bundled dependency runs one
@@ -47,7 +48,7 @@ agy_install() {
 }
 
 home() { local h="$WORK/home-$1"; mkdir -p "$h"; echo "$h"; }
-# Run one client with only PATH and the log path, so clients in one phase do not see each other's settings; a failing or timed-out client does not stop the others
+# Run one client with only PATH and the log path; a failing or timed-out client does not stop the phase
 run() { local name=$1; shift; env -i PATH="$PATH" PROBE_LOG="$PROBE_LOG" "$@" < /dev/null > "$OUT/$name.out" 2>&1 || echo "$name exited $?" >> "$OUT/$name.out"; }
 # JSON strings for the server and log paths, for the config files
 S=$(node -e 'process.stdout.write(JSON.stringify(process.argv[1]))' "$SRV")
@@ -56,50 +57,60 @@ L=$(node -e 'process.stdout.write(JSON.stringify(process.argv[1]))' "$PROBE_LOG"
 copilot() {
   local CP=(); [ -n "${COPILOT_GITHUB_TOKEN:-}" ] && CP=(COPILOT_GITHUB_TOKEN="$COPILOT_GITHUB_TOKEN")
   H=$(home copilot); echo "{\"mcpServers\":{\"probe\":{\"type\":\"local\",\"command\":\"node\",\"args\":[$S,\"@github/copilot\"],\"tools\":[\"*\"]}}}" > "$H/m.json"
-  run copilot env HOME="$H" "${CP[@]}" timeout "$T" "$BIN/copilot" -p "reply hi" --additional-mcp-config "@$H/m.json" --allow-all-tools
+  run copilot env HOME="$H" "${CP[@]}" timeout -k 5 "$T" "$BIN/copilot" -p "reply hi" --additional-mcp-config "@$H/m.json" --allow-all-tools
   # Again with --experimental, which turns on features before they ship by default (MCP skills, tasks)
   H=$(home copilot-exp); echo "{\"mcpServers\":{\"probe\":{\"type\":\"local\",\"command\":\"node\",\"args\":[$S,\"@github/copilot --experimental\"],\"tools\":[\"*\"]}}}" > "$H/m.json"
-  run copilot-experimental env HOME="$H" "${CP[@]}" timeout "$T" "$BIN/copilot" --experimental -p "reply hi" --additional-mcp-config "@$H/m.json" --allow-all-tools
+  run copilot-experimental env HOME="$H" "${CP[@]}" timeout -k 5 "$T" "$BIN/copilot" --experimental -p "reply hi" --additional-mcp-config "@$H/m.json" --allow-all-tools
 }
 
-clients() {
-  # Claude Code
+claude() {
   H=$(home claude); echo "{\"mcpServers\":{\"probe\":{\"command\":\"node\",\"args\":[$S,\"@anthropic-ai/claude-code\"]}}}" > "$H/m.json"
-  run claude env HOME="$H" timeout "$T" "$BIN/claude" -p --mcp-config "$H/m.json" --strict-mcp-config "reply hi"
+  run claude env HOME="$H" timeout -k 5 "$T" "$BIN/claude" -p --mcp-config "$H/m.json" --strict-mcp-config "reply hi"
+}
 
-  # Codex (a JSON string is also a valid TOML string). Codex does not pass its environment to MCP servers, so the log path goes in the server config
+# A JSON string is also a valid TOML string. Codex does not pass its environment to MCP servers, so the log path goes in the server config
+codex() {
   H=$(home codex); mkdir -p "$H/.codex"
-  run codex env HOME="$H" CODEX_HOME="$H/.codex" timeout "$T" "$BIN/codex" exec --skip-git-repo-check \
+  run codex env HOME="$H" CODEX_HOME="$H/.codex" timeout -k 5 "$T" "$BIN/codex" exec --skip-git-repo-check \
     -c 'mcp_servers.probe.command="node"' -c "mcp_servers.probe.args=[$S,\"@openai/codex\"]" -c "mcp_servers.probe.env.PROBE_LOG=$L" "reply hi"
+}
 
-  # Antigravity CLI connects its MCP servers before it checks sign-in. The log path goes in the server config, as for Codex
-  if [ -x "$AGY/antigravity" ]; then
-    H=$(home agy); mkdir -p "$H/.gemini/config" "$H/ws"
-    echo "{\"mcpServers\":{\"probe\":{\"command\":\"node\",\"args\":[$S,\"antigravity-cli\"],\"env\":{\"PROBE_LOG\":$L}}}}" > "$H/.gemini/config/mcp_config.json"
-    (cd "$H/ws" && run antigravity-cli env HOME="$H" timeout "$T" "$AGY/antigravity" -p "reply hi")
-  fi
+# Antigravity CLI connects its MCP servers before it checks sign-in. The log path goes in the server config, as for Codex
+antigravity() {
+  [ -x "$AGY/antigravity" ] || return 0
+  H=$(home agy); mkdir -p "$H/.gemini/config" "$H/ws"
+  echo "{\"mcpServers\":{\"probe\":{\"command\":\"node\",\"args\":[$S,\"antigravity-cli\"],\"env\":{\"PROBE_LOG\":$L}}}}" > "$H/.gemini/config/mcp_config.json"
+  (cd "$H/ws" && run antigravity-cli env HOME="$H" timeout -k 5 "$T" "$AGY/antigravity" -p "reply hi")
+}
 
-  # opencode
+opencode() {
   H=$(home opencode); mkdir -p "$H/.config/opencode"
   echo "{\"mcp\":{\"probe\":{\"type\":\"local\",\"command\":[\"node\",$S,\"@opencode/cli\"],\"enabled\":true}}}" > "$H/.config/opencode/opencode.json"
-  (cd "$H" && run opencode env HOME="$H" XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" timeout "$T" "$BIN/opencode" mcp list)
-
-  # Droid
-  H=$(home droid)
-  run droid-add env HOME="$H" timeout "$T" "$BIN/droid" mcp add probe node "$SRV" @factory/cli
-  run droid env HOME="$H" timeout "$T" "$BIN/droid" exec "reply hi"
-
-  # Each CLI's settings and flags, so a new opt-in feature shows as a diff even when no changelog names it.
-  # A failed, empty or oversized run keeps the last snapshot
-  mkdir -p "$WORK/settings"
-  settings claude "$BIN/claude" --help
-  settings copilot "$BIN/copilot" help config
-  settings codex "$BIN/codex" --help
-  settings opencode "$BIN/opencode" --help
-  settings droid "$BIN/droid" --help
+  (cd "$H" && run opencode env HOME="$H" XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" timeout -k 5 "$T" "$BIN/opencode" mcp list)
+  # `mcp list` leaves the connecting to a background service it starts, which outlives it: give that service up to $T seconds
+  # to reach the probe server, then time to relist after the change notice, before the container ends it
+  local i; for ((i = 0; i < T; i++)); do grep -q '"label":"@opencode/cli"' "$PROBE_LOG" 2> /dev/null && break; sleep 1; done
+  sleep 10
 }
 
+droid() {
+  H=$(home droid)
+  run droid-add env HOME="$H" timeout -k 5 "$T" "$BIN/droid" mcp add probe node "$SRV" @factory/cli
+  run droid env HOME="$H" timeout -k 5 "$T" "$BIN/droid" exec "reply hi"
+}
+
+# Each CLI's settings and flags, so a new opt-in feature shows as a diff even when no changelog names it.
+# A failed, empty or oversized run keeps the last snapshot
 settings() {
+  mkdir -p "$WORK/settings"
+  snap claude "$BIN/claude" --help
+  snap copilot "$BIN/copilot" help config
+  snap codex "$BIN/codex" --help
+  snap opencode "$BIN/opencode" --help
+  snap droid "$BIN/droid" --help
+}
+
+snap() {
   local name=$1 h ok size; shift; h=$(home "settings-$name")
   env -i PATH="$PATH" HOME="$h" timeout -k 5 60 "$@" < /dev/null 2> /dev/null | head -c 200001 > "$h/settings.txt" && ok=0 || ok=$?
   size=$(wc -c < "$h/settings.txt")
@@ -107,11 +118,11 @@ settings() {
 }
 
 report() {
-  node /probe/settings.mjs "$WORK/settings" /res/cli-settings.json || echo "settings snapshot failed; handshake results still follow" >&2
-  node /probe/report.mjs "$PROBE_LOG" "$INST/clients" /res/results.json
+  node /probe/settings.mjs /all/settings/settings /res/cli-settings.json || echo "settings snapshot failed; handshake results still follow" >&2
+  cat /all/*/probe.log > /tmp/probe.log 2> /dev/null || true
+  node /probe/report.mjs /tmp/probe.log "$INST/clients" /res/results.json
 }
 
-case "${1:-}" in
-  install|clients|copilot|report) "$1" ;;
-  *) echo "usage: inside.sh install|clients|copilot|report" >&2; exit 2 ;;
-esac
+PHASES="install claude codex antigravity opencode droid copilot settings report"
+[[ " $PHASES " == *" ${1:-} "* ]] || { echo "usage: inside.sh <$PHASES>" >&2; exit 2; }
+"$1"

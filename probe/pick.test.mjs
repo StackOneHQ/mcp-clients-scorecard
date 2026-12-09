@@ -1,7 +1,7 @@
 // npm test: which release the probe may install, from synthetic npm metadata
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choose, refuse } from './pick.mjs';
+import { choose, minAgeHours, refuse } from './pick.mjs';
 
 const NOW = Date.parse('2026-12-09T12:00:00Z');
 const meta = latest => ({
@@ -34,4 +34,11 @@ test('a release whose provenance names another repository is refused', () => {
   assert.equal(refuse(trusted, 'https://github.com/openai/codex', rule), null);
   assert.match(refuse(trusted, 'https://github.com/evil/codex', rule), /provenance names https:\/\/github.com\/evil\/codex/);
   assert.match(refuse(trusted, null, rule), /provenance names no repository/);
+});
+
+test('the cool-off can be 0 but never negative', () => {
+  assert.equal(minAgeHours(undefined, 24), 24);
+  assert.equal(minAgeHours('0', 24), 0);
+  assert.throws(() => minAgeHours('-48', 24), /0 hours or more, not -48/);
+  assert.throws(() => minAgeHours('soon', 24), /not soon/);
 });

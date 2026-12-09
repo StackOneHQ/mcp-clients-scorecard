@@ -26,6 +26,13 @@ export function refuse(manifest, provenanceRepo, rule) {
   return null;
 }
 
+// The cool-off: PROBE_MIN_AGE_HOURS when set, else min_age_hours. A negative one would put the cut-off in the future
+export function minAgeHours(fromEnv, fromConfig) {
+  const hours = Number(fromEnv || fromConfig);
+  if (!Number.isFinite(hours) || hours < 0) throw new Error(`the minimum release age must be 0 hours or more, not ${fromEnv || fromConfig}`);
+  return hours;
+}
+
 const view = (...args) => JSON.parse(execFileSync('npm', ['view', ...args, '--json'], { encoding: 'utf8', maxBuffer: 64 << 20 }));
 
 async function provenanceRepo(url) {
@@ -42,7 +49,9 @@ async function provenanceRepo(url) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { min_age_hours, packages } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  const minAge = Number(process.env.PROBE_MIN_AGE_HOURS || min_age_hours);
+  const minAge = minAgeHours(process.env.PROBE_MIN_AGE_HOURS, min_age_hours);
+  // --before prints the cut-off, for npm install --before
+  if (process.argv[3] === '--before') { console.log(new Date(Date.now() - minAge * 3600e3).toISOString()); process.exit(0); }
   for (const [pkg, rule] of Object.entries(packages)) {
     try {
       const picked = choose(view(pkg, 'dist-tags', 'time'), Date.now(), minAge);
