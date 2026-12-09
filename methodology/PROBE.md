@@ -4,17 +4,31 @@ The probe checks which protocol version a CLI really sends, and which capabiliti
 
 ## What it runs
 
-[probe/run.sh](../probe/run.sh) installs each CLI at its latest release (npm, or the vendor installer manifest for Antigravity CLI) into a temporary directory, gives each one an empty `HOME` so no local config leaks in, and points it at [probe/server.cjs](../probe/server.cjs). The server is a one-tool MCP server built on the official SDK (`@modelcontextprotocol/server`). It answers both the 2026-07-28 `server/discover` handshake and the older `initialize`, and logs every request it receives, the client capabilities each one carries, and the reply it sends to each handshake. It also adds a tool mid-session: once after it answers the first `tools/list`, and once more for the first `subscriptions/listen` stream that asks for tool changes, so a 2026-07-28 client that opens the stream after its first list still gets a change notice. And it declares the Skills extension (`io.modelcontextprotocol/skills`) and serves one skill through `skills/list` and `skills/get`, so a client that loads skills from servers shows it by calling them.
+[probe/run.sh](../probe/run.sh) installs each CLI in [probe/clients.json](../probe/clients.json) (npm, after the checks in [What it is allowed to run](#what-it-is-allowed-to-run)) and Antigravity CLI (the vendor installer manifest) into a temporary directory, gives each one an empty `HOME` so no local config leaks in, and points it at [probe/server.cjs](../probe/server.cjs). The server is a one-tool MCP server built on the official SDK (`@modelcontextprotocol/server`). It answers both the 2026-07-28 `server/discover` handshake and the older `initialize`, and logs every request it receives, the client capabilities each one carries, and the reply it sends to each handshake. It also adds a tool mid-session: once after it answers the first `tools/list`, and once more for the first `subscriptions/listen` stream that asks for tool changes, so a 2026-07-28 client that opens the stream after its first list still gets a change notice. And it declares the Skills extension (`io.modelcontextprotocol/skills`) and serves one skill through `skills/list` and `skills/get`, so a client that loads skills from servers shows it by calling them.
 
 | Client | Package | How it is started |
 | --- | --- | --- |
 | Claude Code | `@anthropic-ai/claude-code` | `claude -p` with `--mcp-config` |
 | Copilot CLI | `@github/copilot` | `copilot -p` with `--additional-mcp-config` |
 | Codex | `@openai/codex` | `codex exec` with the server set through `-c` |
-| opencode | `opencode-ai` | `opencode mcp list` |
+| opencode | `@opencode/cli` | `opencode mcp list` |
 | Droid | `@factory/cli` | `droid mcp add`, then `droid exec` |
 | Copilot CLI, experimental | `@github/copilot` | the same, with `--experimental`, which turns on features before they ship by default |
 | Antigravity CLI | not on npm: the build named in its installer manifest, sha512 checked | `antigravity -p` (the binary the `agy` installer names) with the server in `~/.gemini/config/mcp_config.json`; it connects before sign-in |
+
+## What it is allowed to run
+
+The probe runs code from other people's packages, so it runs only what a StackOne maintainer has reviewed, and gives that code nothing worth stealing.
+
+- **Allowlist.** Only the npm packages in `probe/clients.json` are installed. A new CLI is added there by a person, in its own pull request, never by the weekly refresh. `probe/` has a code owner (`.github/CODEOWNERS`).
+- **Publisher.** [probe/pick.mjs](../probe/pick.mjs) skips a release that was not published through npm trusted publishing from the vendor's CI (`"publisher": "github"`). A release pushed with a stolen personal npm token, a common way packages are hijacked, fails this. With `"repository"`, the release's provenance must also name that repository (Codex today; the others publish no provenance).
+- **One day old.** The probe installs the `latest` release only once it is 24 hours old (`min_age_hours`), and the newest stable release older than that until then. So a hijacked release has a day to be caught before the probe runs it. Set `PROBE_MIN_AGE_HOURS=0` for a manual run of a release that just came out.
+- **Dependencies are a day old too.** The install passes `--before` with the same cut-off, so no dependency released in the last day is installed either. Dependencies are not checked for trusted publishing: many small packages are published by hand.
+- **No dependency scripts.** Packages install with `--ignore-scripts`, then `npm audit signatures` must pass. Only the allowlisted CLIs then run their own install script (`npm rebuild` by directory, without bundled dependencies), since the probe runs their code anyway.
+- **Containers.** [probe/run.sh](../probe/run.sh) runs every step that touches a package inside a throwaway `node:22` container pinned by digest ([probe/inside.sh](../probe/inside.sh)): one to install, one for the clients, one for Copilot CLI. A container sees only this directory (read-only) and the probe's own work folder, not the machine's files, other processes or environment, so a package cannot read a token from them. The installed CLIs are read-only in the client containers. The containers use host networking, since some sandboxes have no bridge network, so a package can still reach services that listen on the machine's own interfaces.
+- **Copilot CLI** stops before it starts MCP servers unless it has a GitHub token. It gets one only from `PROBE_COPILOT_TOKEN`, a token set aside for the probe, never the shell's own, and runs in its own container. Without it, both Copilot CLI runs record no handshake.
+
+A package that fails a check is skipped and named in `$PROBE_OUT/pick.out`; the other clients still run.
 
 A run listed in `VARIANTS` in report.mjs starts a client a second time with an experimental or opt-in switch, under its own label. Today that is Copilot CLI with `--experimental` (`@github/copilot --experimental`); add a variant when another CLI gains such a switch. A feature that shows up only in that run is `p`.
 
@@ -41,12 +55,13 @@ Declared is not the same as working: a client can declare a capability and still
 ## Reproducing it
 
 ```bash
+# needs a running Docker daemon
 npm run probe
 # or, keeping the per-client output:
 PROBE_OUT=/tmp/probe-out PROBE_TIMEOUT=120 bash probe/run.sh
 ```
 
-Some clients send the handshake before they check credentials. Others need a signed-in account or an API key in the environment (for example `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`) before they start MCP servers. Each client's output goes to `$PROBE_OUT/<client>.out`.
+Every client except Copilot CLI sends the handshake before it checks credentials, so none of them is given one. Copilot CLI needs `PROBE_COPILOT_TOKEN` (see above). Each client's output goes to `$PROBE_OUT/<client>.out`.
 
 The same run saves each CLI's own list of settings and flags (`copilot help config`, `--help` for the others) to `data/cli-settings.json`, which is committed. A new setting shows up as a diff in the weekly refresh, even when no changelog names it.
 
@@ -55,7 +70,7 @@ The same run saves each CLI's own list of settings and flags (`copilot help conf
 ## Limits
 
 - Only the CLIs in the table are probed: the ones on npm, plus Antigravity CLI from its installer manifest (linux x64 only). Pi, Continue and the apps and IDEs are checked from source and docs.
-- Antigravity CLI is a closed binary, so it runs with an empty environment (only `PATH` and `HOME`). If its download or checksum fails, the other clients still run, and its entry in the results has no version and `connected: false`.
+- Antigravity CLI is a closed binary from an installer manifest, so the npm checks do not apply to it: its download is checked against the manifest's sha512 instead. If its download or checksum fails, the other clients still run, and its entry in the results has no version and `connected: false`.
 - The probe sees the handshake, the methods a client calls without a prompt (skills), and tool list changes. It does not run tasks or elicitation, or a tool call written by the model (code mode), which are checked from source, docs and changelogs. Copilot CLI's code mode was tested by hand against this server; the result is in its [code mode cell](../data/clients/copilot-cli.yaml).
 - opencode is started with `mcp list`, which connects with a minimal client. Its declared capabilities may differ from a real chat session, so treat an empty `declares` there as unconfirmed.
 - Antigravity CLI connects its MCP servers before it asks to sign in, then waits for a login the probe never completes. It re-listed tools after the change notice in only 5 of 11 runs on 2026-11-27, so a single run says little either way.
