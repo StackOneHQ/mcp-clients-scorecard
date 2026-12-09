@@ -423,15 +423,14 @@
     if (e.key === 'Escape') hidePop();
   });
 
-  // ---------- adoption timeline (render/timeline.mjs): tooltip, feature highlight, time scrubber
-  const adoption = $('#adoption');
-  const tl = adoption && $('.tl', adoption);
-  if (tl) {
+  // ---------- timelines (render/timeline.mjs), on the home page and each client page: tooltip, feature highlight, time scrubber
+  for (const adoption of $$('.tl-sec')) {
+    const tl = $('.tl', adoption);
     const tip = $('.tl-tip', adoption);
     const tipImg = document.createElement('img'), tipText = document.createElement('span');
     tipImg.alt = '';
     tip.append(tipImg, tipText);
-    const pts = $$('.tl-pt', adoption), marks = [...pts, ...$$('.tl-spec', adoption)];
+    const pts = $$('.tl-pt', adoption), marks = [...pts, ...$$('.tl-spec', adoption), ...$$('.tl-lane[data-t]', adoption)];
     const range = $('.tl-range input', tl), label = $('.tl-date', tl), now = $('.tl-now', tl), clip = $('.tl-clip', tl);
     const legend = $$('.tl-legend a', tl);
     const days = Number(tl.dataset.days), start = Date.parse(`${tl.dataset.start}T00:00:00Z`);
@@ -473,7 +472,6 @@
     // The announcement feed: as the date passes a release or a spec milestone, its card pops in on top of the chart.
     // The server renders the latest four as of today; each card is built from the data-card of its point
     const news = $('.tl-news', tl);
-    const colour = Object.fromEntries(legend.map(a => [a.dataset.f, $('rect', a).getAttribute('fill')]));
     const feed = $$('.tl-a [data-card]', tl).map(n => ({ t: Number(n.dataset.t), c: JSON.parse(n.dataset.card), n })).sort((a, b) => a.t - b.t);
     const svgEl = (tag, attrs) => {
       const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -490,11 +488,11 @@
         li.append(img);
       } else {
         const tri = svgEl('svg', { width: 28, height: 28, 'aria-hidden': 'true' });
-        tri.append(svgEl('path', { d: 'M7,9h14l-7,12z', fill: colour[c.f] }));
+        tri.append(svgEl('path', { d: 'M7,9h14l-7,12z', fill: c.hue }));
         li.append(tri);
       }
       const chip = svgEl('svg', { width: 10, height: 10, 'aria-hidden': 'true' });
-      chip.append(svgEl('rect', { width: 10, height: 10, rx: 3, fill: colour[c.f] }));
+      chip.append(svgEl('rect', { width: 10, height: 10, rx: 3, fill: c.hue }));
       who.textContent = c.who;
       what.append(chip, c.what);
       note.textContent = c.note;
@@ -547,11 +545,14 @@
       }
       const shown = pts.filter(p => p.closest('.tl') && Number(p.dataset.t) <= d);
       for (const a of legend) $('.tl-n', a).textContent = String(shown.filter(p => p.dataset.f === a.dataset.f).length);
-      now.textContent = shown.length ? `Latest: ${shown.at(-1).getAttribute('aria-label')}` : 'Before the first release on the board';
+      // A client page lists its points lane by lane, so the latest is the one with the highest day, not the last one
+      const latest = shown.reduce((a, b) => (a && Number(a.dataset.t) > Number(b.dataset.t) ? a : b), null);
+      now.textContent = latest ? `Latest: ${latest.getAttribute('aria-label')}` : 'Before the first release on the board';
     };
     // Play runs the charts from the first release to today, whatever the screen size
     const play = $('.tl-play', tl), playLabel = $('span', play);
-    const PLAY_MS = 30000;
+    // A client page has a handful of releases and mostly quiet weeks, so it plays slower to give each one time
+    const PLAY_MS = 'scrolly' in tl.dataset ? 30000 : 60000;
     let raf = 0, last = 0, pos = 0;
     const stop = () => {
       cancelAnimationFrame(raf);
@@ -588,8 +589,8 @@
       tl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     });
 
-    // On wide screens with motion allowed, scrolling through the section plays the timeline from the first release to today
-    if (matchMedia('(min-width:900px)').matches && !reduce) {
+    // On the home page, on wide screens with motion allowed, scrolling through the section plays the timeline from the first release to today
+    if ('scrolly' in tl.dataset && matchMedia('(min-width:900px)').matches && !reduce) {
       tl.classList.add('scrolly');
       let frame = 0;
       const onScroll = () => {

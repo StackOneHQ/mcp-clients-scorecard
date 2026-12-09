@@ -585,7 +585,7 @@ test('pages answer first and carry their real last-checked date', () => {
 test('the adoption timeline places every dated release, each a link to its client with a hover label', () => {
   const home = read('index.html');
   const sec = home.slice(home.indexOf('<section id="adoption"'), home.indexOf('</section>', home.indexOf('<section id="adoption"')));
-  const tl = sec.match(/<div class="tl" data-days="(\d+)"/);
+  const tl = sec.match(/<div class="tl" data-scrolly data-days="(\d+)"/);
   assert.ok(tl, 'the timeline is on the home page');
   const days = Number(tl[1]);
   const chartA = sec.slice(sec.indexOf('class="tl-a"'), sec.indexOf('class="tl-h"'));
@@ -617,4 +617,28 @@ test('the timeline announces the latest releases, newest first, and every point 
     assert.ok(c.who && c.what && c.f && c.note, JSON.stringify(c));
     assert.ok(!c.logo || fs.existsSync(path.join(out, 'assets', 'logos', c.logo)), c.logo);
   }
+});
+
+test('each client page with a dated release gets its own timeline: a lane per feature, lit from the release that shipped it', () => {
+  const lanes = COLUMNS.filter(([k]) => k !== 'protocol' && k !== 'list_changed').map(([k]) => k);
+  for (const c of data.clients) {
+    const html = read(path.join('clients', c.slug, 'index.html'));
+    const dated = lanes.filter(k => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since);
+    const sec = html.includes('<section id="timeline"') ? html.slice(html.indexOf('<section id="timeline"'), html.indexOf('</section>', html.indexOf('<section id="timeline"'))) : '';
+    if (!dated.length) { assert.equal(sec, '', `${c.slug} has no dated release, so no timeline`); continue; }
+    assert.ok(sec, c.slug);
+    assert.ok(!/data-scrolly/.test(sec), 'only the home page replays on scroll');
+    assert.match(sec, /<button type="button" class="tl-play"/);
+    assert.equal([...sec.matchAll(/<g class="tl-lane/g)].length, lanes.length, c.slug);
+    const lit = [...sec.matchAll(/<g class="tl-lane" data-f="(\w+)" data-t="\d+">/g)].map(m => m[1]);
+    assert.deepEqual(lit.sort(), [...dated].sort(), c.slug);
+  }
+});
+
+test('a client name cannot break out of the timeline markup', async () => {
+  const { clientTimeline } = await import('./timeline.mjs');
+  const c = data.clients.find(x => clientTimeline(data, x, k => `/features/${k}/`));
+  const html = clientTimeline(data, { ...c, name: 'X"><a href="https://evil.example/">y</a><i a="' }, k => `/features/${k}/`);
+  assert.ok(!html.includes('<a href="https://evil.example/"'));
+  assert.ok(!html.includes('<i a='));
 });

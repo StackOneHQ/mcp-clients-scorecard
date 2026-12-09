@@ -238,11 +238,11 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-line{fill:none;stroke-width:3;stroke-linejoin:round;transition:opacity .2s}
 .tl-ghost .tl-line{opacity:.16}
 .tl-spec line{stroke-width:1;stroke-dasharray:3 5;opacity:.5}
-.tl-cursor{stroke:var(--text);stroke-width:1;opacity:0}#adoption.scrub .tl-cursor{opacity:.5}
+.tl-cursor{stroke:var(--text);stroke-width:1;opacity:0}.tl-sec.scrub .tl-cursor{opacity:.5}
 .tl-pt circle{stroke:var(--bg,#242424);stroke-width:2;transition:opacity .2s,r .15s}
 .tl-pt:hover circle,.tl-pt:focus-visible circle{r:10}
 .tl-pt.later,.tl-spec.later{opacity:.08;pointer-events:none}
-#adoption.dim .tl-line:not(.hl),#adoption.dim .tl-pt:not(.hl),#adoption.dim .tl-spec:not(.hl){opacity:.12}
+.tl-sec.dim .tl-line:not(.hl),.tl-sec.dim .tl-pt:not(.hl),.tl-sec.dim .tl-spec:not(.hl){opacity:.12}
 .tl-name{font-size:14px;fill:var(--body)}.tl-row a:hover .tl-name{fill:var(--text)}
 .tl-tier{font-family:var(--mono);font-size:13px;font-weight:600;fill:var(--muted)}
 .tl-h{margin:32px 0 12px;font-size:20px;font-weight:500}
@@ -261,7 +261,12 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 @keyframes tl-in{from{opacity:0;transform:translateY(-12px) scale(.95)}}
 .tl-pt.tl-pop circle{animation:tl-pop .6s var(--ease);transform-box:fill-box;transform-origin:center}
 @keyframes tl-pop{0%{transform:scale(.2)}55%{transform:scale(2)}100%{transform:scale(1)}}
-@media (max-width:899px){.tl-news{position:static;width:auto;margin:8px 0 12px}.tl-card:nth-child(n+3){display:none}}
+/* A client's lanes fill the chart, so its feed sits in a row above it instead of over it */
+.tl-client{margin-top:40px}.tl-client .tl-news{position:static;width:auto;flex-direction:row;margin:8px 0 16px}.tl-client .tl-card{flex:1 1 0;min-width:0}
+.tl-st{font-family:var(--mono);font-size:13px;fill:var(--muted)}
+.tl-lane .tl-name{transition:fill .2s}.tl-lane.later .tl-name,.tl-lane.v-n .tl-name,.tl-lane.v-na .tl-name{fill:var(--muted)}
+.tl-lane.v-n .tl-st,.tl-lane.v-na .tl-st{opacity:.6}
+@media (max-width:899px){.tl-news,.tl-client .tl-news{position:static;width:auto;flex-direction:column;margin:8px 0 12px}.tl-card:nth-child(n+3){display:none}}
 /* The charts scale down with the screen, so their text grows in chart units to stay readable on a phone */
 @media (max-width:720px){.tl-a .tl-svg{min-width:640px}.tl-ax{font-size:24px}.tl-name,.tl-tier{font-size:20px}.tl-b .tl-svg{min-width:900px}.tl-date{font-size:22px}.tl-a .tl-odd{display:none}}
 .tl-tip{position:fixed;z-index:30;pointer-events:none;max-width:280px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#111;border:1px solid var(--line);color:var(--text);font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35)}
