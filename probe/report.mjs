@@ -9,7 +9,7 @@ if (!fs.existsSync(logFile)) {
   process.exit(1);
 }
 const lines = fs.readFileSync(logFile, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l));
-const pkgs = ['@anthropic-ai/claude-code', '@github/copilot', '@openai/codex', 'opencode-ai', '@factory/cli', 'antigravity-cli'];
+const pkgs = [...Object.keys(JSON.parse(fs.readFileSync(new URL('clients.json', import.meta.url), 'utf8')).packages), 'antigravity-cli'];
 // Runs with an experimental or opt-in switch, which run.sh labels '<package> <flag>'
 const VARIANTS = ['@github/copilot --experimental'];
 const runs = [...pkgs, ...VARIANTS].map(label => ({ label, pkg: label.split(' ')[0] }));
