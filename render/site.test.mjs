@@ -676,7 +676,7 @@ test('a client name cannot break out of the timeline markup', async () => {
 test('a logo SVG may only draw', () => {
   for (const bad of ['<svg><script>alert(1)</script></svg>', '<svg onload="x()"/>', '<svg><a href="javascript:x()"/></svg>', '<svg><s:foreignObject><p>x</p></s:foreignObject></svg>',
     '<svg><use href="&#x6a;avascript:x"/></svg>', '<svg><style>*{}</style></svg>', '<svg><use xlink:href="https://evil.example/x.svg#a"/></svg>', '<svg><rect fill="url(https://evil.example/a)"/></svg>', '<svg><rect fill="u\\72l(https://evil.example/a)"/></svg>', '<svg><desc> a="</desc><svg onload="x()"/></svg>', '<svg><desc> a="</desc><rect fill="url(https://evil.example/a)"/></svg>',
-    '<svg><rect style="mask-image:image-set(\'https://evil.example/a.png\' 1x)"/></svg>', '<svg><rect fill=red onload=x/></svg>', '<svg xml:base="https://evil.example/"><rect fill="url(\'#g\')"/></svg>'])
+    '<svg><rect style="mask-image:image-set(\'https://evil.example/a.png\' 1x)"/></svg>', '<svg><rect fill=red onload=x/></svg>', '<?xml-stylesheet href="https://evil.example/a.css"?><svg/>', '<svg xml:base="https://evil.example/"><rect fill="url(\'#g\')"/></svg>'])
     assert.ok(svgProblem(bad), bad);
   assert.equal(svgProblem('<svg viewBox="0 0 24 24"><defs><linearGradient id="g"/></defs><path d="M0 0h24v24H0z" fill="url(#g)" stroke="url(\'#g\')"/><use href="#g"/></svg>'), null);
 });

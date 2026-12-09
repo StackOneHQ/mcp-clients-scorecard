@@ -19,7 +19,7 @@ function attrProblem(attr, val) {
 }
 export function svgProblem(src) {
   if (/&#|\\|<!ENTITY|<!DOCTYPE|<!\[CDATA\[/i.test(src)) return 'a character reference, a backslash escape, CDATA or a DOCTYPE';
-  for (const [, tag] of src.replace(/<!--[\s\S]*?-->|<\?xml[^>]*\?>/g, '').matchAll(/<([^>]*)>/g)) {
+  for (const [, tag] of src.replace(/<!--[\s\S]*?-->|<\?xml\s[^>]*\?>/g, '').matchAll(/<([^>]*)>/g)) {
     if (tag.startsWith('/')) continue;
     const name = tag.match(/^[A-Za-z][\w:.-]*/)?.[0];
     if (!name || !DRAW.has(name.toLowerCase())) return `the element <${name ?? tag.slice(0, 20)}>`;
