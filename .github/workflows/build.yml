@@ -10,38 +10,80 @@ on:
     branches: ['**']
   # Rebuild by hand
   workflow_dispatch:
-permissions:
-  contents: write
-  actions: write
+# Nothing by default; each job asks for what it needs
+permissions: {}
 concurrency:
   group: build-${{ github.ref }}
   # main queues instead of cancelling, so a run is never stopped halfway through its push
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
+    # Runs npm and Chrome, so it gets no write token: it hands the generated files to the commit job
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
-      # The commit this job tested and that main now points at; empty when a newer push will rebuild
-      sha: ${{ steps.commit.outputs.sha }}
+      base: ${{ steps.base.outputs.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # The branch tip, not the pushed commit: a queued run then builds on the previous run's commit
           ref: ${{ github.ref }}
+          persist-credentials: false
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
-      # wrangler is a dev dependency for local previews only; keep its install scripts away from this job's write token
+      # wrangler is a dev dependency for local previews only
       - run: npm ci --omit=dev
       - name: Build tables and charts
         run: CHROME_PATH="$(command -v google-chrome)" npm run build
+      - run: npm run check
+      - run: npm test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: generated
+          path: |
+            README.md
+            EVIDENCE.md
+            data/history
+            assets
+          retention-days: 1
+  commit:
+    # Holds the write token and runs no repository code: it copies the generated files in and pushes them
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      # The commit the build job tested and that main now points at; empty when a newer push will rebuild
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The commit the build job built on, so a push that landed since is never overwritten: the push below then fails as a race
+          ref: ${{ needs.build.outputs.base }}
+          persist-credentials: false
+      # The generated folders are replaced whole, so a badge or share card the build deleted is deleted here too
+      - run: rm -rf data/history assets/badges assets/og
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: generated
       - name: Commit generated files
         id: commit
         env:
           BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add README.md EVIDENCE.md data/history assets
+          # Only generated files may change: a build step cannot slip a logo, a page or a script onto the branch
+          if git diff --cached --name-only | grep -vE '^(README\.md|EVIDENCE\.md|data/history/[0-9-]+\.json|assets/badges/[a-z0-9-]+\.svg|assets/og/[a-z0-9-]+\.png|assets/(tiers|matrix|history-features|history-clients)\.png|assets/images\.json)$'; then
+            echo "::error::the build changed files it does not generate (listed above); nothing was pushed"
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "Generated files already up to date"
             echo "pushed=false" >> "$GITHUB_OUTPUT"
@@ -52,7 +94,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: regenerate tables and charts from data/"
-          if ! git push origin "HEAD:refs/heads/$BRANCH" 2> "$RUNNER_TEMP/push.err"; then
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          if ! git -c "http.https://github.com/.extraheader=$AUTH" push origin "HEAD:refs/heads/$BRANCH" 2> "$RUNNER_TEMP/push.err"; then
             cat "$RUNNER_TEMP/push.err" >&2
             # A rejected push is only fine when it lost a race: someone pushed while this ran, and their
             # push queued a run that rebuilds from the new tip. Anything else, such as branch protection,
@@ -71,15 +114,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
-        # Best effort: the npm run check and npm test steps below already validate this commit
+        # Best effort: the build job already ran npm run check and npm test on these files
         run: gh workflow run check.yml --ref "$BRANCH" || echo "::warning::Could not start the check workflow on the regenerated commit"
-      - run: npm run check
-      - run: npm test
   live:
     # Cloudflare Workers Builds deploys every push to main (README.md#website). This job only checks
     # that mcpclients.dev ends up serving the commit the build job tested, or a newer one.
-    needs: build
-    if: github.ref == 'refs/heads/main' && needs.build.outputs.sha != ''
+    needs: commit
+    if: github.ref == 'refs/heads/main' && needs.commit.outputs.sha != ''
     runs-on: ubuntu-latest
     # Above the polling loop's worst case (30 x (15 s sleep + 10 s curl)), so its error annotation always prints
     timeout-minutes: 20
@@ -95,7 +136,7 @@ jobs:
           persist-credentials: false
       - name: Check the live site serves this commit
         env:
-          WANT: ${{ needs.build.outputs.sha }}
+          WANT: ${{ needs.commit.outputs.sha }}
         run: |
           seen=nothing
           for i in $(seq 1 30); do
