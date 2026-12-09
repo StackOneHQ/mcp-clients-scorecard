@@ -89,7 +89,7 @@ opencode() {
   (cd "$H" && run opencode env HOME="$H" XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" timeout -k 5 "$T" "$BIN/opencode" mcp list)
   # `mcp list` leaves the connecting to a background service it starts, which outlives it: give that service up to $T seconds
   # to reach the probe server, then time to relist after the change notice, before the container ends it
-  local i; for ((i = 0; i < T; i++)); do timeout 2 grep -q '"label":"@opencode/cli"' "$PROBE_LOG" 2> /dev/null && break; sleep 1; done
+  local end=$((SECONDS + T)); while ((SECONDS < end)); do timeout 2 grep -q '"label":"@opencode/cli"' "$PROBE_LOG" 2> /dev/null && break; sleep 1; done
   sleep 10
 }
 
