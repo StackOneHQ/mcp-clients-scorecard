@@ -9,6 +9,7 @@ const NAME = 'dev.mcpclients/scorecard';
 const TITLE = 'MCP Clients Scorecard';
 const ABOUT = 'Which MCP clients support which MCP features, with a linked, dated source for every answer.';
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const TIERS = ['S', 'A', 'B', 'C', 'D'];
 const WORD = { y: 'yes', p: 'partial', n: 'no', na: 'not applicable' };
 const MAX_BODY = 64 * 1024; // the largest request is a compare of a few client names
 // The 2026-07-28 revision is served by the modern leg, which the SDK's list of initialize-era versions leaves out
@@ -62,7 +63,9 @@ function server(d) {
     annotations: READ_ONLY,
   }, async () => text(d.features.map(f => {
     const n = v => d.clients.filter(c => mark(d, f.id, c.cells[f.id]) === v).length;
-    return `## ${f.label} (\`${f.id}\`)\n\n${f.definition}\n\nYes: ${n('y')}, partial: ${n('p')}, no: ${n('n')} of ${d.clients.length} clients. Page: ${SITE}/features/${f.id}/`;
+    // The site gives every feature a page except the spec version
+    const page = f.id === 'protocol' ? '' : ` Page: ${SITE}/features/${f.id}/`;
+    return `## ${f.label} (\`${f.id}\`)\n\n${f.definition}\n\nYes: ${n('y')}, partial: ${n('p')}, no: ${n('n')} of ${d.clients.length} clients. Defined by: ${f.ref}, ${f.url}.${page}`;
   }).join('\n\n')));
 
   s.registerTool('find_clients', {
@@ -76,7 +79,8 @@ function server(d) {
     annotations: READ_ONLY,
   }, async ({ feature, support, group }) => {
     const want = { yes: ['y'], partial: ['p'], yes_or_partial: ['y', 'p'], no: ['n'] }[support];
-    const hits = d.clients.filter(c => (!group || c.group === group) && want.includes(mark(d, feature, c.cells[feature])));
+    const hits = d.clients.filter(c => (!group || c.group === group) && want.includes(mark(d, feature, c.cells[feature])))
+      .sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
     if (!hits.length) return text(`No ${group ? `${group} ` : ''}client matches ${support} for ${label[feature]}.`);
     return text([`${hits.length} clients, ${support.replace(/_/g, ' ')} for ${label[feature]} (data as of ${d.as_of}):`, '',
       ...hits.map(c => `- **${c.name}** (${c.tier} tier, ${c.group}): ${shown(feature, c.cells[feature])}. ${verdict(c.cells[feature])} ${c.url}`)].join('\n'));
@@ -117,7 +121,9 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 function json(body, type, request, tag) {
   const etag = `W/"${tag}"`;
   const headers = { ...CORS, 'Content-Type': type, 'Cache-Control': 'public, max-age=3600', ETag: etag };
-  if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers });
+  // If-None-Match uses the weak comparison: a list of tags, with or without W/, or *
+  const match = (request.headers.get('If-None-Match') ?? '').split(',').map(t => t.trim().replace(/^W\//, ''));
+  if (match.includes('*') || match.includes(`"${tag}"`)) return new Response(null, { status: 304, headers });
   return new Response(JSON.stringify(body, null, 2), { headers });
 }
 

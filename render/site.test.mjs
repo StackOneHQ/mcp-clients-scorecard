@@ -828,6 +828,11 @@ test('the MCP server at /mcp answers 2026-07-28 and initialize-era clients from 
   const yes = JSON.parse(read('data.json')).clients.filter(c => c.cells.tasks.value === 'y');
   assert.equal(tasks.content[0].text.split('\n').filter(l => l.startsWith('- ')).length, yes.length);
   for (const c of yes) assert.ok(tasks.content[0].text.includes(c.url), c.slug);
+  const tiers = (await call('find_clients', { feature: 'tasks', support: 'yes_or_partial' })).content[0].text.match(/\(([SABCD]) tier/g).map(t => t[1]);
+  assert.deepEqual(tiers, [...tiers].sort((a, b) => 'SABCD'.indexOf(a) - 'SABCD'.indexOf(b)), 'best tier first across CLIs and apps');
+  const features = (await call('list_features', {})).content[0].text;
+  for (const k of FEATURE_IDS) assert.ok(features.includes(`/features/${k}/`), k);
+  assert.ok(!features.includes('/features/protocol/'), 'the spec version has no feature page');
   const zed = (await call('get_client', { client: 'Zed' })).content[0].text;
   for (const k of Object.keys(data.clients.find(c => c.slug === 'zed').cells)) assert.ok(zed.includes(data.clients.find(c => c.slug === 'zed').cells[k].source), k);
   assert.equal((await call('get_client', { client: 'copilot' })).isError, true, 'two clients match, so it asks which');
@@ -856,6 +861,8 @@ test('the MCP server card and AI Catalog describe the live endpoint and are cach
   assert.ok(card.description.length <= 100 && /^[\w.-]+\/[\w.-]+$/.test(card.name));
   assert.deepEqual(card.remotes.map(r => [r.type, r.url]), [['streamable-http', 'https://mcpclients.dev/mcp']]);
   assert.ok(card.remotes[0].supportedProtocolVersions.includes('2026-07-28'));
-  assert.equal((await get('/mcp/server-card', { 'If-None-Match': res.headers.get('ETag') })).status, 304);
+  const tag = res.headers.get('ETag');
+  for (const inm of [tag, tag.replace(/^W\//, ''), `"other", ${tag}`, '*']) assert.equal((await get('/mcp/server-card', { 'If-None-Match': inm })).status, 304, inm);
+  assert.equal((await get('/mcp/server-card', { 'If-None-Match': '"other"' })).status, 200);
   assert.equal((await worker.fetch(new Request('https://mcpclients.dev/mcp', { method: 'OPTIONS' }), { ASSETS })).status, 204);
 });
