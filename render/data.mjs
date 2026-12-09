@@ -1,8 +1,44 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
+// Logos are served from this site and anyone can propose one, so an SVG may only draw: drawing elements, no event
+// handlers, links only to its own #ids, no outside address, and no entities or CSS escapes (which could spell a tag or a url).
+// It reads the file tag by tag, so text such as a quote inside <desc> can never hide an attribute from the checks
+const DRAW = new Set(['svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'title', 'desc', 'use', 'symbol', 'pattern', 'filter', 'fegaussianblur', 'feoffset', 'feblend', 'fecolormatrix', 'feflood', 'fecomposite', 'femerge', 'femergenode', 'metadata']);
+const ATTR = /\s+([\w:.-]+)\s*=\s*("[^"<>]*"|'[^'<>]*')/gy;
+function attrProblem(attr, val) {
+  // xml:base would resolve an apparently local #id or url(#id) against another site
+  if (/^on|(^|:)base$/i.test(attr)) return `the attribute ${attr}`;
+  if (/(^|:)href$/i.test(attr)) return /^["']#/.test(val) ? null : `${attr} to ${val}`;
+  // xmlns declarations are names, not requests; any other address could make the browser fetch it (url(), image-set())
+  if (!/^xmlns(:|$)/i.test(attr) && /\/\/|url\(\s*(?!['"]?#)|image(-set)?\(/i.test(val)) return `an outside address in ${attr}`;
+  return null;
+}
+export function svgProblem(src) {
+  if (/&#|\\|<!ENTITY|<!DOCTYPE|<!\[CDATA\[/i.test(src)) return 'a character reference, a backslash escape, CDATA or a DOCTYPE';
+  // Capped and scanned in one pass, so a hostile file cannot make the check slow
+  if (src.length > 100_000) return 'more than 100 KB';
+  let body = '', i = src.match(/^\s*<\?xml\s[^>]*\?>/)?.[0].length ?? 0;
+  for (let j; (j = src.indexOf('<!--', i)) >= 0; i = src.indexOf('-->', j + 4) + 3) {
+    if (src.indexOf('-->', j + 4) < 0) return 'an unclosed comment';
+    body += src.slice(i, j);
+  }
+  body += src.slice(i);
+  if (body.lastIndexOf('<') > body.lastIndexOf('>')) return 'an unclosed tag';
+  for (const [, tag] of body.matchAll(/<([^>]*)>/g)) {
+    if (tag.startsWith('/')) continue;
+    const name = tag.match(/^[A-Za-z][\w:.-]*/)?.[0];
+    if (!name || !DRAW.has(name.toLowerCase())) return `the element <${name ?? tag.slice(0, 20)}>`;
+    ATTR.lastIndex = name.length;
+    let m, end = name.length;
+    while ((m = ATTR.exec(tag))) { const why = attrProblem(m[1], m[2]); if (why) return why; end = ATTR.lastIndex; }
+    if (!/^\s*\/?$/.test(tag.slice(end))) return `an attribute it cannot read in <${name}>`;
+  }
+  return null;
+}
 const readYaml = f => YAML.parse(fs.readFileSync(ROOT + f, 'utf8'));
 // Column order and labels come from data/features.yaml
 const FEATURES = readYaml('data/features.yaml');
@@ -88,6 +124,16 @@ export function summaryErrors(key, { value, summary, summary_for: written }) {
 
 function validate(data, bugs) {
   const errs = [];
+  // Every file in these folders is published, used or not, so all of them are checked
+  for (const dir of ['assets/logos', 'assets/icons']) {
+    for (const e of fs.readdirSync(ROOT + dir, { withFileTypes: true, recursive: true })) {
+      if (e.isDirectory()) continue;
+      const at = `${path.relative(ROOT, e.parentPath)}/${e.name}`;
+      if (!e.isFile() || !/^([\w.-]+\.(svg|png)|LICENSE)$/.test(e.name)) { errs.push(`${at}: only .svg and .png files and a LICENSE`); continue; }
+      const why = e.name.endsWith('.svg') && svgProblem(fs.readFileSync(ROOT + at, 'utf8'));
+      if (why) errs.push(`${at}: an SVG may only draw, but it has ${why}`);
+    }
+  }
   const asOf = String(data.as_of);
   for (const k of Object.keys(data)) if (k !== 'features' && k !== 'clients' && !META_KEYS.has(k)) errs.push(`data/meta.yaml: unknown key ${k}`);
   if (!isDate(data.as_of)) errs.push('data/meta.yaml: as_of must be YYYY-MM-DD');

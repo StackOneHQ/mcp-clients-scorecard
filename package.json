@@ -26,6 +26,6 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "wrangler": "4.160.1"
+    "wrangler": "4.172.1"
   }
 }

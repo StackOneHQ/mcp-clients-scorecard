@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, featureScore, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, featureScore, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
 import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 import { evidenceHtml } from './evidence.mjs';
@@ -692,4 +692,31 @@ test('hover cards and answers render the evidence Markdown, and search engines g
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])['@graph'] ?? [JSON.parse(m[1])]);
   const answers = ld.filter(n => n['@type'] === 'FAQPage').flatMap(n => n.mainEntity.map(q => q.acceptedAnswer.text));
   assert.ok(answers.length && answers.every(t => !t.includes('**') && !/^- /m.test(t)), 'JSON-LD answers are plain text');
+});
+
+test('a logo SVG may only draw', () => {
+  for (const bad of ['<svg><script>alert(1)</script></svg>', '<svg onload="x()"/>', '<svg><a href="javascript:x()"/></svg>', '<svg><s:foreignObject><p>x</p></s:foreignObject></svg>',
+    '<svg><use href="&#x6a;avascript:x"/></svg>', '<svg><style>*{}</style></svg>', '<svg><use xlink:href="https://evil.example/x.svg#a"/></svg>', '<svg><rect fill="url(https://evil.example/a)"/></svg>', '<svg><rect fill="u\\72l(https://evil.example/a)"/></svg>', '<svg><desc> a="</desc><svg onload="x()"/></svg>', '<svg><desc> a="</desc><rect fill="url(https://evil.example/a)"/></svg>',
+    '<svg><rect style="mask-image:image-set(\'https://evil.example/a.png\' 1x)"/></svg>', '<svg><rect fill=red onload=x/></svg>', '<?xml-stylesheet href="https://evil.example/a.css"?><svg/>', '<svg xml:base="https://evil.example/"><rect fill="url(\'#g\')"/></svg>'])
+    assert.ok(svgProblem(bad), bad);
+  // A hostile file at the size cap is still checked in linear time
+  const t0 = performance.now();
+  assert.ok(svgProblem('<svg>' + '<!--'.repeat(24_000)));
+  assert.ok(svgProblem('<?xml ' + '?'.repeat(99_000)));
+  assert.ok(performance.now() - t0 < 500, 'linear');
+  assert.equal(svgProblem('<svg viewBox="0 0 24 24"><defs><linearGradient id="g"/></defs><path d="M0 0h24v24H0z" fill="url(#g)" stroke="url(\'#g\')"/><use href="#g"/></svg>'), null);
+});
+
+test('the worker sends the hardening headers, and sandboxes SVGs', async () => {
+  const { default: worker } = await import('../worker/index.js');
+  const env = { ASSETS: { fetch: async () => new Response('x', { status: 200 }) } };
+  const page = (await worker.fetch(new Request('https://mcpclients.dev/'), env)).headers;
+  assert.match(page.get('Content-Security-Policy'), /object-src 'none'/);
+  assert.doesNotMatch(page.get('Content-Security-Policy'), /sandbox/);
+  assert.equal(page.get('X-Frame-Options'), 'DENY');
+  assert.equal(page.get('Cross-Origin-Opener-Policy'), 'same-origin');
+  assert.equal(page.get('Strict-Transport-Security'), 'max-age=63072000');
+  assert.match(page.get('Permissions-Policy'), /camera=\(\)/);
+  const svg = (await worker.fetch(new Request('https://mcpclients.dev/assets/logos/x.svg'), env)).headers;
+  assert.match(svg.get('Content-Security-Policy'), /; sandbox$/);
 });
