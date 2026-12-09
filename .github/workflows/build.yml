@@ -25,7 +25,7 @@ jobs:
     outputs:
       base: ${{ steps.base.outputs.sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The branch tip, not the pushed commit: a queued run then builds on the previous run's commit
           ref: ${{ github.ref }}
@@ -62,7 +62,7 @@ jobs:
       # The commit the build job tested and that main now points at; empty when a newer push will rebuild
       sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The commit the build job built on, so a push that landed since is never overwritten: the push below then fails as a race
           ref: ${{ needs.build.outputs.base }}
@@ -127,7 +127,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           # History without file contents: enough to tell whether the live commit contains this one
