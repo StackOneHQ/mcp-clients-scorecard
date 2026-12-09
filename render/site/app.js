@@ -470,11 +470,65 @@
       n.addEventListener('blur', () => light(null));
     }
 
+    // The announcement feed: as the date passes a release or a spec milestone, its card pops in on top of the chart.
+    // The server renders the latest four as of today; each card is built from the data-card of its point
+    const news = $('.tl-news', tl);
+    const colour = Object.fromEntries(legend.map(a => [a.dataset.f, $('rect', a).getAttribute('fill')]));
+    const feed = $$('.tl-a [data-card]', tl).map(n => ({ t: Number(n.dataset.t), c: JSON.parse(n.dataset.card), n })).sort((a, b) => a.t - b.t);
+    const svgEl = (tag, attrs) => {
+      const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+      return e;
+    };
+    const cardEl = c => {
+      const li = document.createElement('li'), body = document.createElement('span'), who = document.createElement('b'), what = document.createElement('em'), note = document.createElement('small');
+      li.className = c.logo ? 'tl-card' : 'tl-card spec';
+      li.dataset.f = c.f;
+      if (c.logo) {
+        const img = document.createElement('img');
+        Object.assign(img, { src: `/assets/logos/${c.logo}`, alt: '', width: 28, height: 28 });
+        li.append(img);
+      } else {
+        const tri = svgEl('svg', { width: 28, height: 28, 'aria-hidden': 'true' });
+        tri.append(svgEl('path', { d: 'M7,9h14l-7,12z', fill: colour[c.f] }));
+        li.append(tri);
+      }
+      const chip = svgEl('svg', { width: 10, height: 10, 'aria-hidden': 'true' });
+      chip.append(svgEl('rect', { width: 10, height: 10, rx: 3, fill: colour[c.f] }));
+      who.textContent = c.who;
+      what.append(chip, c.what);
+      note.textContent = c.note;
+      body.append(who, ` ${c.logo ? 'shipped' : 'added'} `, what, c.partly ? ' (partly)' : '', note);
+      li.append(body);
+      return li;
+    };
+    const SHOWN = 4;
+    const announce = (from, to) => {
+      if (to < from) {
+        // Going back in time rebuilds the feed as it stood on that day, without the pop
+        news.replaceChildren(...feed.filter(e => e.t <= to).slice(-SHOWN).reverse().map(e => cardEl(e.c)));
+        return;
+      }
+      for (const e of feed.filter(e => e.t > from && e.t <= to).slice(-SHOWN)) {
+        const li = cardEl(e.c);
+        li.classList.add('new');
+        news.prepend(li);
+        if (e.n.matches('.tl-pt')) {
+          e.n.classList.remove('tl-pop');
+          // A reflow restarts the animation on a point that popped before
+          void e.n.getBoundingClientRect();
+          e.n.classList.add('tl-pop');
+        }
+      }
+      while (news.children.length > SHOWN) news.lastElementChild.remove();
+    };
+
     // The scrubber: points after the chosen day fade, lines are clipped there and the legend counts follow
     // The server draws today, so nothing needs updating until the date moves
     let shownDay = days;
     const at = d => {
       if (d === shownDay) return;
+      announce(shownDay, d);
       shownDay = d;
       adoption.classList.toggle('scrub', d < days);
       label.textContent = fmt(d);
@@ -495,7 +549,44 @@
       for (const a of legend) $('.tl-n', a).textContent = String(shown.filter(p => p.dataset.f === a.dataset.f).length);
       now.textContent = shown.length ? `Latest: ${shown.at(-1).getAttribute('aria-label')}` : 'Before the first release on the board';
     };
-    range.addEventListener('input', () => at(Number(range.value)));
+    // Play runs the charts from the first release to today, whatever the screen size
+    const play = $('.tl-play', tl), playLabel = $('span', play);
+    const PLAY_MS = 30000;
+    let raf = 0, last = 0, pos = 0;
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      play.setAttribute('aria-pressed', 'false');
+      playLabel.textContent = shownDay < days ? 'Resume' : 'Play';
+    };
+    const step = now => {
+      // Weeks with nothing to announce pass four times faster, so the busy months get the screen time
+      const next = feed.find(e => e.t > pos);
+      const quiet = !next || next.t - pos > 7 ? 4 : 1;
+      pos = Math.min(days, pos + (Math.min(100, now - last) * days * quiet) / PLAY_MS);
+      last = now;
+      at(Math.round(pos));
+      if (pos >= days) { stop(); return; }
+      raf = requestAnimationFrame(step);
+    };
+    play.addEventListener('click', () => {
+      if (raf) { stop(); return; }
+      pos = shownDay >= days ? 0 : shownDay;
+      if (pos === 0) at(0);
+      last = performance.now();
+      play.setAttribute('aria-pressed', 'true');
+      playLabel.textContent = 'Pause';
+      raf = requestAnimationFrame(step);
+    });
+    range.addEventListener('input', () => { at(Number(range.value)); stop(); });
+    // The replay link in Recent changes jumps to the charts and plays them from the start
+    for (const a of $$('[data-play]')) a.addEventListener('click', e => {
+      e.preventDefault();
+      stop();
+      at(0);
+      play.click();
+      tl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    });
 
     // On wide screens with motion allowed, scrolling through the section plays the timeline from the first release to today
     if (matchMedia('(min-width:900px)').matches && !reduce) {
@@ -504,6 +595,8 @@
       const onScroll = () => {
         frame ||= requestAnimationFrame(() => {
           frame = 0;
+          // While playing, the play button owns the date
+          if (raf) return;
           const r = tl.getBoundingClientRect(), span = r.height - innerHeight;
           // Off screen, or after a jump past it, both charts show today
           if (span <= 0 || r.bottom < 0 || r.top > innerHeight) { at(days); return; }
