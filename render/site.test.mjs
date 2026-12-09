@@ -589,7 +589,7 @@ test('the adoption timeline places every dated release, each a link to its clien
   assert.ok(tl, 'the timeline is on the home page');
   const days = Number(tl[1]);
   const chartA = sec.slice(sec.indexOf('class="tl-a"'), sec.indexOf('class="tl-h"'));
-  const pts = [...chartA.matchAll(/<a class="tl-pt" href="\/clients\/([\w-]+)\/" data-f="(\w+)" data-t="(\d+)" data-tip="[^"]+" data-logo="[^"]+"><title>([^<]+)<\/title>/g)];
+  const pts = [...chartA.matchAll(/<a class="tl-pt" href="\/clients\/([\w-]+)\/" data-f="(\w+)" data-t="(\d+)" data-tip="[^"]+" data-logo="[^"]+" data-card="[^"]+"><title>([^<]+)<\/title>/g)];
   const dated = data.clients.flatMap(c => COLUMNS.filter(([k]) => k !== 'protocol' && k !== 'list_changed' && ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since).map(([k]) => `${c.slug}:${k}`));
   assert.equal(pts.length, dated.length);
   assert.deepEqual(new Set(pts.map(m => `${m[1]}:${m[2]}`)), new Set(dated));
@@ -630,4 +630,21 @@ test('a spec feature is due DUE_MONTHS after its spec_date, and each one a clien
 test('load marks each client with the due spec columns it lacks', () => {
   const due = dueColumns(data.as_of);
   for (const c of data.clients) assert.deepEqual(c.overdue, due.filter(k => c.cells[k].value === 'n'), c.name);
+});
+
+test('the timeline announces the latest releases, newest first, and every point carries its card for app.js', () => {
+  const home = read('index.html');
+  const sec = home.slice(home.indexOf('<section id="adoption"'), home.indexOf('</section>', home.indexOf('<section id="adoption"')));
+  assert.match(sec, /<button type="button" class="tl-play" aria-pressed="false">/);
+  const news = sec.slice(sec.indexOf('<ol class="tl-news"'), sec.indexOf('</ol>', sec.indexOf('<ol class="tl-news"')));
+  const notes = [...news.matchAll(/<small>(?:[^<]* · )?(\d{1,2} \w{3,4} \d{4})<\/small>/g)].map(m => Date.parse(m[1]));
+  assert.equal(notes.length, 4);
+  assert.deepEqual(notes, [...notes].sort((a, b) => b - a));
+  const unesc = v => v.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
+  const cards = [...sec.slice(sec.indexOf('class="tl-a"'), sec.indexOf('class="tl-h"')).matchAll(/data-card="([^"]+)"/g)].map(m => JSON.parse(unesc(m[1])));
+  assert.ok(cards.length > 4);
+  for (const c of cards) {
+    assert.ok(c.who && c.what && c.f && c.note, JSON.stringify(c));
+    assert.ok(!c.logo || fs.existsSync(path.join(out, 'assets', 'logos', c.logo)), c.logo);
+  }
 });

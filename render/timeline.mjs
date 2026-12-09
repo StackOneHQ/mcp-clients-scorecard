@@ -30,6 +30,11 @@ function releases(data) {
 
 const say = r => `${r.c.name} shipped ${r.label}${r.partial ? ' (partly)' : ''}${r.version ? ` in ${r.version}` : ''}, ${formatDate(r.date)}`;
 
+// What an announcement card shows: app.js builds the same card from these fields as the date passes each release
+const cardOf = r => ({ logo: r.c.logo, who: r.c.name, what: r.label, f: r.k, partly: r.partial, note: [r.version, formatDate(r.date)].filter(Boolean).join(' · ') });
+const specCard = f => ({ who: 'MCP spec', what: f.label, f: f.id, note: `${f.spec_event ?? 'entered the MCP spec'} · ${formatDate(String(f.spec_date))}` });
+const card = (c, colour) => `<li class="tl-card${c.logo ? '' : ' spec'}" data-f="${attr(c.f)}">${c.logo ? `<img src="/assets/logos/${attr(c.logo)}" alt="" width="28" height="28">` : `<svg width="28" height="28" aria-hidden="true"><path d="M7,9h14l-7,12z" fill="${colour}"/></svg>`}<span><b>${esc(c.who)}</b> ${c.logo ? 'shipped' : 'added'} <em><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="3" fill="${colour}"/></svg>${esc(c.what)}</em>${c.partly ? ' (partly)' : ''}<small>${esc(c.note)}</small></span></li>`;
+
 // The time axis: from two weeks before the first release to as_of, with a tick on the first of every few months
 function axis(data, list, x0, x1) {
   // The axis opens before the earliest release or spec date, so every marker has room
@@ -63,7 +68,7 @@ function adoptionSvg(data, list, ax, W, H, P) {
   // The spec date of each feature, marked on the axis
   const spec = data.features.filter(f => f.spec_date && day(String(f.spec_date)) >= ax.start).map(f => {
     const i = FEATURES.findIndex(([k]) => k === f.id), X = ax.x(day(String(f.spec_date)));
-    return i < 0 ? '' : `<g class="tl-spec" data-f="${f.id}" data-t="${t0(ax, String(f.spec_date))}"><title>${esc(`${f.label}: ${f.spec_event ?? 'entered the MCP spec'}, ${formatDate(String(f.spec_date))}`)}</title><line x1="${X}" x2="${X}" y1="${P.t}" y2="${H - P.b}" stroke="${hue(i)}"/><path d="M${X - 6},${H - P.b + 2}h12l-6,9z" fill="${hue(i)}"/></g>`;
+    return i < 0 ? '' : `<g class="tl-spec" data-f="${f.id}" data-t="${t0(ax, String(f.spec_date))}" data-card="${attr(JSON.stringify(specCard(f)))}"><title>${esc(`${f.label}: ${f.spec_event ?? 'entered the MCP spec'}, ${formatDate(String(f.spec_date))}`)}</title><line x1="${X}" x2="${X}" y1="${P.t}" y2="${H - P.b}" stroke="${hue(i)}"/><path d="M${X - 6},${H - P.b + 2}h12l-6,9z" fill="${hue(i)}"/></g>`;
   }).join('');
   const lines = FEATURES.map(([k], i) => {
     const own = list.filter(r => r.k === k);
@@ -75,7 +80,7 @@ function adoptionSvg(data, list, ax, W, H, P) {
   const seen = Object.fromEntries(FEATURES.map(([k]) => [k, 0]));
   const dots = list.map(r => {
     const X = ax.x(day(r.date)), Y = y(++seen[r.k]);
-    return `<a class="tl-pt" href="/clients/${attr(r.c.slug)}/" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-tip="${attr(say(r))}" data-logo="${attr(r.c.logo)}"><title>${esc(say(r))}</title><circle cx="${X}" cy="${Y}" r="7" fill="${hue(r.f)}"/></a>`;
+    return `<a class="tl-pt" href="/clients/${attr(r.c.slug)}/" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-tip="${attr(say(r))}" data-logo="${attr(r.c.logo)}" data-card="${attr(JSON.stringify(cardOf(r)))}"><title>${esc(say(r))}</title><circle cx="${X}" cy="${Y}" r="7" fill="${hue(r.f)}"/></a>`;
   }).join('');
   return `<svg class="tl-svg" viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="tl-a-t"><title id="tl-a-t">How many MCP clients support each feature over time, from dated releases</title>
 <defs><clipPath id="tl-clip"><rect class="tl-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
@@ -109,12 +114,15 @@ export function timelineSection(data, featureUrl) {
   const ax = axis(data, list, P.l, W - P.r);
   const PB = { l: 230, r: 24, t: 20, b: 40 };
   const axB = axis(data, list, PB.l, W - PB.r);
+  const colourOf = k => hue(FEATURES.findIndex(([f]) => f === k));
+  const news = [...data.features.filter(f => f.spec_date && FEATURES.some(([k]) => k === f.id)).map(f => ({ date: String(f.spec_date), c: specCard(f) })), ...list.map(r => ({ date: r.date, c: cardOf(r) }))]
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(-4).reverse();
   const legend = FEATURES.map(([k, label], i) => `<li><a href="${featureUrl(k)}" data-f="${k}"><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="4" fill="${hue(i)}"/></svg>${esc(label)}<b class="tl-n">${list.filter(r => r.k === k).length}</b></a></li>`).join('');
-  return `<section id="adoption" class="wrap sec"><div class="sec-hd"><h2>Adoption over time</h2><p class="note">Every point is a client release that shipped a feature, dated by its release note. Hover a point for its release, and click or tap it to open the client. On a wide screen, scrolling replays the timeline. Triangles on the axis mark each feature's spec milestone.${undated ? ` ${undated} supported cells have no release date yet, so they are not placed.` : ''}</p></div>
+  return `<section id="adoption" class="wrap sec"><div class="sec-hd"><h2>Adoption over time</h2><p class="note">Every point is a client release that shipped a feature, dated by its release note. Press play, drag the slider or, on a wide screen, keep scrolling: each release pops up as the date reaches it. Hover a point for its release, and click or tap it to open the client. Triangles on the axis mark each feature's spec milestone.${undated ? ` ${undated} supported cells have no release date yet, so they are not placed.` : ''}</p></div>
 <div class="tl" data-days="${ax.days}" data-start="${new Date(ax.start).toISOString().slice(0, 10)}"><div class="tl-stage">
-<div class="tl-bar"><div><p class="tl-date" aria-live="polite">${formatDate(String(data.as_of))}</p><p class="tl-now">${list.length ? `Latest: ${esc(say(list.at(-1)))}` : ''}</p></div><label class="tl-range"><span>Scrub through time</span><input type="range" min="0" max="${ax.days}" value="${ax.days}" aria-label="Date shown on the adoption charts"></label></div>
+<div class="tl-bar"><div><p class="tl-date" aria-live="polite">${formatDate(String(data.as_of))}</p><p class="tl-now">${list.length ? `Latest: ${esc(say(list.at(-1)))}` : ''}</p></div><div class="tl-ctl"><button type="button" class="tl-play" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="tl-i-play" d="M3,1.5v11l9.5-5.5z"/><path class="tl-i-pause" d="M3,1.5h3v11h-3zM8,1.5h3v11h-3z"/></svg><span>Play</span></button><label class="tl-range"><span>Or drag through time</span><input type="range" min="0" max="${ax.days}" value="${ax.days}" aria-label="Date shown on the adoption charts"></label></div></div>
 <ul class="tl-legend">${legend}</ul>
-<div class="tl-a">${adoptionSvg(data, list, ax, W, 520, P)}</div></div></div>
+<div class="tl-a"><ol class="tl-news" aria-label="Latest releases on the chart">${news.map(n => card(n.c, colourOf(n.c.f))).join('')}</ol>${adoptionSvg(data, list, ax, W, 520, P)}</div></div></div>
 <h3 class="tl-h">Client by client</h3>
 <div class="tl-b">${clientsSvg(data, list, axB, W, PB)}</div>
 <div class="tl-tip" hidden></div></section>`;
