@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT, COLUMNS, HARNESS, TIERS, GROUPS, SCORED, S_SHARE, load, protocolGrade, formatDate, featureScore, rubric, rubricLifts } from './data.mjs';
+import { ROOT, COLUMNS, HARNESS, TIERS, GROUPS, SCORED, S_SHARE, S_POINTS, DUE_MONTHS, OVERDUE_PENALTY, load, protocolGrade, formatDate, featureScore, rubric, rubricLifts } from './data.mjs';
 import { TIER_COLOR, logo, esc, attr } from './images.mjs';
 import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
@@ -292,7 +292,7 @@ ${s ? `<dt>Shipped</dt><dd><a href="${attr(s.source)}" rel="nofollow">${formatDa
 <section class="chero">${`<div class="big lg"><img src="/assets/logos/${attr(c.logo)}" alt="" width="76" height="76"></div>`}
 <div><p class="meta-line"><i class="bdot"></i><span>Last checked <time datetime="${lastChecked(c)}">${formatDate(lastChecked(c))}</time>, rechecked every Monday</span></p><h1>${esc(c.name)} <span class="h1-sub">MCP support</span></h1><div class="metas"><span class="meta">${groupLabel(c.group)}</span><span class="meta">${c.version_checked ? `v${esc(c.version_checked)}` : 'hosted'}</span><span class="meta">MCP bugs fixed: ${esc(fixText(c.fix))}</span></div>
 <p class="links">${links.map(([l, u]) => `<a href="${attr(u)}">${l} ↗</a>`).join('')}</p></div>
-<div class="scorebox"><div class="ring" title="Feature score: yes counts 1, partly counts half"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="trk" cx="56" cy="56" r="${R}" fill="none" stroke-width="9"/><circle class="val" cx="56" cy="56" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><b>${score}</b><span>of ${FEATURES.length}</span></div></div>
+<div class="scorebox"><div class="ring" title="Feature score: yes counts 1, partly counts half, and a spec feature missing ${DUE_MONTHS} months after it shipped costs ${OVERDUE_PENALTY}"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="trk" cx="56" cy="56" r="${R}" fill="none" stroke-width="9"/><circle class="val" cx="56" cy="56" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><b>${score}</b><span>of ${FEATURES.length}</span></div></div>
 <div class="tierbig" title="Tier ${c.tier}">${c.tier}</div></div></section>
 <p class="summary">${esc(summary(data, c))}</p>
 <p class="summary"><strong>Why ${c.tier} tier:</strong> ${esc(tierWhy(data, c))}</p>
@@ -410,7 +410,7 @@ function homeFaq(data) {
   const current = byRank(data).filter(c => protocolGrade(c.cells.protocol.value, data.spec_versions) === 'g').map(c => c.name);
   return [
     ['What is the best MCP client?', `As of ${formatDate(data.as_of)}, the highest ranked MCP clients, in ${top[0]} tier, are ${list(tier(top[0]))}${top[1] ? `, followed in ${top[1]} tier by ${list(tier(top[1]))}` : ''}. Tiers come from ${COLUMNS.length} checks: the MCP spec version and features such as MCP Apps, Skills, Tasks, Events, CIMD and elicitation, plus how the client handles tools (code mode, tool search). Every cell links to a dated source.`],
-    ['How are the tiers calculated?', `Each client gets a point for each of the ${SCORED.length} feature columns it supports and half a point for partial support. S needs ${S_PCT}% of the points (${points(S_POINTS)}) on the current MCP spec or the one before it, A needs 3, B needs 2 and the rest is C. A client with 3 points or more on an older spec (two or more versions behind) that fixes under 15% of its MCP issues is C, one that publishes neither a spec version nor an issue tracker is B at most, and a client that is unmaintained, or scores 1 point or less on an older spec, is D. The full rules and the reasons for them: ${REPO}/blob/main/methodology/RUBRIC.md`],
+    ['How are the tiers calculated?', `Each client gets a point for each of the ${SCORED.length} feature columns it supports and half a point for partial support, and loses ${points(OVERDUE_PENALTY)} for each spec feature it lacks once that feature has been in the spec or an official extension for ${DUE_MONTHS} months. S needs ${S_PCT}% of the points (${points(S_POINTS)}) on the current MCP spec or the one before it, A needs 3, B needs 2 and the rest is C. A client with 3 points or more on an older spec (two or more versions behind) that fixes under 15% of its MCP issues is C, one that publishes neither a spec version nor an issue tracker is B at most, and a client that is unmaintained, or scores 1 point or less on an older spec, is D. The full rules and the reasons for them: ${REPO}/blob/main/methodology/RUBRIC.md`],
     ...FEATURES.map(([k, l]) => [`Which MCP clients support ${l}?`, featureAnswer(data, k, l)]),
     ['Which MCP clients support the latest MCP spec?', current.length ? `${current.length} of ${n} clients speak the current MCP spec, ${latest}: ${list(current)}.` : `None of the ${n} clients speaks the current MCP spec, ${latest}, yet.`],
     ['How often is the MCP clients scorecard updated?', `Every Monday. Each cell records the date it was last checked and links to its source: a live probe, the client's source code, its docs or a changelog. The last refresh was on ${formatDate(data.as_of)}.`],
@@ -447,15 +447,14 @@ function clientFaq(data, c) {
 const points = n => `${n} point${n === 1 ? '' : 's'}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const another = n => (n === 1 ? 'one more point' : `another ${points(n)}`);
-// The S bar as a reader sees it: scores move in half points, so a fractional bar rounds up to the next half
-const S_POINTS = Math.ceil(S_SHARE * SCORED.length * 2) / 2;
 const S_PCT = Math.round(S_SHARE * 100);
 
 // Which rubric rule placed the client, in the words of methodology/RUBRIC.md, and what would move it up
 function tierWhy(data, c) {
   if (c.tier_note) return inlinePlain(c.tier_note);
   const r = rubric(c, data.spec_versions);
-  const has = `It scores ${r.score} of ${SCORED.length} feature points and ${r.spec === 'x' ? 'publishes no MCP spec version' : `speaks MCP spec ${c.cells.protocol.value}, ${{ g: 'the current spec', a: 'one version behind', rd: 'an older spec' }[r.spec]}`}`;
+  const late = c.overdue?.length ? ` (${points(OVERDUE_PENALTY * c.overdue.length)} off for lacking ${list(c.overdue.map(k => LABEL[k]))}, in the spec for ${DUE_MONTHS} months or more)` : '';
+  const has = `It scores ${r.score} of ${SCORED.length} feature points${late} and ${r.spec === 'x' ? 'publishes no MCP spec version' : `speaks MCP spec ${c.cells.protocol.value}, ${{ g: 'the current spec', a: 'one version behind', rd: 'an older spec' }[r.spec]}`}`;
   const WHY = {
     inactive: r.unmaintained ? `${c.name} is no longer maintained, which puts a client in D whatever it supports.` : `${has}. One point or less on an older spec is D.`,
     top: `${has}. S needs ${points(S_POINTS)} (${S_PCT}% of the feature columns) on the current spec or the one before it, and it meets both.`,

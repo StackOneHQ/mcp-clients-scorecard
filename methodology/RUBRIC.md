@@ -6,6 +6,27 @@ Tiers come from three numbers. The rules below are the same ones in `rubricTier`
 
 Each of the eleven feature columns (everything except the spec version) scores 1 for yes, 0.5 for partial and 0 for no or not applicable. The maximum is 11.
 
+## Overdue features
+
+A spec feature becomes **due** two months after it entered the MCP spec or became an official extension. From then on, a client marked no on it loses 0.25 points instead of scoring 0. The score never goes below 0.
+
+| | Points |
+| --- | --- |
+| Yes | 1 |
+| Partial | 0.5 |
+| No, feature not yet due | 0 |
+| Not applicable (MCP Apps in a terminal CLI) | 0 |
+| No, feature due | -0.25 |
+
+- **The date is `spec_date`** in [data/features.yaml](../data/features.yaml): when the feature entered the spec, or when its extension became official. A spec column with no `spec_date` (Live tool lists) has been in the spec since its first release, so it is always due.
+- **Only spec features are due.** Code mode, Tool search and Admin policy are client designs outside the spec (`kind: harness`), so lacking them costs nothing beyond the point.
+- **Partial support is never penalised.** Shipping a feature behind a flag counts as starting.
+- **Each client page says what it lost.** The tier explanation lists the due features the client lacks and the points they cost.
+
+Today the due columns are MCP Apps, Tasks, Skills, CIMD, ID-JAG, Elicitation and Live tool lists. Events (official Beta on 2026-11-19) becomes due on 2027-01-19.
+
+The rule is `DUE_MONTHS`, `OVERDUE_PENALTY` and `dueColumns` in [render/data.mjs](../render/data.mjs). It took effect on 2026-12-08: history snapshots before that date are scored without it, so the changelog explains older moves as the rubric scored them at the time.
+
 ## Spec grade
 
 The newest protocol version the client negotiates, compared with the list in `spec_versions` in [data/meta.yaml](../data/meta.yaml):
@@ -30,7 +51,7 @@ The rate is coloured green at 40% or more, amber from 15%, and red below 15%. It
 Applied in order. The first rule that matches sets the tier.
 
 1. **D** if the client is no longer maintained, or scores 1 or less on an older spec.
-2. **S** if it scores at least 60% of the feature columns on the current spec or one behind: 7 or more with today's eleven columns. The bar rises when a column is added.
+2. **S** if it scores at least 60% of the feature columns on the current spec or one behind: 6.75 or more with today's eleven columns. The bar rises when a column is added.
 3. **C** if it scores 3 or more on an older spec and fixes under 15% of its MCP issues.
 4. **B** if it scores 3 or more but publishes neither a spec version nor a tracker.
 5. **A** if it scores 3 or more.
@@ -44,6 +65,7 @@ Every client page answers "Why is this client in this tier?" with the rule that 
 The board answers one question: which clients can a server author count on for MCP today. Each rule serves that question.
 
 - **Every feature column counts the same.** Weighting MCP Apps above Elicitation would be our opinion, and readers could not check it. A flat point per column, half for partial support, is a sum anyone can redo from the matrix.
+- **A feature the spec has had for two months costs points to skip.** Without it, a client that ignores every new feature loses nothing but the point it never had, and keeps its tier while the rest of the field moves on. Two months is enough for a client to ship a first version or put it behind a flag, which already scores 0.5. The penalty is a quarter point, not more, so a client is pushed down only when it lacks several due features: at half a point, features that under a fifth of clients ship yet (Tasks, Skills, ID-JAG) would have demoted most of the board at once.
 - **The spec version is a gate, not a point.** It is the version a server agrees in the handshake, so it decides what a server can rely on, whatever features the client lists. A client on an older spec, or one that publishes no version, cannot reach S however many features it has.
 - **S allows one version behind.** New spec versions have shipped three to eight months apart (see `spec_versions`), and clients take weeks or months to catch up. If S required the current version only, S would be empty for a while after each release, which says more about the release date than about the clients.
 - **S is a share of the columns, not a count.** S should mean the client supports most of what MCP offers. A fixed count gets easier every time a column is added: the old bar of 5 out of 8 became 5 out of 10 when Live tool lists and Skills were added. At 60%, the bar rises with each new column.

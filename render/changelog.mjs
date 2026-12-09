@@ -4,7 +4,7 @@
 //   replaces the check-dated event of the cell's first support, so the timeline shows when the vendor shipped, not when we noticed
 // - data/features.yaml and data/meta.yaml: spec milestones, spec releases and rubric changes
 import fs from 'node:fs';
-import { ROOT, COLUMNS, TIERS, SCORED, protocolGrade } from './data.mjs';
+import { ROOT, COLUMNS, TIERS, SCORED, OVERDUE_PENALTY, dueColumns, protocolGrade } from './data.mjs';
 import { evidenceLead } from './evidence.mjs';
 import { snapshot } from './history.mjs';
 
@@ -34,10 +34,12 @@ function readSnapshots(asOf) {
 }
 
 const GRADE = { g: 'current', a: 'one behind', rd: 'older', x: 'not published' };
-// A snapshot's feature score, over the scored columns that snapshot has: columns added later count from the week they appear
+// A snapshot's feature score, over the scored columns that snapshot has: columns added later count from the week they appear,
+// and the overdue penalty from the week it took effect, so each week reads as the rubric scored it then
 const scoreOf = (snap, c) => {
   const cols = scoredIn(snap);
-  return { score: cols.reduce((n, k) => n + ({ y: 1, p: 0.5 }[c[k]] || 0), 0), of: cols.length };
+  const late = dueColumns(snap.as_of).filter(k => cols.includes(k) && c[k] === 'n').length;
+  return { score: Math.max(0, cols.reduce((n, k) => n + ({ y: 1, p: 0.5 }[c[k]] || 0), 0) - OVERDUE_PENALTY * late), of: cols.length };
 };
 const specOf = (snap, c) => { const g = protocolGrade(c.protocol, snap.spec_versions); return g === 'x' ? 'not published' : `${c.protocol} (${GRADE[g]})`; };
 const scoredIn = snap => SCORED.filter(k => Object.values(snap.clients).some(x => x[k] !== undefined));

@@ -11,5 +11,9 @@ rubric_changes:
     change: S tier needs 60% of the feature columns (6 of 10) on the current spec or one behind, instead of a fixed 5.
     why: Live tool lists and Skills added two columns, which made a fixed bar of 5 easier to reach. A share of the columns rises with each new one.
     source: https://github.com/StackOneHQ/mcp-clients-scorecard/pull/23
+  - date: 2026-12-08
+    change: A client loses 0.25 points for each spec feature it lacks once that feature has been in the spec or an official extension for two months, and S needs 6.75 points instead of 7.
+    why: Without a cost for skipping new spec features, a client that ignored them kept its tier while the rest of the field moved on.
+    source: https://github.com/StackOneHQ/mcp-clients-scorecard/blob/main/methodology/RUBRIC.md#overdue-features
 # Footnote printed under assets/matrix.png
 image_note: opencode rated on V2 2.4.6 (npm `@opencode/cli`); the V1 line (1.19.6) does not enable code mode by default and has no search, CIMD, elicitation, skills or events. *Speaks both 2026-07-28 and 2025-11-25; Cursor and Pi try 2025-11-25 first, the others try 2026-07-28 first.

@@ -47,9 +47,11 @@ export function load({ counts = true } = {}) {
   const data = { ...meta, features: FEATURES, clients };
   const bugs = counts ? JSON.parse(fs.readFileSync(ROOT + 'data/bugs.json', 'utf8')) : null;
   validate(data, bugs);
+  const due = dueColumns(data.as_of);
   for (const c of clients) {
     c.slug = c.file.replace(/\.yaml$/, '');
     delete c.file;
+    c.overdue = due.filter(k => c.cells[k].value === 'n');
   }
   if (!counts) return { data };
   for (const c of clients) c.fix = fixRate(c, bugs);
@@ -187,13 +189,34 @@ export function formatDate(iso) {
   return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
-// Feature score: y = 1, p = 0.5 across every column except the spec version
+// Overdue features (methodology/RUBRIC.md): a spec column with no spec_date has been in the spec from the start, so is always due
+export const DUE_MONTHS = 2;
+export const OVERDUE_PENALTY = 0.25;
+// History snapshots before this day were scored without the rule
+export const OVERDUE_SINCE = '2026-12-08';
+export const SCORE_STEP = Math.min(0.5, OVERDUE_PENALTY);
+
+// Calendar months, clamped to the last day: two months after 31 Jul is 30 Sep, not 1 Oct
+export const addMonths = (iso, n) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
+};
+
+export function dueColumns(asOf, features = FEATURES) {
+  if (String(asOf) < OVERDUE_SINCE) return [];
+  return features.filter(f => f.id !== 'protocol' && f.kind !== 'harness' && (!f.spec_date || addMonths(String(f.spec_date), DUE_MONTHS) <= String(asOf))).map(f => f.id);
+}
+
+// Feature score: y = 1, p = 0.5 across every column except the spec version, less the overdue penalty, never below 0
 export function featureScore(c) {
-  return SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
+  const base = SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
+  return Math.max(0, base - OVERDUE_PENALTY * (c.overdue?.length ?? 0));
 }
 
 // S needs this share of the feature columns, so the bar rises when a column is added
 export const S_SHARE = 0.6;
+export const S_POINTS = Math.ceil((S_SHARE * SCORED.length) / SCORE_STEP) * SCORE_STEP;
 
 // The rubric in methodology/RUBRIC.md, in order: the first rule that matches sets the tier
 const RULES = [
@@ -229,7 +252,7 @@ export function rubricLifts(r) {
   const tierIf = change => applyRubric({ ...r, ...change }).tier;
   const lifts = change => TIERS.indexOf(tierIf(change)) < TIERS.indexOf(r.tier);
   const out = [];
-  for (let s = r.score + 0.5; s <= SCORED.length; s += 0.5) if (lifts({ score: s })) { out.push({ change: 'score', by: s - r.score, tier: tierIf({ score: s }) }); break; }
+  for (let s = r.score + SCORE_STEP; s <= SCORED.length; s += SCORE_STEP) if (lifts({ score: s })) { out.push({ change: 'score', by: s - r.score, tier: tierIf({ score: s }) }); break; }
   if (r.spec !== 'g' && r.spec !== 'a' && lifts({ spec: 'a' })) out.push({ change: 'spec', tier: tierIf({ spec: 'a' }) });
   if (r.lowFix && lifts({ lowFix: false })) out.push({ change: 'fix', tier: tierIf({ lowFix: false }) });
   if (r.noTracker && lifts({ noTracker: false })) out.push({ change: 'tracker', tier: tierIf({ noTracker: false }) });
