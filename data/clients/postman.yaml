@@ -1,0 +1,171 @@
+# Postman (desktop app: MCP requests and Agent Mode). Field reference: data/README.md. After editing, run npm run build.
+# The desktop app loads most of its UI from Postman's servers, but the MCP client itself (@postman/runtime.platform) ships in the package, so the cells cite the 12.40.2 Linux package where the docs are silent.
+# The Postman CLI `postman mcp` commands are a second MCP client; cells say where it differs.
+name: Postman
+group: app
+tier: A
+logo: gh-postmanlabs.png
+website: https://www.postman.com
+docs: https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/overview/
+repo: https://github.com/postmanlabs/postman-app-support
+version_checked: "12.40.2"
+tracker:
+  repo: postmanlabs/postman-app-support
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2026-07-28
+    method: source
+    source: https://dl.pstmn.io/download/version/12.40.2/linux64
+    evidence: |-
+      App 12.40.2 opens MCP connections on **2026-07-28** by default and falls back to the legacy handshake when a server does not answer it.
+
+      - The runtime's MCP client sets its protocol version to `2026-07-28` unless a request pins another, and its protocol selection is `auto`.
+      - The [MCP request settings docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/manage/) say new requests default the protocol version to **Auto**, and the console shows whether the stateless or legacy protocol was negotiated.
+      - The legacy client uses the bundled MCP SDK, whose newest version is `2025-11-25`.
+      - The [CLI docs](https://learning.postman.com/docs/postman-cli/postman-cli-mcp/) say `--protocol-version auto` tries the stateless `2026-07-28` protocol first and falls back to legacy.
+    checked: 2026-12-09
+    fallback: 2025-11-25
+  code_mode:
+    value: n
+    method: docs
+    source: https://learning.postman.com/docs/use/agent-mode/get-started/
+    evidence: |-
+      **No** code mode: the Agent Mode docs describe tools it runs, with an **Auto-run** switch for approvals, and never a script that calls MCP tools.
+
+      - The Agent Mode overview, get started and enterprise pages never mention code execution or programmatic tool calling.
+      - The 12.40.2 package has no `run_program`, `execute_code` or `programmaticToolCalling`.
+    checked: 2026-12-09
+  tool_search:
+    value: n
+    method: docs
+    source: https://learning.postman.com/docs/use/agent-mode/get-started/
+    evidence: |-
+      **No** tool search in Agent Mode: the docs add MCP servers from a settings list and never describe deferred or searched tools.
+
+      - The 12.40.2 package has no `tool_search`, `defer_loading` or `search_tools`.
+      - The search box in MCP requests filters the tools, prompts and resources a person sees; it does not load tools for a model.
+    checked: 2026-12-09
+  apps:
+    value: y
+    method: changelog
+    source: https://www.postman.com/release-notes/postman-app/v11/
+    evidence: |-
+      Release notes 11.79.5 add **MCP Apps support for MCP requests**, and the docs render a server's UI in the response pane's Preview.
+
+      - The [interact docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/interact/) describe opening **Preview** to use a server's interactive UI.
+      - The 12.40.2 runtime declares only the Skills and Events extensions, *not* `io.modelcontextprotocol/ui`, so a server that checks for it may hold its UI back.
+    checked: 2026-12-09
+    since:
+      date: 2026-01-09
+      version: "11.79.5"
+      source: https://www.postman.com/release-notes/postman-app/v11/
+  tasks:
+    value: n
+    method: source
+    source: https://dl.pstmn.io/download/version/12.40.2/linux64
+    evidence: |-
+      **No** tasks support: the 12.40.2 MCP client declares no `tasks` capability and the docs never mention MCP Tasks.
+
+      - The client declares `elicitation`, `sampling` and the Skills and Events extensions only.
+      - `io.modelcontextprotocol/tasks` appears nowhere in the package; `tasks/get` and `callToolStream` appear only inside the bundled MCP SDK.
+      - The MCP request, Agent Mode and CLI docs describe tools, prompts, resources, events, elicitation and sampling, but not tasks.
+    checked: 2026-12-09
+  events:
+    value: y
+    method: docs
+    source: https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/interact/#subscribe-to-events-from-an-mcp-server
+    evidence: |-
+      Docs: MCP requests subscribe to server events by **push, poll or webhook**, and Agent Mode can subscribe and react to them.
+
+      - The **Events** tab appears when a server uses `2026-07-28` and declares `io.modelcontextprotocol/events`; it uses `events/stream`, `events/poll` and `events/subscribe`.
+      - The [Agent Mode docs](https://learning.postman.com/docs/use/agent-mode/get-started/) say it picks push, then poll, then webhook, and starts a new turn when an event arrives.
+      - The [4 December blog post](https://blog.postman.com/whats-new-in-postman-mcp-events-and-cli-testing/) ships it in app **12.39.0** and CLI 1.95.0 (`postman mcp events`).
+    summary: Subscribes to server events by push, poll or webhook in MCP requests, and Agent Mode can react to them.
+    summary_for: y
+    checked: 2026-12-09
+    since:
+      date: 2026-11-30
+      version: "12.39.0"
+      source: https://blog.postman.com/whats-new-in-postman-mcp-events-and-cli-testing/
+  skills:
+    value: p
+    method: source
+    source: https://dl.pstmn.io/download/version/12.40.2/linux64
+    evidence: |-
+      App 12.40.2 **discovers and reads server skills**, but no source shows Agent Mode offering them to its model, and nothing documents the feature.
+
+      - The runtime's MCP client declares `io.modelcontextprotocol/skills` and sends `skills/list` when it loads a server's capabilities, if the server declares the extension.
+      - It also sends `skills/get` and `resources/directory/read` when the app asks for them (`mcp:request-get-skill`, `mcp:request-read-resource-directory`).
+      - **12.40.2 (2026-12-09) is the first package with this code**; the MCP client in 12.40.1 and 12.39.0 declares only Events.
+      - Its release note says only "critical bug fixes and enhancements", and the MCP request, Agent Mode and CLI docs never mention MCP skills.
+    summary: Lists and reads skills from MCP servers since 12.40.2, but no source shows Agent Mode giving them to its model.
+    summary_for: p
+    checked: 2026-12-09
+    since:
+      date: 2026-12-09
+      version: "12.40.2"
+      source: https://dl.pstmn.io/download/version/12.40.2/linux64
+  cimd:
+    value: y
+    method: source
+    source: https://dl.pstmn.io/download/version/12.40.2/linux64
+    evidence: |-
+      App 12.40.2 ships a **Client ID Metadata Document URL for MCP sign-in**, `__WP_MCP_CLIENT_METADATA_URL__`, and the document it names is live.
+
+      - The URL is [www.postman.com/.well-known/oauth/client-metadata.json](https://www.postman.com/.well-known/oauth/client-metadata.json), whose `client_id` is that URL, with Postman's `oauth.pstmn.io` callbacks.
+      - The bundled MCP SDK uses a client's metadata URL as its client ID when a server advertises `client_id_metadata_document_supported`, and registers dynamically otherwise.
+      - The [OAuth Debugger docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/oauth-debugger/) show whether a server supports the client ID metadata document.
+      - The CLI's `postman mcp login` uses dynamic client registration *instead*, per the [4 December blog post](https://blog.postman.com/whats-new-in-postman-mcp-events-and-cli-testing/).
+    summary: The app ships a live Postman client metadata document for MCP sign-in; the CLI registers dynamically instead.
+    summary_for: y
+    checked: 2026-12-09
+  id_jag:
+    value: n
+    method: source
+    source: https://dl.pstmn.io/download/version/12.40.2/linux64
+    evidence: |-
+      **No** enterprise-managed authorization: Postman's own code in 12.40.2 never requests an ID-JAG, and no docs page mentions it.
+
+      - `urn:ietf:params:oauth:token-type:id-jag` and `CrossAppAccessProvider` appear only inside the bundled MCP SDK.
+      - The MCP request authorization, OAuth Debugger and Agent Mode enterprise docs never mention ID-JAG or enterprise-managed authorization.
+    checked: 2026-12-09
+  elicitation:
+    value: y
+    method: docs
+    source: https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/interact/#interact-with-an-elicitation
+    evidence: |-
+      Docs: when a server asks for input, MCP requests show an **Elicitation form** to accept, deny or cancel.
+
+      - The 12.40.2 MCP client declares **form and URL** elicitation (`elicitation: {form, url}`).
+      - On stateless servers, elicitation works by continuation, so multi-round requests survive load balancing.
+      - The [CLI docs](https://learning.postman.com/docs/postman-cli/postman-cli-mcp/) say `postman mcp` declines elicitation and sampling, since each command runs once and exits.
+    checked: 2026-12-09
+  list_changed:
+    value: p
+    method: source
+    source: https://dl.pstmn.io/download/version/12.40.2/linux64
+    evidence: |-
+      App 12.40.2 receives change notices but **does not list tools again on its own**: it marks the lists as updated for you to reload.
+
+      - The client sets `listChanged` for tools, prompts and resources with `autoRefresh: false`, and passes each notice to the app.
+      - On `2026-07-28` the bundled MCP SDK opens `subscriptions/listen` for those notices.
+      - The [interact docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/interact/) say Postman "marks the server's lists as updated" when a `list_changed` notification arrives.
+    summary: Gets the notice when a server's tools change and marks the list as updated, but does not reload it by itself.
+    summary_for: p
+    checked: 2026-12-09
+  admin_policy:
+    value: y
+    method: docs
+    source: https://learning.postman.com/docs/administration/managing-your-team/manage-team-product-access/#manage-ai-access-and-guardrails
+    evidence: |-
+      Docs: admins set an **MCP Policy** for Agent Mode, either all MCP servers or **specific MCP servers only**.
+
+      - An empty allowlist blocks every MCP server.
+      - The [Agent Mode enterprise page](https://learning.postman.com/docs/use/agent-mode/enterprise/) lists MCP governance as an Enterprise feature.
+      - The policy covers Agent Mode; the docs do not say it applies to MCP requests.
+    checked: 2026-12-09
+    since:
+      date: 2026-03-01
+      version: "12.0.1"
+      source: https://www.postman.com/release-notes/postman-app/v12/
