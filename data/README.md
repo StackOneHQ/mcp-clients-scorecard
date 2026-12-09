@@ -77,9 +77,9 @@ Unknown keys fail the check, so a typo in a field name does not pass silently.
 
 ### Writing `evidence`
 
-Evidence is a small Markdown subset, so a long proof stays easy to scan. The client page shows the opening line on the card and the whole text in the proof panel; `EVIDENCE.md`, the matrix tooltip, `llms.txt` and the FAQ use the same text.
+Evidence is a small Markdown subset, so a long proof stays easy to scan. Cards show the opening sentence unless the cell has a plain [`summary`](#writing-summary); the client page shows the whole text in its proof panel and the feature page in an Evidence disclosure; `EVIDENCE.md`, the matrix tooltip, `llms.txt` and the FAQ use the same text.
 
-- **Open with the verdict in one sentence**, ideally under 25 words: what the source shows and why that gives this value. It is the only part a card shows, so it has to stand on its own.
+- **Open with the verdict in one sentence**, ideally under 25 words: what the source shows and why that gives this value. A card without a `summary` shows only that sentence, so it has to stand on its own.
 - **One supporting fact goes in the same paragraph** as a second sentence. Do not pad a short cell into a one-item list.
 - **Two or more supporting facts go in a bullet list** under the opening sentence, one fact per bullet, separated from it by a blank line. Keep each bullet to one sentence.
 - **Bold** the fact that decides the value: the version, the setting that turns it on, **off by default**, **experimental**, **still open**. One or two bold phrases per cell, not every noun.
@@ -102,7 +102,7 @@ code_mode:
 
 ### Writing `summary`
 
-The feature page leads each card with a plain sentence and keeps the evidence behind an **Evidence** disclosure; the client page card leads with the same sentence. Without a `summary`, both show the opening sentence of `evidence`, except an `n` card on the feature page, which says "No support found in its docs" (or source code, a live probe, changelog, issue tracker). Add one where that line is too technical to scan:
+The feature page leads each card with a plain sentence and keeps the evidence behind an **Evidence** disclosure; the client page card leads with the same sentence. Without a `summary`, both show the opening sentence of `evidence`, except an `n` card on the feature page sourced from docs, source code, a live probe or a changelog, which says "No support found in its docs" (or one of the others). Add one where that line is too technical to scan:
 
 - Say what a user gets and what is missing, in that order: `Receives events by webhook in Work chats; polling and streaming are not supported.`
 - Use only facts already in `evidence`. No new claims, versions or dates that the evidence does not hold.

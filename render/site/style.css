@@ -382,7 +382,7 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .pill{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 10px 3px 8px;border-radius:999px;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap;color:var(--vc);background:color-mix(in srgb,var(--vc) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 30%,transparent)}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--vc)}
 .pill.v-n,.pill.v-na{color:var(--body);background:var(--card);box-shadow:none}.pill.v-n::before{background:var(--red)}.pill.v-na::before{background:var(--line3)}
-.glance{margin:24px 0;padding:20px;border-radius:16px;background:var(--page);max-width:100%}
+.glance{margin:24px 0;padding:20px;border-radius:16px;background:var(--page)}
 .gl-count{margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px;color:var(--body)}
 .gl-count b{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--vc)}.gl-count .v-n b,.gl-count .v-na b{color:var(--text)}
 .gl-count .sep{color:var(--line3)}
@@ -396,13 +396,13 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .gl-c .lg{width:28px;height:28px;border-radius:7px}.gl-c .lg img{width:20px;height:20px}
 .dense .gl-c{padding:4px}
 .gl-none{margin:0;font-size:13px;color:var(--muted)}
-.fgroup{margin-top:48px;scroll-margin-top:80px}
+.fgroup{margin-top:48px}
 .fgroup h2{display:flex;align-items:center;gap:12px;font-size:28px}.fgroup h2 img{width:22px;height:22px}
 .fgroup h2 .n{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:400}
 .fgroup > .note{margin-top:12px}
 .fcells{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:16px}
 .fcells.dense{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px}
-.fcell{--vc:var(--line3);min-width:0;border-radius:16px;padding:18px 20px;background:var(--panel);display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);scroll-margin-top:96px;transition:border-color .2s var(--ease)}
+.fcell{--vc:var(--line3);min-width:0;border-radius:16px;padding:18px 20px;background:var(--panel);display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);transition:border-color .2s var(--ease)}
 .fcell[data-v=y]{--vc:var(--green)}.fcell[data-v=p]{--vc:var(--orange)}
 .fcell[data-v=y],.fcell[data-v=p]{border-color:color-mix(in srgb,var(--vc) 28%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--vc) 7%,var(--panel)) 0,var(--panel) 96px)}
 /* Closed cards in a row share one height; while a card shows its evidence, the others keep their own height instead of stretching to it */

@@ -7,7 +7,7 @@ description: How to write the evidence field of a data/clients/*.yaml cell, and 
 
 The canonical rules are in [data/README.md#writing-evidence](../../../data/README.md#writing-evidence); this is the short form.
 
-Every value on the scorecard is backed by a `source` URL and an `evidence` text. The client page shows the first line of `evidence` on the card and the whole text in the proof panel, so the text has to scan.
+Every value on the scorecard is backed by a `source` URL and an `evidence` text. Cards show the first sentence of `evidence` (unless the cell has a `summary`, below) and the whole text sits behind a proof panel or Evidence disclosure, so the text has to scan.
 
 1. **Verdict first.** One sentence, ideally under 25 words, saying what the source shows and why that gives the value. A source prefix helps when it fits: `Docs:`, `Live probe of 2.1.325:`, `Changelog 1.102:`.
 2. **One fact per bullet.** Supporting facts go in `- ` bullets after a blank line. A single supporting fact is a second sentence in the same paragraph, never a one-item list.

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
-import { buildSite } from './site.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
+import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-'));
@@ -309,7 +309,7 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
     const sum = a.match(/<p class="fc-sum">([^<]*)<\/p>/)?.[1];
     assert.ok(sum, c.slug);
     if (cell.summary) assert.equal(sum, cell.summary.replace(/&/g, '&amp;'), c.slug);
-    else if (cell.value === 'n') assert.equal(sum, `No support found in ${{ probe: 'a live probe', source: 'its source code', docs: 'its docs', changelog: 'its changelog', issue: 'its issue tracker' }[cell.method]}.`, c.slug);
+    else if (cell.value === 'n' && FROM[cell.method]) assert.equal(sum, `No support found in ${FROM[cell.method]}.`, c.slug);
     assert.doesNotMatch(sum, /`|\*\*/, `${c.slug}: the sentence is plain text`);
     assert.match(a, /<details class="fc-ev"><summary>Evidence<\/summary>/, c.slug);
     assert.doesNotMatch(a, /<details class="fc-ev" open/, c.slug);
@@ -324,13 +324,59 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
   assert.match(read('clients/chatgpt/index.html'), new RegExp(`<p class="ck-lead">${chatgpt}</p>`), 'client page cards lead with the summary too');
 });
 
-test('the summary still shows the Full group when nobody fully supports a feature', () => {
+// More than one sentence: a sentence end followed by more text, once abbreviations and initials are set aside
+const sentences = s => s.replace(/(?:^|[\s(])(?:e\.g|i\.e|vs|etc|cf|[A-Za-z])\./g, ' x').split(/[.!?]["')]?\s+(?=\S)/).length;
+
+test('every card without a summary leads with one plain sentence from its evidence', () => {
+  // an issue is usually a bug report, not an absence, so it has no absence wording
+  assert.ok(!('issue' in FROM));
+  for (const m of METHODS) if (m !== 'issue') assert.ok(FROM[m], `${m} needs an absence wording in FROM`);
+  let fallbacks = 0, issues = 0;
   for (const k of FEATURE_IDS) {
     const html = read(`features/${k}/index.html`);
-    const y = data.clients.filter(c => c.cells[k].value === 'y').length;
-    assert.ok(html.includes(`<span class="v-y"><b>${y}</b> full</span>`), k);
-    if (!y) assert.match(html, /<div class="gl-col v-y">[\s\S]*?<p class="gl-none">None yet<\/p>/, k);
+    for (const c of data.clients) {
+      const cell = c.cells[k];
+      const sum = html.match(new RegExp(`<article class="fcell" id="${c.slug}"[^>]*>[\\s\\S]*?<p class="fc-sum">([^<]*)</p>`))?.[1] ?? '';
+      assert.ok(sum && !sum.includes('undefined'), `${k} ${c.slug}`);
+      if (cell.summary || (cell.value === 'n' && FROM[cell.method])) continue;
+      fallbacks++;
+      if (cell.value === 'n') { issues++; assert.ok(!sum.startsWith('No support found'), `${k} ${c.slug}: an issue leads with its evidence`); }
+      assert.match(sum, /[.!?]["')]?$/, `${k} ${c.slug}: ends a sentence`);
+      assert.equal(sentences(sum), 1, `${k} ${c.slug}: one sentence only: ${sum}`);
+    }
   }
+  assert.ok(fallbacks > 50 && issues > 0, `${fallbacks} fallback cards, ${issues} from issues`);
+});
+
+test('client page cards lead with the same one sentence', () => {
+  for (const c of data.clients) {
+    const leads = [...read(`clients/${c.slug}/index.html`).matchAll(/<p class="ck-lead">([^<]*)<\/p>/g)].map(m => m[1]);
+    assert.equal(leads.length, COLUMNS.length, c.slug);
+    for (const l of leads) assert.equal(sentences(l), 1, `${c.slug}: ${l}`);
+  }
+});
+
+test('the first sentence ends at a real sentence end, whatever starts the next one', () => {
+  assert.equal(firstSentence('Open issue (last updated 2026-11-23). v0.29.6 declares no capability.'), 'Open issue (last updated 2026-11-23).');
+  assert.equal(firstSentence('It works. mcp-client.ts has the code.'), 'It works.');
+  assert.equal(firstSentence('Supports roots via the SDK, e.g. Claude Desktop passes them. More.'), 'Supports roots via the SDK, e.g. Claude Desktop passes them.');
+  assert.equal(firstSentence('Built by J. Smith in v2.3.0 for the CLI.'), 'Built by J. Smith in v2.3.0 for the CLI.');
+  assert.equal(firstSentence('One sentence only'), 'One sentence only');
+});
+
+test('the feature cards keep the scroll offset and width the page sets once', () => {
+  // html sets scroll-padding-top for the sticky header; a scroll-margin here would add to it, and a max-width
+  // on .glance would undo its negative margins on small screens
+  const css = read('style.css');
+  for (const sel of ['.fgroup', '.fcell', '.glance']) for (const rule of css.matchAll(new RegExp(`(?:^|\\})\\${sel}\\{([^}]*)\\}`, 'gm'))) assert.doesNotMatch(rule[1], sel === '.glance' ? /max-width/ : /scroll-margin/, sel);
+});
+
+test('the summary says nobody fully supports a feature when no client does', () => {
+  const cells = v => Object.fromEntries(COLUMNS.map(([k]) => [k, { value: k === 'events' ? v : 'n' }]));
+  const html = glance({ clients: [{ slug: 'a', name: 'A', tier: 'B', logo: 'a.svg', cells: cells('p') }, { slug: 'b', name: 'B', tier: 'C', logo: 'b.svg', cells: cells('n') }] }, 'events');
+  assert.ok(html.includes('<span class="v-y"><b>0</b> full</span>'));
+  assert.match(html, /<div class="gl-col v-y">[\s\S]*?<p class="gl-none">None yet<\/p>/);
+  assert.ok(html.includes('href="#a"') && html.includes('href="#b"'));
 });
 
 test('a cell summary is plain text, so Markdown or a dash in it fails the data check', () => {
@@ -348,7 +394,9 @@ test('a summary written for another value fails the data check, so a recheck can
   assert.match(summaryErrors('events', { value: 'p', summary_for: 'p' }).join(), /without a summary/);
   assert.deepEqual(summaryErrors('events', { value: 'n' }), []);
   // only the value's own string matches: YAML can hand over a list or an object whose toString throws
-  for (const odd of [['y'], { toString: 7 }, null]) assert.equal(summaryErrors('events', { value: 'y', summary: 'Receives events.', summary_for: odd }).length, 1, JSON.stringify(odd));
+  const loop = {}; loop.self = loop;
+  assert.equal(summaryErrors('events', { value: { toString: 7 }, summary: 'Receives events.' }).length, 1, 'an invalid value is reported, not thrown');
+  for (const [name, odd] of [['list', ['y']], ['throwing toString', { toString: 7 }], ['null', null], ['circular', loop]]) assert.equal(summaryErrors('events', { value: 'y', summary: 'Receives events.', summary_for: odd }).length, 1, name);
   // and every summary in data/ matches the value it sits next to today
   for (const c of data.clients) for (const [k] of COLUMNS) if (c.cells[k].summary) assert.equal(String(c.cells[k].summary_for), String(c.cells[k].value), `${c.slug} ${k}`);
 });
