@@ -774,3 +774,17 @@ test('the worker sends the hardening headers, and sandboxes SVGs', async () => {
   const svg = (await worker.fetch(new Request('https://mcpclients.dev/assets/logos/x.svg'), env)).headers;
   assert.match(svg.get('Content-Security-Policy'), /; sandbox$/);
 });
+
+test('the tier explanation states the whole overdue penalty, and says when the score floors at 0', () => {
+  let floored = 0;
+  for (const c of data.clients.filter(c => c.overdue.length && !c.tier_note)) {
+    const off = OVERDUE_PENALTY * c.overdue.length, base = featureScore({ ...c, overdue: [] });
+    const html = read(`clients/${c.slug}/index.html`);
+    // An unmaintained client's explanation names that instead of its points
+    if (!html.includes('feature points (')) continue;
+    assert.ok(html.includes(`${off} point${off === 1 ? '' : 's'} off for lacking`), c.slug);
+    assert.equal(html.includes('floored at 0'), off > base, c.slug);
+    if (off > base) floored++;
+  }
+  assert.ok(floored > 0, 'at least one client floors at 0, so the wording is exercised');
+});
