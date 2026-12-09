@@ -50,7 +50,17 @@ export function iconShapes(name) {
 }
 
 // The sprite for a page: one <symbol id="fi-<feature id>"> per feature (ids are checked to be [a-z0-9_])
-export const sprite = features => `<svg class="sprite" aria-hidden="true" focusable="false"><defs>${features.map(f => `<symbol id="fi-${f.id}" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconShapes(f.icon).shapes ?? ''}</g></symbol>`).join('')}</defs></svg>`;
+export const sprite = features => `<svg class="sprite" aria-hidden="true" focusable="false"><defs>${features.map(f => `<symbol id="fi-${f.id}" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapesOf(f)}</g></symbol>`).join('')}</defs></svg>`;
+// Every page carries the sprite, so each icon is read once per build here; iconShapes itself always reads the file
+const sprited = new Map();
+const shapesOf = f => {
+  if (!sprited.has(f.icon)) {
+    const { shapes, error } = iconShapes(f.icon);
+    if (error) throw new Error(`data/features.yaml ${f.id}: ${error}`);
+    sprited.set(f.icon, shapes);
+  }
+  return sprited.get(f.icon);
+};
 
-// One feature's icon as HTML: decorative, sized by CSS through its class
-export const fi = (k, cls = 'fi') => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#fi-${k}"/></svg>`;
+// One feature's icon as HTML: decorative, sized by CSS through its class; `extra` is attribute markup the caller escaped
+export const fi = (k, cls = 'fi', extra = '') => `<svg class="${cls}" aria-hidden="true" focusable="false"${extra}><use href="#fi-${k}"/></svg>`;

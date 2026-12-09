@@ -269,7 +269,7 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-card:nth-child(2){opacity:.8}.tl-card:nth-child(3){opacity:.55}.tl-card:nth-child(n+4){opacity:.3}
 .tl-card.new{animation:tl-in .45s var(--ease) both}
 @keyframes tl-in{from{opacity:0;transform:translateY(-12px) scale(.95)}}
-.tl-pt circle,.tl-pt .tl-badge{transform-box:fill-box;transform-origin:center}
+.tl-pt>circle,.tl-pt .tl-badge{transform-box:fill-box;transform-origin:center}
 /* A client's step chart fills its panel, so its feed sits in a row above it instead of over it */
 .tl-client{margin-top:40px}.tl-client .tl-news{position:static;width:auto;flex-direction:row;margin:8px 0 16px}.tl-client .tl-card{flex:0 0 calc((100% - 24px) / 4);min-width:0}
 .tl-client .tl-legend small{font-size:12px;color:var(--muted)}

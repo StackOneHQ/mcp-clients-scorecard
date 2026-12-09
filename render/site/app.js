@@ -513,7 +513,7 @@
     // A point pops as its card comes in. The Web Animations API restarts the pop without a forced reflow
     const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease';
     const POP = [{ transform: 'scale(.2)', easing: ease }, { transform: 'scale(2)', offset: 0.55, easing: ease }, { transform: 'scale(1)' }];
-    const pop = n => { if (!reduce) for (const e of $$('circle, .tl-badge', n)) e.animate(POP, 600); };
+    const pop = n => { if (!reduce) for (const e of $$(':scope > circle, .tl-badge', n)) e.animate(POP, 600); };
     const SHOWN = 4;
     // Where the feed sits in the page flow (client pages, phones), it holds the tallest height it has had at this width,
     // so cards coming and going never push the chart below it
@@ -599,6 +599,14 @@
       sideNear = e.isIntersecting;
       if (sideNear) move(side, shownDay);
     }, { rootMargin: '50% 0px' }).observe(sideBox);
+    // Measured once and again after a resize, never inside the frame loop, which would force a layout per frame
+    const scrollBox = $('.tl-a', tl), line = $('.tl-a .tl-cursor', tl), scroller = scrollBox && $('.tl-svg', scrollBox);
+    let measured = null;
+    const geom = () => measured ??= (() => {
+      const sr = scroller.getBoundingClientRect(), br = scrollBox.getBoundingClientRect();
+      return { scrolls: scrollBox.scrollWidth > scrollBox.clientWidth + 1, left: sr.left - br.left + scrollBox.scrollLeft, width: sr.width, vb: scroller.viewBox.baseVal.width, view: br.width };
+    })();
+    addEventListener('resize', () => { measured = null; }, { passive: true });
     const at = d => {
       if (d === shownDay) return;
       announce(shownDay, d);
@@ -609,10 +617,9 @@
       move(main, d);
       if (sideNear) move(side, d);
       // On a phone the chart scrolls sideways, so the date line is kept in view as it moves (sideways only)
-      const box = $('.tl-a', tl), line = $('.tl-a .tl-cursor', tl);
-      if (box && line && box.scrollWidth > box.clientWidth + 1) {
-        const lr = line.getBoundingClientRect(), br = box.getBoundingClientRect();
-        box.scrollLeft += lr.left - (br.left + br.width / 2);
+      if (scroller && line) {
+        const g = geom();
+        if (g.scrolls) scrollBox.scrollLeft = g.left + (Number(line.getAttribute('x1')) / g.vb) * g.width - g.view / 2;
       }
       for (const { f, n } of legendN) setText(n, String(counts[f] || 0));
       // A client's step chart closes on its count: as of the chosen day, plus the undated cells once it reaches today

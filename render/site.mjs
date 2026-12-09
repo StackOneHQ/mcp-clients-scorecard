@@ -214,7 +214,7 @@ ${changesSection(data, events)}
 <div class="board"><div class="bhead"><span></span>${GROUPS.map(([, l]) => `<span>${l}</span>`).join('')}</div>
 ${TIERS.map(t => `<div class="trow t-${t}"><div class="tlabel"><b>${t}</b><small>${perTier[t]} client${perTier[t] === 1 ? '' : 's'}</small></div>${GROUPS.map(([g, l]) => `<div class="lane"><span class="glabel">${l}</span>${data.clients.filter(c => c.group === g && c.tier === t).map(c => card(data, c)).join('')}</div>`).join('')}</div>`).join('\n')}
 </div>
-<div class="legend"><span><i class="bdot y"></i>Yes</span><span><i class="bdot p"></i>Partly</span><span><i class="bdot"></i>No</span><span class="muted dots-order">Dots in column order:${FEATURES.map(([k, l]) => `<span class="fl">${fi(k)}${esc(l)}</span>`).join('')}</span></div></section>
+<div class="legend"><span><i class="bdot y"></i>Yes</span><span><i class="bdot p"></i>Partly</span><span><i class="bdot"></i>No</span><span class="muted dots-order">Dots in column order:${FEATURES.map(([k, l]) => `<span class="fl">${fi(k)}${esc(l)}</span>`).join('<span class="sr">, </span>')}</span></div></section>
 
 <section id="matrix" class="wrap sec"><div class="sec-hd"><h2>Every cell, with its source</h2><p class="note">Hover a cell for the evidence, click it to open the source, and click a column to sort. The <strong>harness</strong> columns show how a client handles tools, which the MCP spec does not define.</p></div>
 <div class="mx">${matrix(data)}</div>
