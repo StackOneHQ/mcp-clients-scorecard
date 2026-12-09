@@ -28,7 +28,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // A FIFO or a symlink there would block the read or reach outside the folder; a huge file would exhaust memory
     const st = fs.lstatSync(file, { throwIfNoEntry: false });
     if (!st?.isFile() || st.size > MAX_BYTES) continue;
-    lines.push(...ownLines(fs.readFileSync(file, 'utf8'), labels));
+    for (const line of ownLines(fs.readFileSync(file, 'utf8'), labels)) lines.push(line);
   }
   fs.writeFileSync(out, lines.join('\n') + '\n');
 }

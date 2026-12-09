@@ -16,9 +16,11 @@ install() {
   mkdir -p "$INST/server" "$AGY"
   cp /probe/server.cjs /probe/package.json /probe/package-lock.json "$INST/server/"
   npm ci --prefix "$INST/server" --ignore-scripts --no-audit --no-fund --silent
+  agy_install > "$OUT/antigravity-cli-install.out" 2>&1 || echo "Antigravity CLI not installed, see antigravity-cli-install.out" >&2
   mapfile -t PKGS < <(node /probe/pick.mjs /probe/clients.json 2> "$OUT/pick.out")
   cat "$OUT/pick.out" >&2
-  [ ${#PKGS[@]} -gt 0 ] || { echo "no CLI passed the checks in pick.mjs" >&2; exit 1; }
+  # With no npm CLI allowed, Antigravity CLI still runs and the npm clients report no handshake
+  [ ${#PKGS[@]} -gt 0 ] || { echo "no npm CLI passed the checks in pick.mjs" >&2; return 0; }
   # The cool-off applies to every dependency too, not only to the release pick.mjs chose
   local before
   before=$(node /probe/pick.mjs /probe/clients.json --before)
@@ -28,7 +30,6 @@ install() {
   local p dirs=()
   for p in "${PKGS[@]}"; do dirs+=("$INST/clients/node_modules/${p%@*}"); done
   npm rebuild --prefix "$INST/clients" --rebuild-bundle=false --silent "${dirs[@]}"
-  agy_install > "$OUT/antigravity-cli-install.out" 2>&1 || echo "Antigravity CLI not installed, see antigravity-cli-install.out" >&2
 }
 
 # Antigravity CLI is not on npm: fetch the build its installer (antigravity.google/cli/install.sh) picks, and check its sha512.
