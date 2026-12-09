@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, featureScore, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, baseScore, featureScore, overdueOff, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
 import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 import { evidenceHtml } from './evidence.mjs';
@@ -678,6 +678,13 @@ test('each client page with a dated release gets its own step chart: one step pe
     const total = SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
     assert.match(sec, new RegExp(`<text class="tl-sum"[^>]*>${String(total).replace('.', '\\.')}</text>`), c.slug);
     assert.match(sec, new RegExp(`<g class="tl-tierbox t-${c.tier}">`), c.slug);
+    // and on the score the tier reads, the same number as the score ring, so the overdue penalty never makes them disagree
+    const ring = html.match(/<div class="ring"[\s\S]*?<b>([\d.]+)<\/b>/)[1];
+    assert.equal(ring, String(featureScore(c)), c.slug);
+    // The tooltip states the whole penalty, even where the score floors at 0
+    const off = overdueOff(c);
+    if (off) assert.match(sec, new RegExp(`<title>Score [\\d.]+ of \\d+: ${off} off for lacking [^<]+${off > total ? ', floored at 0' : ''}</title>`), c.slug);
+    assert.match(sec, new RegExp(`<text class="tl-score"[^>]*><title>Score ${ring.replace('.', '\\.')} of ${SCORED.length}: [^<]+</title>score ${ring.replace('.', '\\.')}</text>`), c.slug);
   }
 });
 
@@ -766,4 +773,18 @@ test('the worker sends the hardening headers, and sandboxes SVGs', async () => {
   assert.match(page.get('Permissions-Policy'), /camera=\(\)/);
   const svg = (await worker.fetch(new Request('https://mcpclients.dev/assets/logos/x.svg'), env)).headers;
   assert.match(svg.get('Content-Security-Policy'), /; sandbox$/);
+});
+
+test('the tier explanation states the whole overdue penalty, and says when the score floors at 0', () => {
+  let floored = 0;
+  for (const c of data.clients.filter(c => c.overdue.length && !c.tier_note)) {
+    const off = overdueOff(c), base = baseScore(c);
+    const html = read(`clients/${c.slug}/index.html`);
+    // An unmaintained client's explanation names that instead of its points
+    if (!html.includes('feature points (')) continue;
+    assert.ok(html.includes(`${off} point${off === 1 ? '' : 's'} off for lacking`), c.slug);
+    assert.equal(html.includes('floored at 0'), off > base, c.slug);
+    if (off > base) floored++;
+  }
+  assert.ok(floored > 0, 'at least one client floors at 0, so the wording is exercised');
 });
