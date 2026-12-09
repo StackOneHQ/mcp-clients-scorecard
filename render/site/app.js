@@ -158,7 +158,6 @@
     // Only a popover with links takes the pointer; one without lets it pass to the cells beneath
     const live = !!$('a', pop);
     pop.classList.toggle('live', live);
-    // With links it is something to move into, not a tooltip
     pop.setAttribute('role', live ? 'dialog' : 'tooltip');
     if (live) pop.setAttribute('aria-label', 'Evidence'); else pop.removeAttribute('aria-label');
     const r = el.getBoundingClientRect();

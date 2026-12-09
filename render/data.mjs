@@ -115,8 +115,7 @@ function validate(data, bugs) {
     for (const k of Object.keys(f)) if (!FEATURE_KEYS.has(k)) errs.push(`${at}: unknown key ${k}`);
     for (const k of ['id', 'label', 'definition', 'ref']) if (!f[k]) errs.push(`${at}: ${k} is empty`);
     if ([f.label, f.ref, f.spec_event].some(v => MARKUP.test(v ?? ''))) errs.push(`${at}: label, ref and spec_event are plain text: no *, \`, [, ], < or >`);
-    // The FAQ links ref to url in Markdown, which a bracket or parenthesis would break
-    if (/[()[\]<>]/.test(f.url ?? '')) errs.push(`${at}: url must not contain brackets or parentheses`);
+    if (/[()[\]<>]/.test(f.url ?? '')) errs.push(`${at}: url must not contain brackets or parentheses, which break its Markdown link in the FAQ`);
     if (f.kind !== undefined && f.kind !== 'harness') errs.push(`${at}: kind must be harness when set`);
     if (!isUrl(f.url)) errs.push(`${at}: url must be an https URL`);
     if (f.spec_date !== undefined && (!isDate(f.spec_date) || !isUrl(f.spec_source))) errs.push(`${at}: spec_date must be YYYY-MM-DD with an https spec_source`);
@@ -138,8 +137,7 @@ function validate(data, bugs) {
     const at = `data/clients/${c.file}`;
     if (!c.name) { errs.push(`${at}: name is required`); continue; }
     if (MARKUP.test(c.name)) errs.push(`${at}: name is plain text: no *, \`, [, ], < or >`);
-    // The client page renders it inline, so it is one line of Markdown
-    if (c.tier_note !== undefined && (typeof c.tier_note !== 'string' || !c.tier_note.trim() || c.tier_note.trim().includes('\n'))) errs.push(`${at}: tier_note must be one line`);
+    if (c.tier_note !== undefined && (typeof c.tier_note !== 'string' || !c.tier_note.trim() || c.tier_note.trim().includes('\n'))) errs.push(`${at}: tier_note must be one line, since the client page renders it inline`);
     if (c.file !== slugOf(c.name) + '.yaml') errs.push(`${at}: file name must be ${slugOf(c.name)}.yaml for "${c.name}"`);
     if (seen.has(c.name)) errs.push(`${at}: duplicate name ${c.name}`);
     seen.add(c.name);
