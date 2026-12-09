@@ -175,7 +175,8 @@
     touch = false;
     if (pop.contains(e.target)) return clearTimeout(hideTimer);
     const el = e.target.closest('[data-ev],[data-evh]');
-    if (el) { clearTimeout(hideTimer); if (el !== popFor) showPop(el); }
+    // Re-rendering would drop a keyboard focus that sits on one of the popover's links
+    if (el) { clearTimeout(hideTimer); if (el !== popFor && !pop.contains(document.activeElement)) showPop(el); }
   });
   document.addEventListener('pointerout', e => {
     if (e.pointerType !== 'mouse' || !popFor) return;
