@@ -10,9 +10,8 @@ on:
     branches: ['**']
   # Rebuild by hand
   workflow_dispatch:
-permissions:
-  contents: write
-  actions: write
+# Nothing by default; the build job asks for what its push and its check dispatch need
+permissions: {}
 concurrency:
   group: build-${{ github.ref }}
   # main queues instead of cancelling, so a run is never stopped halfway through its push
@@ -20,6 +19,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
     outputs:
       # The commit this job tested and that main now points at; empty when a newer push will rebuild
       sha: ${{ steps.commit.outputs.sha }}
@@ -28,6 +30,8 @@ jobs:
         with:
           # The branch tip, not the pushed commit: a queued run then builds on the previous run's commit
           ref: ${{ github.ref }}
+          # The write token stays out of .git/config while npm and Chrome run; the push step passes it itself
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
@@ -40,6 +44,7 @@ jobs:
         id: commit
         env:
           BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add README.md EVIDENCE.md data/history assets
           if git diff --cached --quiet; then
@@ -52,7 +57,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: regenerate tables and charts from data/"
-          if ! git push origin "HEAD:refs/heads/$BRANCH" 2> "$RUNNER_TEMP/push.err"; then
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          if ! git -c "http.https://github.com/.extraheader=$AUTH" push origin "HEAD:refs/heads/$BRANCH" 2> "$RUNNER_TEMP/push.err"; then
             cat "$RUNNER_TEMP/push.err" >&2
             # A rejected push is only fine when it lost a race: someone pushed while this ran, and their
             # push queued a run that rebuilds from the new tip. Anything else, such as branch protection,

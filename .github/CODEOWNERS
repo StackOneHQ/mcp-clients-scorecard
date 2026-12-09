@@ -1,3 +1,9 @@
-# Code that installs and runs third-party packages, and the workflows that can merge: a maintainer reviews every change
+# Code that installs and runs third-party packages, serves the website or deploys it, and the workflows that can merge:
+# a maintainer reviews every change
 /probe/ @glebedel
 /.github/ @glebedel
+/worker/ @glebedel
+/render/ @glebedel
+/package.json @glebedel
+/package-lock.json @glebedel
+/wrangler.jsonc @glebedel

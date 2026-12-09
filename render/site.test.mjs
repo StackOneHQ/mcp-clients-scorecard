@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, featureScore, rubric, rubricLifts, rubricTier, summaryErrors, formatDate } from './data.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, featureScore, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
 import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 
@@ -671,4 +671,18 @@ test('a client name cannot break out of the timeline markup', async () => {
   const html = clientTimeline(data, { ...c, name: 'X"><a href="https://evil.example/">y</a><i a="' }, k => `/features/${k}/`);
   assert.ok(!html.includes('<a href="https://evil.example/"'));
   assert.ok(!html.includes('<i a='));
+});
+
+test('a logo SVG may only draw', () => {
+  for (const bad of ['<svg><script>alert(1)</script></svg>', '<svg onload="x()"/>', '<svg><a href="javascript:x()"/></svg>', '<svg><s:foreignObject><p>x</p></s:foreignObject></svg>',
+    '<svg><use href="&#x6a;avascript:x"/></svg>', '<svg><style>*{}</style></svg>', '<svg><use xlink:href="https://evil.example/x.svg#a"/></svg>', '<svg><rect fill="url(https://evil.example/a)"/></svg>'])
+    assert.ok(svgProblem(bad), bad);
+  assert.equal(svgProblem('<svg viewBox="0 0 24 24"><defs><linearGradient id="g"/></defs><path d="M0 0h24v24H0z" fill="url(#g)"/><use href="#g"/></svg>'), null);
+  for (const f of fs.readdirSync(new URL('../assets/logos/', import.meta.url)).filter(f => f.endsWith('.svg')))
+    assert.equal(svgProblem(fs.readFileSync(new URL(`../assets/logos/${f}`, import.meta.url), 'utf8')), null, f);
+});
+
+test('the worker sends the hardening headers', async () => {
+  const src = fs.readFileSync(new URL('../worker/index.js', import.meta.url), 'utf8');
+  for (const h of ["object-src 'none'", 'includeSubDomains', "'X-Frame-Options', 'DENY'", "'Cross-Origin-Opener-Policy', 'same-origin'", "'Permissions-Policy'"]) assert.ok(src.includes(h), h);
 });
