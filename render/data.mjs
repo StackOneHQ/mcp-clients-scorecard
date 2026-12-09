@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { iconShapes } from './icons.mjs';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Logos are served from this site and anyone can propose one, so an SVG may only draw: drawing elements, no event
@@ -63,7 +64,7 @@ const META_KEYS = new Set(['as_of', 'spec_versions', 'bug_window_start', 'image_
 const RUBRIC_CHANGE_KEYS = new Set(['date', 'change', 'why', 'source']);
 const TRACKER_KEYS = new Set(['repo', 'mcp_in_title']);
 const QUALITIES = new Set(['strong', 'basic']);
-const FEATURE_KEYS = new Set(['id', 'label', 'definition', 'ref', 'url', 'spec_date', 'spec_source', 'spec_event', 'kind']);
+const FEATURE_KEYS = new Set(['id', 'label', 'definition', 'ref', 'url', 'spec_date', 'spec_source', 'spec_event', 'kind', 'icon']);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const HTTPS = /^https:\/\/\S+$/;
 // A real calendar day: 2026-02-31 matches the pattern but does not survive the round trip
@@ -163,6 +164,9 @@ function validate(data, bugs) {
     if ([f.label, f.ref, f.spec_event].some(v => MARKUP.test(v ?? '') || /[\r\n]/.test(v ?? ''))) errs.push(`${at}: label, ref and spec_event are one line of plain text: no *, \`, [, ], < or >`);
     if (/[()[\]<>]/.test(f.url ?? '')) errs.push(`${at}: url must not contain brackets or parentheses, which break its Markdown link in the FAQ`);
     if (f.kind !== undefined && f.kind !== 'harness') errs.push(`${at}: kind must be harness when set`);
+    const icon = iconShapes(f.icon);
+    if (icon.error) errs.push(`${at}: ${icon.error}`);
+    else if (data.features.some(o => o !== f && o.icon === f.icon)) errs.push(`${at}: icon ${f.icon} is already used by another column, so the two would look the same`);
     if (!isUrl(f.url)) errs.push(`${at}: url must be an https URL`);
     if (f.spec_date !== undefined && (!isDate(f.spec_date) || !isUrl(f.spec_source))) errs.push(`${at}: spec_date must be YYYY-MM-DD with an https spec_source`);
     if (f.spec_date !== undefined && !f.spec_event) errs.push(`${at}: spec_date needs a spec_event that says what happened on that date`);
