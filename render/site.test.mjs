@@ -649,7 +649,7 @@ test('the timeline announces the latest releases, newest first, and every point 
   }
 });
 
-test('each client page with a dated release gets its own timeline: a lane per feature, lit from the release that shipped it', () => {
+test('each client page with a dated release gets its own step chart: one step per dated release, one icon per feature it shipped', () => {
   const lanes = COLUMNS.filter(([k]) => k !== 'protocol' && k !== 'list_changed').map(([k]) => k);
   for (const c of data.clients) {
     const html = read(path.join('clients', c.slug, 'index.html'));
@@ -659,9 +659,53 @@ test('each client page with a dated release gets its own timeline: a lane per fe
     assert.ok(sec, c.slug);
     assert.ok(!/data-scrolly/.test(sec), 'only the home page replays on scroll');
     assert.match(sec, /<button type="button" class="tl-play"/);
-    assert.equal([...sec.matchAll(/<g class="tl-lane/g)].length, lanes.length, c.slug);
-    const lit = [...sec.matchAll(/<g class="tl-lane" data-f="(\w+)" data-t="\d+">/g)].map(m => m[1]);
-    assert.deepEqual(lit.sort(), [...dated].sort(), c.slug);
+    assert.match(sec, /<svg class="tl-svg tl-steps" viewBox="[\d ]+" role="group" aria-label="[^"]+"/, c.slug);
+    // A release is one version on one day, so features shipped together share a step
+    const releases = new Set(dated.map(k => `${c.cells[k].since.date}@${c.cells[k].since.version ?? ''}`));
+    assert.equal([...sec.matchAll(/<g class="tl-step" data-t="\d+">/g)].length, releases.size, c.slug);
+    const marks = [...sec.matchAll(/<a class="tl-pt" href="\/features\/(\w+)\/" data-f="\w+" data-t="\d+" data-w="(1|0\.5)"[^>]*><title>[^<]+<\/title><g class="tl-badge(?: part)?"[^>]*><circle [^>]+\/><use href="#fi-(\w+)"/g)];
+    assert.deepEqual(marks.map(m => m[1]).sort(), [...dated].sort(), c.slug);
+    for (const [, k, w, icon] of marks) {
+      assert.equal(icon, k, `${c.slug} ${k} is marked with its own icon`);
+      assert.equal(Number(w), c.cells[k].value === 'p' ? 0.5 : 1, `${c.slug} ${k} counts as the rubric does`);
+    }
+    // The line ends on today's count of supported features and the tier
+    const total = SCORED.reduce((s, k) => s + ({ y: 1, p: 0.5 }[c.cells[k].value] || 0), 0);
+    assert.match(sec, new RegExp(`<text class="tl-sum"[^>]*>${String(total).replace('.', '\\.')}</text>`), c.slug);
+    assert.match(sec, new RegExp(`<g class="tl-tierbox t-${c.tier}">`), c.slug);
+  }
+});
+
+test('every feature has its own icon, drawn from a sprite every page carries', () => {
+  const icons = data.features.map(f => f.icon);
+  assert.equal(new Set(icons).size, icons.length, 'one icon per column');
+  for (const f of data.features) assert.ok(fs.existsSync(path.join(out, 'assets', 'icons', 'features', `${f.icon}.svg`)), f.icon);
+  assert.ok(fs.existsSync(path.join(out, 'assets', 'icons', 'features', 'LICENSE')), 'the Lucide license ships with the icons');
+  const home = read('index.html');
+  for (const page of [home, read('clients/claude-code/index.html'), read('features/tasks/index.html')]) {
+    for (const f of data.features) assert.ok(page.includes(`<symbol id="fi-${f.id}" viewBox="0 0 24 24">`), f.id);
+    assert.ok(!/<symbol[^>]*>[^]*?<(?!\/?(?:symbol|g|path|circle|rect|line|polyline|polygon|ellipse)\b)[a-z]/.test(page.slice(page.indexOf('<svg class="sprite"'), page.indexOf('</svg>', page.indexOf('<svg class="sprite"')))), 'the sprite holds shapes only');
+  }
+  // The matrix header, the filter chips and the column definitions show each icon next to its label
+  for (const [k] of COLUMNS) assert.match(home, new RegExp(`<th data-k="${k}"[^>]*><button type="button" class="sort" data-sort="${k}"><svg class="fi" aria-hidden="true" focusable="false"><use href="#fi-${k}"/></svg>`), k);
+  for (const [k] of COLUMNS.filter(([k]) => k !== 'protocol')) assert.match(home, new RegExp(`data-feat="${k}" aria-pressed="false"><svg class="fi" aria-hidden="true" focusable="false"><use href="#fi-${k}"/>`), k);
+  assert.match(read('features/events/index.html'), /<h1 class="fh1"><span class="fh-ico"><svg class="fi" aria-hidden="true" focusable="false"><use href="#fi-events"\/><\/svg><\/span>Which MCP clients support Events\?<\/h1>/);
+});
+
+test('an icon file with anything but plain shapes fails the build', async () => {
+  const { iconShapes, ICON_DIR } = await import('./icons.mjs');
+  assert.ok(iconShapes('bell-ring').shapes);
+  assert.match(iconShapes('../../package').error, /kebab case/);
+  assert.match(iconShapes('not-an-icon-we-have').error, /missing/);
+  const name = 'zz-test-hostile';
+  const file = path.join(import.meta.dirname, '..', ICON_DIR, `${name}.svg`);
+  try {
+    for (const bad of ['<script>alert(1)</script>', '<path d="M0 0" onload="alert(1)"/>', '<a href="https://evil.example/"><path d="M0 0"/></a>', '<path d="M0 0" fill="url(https://evil.example/)"/>']) {
+      fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${bad}</svg>`);
+      assert.ok(iconShapes(name).error, bad);
+    }
+  } finally {
+    fs.rmSync(file, { force: true });
   }
 });
 

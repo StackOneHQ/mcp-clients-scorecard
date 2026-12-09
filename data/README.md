@@ -30,6 +30,7 @@ A list, in column order.
 | `label` | yes | Column header |
 | `definition` | yes | One sentence, shown in the README |
 | `ref` | yes | Where the feature is defined, or "Client feature" when it is not in the spec |
+| `icon` | yes | A [Lucide](https://lucide.dev/icons/) icon name, unique per column. The site draws it next to the label wherever the feature is named. Vendor the file unchanged from the pinned `lucide-static` package into `assets/icons/features/<icon>.svg`, for example `curl -o assets/icons/features/bell-ring.svg https://unpkg.com/lucide-static@1.80.0/icons/bell-ring.svg`. The build rejects a missing file or one with anything other than plain shapes. |
 | `kind` | no | `harness` for a client design that is not part of the MCP spec. Harness features go last and are drawn as their own group. |
 | `url` | yes | https link to that definition |
 | `spec_date` | no | Date the feature entered the spec, became an official extension, or was first published as a draft, YYYY-MM-DD. Two months later the feature is due: a client marked `n` on it loses 0.5 points ([Overdue features](../methodology/RUBRIC.md#overdue-features)). A date whose `spec_event` names a draft never makes the feature due. A spec column without `spec_date` counts as due from the start. |

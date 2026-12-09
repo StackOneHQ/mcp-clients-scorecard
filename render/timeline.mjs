@@ -1,7 +1,7 @@
 // The interactive adoption timeline on the home page: two SVG charts drawn on the server from the `since` dates, so they
 // read without JS. Every point is a link to its client with a <title> for a hover label; app.js adds the rich tooltip,
 // the feature highlight and the time scrubber on top. The README keeps the static PNGs from render/images.mjs.
-import { COLUMNS, TIERS, formatDate } from './data.mjs';
+import { COLUMNS, TIERS, SCORED, baseScore, formatDate } from './data.mjs';
 import { esc, attr } from './images.mjs';
 
 // Live tool lists has been in the spec since its first release, so it has no since dates (render/history.mjs)
@@ -30,10 +30,13 @@ function releases(data) {
 
 const say = r => `${r.c.name} shipped ${r.label}${r.partial ? ' (partly)' : ''}${r.version ? ` in ${r.version}` : ''}, ${formatDate(r.date)}`;
 
+// A feature's icon (render/icons.mjs) drawn in its hue, as on the legend and the cards
+const icon = (k, color) => `<svg class="fi" aria-hidden="true" focusable="false" color="${attr(color)}"><use href="#fi-${attr(k)}"/></svg>`;
+
 // What an announcement card shows: app.js builds the same card from these fields as the date passes each release
 const cardOf = r => ({ logo: r.c.logo, who: r.c.name, what: r.label, f: r.k, hue: hue(r.f), partly: r.partial, note: [r.version, formatDate(r.date)].filter(Boolean).join(' · ') });
 const specCard = f => ({ who: 'MCP spec', what: f.label, f: f.id, hue: hue(FEATURES.findIndex(([k]) => k === f.id)), note: `${f.spec_event ?? 'entered the MCP spec'} · ${formatDate(String(f.spec_date))}` });
-const card = c => `<li class="tl-card${c.logo ? '' : ' spec'}" data-f="${attr(c.f)}">${c.logo ? `<img src="/assets/logos/${attr(c.logo)}" alt="" width="28" height="28">` : `<svg width="28" height="28" aria-hidden="true"><path d="M7,9h14l-7,12z" fill="${c.hue}"/></svg>`}<span><b>${esc(c.who)}</b> ${c.logo ? 'shipped' : 'added'} <em><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="3" fill="${c.hue}"/></svg>${esc(c.what)}</em>${c.partly ? ' (partly)' : ''}<small>${esc(c.note)}</small></span></li>`;
+const card = c => `<li class="tl-card${c.logo ? '' : ' spec'}" data-f="${attr(c.f)}">${c.logo ? `<img src="/assets/logos/${attr(c.logo)}" alt="" width="28" height="28">` : `<svg width="28" height="28" aria-hidden="true"><path d="M7,9h14l-7,12z" fill="${c.hue}"/></svg>`}<span><b>${esc(c.who)}</b> ${c.logo ? 'shipped' : 'added'} <em>${icon(c.f, c.hue)}${esc(c.what)}</em>${c.partly ? ' (partly)' : ''}<small>${esc(c.note)}</small></span></li>`;
 
 // The time axis: from two weeks before the first release to as_of, with a tick on the first of every few months
 function axis(data, list, x0, x1) {
@@ -123,7 +126,7 @@ export function timelineSection(data, featureUrl) {
   const ax = axis(data, list, P.l, W - P.r);
   const PB = { l: 230, r: 24, t: 20, b: 40 };
   const axB = axis(data, list, PB.l, W - PB.r);
-  const legend = FEATURES.map(([k, label], i) => `<li><a href="${featureUrl(k)}" data-f="${k}"><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="4" fill="${hue(i)}"/></svg>${esc(label)}<b class="tl-n">${list.filter(r => r.k === k).length}</b></a></li>`).join('');
+  const legend = FEATURES.map(([k, label], i) => `<li><a href="${featureUrl(k)}" data-f="${k}">${icon(k, hue(i))}${esc(label)}<b class="tl-n">${list.filter(r => r.k === k).length}</b></a></li>`).join('');
   return `<section id="adoption" class="wrap sec tl-sec"><div class="sec-hd"><h2>Adoption over time</h2><p class="note">Every point is a client release that shipped a feature, dated by its release note. Press play, drag the slider or, on a wide screen, keep scrolling: each release pops up as the date reaches it. Hover a point for its release, and click or tap it to open the client. Triangles on the axis mark each feature's spec milestone.${undated ? ` ${undated} supported cells have no release date yet, so they are not placed.` : ''}</p></div>
 ${stage(ax, true, `${bar(data, ax, list.at(-1), 'the adoption charts')}
 <ul class="tl-legend">${legend}</ul>
@@ -133,27 +136,67 @@ ${stage(ax, true, `${bar(data, ax, list.at(-1), 'the adoption charts')}
 <div class="tl-tip" hidden></div></section>`;
 }
 
-// One client's road to today: a lane per feature that lights up in the feature's colour from the release that shipped
-// it, the feature's spec milestone marked on its lane, and the same Play button and announcement feed as the home page
+// One client's road to today: a step chart of how many features it supported, rising at each dated release by 1 for
+// full support and 0.5 for partial (the rubric's points), each step marked with the icon of the feature it added. Spec
+// milestones sit faintly on the time axis, and today's count and tier close the line. Same Play button, slider and
+// announcement feed as the home page; without JS the chart shows today
+const num = v => String(+v.toFixed(1));
 export function clientTimeline(data, c, featureUrl) {
   const list = releases({ ...data, clients: [c] }).list;
   if (!list.length) return '';
-  const W = 1200, P = { l: 150, r: 270, t: 16, b: 40 }, RH = 40;
+  // Narrower than the home charts, so the steps and icons stay readable when the chart shrinks to a phone
+  const W = 760, H = 440, P = { l: 44, r: 112, t: 24, b: 44 }, top = SCORED.length;
   const ax = axis(data, list, P.l, W - P.r);
-  const H = P.t + FEATURES.length * RH + P.b;
-  const grid = ax.ticks.map((t, i) => `<line class="tl-grid" x1="${ax.x(t)}" x2="${ax.x(t)}" y1="${P.t}" y2="${H - P.b}"/><text class="tl-ax${i % 2 ? ' tl-odd' : ''}" x="${ax.x(t)}" y="${H - P.b + 26}" text-anchor="middle">${tickLabel(t)}</text>`).join('');
-  const lanes = FEATURES.map(([k, label], i) => {
-    const Y = P.t + i * RH + RH / 2, cell = c.cells[k], r = list.find(x => x.k === k), f = data.features.find(x => x.id === k);
-    const status = r ? [r.partial ? 'partly' : '', formatDate(r.date)].filter(Boolean).join(' · ') : { y: 'yes, date unknown', p: 'partly, date unknown', n: 'not yet', na: 'not applicable' }[cell.value];
-    const spec = f.spec_date && day(String(f.spec_date)) >= ax.start ? `<g class="tl-spec" data-f="${k}" data-t="${t0(ax, String(f.spec_date))}" data-card="${attr(JSON.stringify(specCard(f)))}"><title>${esc(`${label}: ${f.spec_event ?? 'entered the MCP spec'}, ${formatDate(String(f.spec_date))}`)}</title><path d="M${ax.x(day(String(f.spec_date))) - 6},${Y - 16}h12l-6,9z" fill="${hue(i)}"/></g>` : '';
-    const lit = r ? `<path class="tl-line" data-f="${k}" d="M${ax.x(day(r.date))},${Y}H${W - P.r}" stroke="${hue(i)}"${r.partial ? ' stroke-dasharray="10 6"' : ''}/>` : '';
-    const dot = r ? `<a class="tl-pt" href="${featureUrl(k)}" data-f="${k}" data-t="${t0(ax, r.date)}" data-tip="${attr(say(r))}" data-logo="${attr(c.logo)}" data-card="${attr(JSON.stringify(cardOf(r)))}"><title>${esc(say(r))}</title><circle cx="${ax.x(day(r.date))}" cy="${Y}" r="8" fill="${hue(i)}"/></a>` : '';
-    return `<g class="tl-lane${r ? '' : ` v-${cell.value}`}" data-f="${k}"${r ? ` data-t="${t0(ax, r.date)}"` : ''}><a href="${featureUrl(k)}"><text class="tl-name" x="12" y="${Y + 5}">${esc(label)}</text></a><line class="tl-rule" x1="${P.l}" x2="${W - P.r}" y1="${Y}" y2="${Y}"/>${spec}<g clip-path="url(#tl-clip)">${lit}</g>${dot}<text class="tl-st" x="${W - P.r + 16}" y="${Y + 5}">${esc(status)}</text></g>`;
+  const y = v => +(P.t + (H - P.t - P.b) * (1 - v / top)).toFixed(1);
+  const X1 = W - P.r;
+  let grid = '';
+  for (let v = 0; v <= top; v++) grid += `<line class="tl-grid" x1="${P.l}" x2="${X1}" y1="${y(v)}" y2="${y(v)}"/>${v % 2 ? '' : `<text class="tl-ax" x="${P.l - 12}" y="${y(v) + 5}" text-anchor="end">${v}</text>`}`;
+  // Every other month label, so they never touch at this width
+  grid += ax.ticks.filter((t, i) => i % 2 === 0).map(t => `<text class="tl-ax" x="${ax.x(t)}" y="${H - P.b + 28}" text-anchor="middle">${tickLabel(t)}</text>`).join('');
+  // Each feature's spec milestone, a faint line and a triangle on the time axis
+  const spec = data.features.filter(f => f.spec_date && day(String(f.spec_date)) >= ax.start && FEATURES.some(([k]) => k === f.id)).map(f => {
+    const i = FEATURES.findIndex(([k]) => k === f.id), X = ax.x(day(String(f.spec_date)));
+    return `<g class="tl-spec" data-f="${f.id}" data-t="${t0(ax, String(f.spec_date))}" data-card="${attr(JSON.stringify(specCard(f)))}"><title>${esc(`${f.label}: ${f.spec_event ?? 'entered the MCP spec'}, ${formatDate(String(f.spec_date))}`)}</title><line x1="${X}" x2="${X}" y1="${P.t}" y2="${H - P.b}" stroke="${hue(i)}"/><path d="M${X - 6},${H - P.b + 2}h12l-6,9z" fill="${hue(i)}"/></g>`;
   }).join('');
-  const svg = `<svg class="tl-svg" viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="tl-c-t"><title id="tl-c-t">${esc(`When ${c.name} shipped each MCP feature`)}</title>
-<defs><clipPath id="tl-clip"><rect class="tl-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>${grid}${lanes}${cursor(P.l, W - P.r, P.t - 8, H - P.b)}</svg>`;
-  return `<section id="timeline" class="tl-sec tl-client"><h2 class="checks-hd">How ${esc(c.name)} got here</h2><p class="note">${list.length} dated release${list.length === 1 ? '' : 's'} that shipped a feature. Press play or drag the slider: each lane lights up when the release that shipped it comes out, and each triangle marks when the feature reached the spec. A dashed lane is partial support.</p>
+  // A release is one version on one day; the features it shipped stack up its step
+  const byRelease = new Map();
+  for (const r of list) {
+    const key = `${r.date}@${r.version ?? ''}`;
+    if (!byRelease.has(key)) byRelease.set(key, { date: r.date, rs: [] });
+    byRelease.get(key).rs.push(r);
+  }
+  const groups = [...byRelease.values()];
+  let v = 0, d = `M${P.l},${y(0)}`;
+  const steps = groups.map(g => {
+    const X = ax.x(day(g.date));
+    const marks = g.rs.map(r => {
+      v += r.partial ? 0.5 : 1;
+      const Y = y(v);
+      const badge = r.partial
+        ? `<g class="tl-badge part" color="${hue(r.f)}"><circle cx="${X}" cy="${Y}" r="13"/><use href="#fi-${r.k}" x="${X - 8}" y="${Y - 8}" width="16" height="16"/></g>`
+        : `<g class="tl-badge"><circle cx="${X}" cy="${Y}" r="13" fill="${hue(r.f)}"/><use href="#fi-${r.k}" x="${X - 8}" y="${Y - 8}" width="16" height="16"/></g>`;
+      return `<a class="tl-pt" href="${featureUrl(r.k)}" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-w="${r.partial ? 0.5 : 1}" data-tip="${attr(say(r))}" data-logo="${attr(c.logo)}" data-card="${attr(JSON.stringify(cardOf(r)))}"><title>${esc(say(r))}</title>${badge}</a>`;
+    });
+    d += `H${X}V${y(v)}`;
+    return `<g class="tl-step" data-t="${t0(ax, g.date)}">${marks.join('')}</g>`;
+  });
+  d += `H${X1}`;
+  const dated = v, total = baseScore(c);
+  // Supported cells no release dates (Live tool lists never has one) join the line at today, dashed
+  const undated = SCORED.filter(k => ['y', 'p'].includes(c.cells[k].value) && !list.some(r => r.k === k)).map(k => COLUMNS.find(([id]) => id === k)[1]);
+  const rise = total > dated ? `<g class="tl-undated"><title>${esc(`${num(total - dated)} more supported today with no dated release: ${undated.join(', ')}`)}</title><path d="M${X1},${y(dated)}V${y(total)}"/><circle cx="${X1}" cy="${y(total)}" r="5"/></g>` : '';
+  // Today's count, then the tier, stacked in the right margin from where the line ends
+  const endY = Math.min(H - P.b - 84, Math.max(P.t + 24, y(total)));
+  const end = `<g class="tl-end"><text class="tl-sum" x="${X1 + 22}" y="${endY + 8}">${num(total)}</text><text class="tl-of" x="${X1 + 22}" y="${endY + 30}" data-top="${top}">of ${top} today</text><g class="tl-tierbox t-${attr(c.tier)}"><title>${esc(`${c.tier} tier today`)}</title><rect x="${X1 + 22}" y="${endY + 44}" width="36" height="36" rx="10"/><text x="${X1 + 40}" y="${endY + 70}" text-anchor="middle">${esc(c.tier)}</text></g></g>`;
+  const label = `How many of the ${top} scored MCP features ${c.name} supported over time: ${num(total)} today, ${c.tier} tier. ${list.map(say).join('. ')}.`;
+  const svg = `<svg class="tl-svg tl-steps" viewBox="0 0 ${W} ${H}" role="group" aria-label="${attr(label)}" data-undated="${num(total - dated)}">
+<defs><clipPath id="tl-clip"><rect class="tl-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>${grid}${spec}<g aria-hidden="true"><path class="tl-step-ghost" d="${d}"/></g><g clip-path="url(#tl-clip)" aria-hidden="true"><path class="tl-area" d="${d}V${y(0)}H${P.l}Z"/><path class="tl-step-line" d="${d}"/></g>${rise}${end}${cursor(P.l, X1, P.t - 8, H - P.b)}${steps.join('')}</svg>`;
+  const supported = FEATURES.map(([k, l], i) => [k, l, i]).filter(([k]) => ['y', 'p'].includes(c.cells[k].value));
+  const legend = supported.length ? `<ul class="tl-legend">${supported.map(([k, l, i]) => `<li><a href="${featureUrl(k)}" data-f="${k}">${icon(k, hue(i))}${esc(l)}${c.cells[k].value === 'p' ? ' <small>partly</small>' : ''}</a></li>`).join('')}</ul>` : '';
+  return `<section id="timeline" class="tl-sec tl-client"><h2 class="checks-hd">How ${esc(c.name)} got here</h2><p class="note">${groups.length} dated release${groups.length === 1 ? '' : 's'} shipped ${list.length} feature${list.length === 1 ? '' : 's'}. The line steps up by one for each feature ${esc(c.name)} shipped and by half for partial support, marked with the feature's icon. Triangles on the time axis mark when a feature reached the spec. Press play or drag the slider to replay it.</p>
 ${stage(ax, false, `${bar(data, ax, list.at(-1), `${c.name}'s timeline`)}
-<div class="tl-a">${feed(data, list, `${c.name}'s latest releases`)}${svg}</div>`)}
+${legend}
+${feed(data, list, `${c.name}'s latest releases`)}
+<div class="tl-a">${svg}</div>`)}
 <div class="tl-tip" hidden></div></section>`;
 }

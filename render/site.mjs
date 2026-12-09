@@ -10,6 +10,7 @@ import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
 import { changelog, splitRecent, plainEvent, forFeature, KINDS, KIND_LABEL, RECENT_DAYS, CHANGES_PAGE } from './changelog.mjs';
 import { timelineSection, clientTimeline } from './timeline.mjs';
+import { fi, sprite } from './icons.mjs';
 
 const pkg = JSON.parse(fs.readFileSync(ROOT + 'package.json', 'utf8'));
 const SITE = pkg.homepage.replace(/\/$/, '');
@@ -42,8 +43,10 @@ export function buildSite(out) {
   };
   const faq = homeFaq(data);
   // Each page and its Markdown copy, which opens with the same title, description and canonical URL
+  // The feature icons every page draws from (render/icons.mjs)
+  const icons = sprite(data.features);
   const both = (dir, meta, md) => {
-    write(`${dir}index.html`, page(meta));
+    write(`${dir}index.html`, page({ ...meta, icons }));
     write(`${dir}index.md`, frontmatter(meta) + md);
   };
 
@@ -88,7 +91,7 @@ export function buildSite(out) {
     write(`${dir.slice(1)}changelog.json`, JSON.stringify(changelogJson(data, own, { feature: f.id, label: f.label, url: SITE + dir }), null, 2) + '\n');
     write(`${dir.slice(1)}changelog.xml`, atom(data, own, { self: `${SITE + dir}changelog.xml`, alternate: SITE + dir, title: `${TITLE}: ${f.label}`, subtitle: `${f.label} in MCP clients: the spec milestone, clients shipping it and every recheck that moved it` }));
   }
-  write('404.html', page({ title: `Not found: ${TITLE}`, description: 'Page not found', path: '/404', image: ogImage('index'), noindex: true, body: '<main class="wrap narrow"><h1>Not found</h1><p><a href="/">Back to the tier list</a></p></main>' }));
+  write('404.html', page({ icons, title: `Not found: ${TITLE}`, description: 'Page not found', path: '/404', image: ogImage('index'), noindex: true, body: '<main class="wrap narrow"><h1>Not found</h1><p><a href="/">Back to the tier list</a></p></main>' }));
   write('data.json', JSON.stringify(publicData(data), null, 2) + '\n');
   // Workers Builds sets WORKERS_CI_COMMIT_SHA; the live job in build.yml reads this file back to confirm the deploy
   write('version.json', JSON.stringify({ as_of: String(data.as_of), commit: process.env.SITE_COMMIT || process.env.WORKERS_CI_COMMIT_SHA || null }) + '\n');
@@ -130,7 +133,7 @@ const groupLabel = g => (g === 'cli' ? 'CLI' : 'App or IDE');
 const badgeSize = c => { const [, w, h] = fs.readFileSync(ROOT + `assets/badges/${c.slug}.svg`, 'utf8').match(/<svg[^>]*?width="([\d.]+)" height="([\d.]+)"/); return `width="${Math.ceil(w)}" height="${Math.ceil(h)}"`; };
 const logoImg = (c, size) => `<span class="lg"><img src="/assets/logos/${attr(c.logo)}" alt="" width="${size}" height="${size}"></span>`;
 
-function page({ title, description, path: p, image, body, noindex = false, modified, jsonld, markdown, feeds = [] }) {
+function page({ title, description, path: p, image, body, icons = '', noindex = false, modified, jsonld, markdown, feeds = [] }) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${attr(description)}"><meta name="theme-color" content="#242424"><meta name="color-scheme" content="dark">
@@ -143,7 +146,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <meta name="twitter:description" content="${attr(description)}"><meta name="twitter:image" content="${attr(image)}">
 <link rel="preload" href="/assets/fonts/stack-sans-text.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v=${VERSION}"><script src="/app.js?v=${VERSION}" defer></script></head>
-<body><header class="top"><div class="wrap bar"><div class="brand"><a class="home" href="/" aria-label="${TITLE}, home"><img class="mark" src="/favicon.svg" alt="" width="28" height="28"><span>${TITLE}</span></a><a class="by" href="${SO}/">by ${STACKONE}</a></div>
+<body>${icons}<header class="top"><div class="wrap bar"><div class="brand"><a class="home" href="/" aria-label="${TITLE}, home"><img class="mark" src="/favicon.svg" alt="" width="28" height="28"><span>${TITLE}</span></a><a class="by" href="${SO}/">by ${STACKONE}</a></div>
 <nav aria-label="Main"><a href="/#board">Tiers</a><a href="/#matrix">Matrix</a><a href="/#changes">Changes</a><a href="${REPO}/blob/main/methodology/RUBRIC.md">Method</a></nav>
 <button type="button" class="search-btn" data-palette aria-label="Search clients and features">${SEARCH}<span>Search</span><kbd data-mod>Ctrl</kbd><kbd>K</kbd></button>
 <a class="btn sm gh" href="${REPO}" aria-label="GitHub repo">${GITHUB}<span>GitHub</span></a></div></header>
@@ -188,7 +191,7 @@ function home(data, events, faq) {
   const askPanel = (k, i) => {
     const yes = supporters(k), part = data.clients.filter(c => c.cells[k].value === 'p');
     const who = (list, cls) => list.map(c => `<a class="${cls}" href="${clientUrl(c)}">${logoImg(c, 20)}<span>${esc(c.name)}</span><span class="tb t-${c.tier}">${c.tier}</span></a>`).join('');
-    return `<div class="ask-panel${i === 0 ? ' on' : ''}" id="ask-${k}" role="tabpanel" aria-labelledby="tab-${k}"><p class="ask-q">Who supports ${esc(LABEL[k])}?</p>
+    return `<div class="ask-panel${i === 0 ? ' on' : ''}" id="ask-${k}" role="tabpanel" aria-labelledby="tab-${k}"><p class="ask-q">${fi(k)}Who supports ${esc(LABEL[k])}?</p>
 <p class="ask-n"><b>${yes.length}</b> of ${data.clients.length} clients${part.length ? `, ${part.length} partly` : ''}</p>
 <div class="ask-who">${who(yes, 'y') || `<span class="muted">${part.length ? 'No full support yet' : 'Nobody yet'}</span>`}${who(part, 'p')}</div>
 <p class="ask-more"><a href="${featureUrl(k)}">See every ${esc(LABEL[k])} cell</a><button type="button" class="link" data-apply="${k}">Filter the tier list by ${esc(LABEL[k])}</button></p></div>`;
@@ -199,7 +202,7 @@ function home(data, events, faq) {
 <p class="lede">We put ${data.clients.length} MCP clients through the same ${COLUMNS.length} checks every week and rank them S to D. Every cell links to what we checked and when: a live probe, the source code, the docs or a changelog.</p>
 <div class="ctas"><a class="btn primary" href="#board">Explore the tier list</a><a class="btn" href="${REPO}">${GITHUB}View on GitHub</a></div>
 <p class="share-line">Share ${share(shareText, SITE + '/')}</p></div>
-${asks.length ? `<div class="ask" aria-label="Ask the board"><div class="ask-tabs" role="tablist">${asks.map((k, i) => `<button type="button" role="tab" id="tab-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-controls="ask-${k}" data-ask="${k}">${esc(LABEL[k])}</button>`).join('')}</div>${asks.map(askPanel).join('')}</div>` : ''}</section>
+${asks.length ? `<div class="ask" aria-label="Ask the board"><div class="ask-tabs" role="tablist">${asks.map((k, i) => `<button type="button" role="tab" id="tab-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-controls="ask-${k}" data-ask="${k}">${fi(k)}${esc(LABEL[k])}</button>`).join('')}</div>${asks.map(askPanel).join('')}</div>` : ''}</section>
 
 ${changesSection(data, events)}
 
@@ -207,21 +210,21 @@ ${changesSection(data, events)}
 <div class="cmdbar" role="search"><label class="field">${SEARCH}<span class="sr">Filter clients</span><input id="q" type="search" placeholder="${attr('Filter: a name, "s tier", "cli", a feature…')}" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
 <div class="seg" role="group" aria-label="Client type"><button type="button" data-g="all" aria-pressed="true">All</button>${GROUPS.map(([g, l]) => `<button type="button" data-g="${g}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
 <span class="result mono" id="count" aria-live="polite"><b>${data.clients.length}</b> of ${data.clients.length} clients</span><button type="button" class="reset" id="reset">Clear</button>
-<div class="feats" role="group" aria-label="Must support"><span class="lab">Must support</span>${FEATURES.map(([k, l]) => `<button type="button" class="fchip${HARNESS.has(k) ? ' h' : ''}" data-feat="${k}" aria-pressed="false">${esc(l)}<span class="n">${supporters(k).length + data.clients.filter(c => c.cells[k].value === 'p').length}</span></button>`).join('')}</div></div>
+<div class="feats" role="group" aria-label="Must support"><span class="lab">Must support</span>${FEATURES.map(([k, l]) => `<button type="button" class="fchip${HARNESS.has(k) ? ' h' : ''}" data-feat="${k}" aria-pressed="false">${fi(k)}${esc(l)}<span class="n">${supporters(k).length + data.clients.filter(c => c.cells[k].value === 'p').length}</span></button>`).join('')}</div></div>
 <div class="board"><div class="bhead"><span></span>${GROUPS.map(([, l]) => `<span>${l}</span>`).join('')}</div>
 ${TIERS.map(t => `<div class="trow t-${t}"><div class="tlabel"><b>${t}</b><small>${perTier[t]} client${perTier[t] === 1 ? '' : 's'}</small></div>${GROUPS.map(([g, l]) => `<div class="lane"><span class="glabel">${l}</span>${data.clients.filter(c => c.group === g && c.tier === t).map(c => card(data, c)).join('')}</div>`).join('')}</div>`).join('\n')}
 </div>
-<div class="legend"><span><i class="bdot y"></i>Yes</span><span><i class="bdot p"></i>Partly</span><span><i class="bdot"></i>No</span><span class="muted">Dots in column order: ${FEATURES.map(([, l]) => esc(l)).join(', ')}</span></div></section>
+<div class="legend"><span><i class="bdot y"></i>Yes</span><span><i class="bdot p"></i>Partly</span><span><i class="bdot"></i>No</span><span class="muted dots-order">Dots in column order:${FEATURES.map(([k, l]) => `<span class="fl">${fi(k)}${esc(l)}</span>`).join('')}</span></div></section>
 
 <section id="matrix" class="wrap sec"><div class="sec-hd"><h2>Every cell, with its source</h2><p class="note">Hover a cell for the evidence, click it to open the source, and click a column to sort. The <strong>harness</strong> columns show how a client handles tools, which the MCP spec does not define.</p></div>
 <div class="mx">${matrix(data)}</div>
-<details class="defs"><summary>What each column means</summary><dl>${data.features.map(f => `<div><dt>${f.id === 'protocol' ? esc(f.label) : `<a href="${featureUrl(f.id)}">${esc(f.label)}</a>`}${HARNESS.has(f.id) ? ' <span class="tag">harness</span>' : ''}</dt><dd>${inlineHtml(f.definition)} <a href="${attr(f.url)}">${esc(f.ref)}</a>${READING.filter(([k]) => k === f.id).map(([, p, t]) => ` · <a href="${SO}${p}">${esc(t)}</a>`).join('')}</dd></div>`).join('')}
+<details class="defs"><summary>What each column means</summary><dl>${data.features.map(f => `<div><dt>${fi(f.id)}${f.id === 'protocol' ? esc(f.label) : `<a href="${featureUrl(f.id)}">${esc(f.label)}</a>`}${HARNESS.has(f.id) ? ' <span class="tag">harness</span>' : ''}</dt><dd>${inlineHtml(f.definition)} <a href="${attr(f.url)}">${esc(f.ref)}</a>${READING.filter(([k]) => k === f.id).map(([, p, t]) => ` · <a href="${SO}${p}">${esc(t)}</a>`).join('')}</dd></div>`).join('')}
 <div><dt>MCP bugs fixed</dt><dd>The share of the client's MCP issues since ${formatDate(data.bug_window_start)} closed as completed, duplicates removed. <a href="${REPO}/blob/main/methodology/METHODOLOGY.md#mcp-bugs-fixed">How it is counted</a></dd></div></dl></details></section>
 
 ${timelineSection(data, featureUrl)}
 
 <section id="reading" class="wrap sec"><div class="sec-hd"><h2>Notes from StackOne</h2><p class="note">We run an MCP server and test it in every one of these clients each week. These are the write-ups that came out of it.</p></div>
-<ul class="reading">${READING.map(([k, p, t]) => `<li><a href="${SO}${p}">${esc(t)}</a>${k ? `<span class="muted">${esc(LABEL[k])}</span>` : ''}</li>`).join('')}</ul></section>
+<ul class="reading">${READING.map(([k, p, t]) => `<li><a href="${SO}${p}">${esc(t)}</a>${k ? `<span class="muted">${fi(k)}${esc(LABEL[k])}</span>` : ''}</li>`).join('')}</ul></section>
 
 
 ${faqSection(faq, 'wrap sec')}
@@ -243,8 +246,8 @@ function cellHtml(data, key, cell) {
 }
 
 function matrix(data) {
-  const sortBtn = (key, l) => `<button type="button" class="sort" data-sort="${key}">${esc(l)}</button>`;
-  const head = `<tr><th>${sortBtn('name', 'Client')}</th><th>${sortBtn('tier', 'Tier')}</th><th>${sortBtn('fix', 'MCP bugs fixed')}</th>${COLUMNS.map(([k, l]) => `<th data-k="${k}"${HARNESS.has(k) ? ' class="h"' : ''}>${sortBtn(k, l)}</th>`).join('')}</tr>`;
+  const sortBtn = (key, l, icon = '') => `<button type="button" class="sort" data-sort="${key}">${icon}${esc(l)}</button>`;
+  const head = `<tr><th>${sortBtn('name', 'Client')}</th><th>${sortBtn('tier', 'Tier')}</th><th>${sortBtn('fix', 'MCP bugs fixed')}</th>${COLUMNS.map(([k, l]) => `<th data-k="${k}"${HARNESS.has(k) ? ' class="h"' : ''}>${sortBtn(k, l, fi(k))}</th>`).join('')}</tr>`;
   let i = 0;
   const bodies = GROUPS.map(([g, label]) => `<tbody><tr class="grp"><td colspan="${COLUMNS.length + 3}">${label}</td></tr>`
     + data.clients.filter(c => c.group === g).map(c => `<tr ${filterAttrs(data, c)} data-i="${i++}" data-name="${attr(c.name.toLowerCase())}" data-score="${featureScore(c)}" data-fix="${c.fix.kind === 'rate' ? c.fix.ratio : -1}"><th><a href="${clientUrl(c)}"><img src="/assets/logos/${attr(c.logo)}" alt="" width="22" height="22">${esc(c.name)}</a><a class="ext" href="${attr(c.website)}" rel="noopener" aria-label="${attr(c.name)} website" title="${attr(c.name)} website">↗</a></th>`
@@ -274,7 +277,7 @@ function clientPage(data, c, qa, prev, next) {
     const value = k === 'protocol'
       ? `<span class="pv ${g}">${esc(cell.value)}</span>${g === 'x' ? '' : ` ${GRADE[g]}`}${cell.fallback ? `, falls back to ${esc(cell.fallback)}` : ''}`
       : `<img src="/assets/icons/${cell.value}.svg" alt="" width="18" height="18">${MARK[cell.value]}${cell.value === 'y' && cell.label ? ` · ${esc(cell.label)}` : ''}`;
-    return `<article class="check v-${g || cell.value}"><div class="ck-hd"><h3 title="${attr(inlinePlain(f.definition))}">${k === 'protocol' ? esc(l) : `<a href="${featureUrl(k)}">${esc(l)}</a>`}</h3>${HARNESS.has(k) ? '<span class="tag">harness</span>' : ''}<span class="ck-v">${value}</span></div>
+    return `<article class="check v-${g || cell.value}"><div class="ck-hd"><h3 title="${attr(inlinePlain(f.definition))}">${fi(k)}${k === 'protocol' ? esc(l) : `<a href="${featureUrl(k)}">${esc(l)}</a>`}</h3>${HARNESS.has(k) ? '<span class="tag">harness</span>' : ''}<span class="ck-v">${value}</span></div>
 <p class="ck-lead">${esc(leadLine(cell))}</p>
 <details class="proof" id="proof-${k}"><summary>See the proof</summary><div class="proof-body">
 <p class="proof-def"><em>${inlineHtml(f.definition)}</em></p>
@@ -367,9 +370,9 @@ function featurePage(data, f, own, qa) {
 ${list.length ? `<div class="fcells${v === 'n' || v === 'na' ? ' dense' : ''}">${list.map(row).join('\n')}</div>` : `<p class="note">No client fully supports ${esc(f.label)} yet.</p>`}</section>`).join('\n');
   const reading = READING.filter(([r]) => r === k);
   return `<main class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>${esc(f.label)}</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>${fi(k)}${esc(f.label)}</nav>
 <section class="fhero"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday${HARNESS.has(k) ? ' <span class="tag">harness</span>' : ''}</p>
-<h1>Which MCP clients support ${esc(f.label)}?</h1>
+<h1 class="fh1"><span class="fh-ico">${fi(k)}</span>Which MCP clients support ${esc(f.label)}?</h1>
 <p class="fanswer">${esc(featureAnswer(data, k, f.label))}</p>
 ${glance(data, k)}
 <p class="fdef">${inlineHtml(f.definition)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}</p>
