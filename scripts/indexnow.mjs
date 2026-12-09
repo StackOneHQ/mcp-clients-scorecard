@@ -41,5 +41,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     signal: AbortSignal.timeout(15000),
   });
   console.log(`IndexNow: HTTP ${ping.status} for ${urlList.length} URL(s)`);
-  if (!ping.ok) console.log(`::warning::IndexNow answered ${ping.status}: ${(await ping.text()).slice(0, 300)}`);
+  if (!ping.ok) console.log(`::warning::IndexNow answered ${ping.status}: ${(await cappedText(ping)).slice(0, 300)}`);
 }
