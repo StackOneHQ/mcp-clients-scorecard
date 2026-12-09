@@ -11,7 +11,8 @@ export function svgProblem(src) {
   if (/&#|\\|<!ENTITY|<!DOCTYPE/i.test(src)) return 'a character reference, a backslash escape or a DOCTYPE';
   for (const [, name] of src.matchAll(/<([A-Za-z][\w:.-]*)/g)) if (!DRAW.has(name.toLowerCase())) return `the element <${name}>`;
   for (const [, attr, val] of src.matchAll(/\s([\w:.-]+)\s*=\s*("[^"]*"|'[^']*')/g)) {
-    if (/^on/i.test(attr)) return `the attribute ${attr}`;
+    // xml:base would resolve an apparently local #id or url(#id) against another site
+    if (/^on|(^|:)base$/i.test(attr)) return `the attribute ${attr}`;
     if (/(^|:)href$/i.test(attr) && !/^["']#/.test(val)) return `${attr} to ${val}`;
     if (/url\(\s*(?!['"]?#)/i.test(val)) return `an outside url() in ${attr}`;
   }
