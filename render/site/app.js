@@ -181,8 +181,13 @@
     touch = false;
     if (pop.contains(e.target)) return clearTimeout(hideTimer);
     const el = e.target.closest(TRIGGER);
-    // Re-rendering would drop a keyboard focus that sits on one of the popover's links
-    if (el) { clearTimeout(hideTimer); if (el !== popFor && !pop.contains(document.activeElement)) showPop(el); }
+    if (el) {
+      clearTimeout(hideTimer);
+      if (el === popFor) return;
+      // Hovering another cell wins, and keyboard focus on the old popover's link goes back to its cell, not the page
+      if (pop.contains(document.activeElement)) popFor?.focus({ preventScroll: true });
+      showPop(el);
+    }
   });
   document.addEventListener('pointerout', e => {
     if (e.pointerType !== 'mouse' || !popFor) return;

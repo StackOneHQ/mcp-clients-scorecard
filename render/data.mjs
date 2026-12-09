@@ -114,7 +114,7 @@ function validate(data, bugs) {
     ids.add(f.id);
     for (const k of Object.keys(f)) if (!FEATURE_KEYS.has(k)) errs.push(`${at}: unknown key ${k}`);
     for (const k of ['id', 'label', 'definition', 'ref']) if (!f[k]) errs.push(`${at}: ${k} is empty`);
-    if ([f.label, f.ref, f.spec_event].some(v => MARKUP.test(v ?? ''))) errs.push(`${at}: label, ref and spec_event are plain text: no *, \`, [, ], < or >`);
+    if ([f.label, f.ref, f.spec_event].some(v => MARKUP.test(v ?? '') || /[\r\n]/.test(v ?? ''))) errs.push(`${at}: label, ref and spec_event are one line of plain text: no *, \`, [, ], < or >`);
     if (/[()[\]<>]/.test(f.url ?? '')) errs.push(`${at}: url must not contain brackets or parentheses, which break its Markdown link in the FAQ`);
     if (f.kind !== undefined && f.kind !== 'harness') errs.push(`${at}: kind must be harness when set`);
     if (!isUrl(f.url)) errs.push(`${at}: url must be an https URL`);
