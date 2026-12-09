@@ -1,5 +1,6 @@
 // Turn the probe log into probe/results.json: per package, the installed version, the versions it asked for,
-// the version the server agreed, the capabilities the client declared and whether it relisted tools on a change. Exits 1 when no client completed a handshake, since that means the probe broke.
+// the version the server agreed, the capabilities the client declared, the methods it called and whether it relisted tools on a change.
+// Exits 1 when no client completed a handshake, since that means the probe broke.
 import fs from 'node:fs';
 
 const [logFile, prefix, out] = process.argv.slice(2);
@@ -9,6 +10,9 @@ if (!fs.existsSync(logFile)) {
 }
 const lines = fs.readFileSync(logFile, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l));
 const pkgs = ['@anthropic-ai/claude-code', '@github/copilot', '@openai/codex', 'opencode-ai', '@factory/cli', 'antigravity-cli'];
+// Runs with an experimental or opt-in switch, which run.sh labels '<package> <flag>'
+const VARIANTS = ['@github/copilot --experimental'];
+const runs = [...pkgs, ...VARIANTS].map(label => ({ label, pkg: label.split(' ')[0] }));
 // npm clients carry their version in package.json; run.sh keeps the installer manifest of the others
 const versionOf = pkg => {
   const file = [`${prefix}/node_modules/${pkg}/package.json`, `${prefix}/${pkg}/manifest.json`].find(f => fs.existsSync(f));
@@ -17,6 +21,7 @@ const versionOf = pkg => {
 // What a declared capabilities object means for the scorecard columns
 const EXT_TASKS = 'io.modelcontextprotocol/tasks';
 const EXT_UI = 'io.modelcontextprotocol/ui';
+const EXT_SKILLS = 'io.modelcontextprotocol/skills';
 const has = v => v !== undefined && v !== null;
 const derive = c => {
   const caps = c || {};
@@ -28,14 +33,15 @@ const derive = c => {
     // Tasks sit in capabilities.tasks (2025-11-25) or in the io.modelcontextprotocol/tasks extension (2026-07-28)
     tasks: has(caps.tasks) || has(caps.extensions?.[EXT_TASKS]) || has(caps.experimental?.tasks),
     apps: has(caps.extensions?.[EXT_UI]),
+    skills: has(caps.extensions?.[EXT_SKILLS]),
     roots: has(caps.roots),
     sampling: has(caps.sampling),
   };
 };
 const results = {};
-for (const pkg of pkgs) {
+for (const { label, pkg } of runs) {
   const version = versionOf(pkg);
-  const mine = lines.filter(l => l.label === pkg);
+  const mine = lines.filter(l => l.label === label);
   const requested = [];
   let clientInfo = null;
   for (const m of mine.filter(l => l.method)) {
@@ -61,9 +67,11 @@ for (const pkg of pkgs) {
     notified: notifiedAt >= 0,
     relisted: notifiedAt >= 0 && mine.slice(notifiedAt + 1).some(l => l.pid === mine[notifiedAt].pid && l.method === 'tools/list' && !l.params?.cursor),
   };
-  results[pkg] = { version, handshake: mine.find(l => l.method)?.method || null, requested, negotiated, accepted_downgrade: accepted, errors, client_info: clientInfo, capabilities, declares: derive(capabilities), live_tools, connected: negotiated !== null || accepted !== null };
-  const declares = Object.entries(results[pkg].declares).filter(([, v]) => v).map(([k]) => k).join(', ') || 'none';
-  console.log(pkg.padEnd(28), String(version).padEnd(10), negotiated ? `agreed ${negotiated} (asked ${requested.join(', ')})` : accepted ? `asked ${requested.join(', ')}, accepted the server's ${accepted}` : requested.length ? `asked ${requested.join(', ')}, no agreement: ${errors[0] || 'no reply'}` : 'no handshake', `| declares: ${declares}`, `| relisted tools: ${live_tools.relisted ? 'yes' : 'no'}`);
+  const calls = [...new Set(mine.filter(l => l.method).map(l => l.method))].sort();
+  const uses = { skills: calls.includes('skills/list') || calls.includes('skills/get') };
+  results[label] = { version, handshake: mine.find(l => l.method)?.method || null, requested, negotiated, accepted_downgrade: accepted, errors, client_info: clientInfo, capabilities, declares: derive(capabilities), calls, uses, live_tools, connected: negotiated !== null || accepted !== null };
+  const declares = Object.entries(results[label].declares).filter(([, v]) => v).map(([k]) => k).join(', ') || 'none';
+  console.log(label.padEnd(34), String(version).padEnd(10), negotiated ? `agreed ${negotiated} (asked ${requested.join(', ')})` : accepted ? `asked ${requested.join(', ')}, accepted the server's ${accepted}` : requested.length ? `asked ${requested.join(', ')}, no agreement: ${errors[0] || 'no reply'}` : 'no handshake', `| declares: ${declares}`, `| loads server skills: ${uses.skills ? 'yes' : 'no'}`, `| relisted tools: ${live_tools.relisted ? 'yes' : 'no'}`);
 }
 fs.writeFileSync(out, JSON.stringify({ as_of: new Date().toISOString().slice(0, 10), results }, null, 2) + '\n');
 if (!Object.values(results).some(r => r.connected)) {
