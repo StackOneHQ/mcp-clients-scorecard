@@ -5,16 +5,28 @@ import YAML from 'yaml';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Logos are served from this site and anyone can propose one, so an SVG may only draw: drawing elements, no event
-// handlers, links only to its own #ids, no outside url(), and no entities or CSS escapes (which could spell a tag or a url)
+// handlers, links only to its own #ids, no outside address, and no entities or CSS escapes (which could spell a tag or a url).
+// It reads the file tag by tag, so text such as a quote inside <desc> can never hide an attribute from the checks
 const DRAW = new Set(['svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'title', 'desc', 'use', 'symbol', 'pattern', 'filter', 'fegaussianblur', 'feoffset', 'feblend', 'fecolormatrix', 'feflood', 'fecomposite', 'femerge', 'femergenode', 'metadata']);
+const ATTR = /\s+([\w:.-]+)\s*=\s*("[^"<>]*"|'[^'<>]*')/gy;
+function attrProblem(attr, val) {
+  // xml:base would resolve an apparently local #id or url(#id) against another site
+  if (/^on|(^|:)base$/i.test(attr)) return `the attribute ${attr}`;
+  if (/(^|:)href$/i.test(attr)) return /^["']#/.test(val) ? null : `${attr} to ${val}`;
+  // xmlns declarations are names, not requests; any other address could make the browser fetch it (url(), image-set())
+  if (!/^xmlns(:|$)/i.test(attr) && /\/\/|url\(\s*(?!['"]?#)|image(-set)?\(/i.test(val)) return `an outside address in ${attr}`;
+  return null;
+}
 export function svgProblem(src) {
-  if (/&#|\\|<!ENTITY|<!DOCTYPE/i.test(src)) return 'a character reference, a backslash escape or a DOCTYPE';
-  for (const [, name] of src.matchAll(/<([A-Za-z][\w:.-]*)/g)) if (!DRAW.has(name.toLowerCase())) return `the element <${name}>`;
-  for (const [, attr, val] of src.matchAll(/\s([\w:.-]+)\s*=\s*("[^"]*"|'[^']*')/g)) {
-    // xml:base would resolve an apparently local #id or url(#id) against another site
-    if (/^on|(^|:)base$/i.test(attr)) return `the attribute ${attr}`;
-    if (/(^|:)href$/i.test(attr) && !/^["']#/.test(val)) return `${attr} to ${val}`;
-    if (/url\(\s*(?!['"]?#)/i.test(val)) return `an outside url() in ${attr}`;
+  if (/&#|\\|<!ENTITY|<!DOCTYPE|<!\[CDATA\[/i.test(src)) return 'a character reference, a backslash escape, CDATA or a DOCTYPE';
+  for (const [, tag] of src.replace(/<!--[\s\S]*?-->|<\?xml[^>]*\?>/g, '').matchAll(/<([^>]*)>/g)) {
+    if (tag.startsWith('/')) continue;
+    const name = tag.match(/^[A-Za-z][\w:.-]*/)?.[0];
+    if (!name || !DRAW.has(name.toLowerCase())) return `the element <${name ?? tag.slice(0, 20)}>`;
+    ATTR.lastIndex = name.length;
+    let m, end = name.length;
+    while ((m = ATTR.exec(tag))) { const why = attrProblem(m[1], m[2]); if (why) return why; end = ATTR.lastIndex; }
+    if (!/^\s*\/?$/.test(tag.slice(end))) return `an attribute it cannot read in <${name}>`;
   }
   return null;
 }

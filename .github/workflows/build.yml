@@ -67,8 +67,8 @@ jobs:
           # The commit the build job built on, so a push that landed since is never overwritten: the push below then fails as a race
           ref: ${{ needs.build.outputs.base }}
           persist-credentials: false
-      # The build job's copy replaces these paths whole, so a badge or share card it deleted is deleted here too
-      - run: rm -rf README.md EVIDENCE.md data/history assets
+      # The generated folders are replaced whole, so a badge or share card the build deleted is deleted here too
+      - run: rm -rf data/history assets/badges assets/og
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: generated
@@ -79,6 +79,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git add README.md EVIDENCE.md data/history assets
+          # Only generated files may change: a build step cannot slip a logo, a page or a script onto the branch
+          if git diff --cached --name-only | grep -vE '^(README\.md|EVIDENCE\.md|data/history/[0-9-]+\.json|assets/badges/[a-z0-9-]+\.svg|assets/og/[a-z0-9-]+\.png|assets/(tiers|matrix|history-features|history-clients)\.png|assets/images\.json)$'; then
+            echo "::error::the build changed files it does not generate (listed above); nothing was pushed"
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "Generated files already up to date"
             echo "pushed=false" >> "$GITHUB_OUTPUT"

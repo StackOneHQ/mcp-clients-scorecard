@@ -31,8 +31,9 @@ export default {
     const h = res.headers;
     h.set('X-Content-Type-Options', 'nosniff');
     h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    h.set('Content-Security-Policy', CSP);
-    h.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+    // An SVG opened on its own runs as a page of this origin: sandboxed, it can never run script
+    h.set('Content-Security-Policy', url.pathname.endsWith('.svg') ? `${CSP}; sandbox` : CSP);
+    h.set('Strict-Transport-Security', 'max-age=63072000');
     h.set('X-Frame-Options', 'DENY');
     h.set('Cross-Origin-Opener-Policy', 'same-origin');
     h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
