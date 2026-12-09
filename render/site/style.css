@@ -189,7 +189,7 @@ a.ext{margin-left:6px;color:var(--muted);text-decoration:none;font-size:13px}a.e
 .faq summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:baseline}.faq summary::-webkit-details-marker{display:none}
 .faq summary::before{content:'';width:8px;height:8px;border-radius:3.2px;background:var(--line3);flex:none;transform:translateY(-2px)}.faq details[open] summary::before{background:var(--green)}
 .faq h3{font-family:var(--sans);font-size:16px;font-weight:500;color:var(--text);margin:0}.faq summary:hover h3{color:#fff}
-.faq p{margin:12px 0 0 20px;color:var(--body);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.faq .fa{margin:12px 0 0 20px;color:var(--body);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 .reading{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:8px}
 .reading li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:16px 20px;border-radius:12px;background:var(--panel)}
 .reading a{color:var(--text);font-weight:500;text-decoration:none}.reading a:hover{text-decoration:underline;text-underline-offset:3px}.reading .muted{font-size:13px;white-space:nowrap}
@@ -208,8 +208,8 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .matrix tbody th{position:sticky;left:0;z-index:2;background:var(--panel);white-space:nowrap}
 .matrix tbody th a:not(.ext){display:inline-flex;align-items:center;vertical-align:middle;gap:10px;text-decoration:none;font-weight:500}
 .matrix tbody th img{background:#fff;border-radius:6px;padding:2px;width:24px;height:24px}
-.matrix td a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;padding:4px;border-radius:6px}
-.matrix td a:hover{background:var(--card)}
+.matrix td>a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;padding:4px;border-radius:6px}
+.matrix td>a:hover{background:var(--card)}
 .matrix tbody tr:hover td,.matrix tbody tr:hover th{background-color:#313131}
 .matrix .h{background-color:rgba(244,242,240,.025)}
 .matrix td.hl,.matrix th.hl{background-color:rgba(118,214,174,.08)}
@@ -301,8 +301,8 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 @media (min-width:900px) and (prefers-reduced-motion:no-preference){.js .tl.scrolly{height:240vh}.js .tl.scrolly .tl-stage{position:sticky;top:76px}.js .tl.scrolly .tl-a .tl-svg{max-height:calc(100vh - 230px)}}
 
 /* ---------- evidence popover */
-.pop{position:fixed;z-index:60;max-width:360px;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;color:var(--body);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s var(--ease),transform .16s var(--ease)}
-.pop.on{opacity:1;transform:none}.pop.touch{pointer-events:auto}
+.pop{position:fixed;z-index:60;max-width:360px;text-align:left;white-space:normal;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;color:var(--body);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s var(--ease),transform .16s var(--ease)}
+.pop.on{opacity:1;transform:none}.pop.on.live{pointer-events:auto}.pop.touch{pointer-events:auto}
 .pop .ph{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--text);margin-bottom:4px}
 .pop .ph img{width:16px;height:16px}
 .pop .pm{margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--muted)}
@@ -519,3 +519,8 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
   .tray{left:12px;right:12px;transform:translateY(140%)}.tray.on{transform:none}.tray .txt{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* Evidence Markdown in the cell popover and the answers to questions */
+.pop .pb p,.faq .fa p{margin:0 0 6px}.pop .pb ul,.faq .fa ul{margin:4px 0 6px;padding-left:18px}.pop .pb li,.faq .fa li{margin:2px 0}
+.pop .pb code,.faq .fa code{font-family:var(--mono);font-size:.92em}.pop .pb strong,.faq .fa strong{color:var(--text);font-weight:600}
+.pop .pb>:last-child,.faq .fa>:last-child{margin-bottom:0}
+.pop .pb code{padding:0 2px}
