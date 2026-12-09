@@ -14,7 +14,7 @@ export const HARNESS = new Set(FEATURES.filter(f => f.kind === 'harness').map(f 
 export const TIERS = ['S', 'A', 'B', 'C', 'D'];
 export const GROUPS = [['cli', 'CLIs'], ['app', 'Apps and IDEs']];
 const MARKS = new Set(['y', 'p', 'n', 'na']);
-const METHODS = new Set(['probe', 'source', 'docs', 'changelog', 'issue']);
+export const METHODS = new Set(['probe', 'source', 'docs', 'changelog', 'issue']);
 // Protocol cell value for hosted clients that do not say which spec version they speak
 const NOT_PUBLISHED = 'not published';
 // A fix rate needs at least this many non-duplicate issues to be shown
@@ -74,10 +74,11 @@ function fixRate(client, bugs) {
 // Cards print the summary as plain text, so Markdown would show as literal characters. summary_for pins it to
 // the value it describes, so a recheck that changes the value fails here instead of leaving a stale sentence
 export function summaryErrors(key, { value, summary, summary_for: written }) {
+  const shown = v => (typeof v === 'string' ? v : `a ${typeof v}`);
   if (summary === undefined) return written === undefined ? [] : ['summary_for without a summary: remove it'];
   if (key === 'protocol') return ['the spec version takes no summary'];
-  if (written === undefined) return [`summary needs summary_for: the value it was written for (${value})`];
-  if (written !== value) return [`summary was written for ${typeof written === 'string' ? written : JSON.stringify(written)} but the value is now ${value}: rewrite the summary and set summary_for: ${value}, or remove both`];
+  if (written === undefined) return [`summary needs summary_for: the value it was written for (${shown(value)})`];
+  if (written !== value) return [`summary was written for ${shown(written)} but the value is now ${shown(value)}: rewrite the summary and set summary_for: ${shown(value)}, or remove both`];
   if (typeof summary !== 'string' || !summary.trim() || summary.length > 160) return ['summary must be one plain sentence of 160 characters or fewer'];
   if (/[\n`*[\]<>\u2013\u2014]/.test(summary)) return ['summary is plain text: no Markdown, HTML, line breaks or em and en dashes'];
   return [];

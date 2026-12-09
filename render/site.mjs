@@ -275,7 +275,7 @@ function clientPage(data, c, qa, prev, next) {
       ? `<span class="pv ${g}">${esc(cell.value)}</span>${g === 'x' ? '' : ` ${GRADE[g]}`}${cell.fallback ? `, falls back to ${esc(cell.fallback)}` : ''}`
       : `<img src="/assets/icons/${cell.value}.svg" alt="" width="18" height="18">${MARK[cell.value]}${cell.value === 'y' && cell.label ? ` · ${esc(cell.label)}` : ''}`;
     return `<article class="check v-${g || cell.value}"><div class="ck-hd"><h3 title="${attr(inlinePlain(f.definition))}">${k === 'protocol' ? esc(l) : `<a href="${featureUrl(k)}">${esc(l)}</a>`}</h3>${HARNESS.has(k) ? '<span class="tag">harness</span>' : ''}<span class="ck-v">${value}</span></div>
-<p class="ck-lead">${esc(cell.summary || evidenceLead(cell.evidence))}</p>
+<p class="ck-lead">${esc(leadLine(cell))}</p>
 <details class="proof" id="proof-${k}"><summary>See the proof</summary><div class="proof-body">
 <p class="proof-def"><em>${inlineHtml(f.definition)}</em></p>
 <div class="md">${evidenceHtml(cell.evidence)}</div>
@@ -315,8 +315,9 @@ const VALUE_HEAD = { y: 'Full support', p: 'Partial support', n: 'No support', n
 const VALUE_ID = { y: 'yes', p: 'partial', n: 'no', na: 'not-applicable' };
 const VALUE_PILL = { y: 'Full', p: 'Partial', n: 'No support', na: 'n/a' };
 const VALUE_COUNT = { y: 'full', p: 'partial', n: 'not yet', na: 'n/a' };
-// Most n evidence only shows an absence, so the fallback sentence says where it found none
-const FROM = { probe: 'a live probe', source: 'its source code', docs: 'its docs', changelog: 'its changelog', issue: 'its issue tracker' };
+// Most n evidence only shows an absence, so the fallback says where none was found. An issue is usually a bug
+// report, not an absence, so an n cell sourced from one leads with its evidence instead
+export const FROM = { probe: 'a live probe', source: 'its source code', docs: 'its docs', changelog: 'its changelog' };
 
 function countLine(data, k, short = false) {
   const y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length;
@@ -327,9 +328,17 @@ function countLine(data, k, short = false) {
 const valueGroups = (data, k) => ['y', 'p', 'n', 'na'].map(v => [v, withValue(data, k, v)]).filter(([v, list]) => list.length || v === 'y');
 
 const stop = s => (/[.!?]["')]?$/.test(s) ? s : s.replace(/[;:,]?$/, '.'));
-const plainLine = cell => cell.summary || (cell.value === 'n' ? `No support found in ${FROM[cell.method]}.` : stop(evidenceLead(cell.evidence).trim()));
+// A period after an abbreviation or an initial does not end a sentence
+const NOT_AN_END = /(?:^|[\s(])(?:e\.g|i\.e|vs|etc|cf|[A-Za-z])\.$/;
+export const firstSentence = s => {
+  for (const end of s.matchAll(/[.!?]["')]?\s(?=\S)/g)) if (!NOT_AN_END.test(s.slice(0, end.index + 1))) return s.slice(0, end.index + end[0].length - 1);
+  return s;
+};
+// The line a card leads with: the plain summary, else the first sentence of the evidence
+const leadLine = cell => cell.summary || stop(firstSentence(evidenceLead(cell.evidence).trim()));
+const plainLine = cell => (!cell.summary && cell.value === 'n' && FROM[cell.method] ? `No support found in ${FROM[cell.method]}.` : leadLine(cell));
 
-function glance(data, k) {
+export function glance(data, k) {
   // Unfiltered: valueGroups keeps an empty Full group, so the summary still says nobody fully supports it
   const groups = valueGroups(data, k);
   const logos = list => {
