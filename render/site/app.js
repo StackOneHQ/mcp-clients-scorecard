@@ -39,7 +39,13 @@
     if (x) x.closest('dialog')?.close();
   });
 
-  // ---------- client page: "See the proof" opens a side panel; without JS the details expand in place
+  // ---------- popovers made of a details element (the client page's Embed): they open without JS; this closes them on
+  // Escape or a press outside
+  const pops = $$('details[data-pop]');
+  document.addEventListener('pointerdown', e => pops.forEach(d => { if (d.open && !d.contains(e.target)) d.open = false; }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') for (const d of pops) if (d.open) { d.open = false; $('summary', d).focus(); } });
+
+  // ---------- client page: "See the proof"opens a side panel; without JS the details expand in place
   const drawer = $('#proof');
   const openProof = d => {
     const card = d.closest('.check');
@@ -287,12 +293,102 @@
     }
   }));
 
-  // ---------- compare: pick up to 4 clients, state in #compare=a,b
-  const cmpDlg = $('#compare');
+  // ---------- compare: 2 to 4 clients side by side, state in #compare=a,b. The home page opens it in a dialog from the
+  // tray; a client page renders it as a section with the closest clients (render/site.mjs), which works without JS
+  const MAX = 4;
+  const METHOD = { probe: 'live probe', source: 'source code', docs: 'docs', changelog: 'changelog', issue: 'issue' };
+  const SPEC = { g: 3, a: 2, rd: 1, x: 0 };
+  const fromHash = () => (location.hash.match(/compare=([\w,-]+)/) || [])[1]?.split(',').filter(Boolean) || [];
+  const grade = (d, v) => { const i = d.spec_versions.indexOf(String(v)); return i === 0 ? 'g' : i === 1 ? 'a' : i > 1 ? 'rd' : 'x'; };
+  const names = cs => (cs.length < 2 ? cs.map(c => c.name).join('') : `${cs.slice(0, -1).map(c => c.name).join(', ')} and ${cs.at(-1).name}`);
+  // Evidence the server rendered from Markdown: on a client page in its compare cells, on the home page in the matrix
+  const evh = Object.fromEntries($$('[data-cell]').map(el => [el.dataset.cell, el.dataset.evh]));
+  const evidenceOf = (slug, k) => evh[`${slug}:${k}`] ?? $(`.matrix tr[data-client="${CSS.escape(slug)}"] td[data-k="${CSS.escape(k)}"] > a`)?.dataset.evh ?? '';
+  // The same markup as cmpTable in render/site.mjs
+  function cmpHtml(d, cs, pinned) {
+    let diffs = 0;
+    const rank = (k, v) => (k === 'protocol' ? SPEC[grade(d, v.value)] : ORDER[v.value] ?? 0);
+    const rows = d.features.map(f => {
+      const k = f.id, vals = cs.map(c => c.cells[k]);
+      const same = vals.every(v => v.value === vals[0].value);
+      if (!same) diffs++;
+      const top = Math.max(...vals.map(v => rank(k, v)));
+      const label = `${featIcon(k)}${esc(f.label)}`;
+      return `<tr class="${same ? 'same' : 'diff'}"><th scope="row">${k === 'protocol' ? `<span class="rh">${label}</span>` : `<a class="rh" href="/features/${esc(k)}/">${label}</a>`}</th>${vals.map((v, i) => {
+        const inner = k === 'protocol' ? `<span class="pv ${grade(d, v.value)}">${esc(v.value)}</span>` : `<img src="/assets/icons/${esc(v.value)}.svg" alt="" width="18" height="18"><span class="w">${MARK[v.value] ?? ''}</span>${v.value === 'y' && v.label ? `<span class="lbl">${esc(v.label)}</span>` : ''}`;
+        return `<td${!same && rank(k, v) === top ? ' class="best"' : ''}><span class="cv" tabindex="0" data-ev="${esc(v.evidence_text)}" data-evh="${esc(evidenceOf(cs[i].slug, k))}" data-v="${k === 'protocol' ? '' : esc(v.value)}" data-m="${esc(METHOD[v.method] ?? v.method)}" data-ck="${esc(new Date(`${v.checked}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }))}" data-head="${esc(`${cs[i].name}, ${f.label}`)}">${inner}</span></td>`;
+      }).join('')}</tr>`;
+    }).join('');
+    const fixSame = cs.every(c => c.mcp_bugs_fixed_text === cs[0].mcp_bugs_fixed_text);
+    const head = `<tr><th scope="col"><span class="sr">Check</span></th>${cs.map(c => `<th scope="col"><div class="who"><a href="/clients/${esc(c.slug)}/"><span class="lg"><img src="${esc(path(c.logo))}" alt="" width="32" height="32"></span><span class="nm">${esc(c.name)}</span></a><span class="tb t-${esc(c.tier)}" title="${esc(c.tier)} tier">${esc(c.tier)}</span>${c.slug === pinned ? '' : `<button type="button" class="xbtn" data-cmp-rm="${esc(c.slug)}" aria-label="Remove ${esc(c.name)}">×</button>`}</div></th>`).join('')}</tr>`;
+    const sum = cs.length < 2 ? 'Add a client to compare.' : diffs ? `${esc(names(cs))} differ on <b>${diffs}</b> of ${d.features.length} checks.` : `${esc(names(cs))} agree on every check.`;
+    return [sum, cs.length ? `<table class="cmp-table n-${cs.length}"><thead>${head}</thead><tbody>${rows}<tr class="${fixSame ? 'same' : 'diff'}"><th scope="row"><span class="rh">MCP bugs fixed</span></th>${cs.map(c => `<td class="fix">${esc(c.mcp_bugs_fixed_text)}</td>`).join('')}</tr></tbody></table>` : ''];
+  }
+
+  // One comparison: its table, the picker that adds a client, the diff toggle and the share link. sel is the live list
+  function comparer(root, { sel, pinned = null, suggested = [], link, onChange }) {
+    const out = $('.cmp-out', root);
+    const btn = $('.picker-btn', root), pp = $('.picker-pop', root), input = $('input', pp), list = $('.picker-list', pp);
+    let opts = [], act = 0;
+    const render = async () => {
+      const d = await getData();
+      const cs = sel.map(s => d.clients.find(c => c.slug === s)).filter(Boolean);
+      const [sum, table] = cmpHtml(d, cs, pinned);
+      $('.cmp-sum', out).innerHTML = sum;
+      $('.cmp-wrap', out).innerHTML = table;
+      $('[data-cmp-link]', root).dataset.copy = link();
+      btn.disabled = sel.length >= MAX;
+      btn.title = btn.disabled ? `Compare up to ${MAX} at a time` : '';
+    };
+    const setAct = i => {
+      if (!opts.length) return;
+      act = (i + opts.length) % opts.length;
+      $$('[role=option]', list).forEach(li => li.setAttribute('aria-selected', +li.dataset.i === act));
+      $(`[data-i="${act}"]`, list)?.scrollIntoView({ block: 'nearest' });
+      input.setAttribute('aria-activedescendant', `${list.id}-${act}`);
+    };
+    const draw = async () => {
+      const d = await getData();
+      const q = input.value.trim().toLowerCase().replace(/\b([sabcd])[\s-]*tier\b/g, '$1-tier');
+      const free = c => !sel.includes(c.slug);
+      const near = q ? [] : suggested.map(s => d.clients.find(c => c.slug === s)).filter(c => c && free(c)).slice(0, 4);
+      const rest = [...d.clients].sort((a, b) => TIER[b.tier] - TIER[a.tier] || a.name.localeCompare(b.name))
+        .filter(c => free(c) && !near.includes(c) && `${c.name} ${c.slug} ${c.tier}-tier ${c.group === 'cli' ? 'cli' : 'app ide'}`.toLowerCase().includes(q));
+      opts = [...near, ...rest];
+      const item = (c, i) => `<li class="pal-item" role="option" id="${list.id}-${i}" data-i="${i}" aria-selected="false"><span class="lg"><img src="${esc(path(c.logo))}" alt=""></span><span class="tt"><b>${esc(c.name)}</b><small>${c.group === 'cli' ? 'CLI' : 'App or IDE'}</small></span><span class="tb t-${esc(c.tier)}" title="${esc(c.tier)} tier">${esc(c.tier)}</span></li>`;
+      list.innerHTML = !opts.length ? `<li class="pal-empty">No client matches "${esc(input.value)}"</li>`
+        : (near.length ? `<li class="pal-sec" role="presentation">Closest${pinned ? ` to ${esc(d.clients.find(c => c.slug === pinned)?.name ?? '')}` : ''}</li>${near.map(item).join('')}<li class="pal-sec" role="presentation">All clients</li>` : '')
+          + rest.map((c, i) => item(c, i + near.length)).join('');
+      setAct(0);
+    };
+    const close = (focus = true) => { if (pp.hidden) return; pp.hidden = true; btn.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); if (focus) btn.focus(); };
+    const open = () => { if (btn.disabled) return say(`Compare up to ${MAX} at a time`); pp.hidden = false; btn.setAttribute('aria-expanded', 'true'); input.value = ''; input.focus({ preventScroll: true }); draw(); };
+    const pick = c => { if (!c) return; close(); add(c.slug); };
+    const add = slug => { if (sel.includes(slug)) return; if (sel.length >= MAX) return say(`Compare up to ${MAX} at a time`); sel.push(slug); changed(); };
+    const remove = slug => { const i = sel.indexOf(slug); if (i < 0 || slug === pinned) return; sel.splice(i, 1); changed(); };
+    const changed = () => { onChange?.(); render(); };
+    btn.addEventListener('click', () => (pp.hidden ? open() : close()));
+    input.addEventListener('input', draw);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setAct(act + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(act - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); pick(opts[act]); }
+      // Escape closes the picker, not the dialog around it
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') close(false);
+    });
+    list.addEventListener('pointermove', e => { const li = e.target.closest('[role=option]'); if (li && +li.dataset.i !== act) setAct(+li.dataset.i); });
+    list.addEventListener('click', e => { const li = e.target.closest('[role=option]'); if (li) pick(opts[+li.dataset.i]); });
+    document.addEventListener('pointerdown', e => { if (!e.target.closest('.picker') || !root.contains(e.target)) close(false); });
+    root.addEventListener('click', e => { const rm = e.target.closest('[data-cmp-rm]'); if (rm) remove(rm.dataset.cmpRm); });
+    $('[data-cmp-diff]', root).addEventListener('change', e => root.classList.toggle('only-diff', e.target.checked));
+    return { render, open, add, close };
+  }
+
+  // Home page: + on the board cards fills the tray, which opens the dialog
+  const cmpDlg = $('dialog#compare');
   const sel = [];
   const tray = $('#tray');
-  const MAX = 4;
-  const fromHash = () => (location.hash.match(/compare=([\w,-]+)/) || [])[1]?.split(',').filter(Boolean) || [];
   function syncCompare() {
     $$('[data-cmp]').forEach(b => {
       const on = sel.includes(b.dataset.cmp);
@@ -305,56 +401,79 @@
     $('.txt', tray).textContent = sel.length < 2 ? 'Pick one more to compare' : `${sel.length} selected`;
     $('#tray-go').disabled = sel.length < 2;
   }
+  const homeCmp = cmpDlg && comparer(cmpDlg, {
+    sel,
+    link: () => `${location.origin}/#compare=${sel.join(',')}`,
+    onChange: () => {
+      syncCompare();
+      if (cmpDlg.open) history.replaceState(null, '', `${location.pathname}${location.search}${sel.length ? `#compare=${sel.join(',')}` : ''}`);
+    },
+  });
   function toggleCmp(slug) {
     const i = sel.indexOf(slug);
     if (i >= 0) sel.splice(i, 1);
     else if (sel.length >= MAX) return say(`Compare up to ${MAX} at a time`);
     else sel.push(slug);
     syncCompare();
-    if (cmpDlg?.open) renderCompare();
+    if (cmpDlg?.open) homeCmp.render();
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-cmp]');
     if (b) { e.preventDefault(); toggleCmp(b.dataset.cmp); }
   });
-  // The matrix on this page already carries every cell's rendered evidence, so data.json need not
-  const matrixEvidence = (slug, k) => $(`.matrix tr[data-client="${CSS.escape(slug)}"] td[data-k="${CSS.escape(k)}"] > a`)?.dataset.evh ?? '';
-  async function renderCompare() {
-    const d = await getData();
-    const cs = sel.map(s => d.clients.find(c => c.slug === s)).filter(Boolean);
-    const body = $('.cmp-body', cmpDlg);
-    const head = `<tr><th></th>${cs.map(c => `<th><a class="who" href="/clients/${esc(c.slug)}/"><span class="lg"><img src="${esc(path(c.logo))}" alt=""></span>${esc(c.name)}<span class="tb t-${esc(c.tier)}">${esc(c.tier)}</span></a><button type="button" class="btn sm ghost" data-cmp="${esc(c.slug)}">Remove</button></th>`).join('')}</tr>`;
-    const row = f => {
-      const vals = cs.map(c => c.cells[f.id]);
-      const same = vals.every(v => v.value === vals[0].value);
-      return `<tr class="${same ? 'same' : 'diff'}"><th>${featIcon(f.id)}${esc(f.label)}${f.kind === 'harness' ? ' <span class="tag">harness</span>' : ''}</th>${vals.map((v, i) => `<td data-k="${esc(f.id)}"><span data-ev="${esc(v.evidence_text)}" data-evh="${esc(matrixEvidence(cs[i].slug, f.id))}" data-v="${f.id === 'protocol' ? '' : esc(v.value)}" data-m="${esc(v.method)}" data-ck="${esc(v.checked)}" tabindex="0">${f.id === 'protocol' ? `<span class="pv">${esc(v.value)}</span>` : `<img src="/assets/icons/${esc(v.value)}.svg" alt="${esc(MARK[v.value] ?? '')}" width="18" height="18">${v.label ? `<span class="lbl">${esc(v.label)}</span>` : ''}`}</span></td>`).join('')}</tr>`;
-    };
-    const fixSame = cs.every(c => c.mcp_bugs_fixed_text === cs[0].mcp_bugs_fixed_text);
-    const fixRow = `<tr class="${fixSame ? 'same' : 'diff'}"><th>MCP bugs fixed</th>${cs.map(c => `<td class="fix">${esc(c.mcp_bugs_fixed_text)}</td>`).join('')}</tr>`;
-    body.innerHTML = cs.length ? `<table class="cmp-table"><thead>${head}</thead><tbody>${d.features.map(row).join('')}${fixRow}</tbody></table>` : '<p class="pal-empty">Pick clients with the + on the tier list.</p>';
-    const opts = d.clients.filter(c => !sel.includes(c.slug));
-    $('#cmp-pick').innerHTML = `<option value="">Add a client…</option>${opts.map(c => `<option value="${esc(c.slug)}">${esc(c.name)} (${c.tier})</option>`).join('')}`;
-    $('#cmp-pick').disabled = sel.length >= MAX;
-    const share = `${location.origin}/#compare=${sel.join(',')}`;
-    $('#cmp-share').dataset.copy = share;
-    if (location.hash !== `#compare=${sel.join(',')}`) history.replaceState(null, '', `${location.pathname}${location.search}#compare=${sel.join(',')}`);
-  }
   async function openCompare() {
     if (!cmpDlg) return;
-    await renderCompare();
+    await homeCmp.render();
+    if (sel.length) history.replaceState(null, '', `${location.pathname}${location.search}#compare=${sel.join(',')}`);
     if (!cmpDlg.open) cmpDlg.showModal();
+    // One client in: the next step is picking another, so the picker opens
+    if (sel.length < 2) homeCmp.open();
   }
   if (cmpDlg) {
     $('#tray-go').addEventListener('click', openCompare);
     $('#tray-clear').addEventListener('click', () => { sel.length = 0; syncCompare(); });
-    $('#cmp-pick').addEventListener('change', e => { if (e.target.value) toggleCmp(e.target.value); });
-    $('#cmp-diff').addEventListener('change', e => $('.cmp-body', cmpDlg).classList.toggle('only-diff', e.target.checked));
-    cmpDlg.addEventListener('close', () => { if (/compare=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); });
+    cmpDlg.addEventListener('close', () => { homeCmp.close(false); if (/compare=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); });
     cmpDlg.addEventListener('click', e => { if (e.target === cmpDlg) cmpDlg.close(); });
     const initial = fromHash().filter(s => $(`.card[data-client="${s}"]`));
     if (initial.length) { initial.slice(0, MAX).forEach(s => sel.includes(s) || sel.push(s)); syncCompare(); openCompare(); }
   }
   syncCompare();
+
+  // Client page: the section starts with this client and its closest peers; #compare=a,b restores a shared pick
+  const cmpSec = $('section#compare');
+  let pageCmp = null;
+  // Focus during a smooth scroll stops it in Chrome, so the picker opens once the scroll ends
+  const goCompare = () => {
+    let done = false;
+    const go = () => { if (!done) { done = true; pageCmp.open(); } };
+    addEventListener('scrollend', go, { once: true });
+    setTimeout(go, 900);
+    cmpSec.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth' });
+  };
+  if (cmpSec) {
+    const home = cmpSec.dataset.home;
+    const shown = $$('[data-cmp-rm]', cmpSec).map(b => b.dataset.cmpRm);
+    const pageSel = [home, ...shown];
+    pageCmp = comparer(cmpSec, {
+      sel: pageSel,
+      pinned: home,
+      suggested: cmpSec.dataset.peers.split(','),
+      link: () => `${location.origin}${location.pathname}#compare=${pageSel.join(',')}`,
+      onChange: () => history.replaceState(null, '', `${location.pathname}${location.search}#compare=${pageSel.join(',')}`),
+    });
+    const shared = fromHash();
+    if (shared.length) {
+      getData().then(d => {
+        const known = shared.filter(s => s !== home && d.clients.some(c => c.slug === s)).slice(0, MAX - 1);
+        if (known.length) { pageSel.splice(1, Infinity, ...known); pageCmp.render(); }
+        cmpSec.scrollIntoView({ behavior: 'auto' });
+      });
+    }
+    $$('[data-cmp-open]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      goCompare();
+    }));
+  }
 
   // ---------- command palette: Cmd/Ctrl+K anywhere, / on pages without a filter box
   const pal = $('#palette');
@@ -430,7 +549,7 @@
     if (it.feature && setFeature && !newTab) { pal.close(); setFeature(it.feature); board.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
     if (it.action === 'compare') {
       pal.close();
-      if (cmpDlg) { sel.length < 2 ? (say('Tap + on two clients to compare them'), board?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })) : openCompare(); } else location.href = '/#board';
+      if (pageCmp) goCompare(); else if (cmpDlg) { sel.length < 2 ? (say('Tap + on two clients to compare them'), board?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })) : openCompare(); } else location.href = '/#board';
       return;
     }
     if (newTab) open(it.href, '_blank', 'noopener'); else location.href = it.href;

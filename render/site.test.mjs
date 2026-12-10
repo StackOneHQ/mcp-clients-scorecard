@@ -7,7 +7,7 @@ import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_
 import { buildSite, glance, FROM, firstSentence } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 import { evidenceHtml } from './evidence.mjs';
-import { attr } from './images.mjs';
+import { attr, esc } from './images.mjs';
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-'));
 const SHA = 'c0ffee0000000000000000000000000000000000';
@@ -114,9 +114,92 @@ test('the FAQ names the newest spec revision as current', () => {
 test('client summaries read as plain sentences', () => {
   for (const c of data.clients) {
     const html = read(`clients/${c.slug}/index.html`);
-    const summary = html.match(/<p class="summary">([^<]*)<\/p>/)[1];
-    assert.doesNotMatch(summary, /not published \(|are ,|\(undefined\)/, c.slug);
+    const lead = html.match(/<p class="csum-lead">(.*?)<\/p>/)[1];
+    assert.equal(lead.replace(/<[^>]+>/g, ''), `${c.name.replace(/&/g, '&amp;')} is ${c.tier} tier on the MCP clients scorecard as of ${formatDate(data.as_of)}.`, c.slug);
+    // The full sentences stay in the description, the WebPage JSON-LD and the Markdown copy
+    const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
+    assert.match(desc, /^.+ is [SABCD] tier on the MCP clients scorecard as of .+\. Every cell links to a dated source\.$/, c.slug);
+    assert.doesNotMatch(desc, /not published \(|are ,|\(undefined\)/, c.slug);
+    assert.ok(read(`clients/${c.slug}/index.md`).includes(`> ${c.name} is ${c.tier} tier on the MCP clients scorecard`), c.slug);
   }
+});
+
+test('the client summary shows every feature as a chip under its value, each linking to its check card', () => {
+  const ROW = { y: 'Supports', p: 'Partly supports', n: 'Does not support' };
+  for (const c of data.clients) {
+    const html = read(`clients/${c.slug}/index.html`);
+    const sum = html.slice(html.indexOf('<section class="csum"'), html.indexOf('</section>', html.indexOf('<section class="csum"')));
+    for (const [k, l] of COLUMNS) {
+      assert.ok(html.includes(`<article class="check v-`) && html.includes(`id="check-${k}"`), `${c.slug} ${k}: the card the chip links to`);
+      const v = c.cells[k].value;
+      if (k === 'protocol') { assert.ok(sum.includes('<a class="chip spec" href="#check-protocol">'), c.slug); continue; }
+      const chip = `<a class="chip" href="#check-${k}"><svg class="fi" aria-hidden="true" focusable="false"><use href="#fi-${k}"/></svg>${l}</a>`;
+      if (v === 'na') { assert.ok(!sum.includes(chip), `${c.slug} ${k}: n/a is not listed`); continue; }
+      const row = sum.match(new RegExp(`<div class="v-${v}"><dt><img src="/assets/icons/${v}.svg" alt="" width="16" height="16">${ROW[v]}<span class="n">(\\d+)</span></dt><dd>(.*?)</dd></div>`));
+      assert.ok(row, `${c.slug} ${k}: a ${ROW[v]} row`);
+      assert.ok(row[2].includes(chip), `${c.slug} ${k} under ${ROW[v]}`);
+      assert.equal(+row[1], (row[2].match(/class="chip"/g) || []).length, `${c.slug}: the row count matches its chips`);
+    }
+  }
+});
+
+test('the client page offers the badge near the top, with the same snippets as before and no second copy lower down', () => {
+  for (const c of data.clients) {
+    const html = read(`clients/${c.slug}/index.html`);
+    const url = `https://mcpclients.dev/clients/${c.slug}/`, badge = `https://mcpclients.dev/badges/${c.slug}.svg`;
+    const md = `[![MCP clients scorecard: tier ${c.tier}](${badge})](${url})`;
+    const tag = `<a href="${url}"><img src="${badge}" alt="MCP clients scorecard: tier ${c.tier}"></a>`;
+    const embed = html.match(/<details class="embed" id="embed" data-pop><summary[^>]*><img src="\/badges\/([\w-]+)\.svg"[^>]*><span>Embed<\/span><\/summary>([\s\S]*?)<\/details>/);
+    assert.ok(embed, c.slug);
+    assert.equal(embed[1], c.slug);
+    for (const s of [md, tag, url]) assert.ok(embed[2].includes(`data-copy="${attr(s)}"`) && embed[2].includes(`<pre>${esc(s)}</pre>`), `${c.slug}: ${s}`);
+    assert.ok(html.indexOf('class="embed"') < html.indexOf('class="csum"'), `${c.slug}: the badge comes before the summary`);
+    assert.equal(html.match(/<img src="\/badges\//g)?.length ?? 0, 1, `${c.slug}: one badge on the page`);
+    assert.ok(!html.includes('Show your tier</h2>'), c.slug);
+  }
+});
+
+test('a feature page opens with the counts, and its first question still names every client', () => {
+  for (const f of data.features.filter(x => x.id !== 'protocol')) {
+    const html = read(`features/${f.id}/index.html`);
+    const y = data.clients.filter(c => c.cells[f.id].value === 'y'), p = data.clients.filter(c => c.cells[f.id].value === 'p');
+    const lead = html.match(/<p class="fanswer">(.*?)<\/p>/)[1];
+    assert.ok(lead.startsWith(y.length ? `<strong>${y.length} of ${data.clients.length}</strong> MCP clients support` : 'None of the'), f.id);
+    assert.equal(lead.includes(`<strong>${p.length}</strong> support`), p.length > 0, f.id);
+    const faq = html.slice(html.indexOf('<section id="faq"'));
+    for (const c of [...y, ...p]) assert.ok(faq.includes(c.name.replace(/&/g, '&amp;')), `${f.id}: ${c.name} named in the FAQ`);
+  }
+});
+
+test('a client page compares it with its closest peers without JS, and the picker and dialog need no select', () => {
+  for (const c of data.clients) {
+    const html = read(`clients/${c.slug}/index.html`);
+    const sec = html.slice(html.indexOf('<section id="compare"'), html.indexOf('</section>', html.indexOf('<section id="compare"')));
+    assert.ok(sec, c.slug);
+    assert.ok(html.includes('href="#compare" data-cmp-open>'), `${c.slug}: the action row button jumps to the section`);
+    const shown = [...sec.matchAll(/<th scope="col"><div class="who"><a href="\/clients\/([\w-]+)\/">/g)].map(m => m[1]);
+    assert.equal(shown[0], c.slug, `${c.slug} comes first`);
+    assert.equal(shown.length, 3, c.slug);
+    const peers = shown.slice(1).map(s => data.clients.find(o => o.slug === s));
+    assert.ok(peers.every(o => o.group === c.group), `${c.slug}: peers of the same type first`);
+    assert.ok(!sec.includes(`data-cmp-rm="${c.slug}"`), `${c.slug}: the page's own client cannot be removed`);
+    assert.ok(sec.includes(`data-copy="https://mcpclients.dev/clients/${c.slug}/#compare=${shown.join(',')}"`), c.slug);
+    // Every check row: a value per client, the right one, and diff rows only where the values differ
+    const rows = [...sec.matchAll(/<tr class="(same|diff)"><th scope="row">([\s\S]*?)<\/tr>/g)];
+    assert.equal(rows.length, COLUMNS.length + 1, c.slug);
+    COLUMNS.forEach(([k], i) => {
+      const vals = [...rows[i][2].matchAll(/data-cell="([\w-]+):(\w+)"[^>]*data-v="(\w*)"/g)];
+      assert.deepEqual(vals.map(m => m[1]), shown, `${c.slug} ${k}`);
+      const want = shown.map(s => String(data.clients.find(o => o.slug === s).cells[k].value));
+      if (k !== 'protocol') assert.deepEqual(vals.map(m => m[3]), want, `${c.slug} ${k}`);
+      assert.equal(rows[i][1], new Set(want).size > 1 ? 'diff' : 'same', `${c.slug} ${k}`);
+      if (rows[i][1] === 'diff') assert.match(rows[i][2], /<td class="best">/, `${c.slug} ${k}: the best value is lit`);
+    });
+    assert.ok(sec.includes('<a href="/#matrix">the full matrix</a>'), `${c.slug}: any other client through the matrix`);
+  }
+  const home = read('index.html');
+  assert.ok(!/<select/.test(home), 'the compare dialog has no select');
+  assert.match(home, /<dialog class="dlg cmp-dlg" id="compare"[^>]*>[\s\S]*?<div class="picker"><button type="button" class="btn sm picker-btn" aria-expanded="false" aria-controls="dcmp-pop">/);
 });
 
 test('data.json carries every client with every cell', () => {
@@ -781,7 +864,7 @@ test('the tier explanation states the whole overdue penalty, and says when the s
     const off = overdueOff(c), base = baseScore(c);
     const html = read(`clients/${c.slug}/index.html`);
     // An unmaintained client's explanation names that instead of its points
-    if (!html.includes('feature points (')) continue;
+    if (!html.includes('</strong> feature points')) continue;
     assert.ok(html.includes(`${off} point${off === 1 ? '' : 's'} off for lacking`), c.slug);
     assert.equal(html.includes('floored at 0'), off > base, c.slug);
     if (off > base) floored++;
