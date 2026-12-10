@@ -298,7 +298,8 @@
   const MAX = 4;
   const METHOD = { probe: 'live probe', source: 'source code', docs: 'docs', changelog: 'changelog', issue: 'issue' };
   const SPEC = { g: 3, a: 2, rd: 1, x: 0 };
-  const fromHash = () => (location.hash.match(/compare=([\w,-]+)/) || [])[1]?.split(',').filter(Boolean) || [];
+  // Capped before parsing: a link is untrusted, and every token costs a DOM lookup
+  const fromHash = () => (location.hash.slice(0, 2000).match(/compare=([\w,-]+)/) || [])[1]?.split(',', 20).filter(Boolean) || [];
   const grade = (d, v) => { const i = d.spec_versions.indexOf(String(v)); return i === 0 ? 'g' : i === 1 ? 'a' : i > 1 ? 'rd' : 'x'; };
   const names = cs => (cs.length < 2 ? cs.map(c => c.name).join('') : `${cs.slice(0, -1).map(c => c.name).join(', ')} and ${cs.at(-1).name}`);
   // Evidence the server rendered from Markdown: on a client page in its compare cells, on the home page in the matrix
