@@ -143,8 +143,9 @@ jobs:
         env:
           WANT: ${{ needs.commit.outputs.sha }}
         run: |
-          seen=nothing via=""
+          seen=nothing
           for i in $(seq 1 30); do
+            via=""
             code="$(curl -sS --max-time 10 -o "$RUNNER_TEMP/version.json" -w '%{http_code}' "$SITE/version.json?t=$i" || true)"
             # Only a 403 falls back: any other failure on the domain stays a failure
             if [ "$code" = 403 ]; then
