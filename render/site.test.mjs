@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, baseScore, featureScore, overdueOff, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem, validate } from './data.mjs';
-import { buildSite, glance, FROM, firstSentence, median } from './site.mjs';
+import { buildSite, glance, FROM, firstSentence, median, adoptionMarkdown } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 import { evidenceHtml } from './evidence.mjs';
 import { attr, esc } from './images.mjs';
@@ -415,14 +415,31 @@ test('a feature page\'s Markdown copy carries its adoption numbers and the order
   }
 });
 
-// The real data with one feature changed, so each case shows the one error it adds
-function milestoneErrors(change) {
+// The real data with one change, so each case shows the one error it adds
+function dataErrors(change) {
   const { data: fresh, bugs } = load();
   const d = structuredClone(fresh);
   for (const c of d.clients) { c.file = `${c.slug}.yaml`; delete c.slug; delete c.overdue; delete c.fix; }
-  change(d.features.find(f => f.id === 'tasks'));
+  change(d);
   try { validate(d, bugs); return []; } catch (e) { return e.message.split('\n').slice(1).map(l => l.trim()); }
 }
+
+const milestoneErrors = change => dataErrors(d => change(d.features.find(f => f.id === 'tasks')));
+
+test('a client name is one line of plain text', () => {
+  const { data: fresh } = load();
+  const c0 = fresh.clients[0];
+  assert.match(dataErrors(d => { d.clients[0].name = `${c0.name}\n\n## Forged`; }).join(), /name is one line of plain text/);
+});
+
+test('the Markdown adoption list escapes release versions and encodes source links', () => {
+  const d = structuredClone(data), c = d.clients.find(x => x.cells.apps.since);
+  Object.assign(c.cells.apps.since, { version: '1.0 [x](https://evil.example/)', source: 'https://example.org/<img/src=x/onerror=alert(1)> (y)' });
+  const md = adoptionMarkdown(d, d.features.find(f => f.id === 'apps')).join('\n');
+  assert.ok(!md.includes('<img'), 'raw HTML in a source is percent-encoded');
+  assert.ok(md.includes('in 1.0 \\[x\\](https://evil.example/)'), 'brackets in a version are escaped');
+  assert.ok(md.includes('([source](https://example.org/%3Cimg/src=x/onerror=alert%281%29%3E%20%28y%29))'));
+});
 
 test('feature milestones are one line of text each, dated after spec_date and the milestone before', () => {
   assert.deepEqual(milestoneErrors(() => {}), []);

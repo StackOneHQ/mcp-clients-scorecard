@@ -198,7 +198,7 @@ export function validate(data, bugs) {
   for (const c of data.clients) {
     const at = `data/clients/${c.file}`;
     if (!c.name) { errs.push(`${at}: name is required`); continue; }
-    if (MARKUP.test(c.name)) errs.push(`${at}: name is plain text: no *, \`, [, ], < or >`);
+    if (MARKUP.test(c.name) || /[\r\n]/.test(c.name)) errs.push(`${at}: name is one line of plain text: no *, \`, [, ], < or >`);
     if (c.tier_note !== undefined && (typeof c.tier_note !== 'string' || !c.tier_note.trim() || c.tier_note.trim().includes('\n'))) errs.push(`${at}: tier_note must be one line, since the client page renders it inline`);
     if (c.file !== slugOf(c.name) + '.yaml') errs.push(`${at}: file name must be ${slugOf(c.name)}.yaml for "${c.name}"`);
     if (seen.has(c.name)) errs.push(`${at}: duplicate name ${c.name}`);

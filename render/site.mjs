@@ -758,17 +758,17 @@ function homeMarkdown(data, faq, events) {
 }
 
 // The feature page's adoption numbers and its early and late list, as Markdown. The chart is these same dates
-function adoptionMarkdown(data, f) {
+export function adoptionMarkdown(data, f) {
   const k = f.id, { n, y, p, list: dated, recent, first, after, mid } = adoptionStats(data, f), spec = f.spec_date ? String(f.spec_date) : null;
   const undated = undatedSupporters(data, k);
-  const line = (e, i) => `${i + 1}. [${e.c.name}](${SITE + clientUrl(e.c)}) (${e.c.tier} tier${e.c.cells[k].value === 'p' ? ', partial' : ''}): ${[`${e.date}${e.s.version ? ` in ${e.s.version}` : ''}`, specGap(spec, e.date)].filter(Boolean).join(', ')} (${e.s.source})`;
+  const line = (e, i) => `${i + 1}. [${escText(e.c.name)}](${SITE + clientUrl(e.c)}) (${e.c.tier} tier${e.c.cells[k].value === 'p' ? ', partial' : ''}): ${[`${e.date}${e.s.version ? ` in ${escText(String(e.s.version))}` : ''}`, specGap(spec, e.date)].filter(Boolean).join(', ')} ([source](${encUrl(e.s.source)}))`;
   return ['## Adoption', '',
     `- Adoption: ${pct(y, n)} fully${p ? `, ${pct(p, n)} partly` : ''} (${y} and ${p} of ${n} clients).`,
     ...(dated.length ? [`- Last 3 months: ${recent} client${recent === 1 ? '' : 's'} shipped it.`] : []),
-    ...(first ? [`- First to ship: ${first.c.name}, ${first.date}.`] : []),
+    ...(first ? [`- First to ship: ${escText(first.c.name)}, ${first.date}.`] : []),
     ...(mid !== null ? [`- After the spec: a median of ${mid} days, over ${after.length} clients.`] : []), '',
     ...(dated.length ? ['## In the order they shipped', '', `The first ${Math.ceil(dated.length / 3)} are the early adopters.`, '', ...dated.map(line), ''] : []),
-    ...(undated.length ? [`## ${dated.length ? 'No release date yet' : 'Supports it, no release dates on the board'}`, '', list(undated.map(c => c.name)) + '.', ''] : [])];
+    ...(undated.length ? [`## ${dated.length ? 'No release date yet' : 'Supports it, no release dates on the board'}`, '', list(undated.map(c => escText(c.name))) + '.', ''] : [])];
 }
 
 function featureMarkdown(data, f, qa, own) {
