@@ -304,6 +304,9 @@
   // Evidence the server rendered from Markdown: on a client page in its compare cells, on the home page in the matrix
   const evh = Object.fromEntries($$('[data-cell]').map(el => [el.dataset.cell, el.dataset.evh]));
   const evidenceOf = (slug, k) => evh[`${slug}:${k}`] ?? $(`.matrix tr[data-client="${CSS.escape(slug)}"] td[data-k="${CSS.escape(k)}"] > a`)?.dataset.evh ?? '';
+  // Any other client's comes from its clients/<slug>/evidence.json; on failure its cells show the plain text
+  const loadEvidence = slug => (evidenceOf(slug, 'protocol') ? null : (evh[slug] ??= fetch(`/clients/${encodeURIComponent(slug)}/evidence.json`).then(r => r.json())
+    .then(o => { for (const [k, h] of Object.entries(o)) evh[`${slug}:${k}`] = h; }, () => {})));
   // The same markup as cmpTable in render/site.mjs
   function cmpHtml(d, cs, pinned) {
     let diffs = 0;
@@ -333,6 +336,7 @@
     const render = async () => {
       const d = await getData();
       const cs = sel.map(s => d.clients.find(c => c.slug === s)).filter(Boolean);
+      await Promise.all(cs.map(c => loadEvidence(c.slug)));
       const [sum, table] = cmpHtml(d, cs, pinned);
       $('.cmp-sum', out).innerHTML = sum;
       $('.cmp-wrap', out).innerHTML = table;
@@ -341,7 +345,7 @@
       btn.title = btn.disabled ? `Compare up to ${MAX} at a time` : '';
     };
     const setAct = i => {
-      if (!opts.length) return;
+      if (!opts.length) return input.removeAttribute('aria-activedescendant');
       act = (i + opts.length) % opts.length;
       $$('[role=option]', list).forEach(li => li.setAttribute('aria-selected', +li.dataset.i === act));
       $(`[data-i="${act}"]`, list)?.scrollIntoView({ block: 'nearest' });
@@ -365,8 +369,17 @@
     const open = () => { if (btn.disabled) return say(`Compare up to ${MAX} at a time`); pp.hidden = false; btn.setAttribute('aria-expanded', 'true'); input.value = ''; input.focus({ preventScroll: true }); draw(); };
     const pick = c => { if (!c) return; close(); add(c.slug); };
     const add = slug => { if (sel.includes(slug)) return; if (sel.length >= MAX) return say(`Compare up to ${MAX} at a time`); sel.push(slug); changed(); };
-    const remove = slug => { const i = sel.indexOf(slug); if (i < 0 || slug === pinned) return; sel.splice(i, 1); changed(); };
-    const changed = () => { onChange?.(); render(); };
+    // The table is redrawn, so focus moves to the remove button now in the same place, else to the picker
+    const remove = async slug => {
+      const i = sel.indexOf(slug);
+      if (i < 0 || slug === pinned) return;
+      const at = sel.filter(s => s !== pinned).indexOf(slug);
+      sel.splice(i, 1);
+      await changed();
+      const rms = $$('[data-cmp-rm]', out);
+      (rms[Math.min(at, rms.length - 1)] ?? btn).focus();
+    };
+    const changed = () => { onChange?.(); return render(); };
     btn.addEventListener('click', () => (pp.hidden ? open() : close()));
     input.addEventListener('input', draw);
     input.addEventListener('keydown', e => {
@@ -434,8 +447,8 @@
     $('#tray-clear').addEventListener('click', () => { sel.length = 0; syncCompare(); });
     cmpDlg.addEventListener('close', () => { homeCmp.close(false); if (/compare=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); });
     cmpDlg.addEventListener('click', e => { if (e.target === cmpDlg) cmpDlg.close(); });
-    const initial = fromHash().filter(s => $(`.card[data-client="${s}"]`));
-    if (initial.length) { initial.slice(0, MAX).forEach(s => sel.includes(s) || sel.push(s)); syncCompare(); openCompare(); }
+    const initial = [...new Set(fromHash())].filter(s => $(`.card[data-client="${CSS.escape(s)}"]`));
+    if (initial.length) { sel.push(...initial.slice(0, MAX)); syncCompare(); openCompare(); }
   }
   syncCompare();
 
@@ -461,11 +474,12 @@
       link: () => `${location.origin}${location.pathname}#compare=${pageSel.join(',')}`,
       onChange: () => history.replaceState(null, '', `${location.pathname}${location.search}#compare=${pageSel.join(',')}`),
     });
-    const shared = fromHash();
+    // A shared link with any known client replaces the default peers, even when it names only this one
+    const shared = [...new Set(fromHash())];
     if (shared.length) {
       getData().then(d => {
-        const known = shared.filter(s => s !== home && d.clients.some(c => c.slug === s)).slice(0, MAX - 1);
-        if (known.length) { pageSel.splice(1, Infinity, ...known); pageCmp.render(); }
+        const known = shared.filter(s => d.clients.some(c => c.slug === s));
+        if (known.length) { pageSel.splice(1, Infinity, ...known.filter(s => s !== home).slice(0, MAX - 1)); pageCmp.render(); }
         cmpSec.scrollIntoView({ behavior: 'auto' });
       });
     }

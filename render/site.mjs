@@ -73,6 +73,8 @@ export function buildSite(out) {
       markdown: `${clientUrl(c)}index.md`,
       body: clientPage(data, c, qa, data.clients[i - 1], data.clients[i + 1]),
     }, clientMarkdown(data, c, qa));
+    // Rendered evidence for the hover cards, fetched by app.js only when a reader adds this client to a comparison
+    write(`clients/${c.slug}/evidence.json`, JSON.stringify(Object.fromEntries(COLUMNS.map(([k]) => [k, evidenceHtml(c.cells[k].evidence)]))));
   });
   for (const f of data.features.filter(f => f.id !== 'protocol')) {
     const dir = featureUrl(f.id);

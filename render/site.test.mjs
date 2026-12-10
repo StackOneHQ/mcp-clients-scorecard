@@ -171,6 +171,16 @@ test('a feature page opens with the counts, and its first question still names e
   }
 });
 
+test('each client ships its rendered evidence for the compare cells app.js adds, the same HTML the server cells carry', () => {
+  for (const c of data.clients) {
+    const ev = JSON.parse(read(`clients/${c.slug}/evidence.json`));
+    assert.deepEqual(Object.keys(ev), COLUMNS.map(([k]) => k), c.slug);
+    for (const [k] of COLUMNS) assert.equal(ev[k], evidenceHtml(c.cells[k].evidence), `${c.slug} ${k}`);
+    const html = read(`clients/${c.slug}/index.html`);
+    assert.ok(html.includes(`data-cell="${c.slug}:tasks" data-evh="${attr(ev.tasks)}"`), `${c.slug}: matches the server-drawn cell`);
+  }
+});
+
 test('a client page compares it with its closest peers without JS, and the picker and dialog need no select', () => {
   for (const c of data.clients) {
     const html = read(`clients/${c.slug}/index.html`);
