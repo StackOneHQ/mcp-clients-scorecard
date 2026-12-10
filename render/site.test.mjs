@@ -48,7 +48,7 @@ test('the home page links every client and the sitemap lists every page', () => 
 });
 
 const FEATURE_IDS = data.features.map(f => f.id).filter(k => k !== 'protocol');
-const pages = ['index.html', '404.html', ...data.clients.map(c => `clients/${c.slug}/index.html`), ...FEATURE_IDS.map(k => `features/${k}/index.html`)];
+const pages = ['index.html', '404.html', 'features/index.html', ...data.clients.map(c => `clients/${c.slug}/index.html`), ...FEATURE_IDS.map(k => `features/${k}/index.html`)];
 
 // worker/index.js sets a Content-Security-Policy without 'unsafe-inline', so the browser would drop these.
 // JSON-LD is data, never run, so CSP leaves it alone.
@@ -370,6 +370,19 @@ test('every feature column gets a page that lists every client, with its source,
     assert.ok(read('sitemap.md').includes(`/features/${k}/index.md`), k);
     assert.ok(read('llms.txt').includes(`/features/${k}/changelog.xml`), k);
   }
+});
+
+test('/features/ links every feature page, and every page reaches it from the nav', () => {
+  const index = read('features/index.html');
+  for (const k of FEATURE_IDS) assert.ok(index.includes(`<a class="fx" href="/features/${k}/">`), k);
+  assert.ok(!index.includes('href="/features/protocol/"'), 'the spec version has no feature page');
+  assert.ok(index.includes('<link rel="canonical" href="https://mcpclients.dev/features/">'));
+  assert.ok(read('features/index.md').startsWith('---\ntitle: '));
+  for (const p of pages.filter(p => p !== '404.html')) assert.ok(read(p).includes('<nav aria-label="Main"><a href="/#board">Tiers</a><a href="/#matrix">Matrix</a><a href="/features/">Features</a>'), p);
+  for (const k of FEATURE_IDS) assert.ok(read(`features/${k}/index.html`).includes('<span>/</span><a href="/features/">Features</a><span>/</span>'), k);
+  assert.ok(read('sitemap.xml').includes('<loc>https://mcpclients.dev/features/</loc>'));
+  assert.ok(read('sitemap.md').includes('https://mcpclients.dev/features/index.md'));
+  assert.ok(read('llms.txt').includes('https://mcpclients.dev/features/index.md'));
 });
 
 test('the Events page lists ChatGPT, Hermes Agent and OpenClaw as Partial and nobody as Yes', () => {
