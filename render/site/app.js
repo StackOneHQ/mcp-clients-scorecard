@@ -164,7 +164,7 @@
     const body = $('.pb', pop);
     if (el.dataset.evh) body.innerHTML = el.dataset.evh; else body.textContent = el.dataset.ev;
     // Touch has no hover to reach the source, so it gets a link: built as a node, and only to an https page
-    const src = touch && (el.href || el.dataset.src);
+    const src = touch ? el.href || el.dataset.src : '';
     if (src?.startsWith('https://')) {
       const row = Object.assign(document.createElement('div'), { className: 'pm' });
       row.append(Object.assign(document.createElement('a'), { href: src, rel: 'nofollow', textContent: 'Open source ↗' }));
