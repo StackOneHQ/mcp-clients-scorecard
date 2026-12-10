@@ -32,10 +32,21 @@ export async function cappedText(res) {
   return Buffer.concat(parts, Math.min(size, MAX_BYTES)).toString('utf8');
 }
 
-async function ping() {
-  const res = await fetch(`${SITE}/sitemap.xml`, { signal: AbortSignal.timeout(15000) });
+// The sitemap from the site, or from the same Worker on workers.dev when the site's zone answers 403 to this runner
+// (build.yml sets WORKER_URL). Its URLs name mcpclients.dev either way
+export async function fetchSitemap(origins = [SITE, process.env.WORKER_URL].filter(Boolean)) {
+  let res;
+  for (const origin of origins) {
+    res = await fetch(`${origin}/sitemap.xml`, { signal: AbortSignal.timeout(15000) });
+    if (res.status !== 403) break;
+  }
   if (!res.ok) throw new Error(`sitemap answered HTTP ${res.status}`);
-  const urlList = sitemapUrls(await cappedText(res));
+  return cappedText(res);
+}
+
+async function ping() {
+  const xml = await fetchSitemap();
+  const urlList = sitemapUrls(xml);
   const out = await fetch('https://api.indexnow.org/indexnow', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },

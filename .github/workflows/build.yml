@@ -122,10 +122,15 @@ jobs:
     needs: commit
     if: github.ref == 'refs/heads/main' && needs.commit.outputs.sha != ''
     runs-on: ubuntu-latest
-    # Above the polling loop's worst case (30 x (15 s sleep + 10 s curl)), so its error annotation always prints
+    # Above the polling loop's worst case (30 x (15 s sleep + 2 x 10 s curl)), so its error annotation always prints
     timeout-minutes: 20
     permissions:
       contents: read
+    env:
+      SITE: https://mcpclients.dev
+      # The same Worker on its workers.dev name. Cloudflare's bot protection on the mcpclients.dev zone answers 403 to
+      # GitHub-hosted runners; workers.dev is outside the zone, so it can still read which commit is deployed
+      WORKER_URL: https://mcp-clients-scorecard.stackonehq.workers.dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -138,20 +143,27 @@ jobs:
         env:
           WANT: ${{ needs.commit.outputs.sha }}
         run: |
-          seen=nothing
+          seen=nothing via=""
           for i in $(seq 1 30); do
-            got="$(curl -fsS --max-time 10 "https://mcpclients.dev/version.json?t=$i" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).commit)}catch{}})' || true)"
+            code="$(curl -sS --max-time 10 -o "$RUNNER_TEMP/version.json" -w '%{http_code}' "$SITE/version.json?t=$i" || true)"
+            # Only a 403 falls back: any other failure on the domain stays a failure
+            if [ "$code" = 403 ]; then
+              via=" (read from $WORKER_URL: $SITE answers 403 to this runner)"
+              code="$(curl -sS --max-time 10 -o "$RUNNER_TEMP/version.json" -w '%{http_code}' "$WORKER_URL/version.json?t=$i" || true)"
+            fi
+            got=""
+            [ "$code" = 200 ] && got="$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).commit)}catch{}})' < "$RUNNER_TEMP/version.json")"
             # Only a full commit hash reaches git: the response is outside input
             if [[ "$got" =~ ^[0-9a-f]{40}$ ]]; then
               seen="$got"
-              [ "$got" = "$WANT" ] && { echo "mcpclients.dev serves $WANT"; exit 0; }
+              [ "$got" = "$WANT" ] && { echo "mcpclients.dev serves $WANT$via"; exit 0; }
               # A later push already deployed: that commit contains this one
               git cat-file -e "$got^{commit}" 2>/dev/null || git fetch -q --filter=blob:none origin main || true
-              git merge-base --is-ancestor "$WANT" "$got" 2>/dev/null && { echo "mcpclients.dev serves $got, which contains $WANT"; exit 0; }
+              git merge-base --is-ancestor "$WANT" "$got" 2>/dev/null && { echo "mcpclients.dev serves $got, which contains $WANT$via"; exit 0; }
             fi
             sleep 15
           done
-          echo "::error::mcpclients.dev serves $seen, expected $WANT. Check the Workers Builds run for this commit in the Cloudflare dashboard."
+          echo "::error::mcpclients.dev serves $seen, expected $WANT$via. Check the Workers Builds run for this commit in the Cloudflare dashboard."
           exit 1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

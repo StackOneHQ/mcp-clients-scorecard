@@ -954,6 +954,19 @@ test('the IndexNow key file is served at the site root, and every sitemap page o
   assert.ok((await cappedText(new Response('x'.repeat(12_000_000)))).length < 12_000_000, 'a huge sitemap is cut while it downloads');
 });
 
+test('IndexNow reads the sitemap from workers.dev only when the site answers 403', async () => {
+  const { fetchSitemap } = await import('../scripts/indexnow.mjs');
+  const http = await import('node:http');
+  const serve = status => new Promise(ok => { const srv = http.createServer((req, res) => { res.statusCode = status; res.end(`<urlset>${status}</urlset>`); }).listen(0, '127.0.0.1', () => ok(srv)); });
+  const [blocked, broken, worker] = await Promise.all([serve(403), serve(500), serve(200)]);
+  const at = srv => `http://127.0.0.1:${srv.address().port}`;
+  try {
+    assert.equal(await fetchSitemap([at(blocked), at(worker)]), '<urlset>200</urlset>');
+    await assert.rejects(fetchSitemap([at(broken), at(worker)]), /HTTP 500/, 'any other failure stays a failure');
+    await assert.rejects(fetchSitemap([at(blocked)]), /HTTP 403/, 'no fallback set: the 403 is reported');
+  } finally { for (const srv of [blocked, broken, worker]) srv.close(); }
+});
+
 test('the MCP server at /mcp answers 2026-07-28 and initialize-era clients from data.json, read-only', async () => {
   const { default: worker } = await import('../worker/index.js');
   const ASSETS = { fetch: async req => new URL(req.url).pathname === '/data.json' ? new Response(read('data.json')) : new Response('', { status: 404 }) };
