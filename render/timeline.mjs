@@ -51,17 +51,56 @@ function axis(data, list, x0, x1) {
   const ticks = [];
   const d = new Date(start);
   d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
-  for (; d.getTime() <= end; d.setUTCMonth(d.getUTCMonth() + every)) ticks.push(d.getTime());
-  return { start, end, x, days: Math.round((end - start) / DAY), ticks };
+  const all = [];
+  for (let i = 0; d.getTime() <= end; d.setUTCMonth(d.getUTCMonth() + 1), i++) {
+    all.push(d.getTime());
+    if (i % every === 0) ticks.push(d.getTime());
+  }
+  return { start, end, x, days: Math.round((end - start) / DAY), ticks, months: all };
+}
+
+// Marks closer than `gap` spread evenly around the mean of their dates, in order and within [lo, hi]. app.js has a copy
+// for the zoomed periods
+export function spread(xs, gap, lo, hi) {
+  const first = r => Math.min(hi - (r.n - 1) * gap, Math.max(lo, r.sum / r.n - ((r.n - 1) * gap) / 2));
+  const runs = [];
+  for (const x of xs) {
+    let run = { n: 1, sum: x };
+    while (runs.length && first(run) - first(runs.at(-1)) - (runs.at(-1).n - 1) * gap < gap) {
+      const prev = runs.pop();
+      run = { n: prev.n + run.n, sum: prev.sum + run.sum };
+    }
+    runs.push(run);
+  }
+  return runs.flatMap(r => Array.from({ length: r.n }, (_, i) => +(first(r) + i * gap).toFixed(1)));
 }
 
 // The scrubber's date line, resting on today. data-l and data-r are the plot's edges, which app.js maps the date onto
 const cursor = (l, r, y1, y2) => `<line class="tl-cursor" data-l="${l}" data-r="${r}" x1="${r}" x2="${r}" y1="${y1}" y2="${y2}"/>`;
 
-const bar = (data, ax, latest, what) => `<div class="tl-bar"><div><p class="tl-date" aria-live="polite">${formatDate(String(data.as_of))}</p><p class="tl-now">${latest ? `Latest: ${esc(say(latest))}` : ''}</p></div><div class="tl-ctl"><button type="button" class="tl-play" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="tl-i-play" d="M3,1.5v11l9.5-5.5z"/><path class="tl-i-pause" d="M3,1.5h3v11h-3zM8,1.5h3v11h-3z"/></svg><span>Play</span></button><label class="tl-range"><span>Or drag through time</span><input type="range" min="0" max="${ax.days}" value="${ax.days}" aria-label="Date shown on ${attr(what)}"></label></div></div>`;
+const bar = (data, ax, latest, what, zoom = '') => `<div class="tl-bar"><div><p class="tl-date" aria-live="polite">${formatDate(String(data.as_of))}</p><p class="tl-now">${latest ? `Latest: ${esc(say(latest))}` : ''}</p></div><div class="tl-ctl"><button type="button" class="tl-play" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="tl-i-play" d="M3,1.5v11l9.5-5.5z"/><path class="tl-i-pause" d="M3,1.5h3v11h-3zM8,1.5h3v11h-3z"/></svg><span>Play</span></button><label class="tl-range"><span>Or drag through time</span><input type="range" min="0" max="${ax.days}" value="${ax.days}" aria-label="Date shown on ${attr(what)}"></label>${zoom}</div></div>`;
 
 const tickLabel = t => new Date(t).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const t0 = (ax, date) => Math.round((day(date) - ax.start) / DAY);
+
+// The home charts carry a tick for every month, so app.js can space them again for a shorter period; without JS only
+// the full range's ticks show
+function monthGrid(ax, y1, y2, ty) {
+  let n = 0;
+  return ax.months.map(t => {
+    const on = ax.ticks.includes(t), X = ax.x(t);
+    return `<g class="tl-tk${on ? '' : ' tl-off'}" data-t="${Math.round((t - ax.start) / DAY)}"><line class="tl-grid" x1="${X}" x2="${X}" y1="${y1}" y2="${y2}"/><text class="tl-ax${on && n++ % 2 ? ' tl-odd' : ''}" x="${X}" y="${ty}" text-anchor="middle">${tickLabel(t)}</text></g>`;
+  }).join('');
+}
+
+// The periods the home timeline zooms to, each from the first of a month to today. The current year joins once it is
+// longer than the last six months
+function periods(data, ax) {
+  const [y, m] = String(data.as_of).split('-').map(Number);
+  const ago = n => { const d = new Date(Date.UTC(y, m - 1 - n, 1)); return d.toISOString().slice(0, 7); };
+  const year = `${y}-01`;
+  return [['All', ''], ...[[String(y), year], ['Last 6 months', ago(6)], ['Last 3 months', ago(3)]].filter(([, f]) => day(`${f}-01`) > ax.start && (f !== year || year < ago(6)))];
+}
 
 // Chart 1: how many clients support each feature over time, one step line per feature
 function adoptionSvg(data, list, ax, W, H, P) {
@@ -70,7 +109,7 @@ function adoptionSvg(data, list, ax, W, H, P) {
   const y = v => P.t + (H - P.t - P.b) * (1 - v / top);
   let grid = '';
   for (let v = 0; v <= top; v += top > 10 ? 2 : 1) grid += `<line class="tl-grid" x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tl-ax" x="${P.l - 12}" y="${y(v) + 5}" text-anchor="end">${v}</text>`;
-  grid += ax.ticks.map((t, i) => `<line class="tl-grid" x1="${ax.x(t)}" x2="${ax.x(t)}" y1="${P.t}" y2="${H - P.b}"/><text class="tl-ax${i % 2 ? ' tl-odd' : ''}" x="${ax.x(t)}" y="${H - P.b + 28}" text-anchor="middle">${tickLabel(t)}</text>`).join('');
+  grid += monthGrid(ax, P.t, H - P.b, H - P.b + 28);
   // The spec date of each feature, marked on the axis
   const spec = data.features.filter(f => f.spec_date && day(String(f.spec_date)) >= ax.start).map(f => {
     const i = FEATURES.findIndex(([k]) => k === f.id), X = ax.x(day(String(f.spec_date)));
@@ -89,29 +128,32 @@ function adoptionSvg(data, list, ax, W, H, P) {
     return `<a class="tl-pt" href="/clients/${attr(r.c.slug)}/" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-tip="${attr(say(r))}" data-logo="${attr(r.c.logo)}" data-card="${attr(JSON.stringify(cardOf(r)))}"><title>${esc(say(r))}</title><circle cx="${X}" cy="${Y}" r="7" fill="${hue(r.f)}"/></a>`;
   }).join('');
   return `<svg class="tl-svg" viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="tl-a-t"><title id="tl-a-t">How many MCP clients support each feature over time, from dated releases</title>
-<defs><clipPath id="tl-clip"><rect class="tl-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
-${grid}${spec}<g class="tl-ghost" aria-hidden="true">${lines}</g><g clip-path="url(#tl-clip)">${lines}</g>${cursor(P.l, W - P.r, P.t - 8, H - P.b)}${dots}</svg>`;
+<defs><clipPath id="tl-clip"><rect class="tl-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath><clipPath id="tl-plot"><rect x="${P.l - 2}" y="0" width="${W - P.l - P.r + 4}" height="${H}"/></clipPath></defs>
+${grid}${spec}<g clip-path="url(#tl-plot)"><g class="tl-ghost" aria-hidden="true"><g class="tl-zx">${lines}</g></g><g clip-path="url(#tl-clip)"><g class="tl-zx">${lines}</g></g></g>${cursor(P.l, W - P.r, P.t - 8, H - P.b)}${dots}</svg>`;
 }
 
-// Chart 2: one row per client, one dot per feature at the release that shipped it
+// Chart 2: one row per client, one feature badge per release that shipped it. Badges closer than GAP spread out around
+// their dates, so several features in one month all stay visible; phones draw them 1.1 times larger (style.css)
+const R = 9, GAP = 20;
 function clientsSvg(data, list, ax, W, P) {
   const rows = [...new Set(list.map(r => r.c))]
     .sort((a, b) => list.filter(r => r.c === b).length - list.filter(r => r.c === a).length || TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
   const RH = 30, H = P.t + rows.length * RH + P.b;
-  const grid = ax.ticks.map((t, i) => `<line class="tl-grid" x1="${ax.x(t)}" x2="${ax.x(t)}" y1="${P.t - 8}" y2="${H - P.b}"/><text class="tl-ax${i % 2 ? ' tl-odd' : ''}" x="${ax.x(t)}" y="${H - P.b + 26}" text-anchor="middle">${tickLabel(t)}</text>`).join('');
+  const grid = monthGrid(ax, P.t - 8, H - P.b, H - P.b + 26);
   const body = rows.map((c, i) => {
     const Y = P.t + i * RH + RH / 2;
     const own = list.filter(r => r.c === c);
-    // Releases on the same day sit side by side, centred on that day
-    const byDay = {};
-    for (const r of own) (byDay[r.date] ??= []).push(r);
-    const dots = Object.values(byDay).flatMap(same => same.map((r, j) => {
-      const X = ax.x(day(r.date)) + (j - (same.length - 1) / 2) * 13;
-      return `<a class="tl-pt" href="/clients/${attr(c.slug)}/" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-tip="${attr(say(r))}" data-logo="${attr(c.logo)}"><title>${esc(say(r))}</title><circle cx="${X}" cy="${Y}" r="6" fill="${hue(r.f)}"/></a>`;
-    })).join('');
+    const xs = spread(own.map(r => ax.x(day(r.date))), GAP, P.l + GAP / 2, W - P.r + GAP / 2);
+    const dots = own.map((r, j) => {
+      const X = xs[j], use = `<use href="#fi-${r.k}" x="${X - 6}" y="${Y - 6}" width="12" height="12"/>`;
+      const badge = r.partial
+        ? `<g class="tl-badge part" color="${hue(r.f)}"><circle cx="${X}" cy="${Y}" r="${R}"/>${use}</g>`
+        : `<g class="tl-badge"><circle cx="${X}" cy="${Y}" r="${R}" fill="${hue(r.f)}"/>${use}</g>`;
+      return `<a class="tl-pt" href="/clients/${attr(c.slug)}/" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-x="${X}" data-tip="${attr(say(r))}" data-logo="${attr(c.logo)}"><title>${esc(say(r))}</title>${badge}</a>`;
+    }).join('');
     return `<g class="tl-row"><line class="tl-rule" x1="${P.l}" x2="${W - P.r}" y1="${Y}" y2="${Y}"/><a href="/clients/${attr(c.slug)}/"><image href="/assets/logos/${attr(c.logo)}" x="8" y="${Y - 10}" width="20" height="20"/><text class="tl-name" x="36" y="${Y + 5}">${esc(c.name)}</text><text class="tl-tier t-${c.tier}" x="${P.l - 14}" y="${Y + 5}" text-anchor="end">${c.tier}</text></a>${dots}</g>`;
   }).join('');
-  return `<svg class="tl-svg" viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="tl-b-t"><title id="tl-b-t">Which feature each MCP client shipped, and when</title>${grid}${body}${cursor(P.l, W - P.r, P.t - 8, H - P.b)}</svg>`;
+  return `<svg class="tl-svg" viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="tl-b-t" data-gap="${GAP}"><title id="tl-b-t">Which feature each MCP client shipped, and when</title>${grid}${body}${cursor(P.l, W - P.r, P.t - 8, H - P.b)}</svg>`;
 }
 
 // The spec milestones on the axis and the releases, oldest first: what the announcement feed plays through
@@ -128,8 +170,9 @@ export function timelineSection(data, featureUrl) {
   const PB = { l: 230, r: 24, t: 20, b: 40 };
   const axB = axis(data, list, PB.l, W - PB.r);
   const legend = FEATURES.map(([k, label], i) => `<li><a href="${featureUrl(k)}" data-f="${k}">${icon(k, hue(i))}${esc(label)}<b class="tl-n">${list.filter(r => r.k === k).length}</b></a></li>`).join('');
+  const zoom = `<div class="tl-zoom" role="group" aria-label="Period shown">${periods(data, ax).map(([label, from], i) => `<button type="button" data-from="${from}" aria-pressed="${!i}">${label}</button>`).join('')}</div>`;
   return `<section id="adoption" class="wrap sec tl-sec"><div class="sec-hd"><h2>Adoption over time</h2><p class="note">Every point is a client release that shipped a feature, dated by its release note. Press play, drag the slider or, on a wide screen, keep scrolling: each release pops up as the date reaches it. Hover a point for its release, and click or tap it to open the client. Triangles on the axis mark each feature's spec milestone.${undated ? ` ${undated} supported cells have no release date yet, so they are not placed.` : ''}</p></div>
-${stage(ax, true, `${bar(data, ax, list.at(-1), 'the adoption charts')}
+${stage(ax, true, `${bar(data, ax, list.at(-1), 'the adoption charts', zoom)}
 <ul class="tl-legend">${legend}</ul>
 <div class="tl-a">${feed(data, list, 'Latest releases on the chart')}${adoptionSvg(data, list, ax, W, 520, P)}</div>`)}
 <h3 class="tl-h">Client by client</h3>

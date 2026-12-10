@@ -613,6 +613,16 @@
     let weight = own.reduce((s, m) => s + m.w, 0);
     const legendN = legend.map(a => ({ f: a.dataset.f, n: $('.tl-n', a) })).filter(x => x.n);
     const setText = (n, s) => { if (n.textContent !== s) n.textContent = s; };
+    // The first day of the period shown (the period buttons): the charts map [from, days] onto the plot
+    let from = 0;
+    const place = (g, d) => {
+      for (const { c, l, r } of g.cursors) {
+        const x = String(l + (r - l) * ((d - from) / (days - from)));
+        c.setAttribute('x1', x);
+        c.setAttribute('x2', x);
+        if (g === main) clip.setAttribute('width', x);
+      }
+    };
     const move = (g, d) => {
       const k = upto(g.marks, d), later = k < g.lit;
       for (let i = Math.min(k, g.lit); i < Math.max(k, g.lit); i++) {
@@ -623,12 +633,7 @@
         if (g === main && m.pt) { counts[m.f] += later ? -1 : 1; weight += later ? -m.w : m.w; }
       }
       g.lit = k;
-      for (const { c, l, r } of g.cursors) {
-        const x = String(l + (r - l) * (d / days));
-        c.setAttribute('x1', x);
-        c.setAttribute('x2', x);
-        if (g === main) clip.setAttribute('width', x);
-      }
+      place(g, d);
     };
     let shownDay = days, sideNear = false;
     const sideBox = $('.tl-b', adoption);
@@ -668,7 +673,7 @@
       const latest = own[upto(own, d) - 1]?.n;
       setText(now, latest ? `Latest: ${latest.getAttribute('aria-label')}` : 'Before the first release on the board');
     };
-    // Play runs the charts from the first release to today, whatever the screen size
+    // Play runs the charts from the start of the period shown to today, whatever the screen size
     const play = $('.tl-play', tl), playLabel = $('span', play);
     // A client page has a handful of releases and mostly quiet weeks, so it plays slower to give each one time
     const PLAY_MS = 'scrolly' in tl.dataset ? 30000 : 60000;
@@ -684,7 +689,7 @@
       // Weeks with nothing to announce pass four times faster, so the busy months get the screen time
       const next = feed[upto(feed, pos)];
       const quiet = !next || next.t - pos > 7 ? 4 : 1;
-      pos = Math.min(days, pos + (Math.min(100, now - last) * days * quiet) / PLAY_MS);
+      pos = Math.min(days, pos + (Math.min(100, now - last) * (days - from) * quiet) / PLAY_MS);
       last = now;
       at(Math.round(pos));
       if (pos >= days) { stop(); return; }
@@ -701,8 +706,8 @@
       if (raf) { stop(); return; }
       // Play starts from the slider's latest value, even when its frame has not been drawn yet
       if (dragFrame) drawDrag();
-      pos = shownDay >= days ? 0 : shownDay;
-      if (pos === 0) at(0);
+      pos = shownDay >= days || shownDay < from ? from : shownDay;
+      if (pos === from) at(from);
       last = performance.now();
       play.setAttribute('aria-pressed', 'true');
       playLabel.textContent = 'Pause';
@@ -719,12 +724,99 @@
     for (const a of $$('[data-play]')) a.addEventListener('click', e => {
       e.preventDefault();
       stop();
-      at(0);
+      at(from);
       play.click();
       tl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     });
 
-    // On the home page, on wide screens with motion allowed, scrolling through the section plays the timeline from the first release to today
+    // The home page's period buttons zoom both charts to [from, today]: marks shift and lines stretch along x by CSS
+    // transform, month ticks are spaced again and each client row's badges spread again. ?from=YYYY-MM shares the view
+    const zoomBtns = $$('.tl-zoom button', tl);
+    let resync = () => {};
+    if (zoomBtns.length) {
+      const dayOf = m => Math.round((Date.parse(`${m}-01T00:00:00Z`) - start) / 864e5);
+      const tOf = n => Number(n.dataset.t);
+      const svgs = $$('.tl-svg', adoption).map(svg => {
+        const c = $('.tl-cursor', svg), gap = Number(svg.dataset.gap || 0);
+        return {
+          l: Number(c.dataset.l), r: Number(c.dataset.r), gap,
+          zx: $$('.tl-zx', svg),
+          ticks: $$('.tl-tk', svg).sort((a, b) => tOf(a) - tOf(b)),
+          fixed: $$(gap ? '.tl-spec' : '.tl-pt, .tl-spec', svg),
+          rows: gap ? $$('.tl-row', svg).map(row => ({ row, marks: $$('.tl-pt', row).map(n => ({ n, t: tOf(n), x: Number(n.dataset.x) })).sort((a, b) => a.t - b.t) })) : [],
+        };
+      });
+      // The same as spread() in render/timeline.mjs
+      const spread = (xs, gap, lo, hi) => {
+        const first = r => Math.min(hi - (r.n - 1) * gap, Math.max(lo, r.sum / r.n - ((r.n - 1) * gap) / 2));
+        const runs = [];
+        for (const x of xs) {
+          let run = { n: 1, sum: x };
+          while (runs.length && first(run) - first(runs.at(-1)) - (runs.at(-1).n - 1) * gap < gap) {
+            const prev = runs.pop();
+            run = { n: prev.n + run.n, sum: prev.sum + run.sum };
+          }
+          runs.push(run);
+        }
+        return runs.flatMap(r => Array.from({ length: r.n }, (_, i) => first(r) + i * gap));
+      };
+      const shift = (n, dx) => { n.style.transform = dx ? `translate(${dx}px,0)` : ''; };
+      const zoom = f => {
+        from = f;
+        const span = days - from;
+        for (const z of svgs) {
+          const w = z.r - z.l, k = days / span, x = d => z.l + (w * (d - from)) / span, x0 = d => z.l + (w * d) / days;
+          for (const g of z.zx) g.style.transform = from ? `matrix(${k},0,0,1,${z.l - z.l * k - (from * w) / span},0)` : '';
+          for (const n of z.fixed) {
+            const t = tOf(n);
+            n.classList.toggle('tl-off', t < from);
+            shift(n, from && t >= from ? x(t) - x0(t) : 0);
+          }
+          // A tick every one, two or three months, as the server spaces the full range
+          const months = Math.round(span / 30), every = months > 18 ? 3 : months > 8 ? 2 : 1;
+          let i = 0, shown = 0;
+          for (const n of z.ticks) {
+            const on = tOf(n) >= from && i++ % every === 0;
+            n.classList.toggle('tl-off', !on);
+            if (on) $('text', n).classList.toggle('tl-odd', shown++ % 2 === 1);
+            // A period opens on a month tick, whose label would hang off the plot's left edge
+            $('text', n).setAttribute('text-anchor', from && tOf(n) === from ? 'start' : 'middle');
+            shift(n, from ? x(tOf(n)) - x0(tOf(n)) : 0);
+          }
+          for (const { row, marks } of z.rows) {
+            const lit = marks.filter(m => m.t >= from);
+            const xs = from ? spread(lit.map(m => x(m.t)), z.gap, z.l + z.gap / 2, z.r + z.gap / 2) : lit.map(m => m.x);
+            lit.forEach((m, j) => shift(m.n, xs[j] - m.x));
+            for (const m of marks) m.n.classList.toggle('tl-off', m.t < from);
+            row.classList.toggle('tl-quiet', !lit.length);
+          }
+        }
+        range.min = String(from);
+        tl.classList.toggle('zoomed', from > 0);
+        for (const b of zoomBtns) b.setAttribute('aria-pressed', String(b.dataset.from ? dayOf(b.dataset.from) === from : !from));
+        stop();
+        if (shownDay < from) at(days);
+        place(main, shownDay);
+        place(side, shownDay);
+        resync();
+      };
+      // A period starts on the first of a month inside the range and leaves at least a fortnight to show
+      const fromParam = m => {
+        const d = /^\d{4}-(0[1-9]|1[0-2])$/.test(m ?? '') ? dayOf(m) : 0;
+        return d > 0 && d < days - 14 ? d : 0;
+      };
+      for (const b of zoomBtns) b.addEventListener('click', () => {
+        zoom(fromParam(b.dataset.from));
+        const u = new URL(location.href);
+        if (b.dataset.from) u.searchParams.set('from', b.dataset.from);
+        else u.searchParams.delete('from');
+        history.replaceState(history.state, '', u);
+      });
+      const asked = fromParam(new URLSearchParams(location.search).get('from'));
+      if (asked) zoom(asked);
+    }
+
+    // On the home page, on wide screens with motion allowed, scrolling through the section plays the timeline from the start of the period to today
     if ('scrolly' in tl.dataset && matchMedia('(min-width:900px)').matches && !reduce) {
       tl.classList.add('scrolly');
       let frame = 0;
@@ -736,9 +828,10 @@
           const r = tl.getBoundingClientRect(), span = r.height - innerHeight;
           // Off screen, or after a jump past it, both charts show today
           if (span <= 0 || r.bottom < 0 || r.top > innerHeight) { at(days); return; }
-          at(Math.round(Math.min(1, Math.max(0, -r.top / (span * 0.85))) * days));
+          at(Math.round(from + Math.min(1, Math.max(0, -r.top / (span * 0.85))) * (days - from)));
         });
       };
+      resync = onScroll;
       addEventListener('scroll', onScroll, { passive: true });
       onScroll();
     }
