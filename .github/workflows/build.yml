@@ -122,8 +122,9 @@ jobs:
     needs: commit
     if: github.ref == 'refs/heads/main' && needs.commit.outputs.sha != ''
     runs-on: ubuntu-latest
-    # Above the polling loop's worst case (30 x (15 s sleep + 2 x 10 s curl)), so its error annotation always prints
-    timeout-minutes: 20
+    # Room for the polling loop's worst case (30 x (15 s sleep + 2 x 10 s curl), 17.5 min) plus checkout and the
+    # IndexNow step, so its error annotation prints before the job is cut off
+    timeout-minutes: 25
     permissions:
       contents: read
     env:
@@ -146,11 +147,12 @@ jobs:
           seen=nothing
           for i in $(seq 1 30); do
             via=""
-            code="$(curl -sS --max-time 10 -o "$RUNNER_TEMP/version.json" -w '%{http_code}' "$SITE/version.json?t=$i" || true)"
-            # Only a 403 falls back: any other failure on the domain stays a failure
+            code="$(curl -sS --max-time 10 -o "$RUNNER_TEMP/version.json" -w '%{http_code}' "$SITE/version.json?t=$i")" || code=failed
+            # Only a 403 falls back: any other failure on the domain stays a failure. A transfer curl did not finish
+            # (a timeout mid-body) counts as failed even when the status line said 200
             if [ "$code" = 403 ]; then
               via=" (read from $WORKER_URL: $SITE answers 403 to this runner)"
-              code="$(curl -sS --max-time 10 -o "$RUNNER_TEMP/version.json" -w '%{http_code}' "$WORKER_URL/version.json?t=$i" || true)"
+              code="$(curl -sS --max-time 10 -o "$RUNNER_TEMP/version.json" -w '%{http_code}' "$WORKER_URL/version.json?t=$i")" || code=failed
             fi
             got=""
             [ "$code" = 200 ] && got="$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).commit)}catch{}})' < "$RUNNER_TEMP/version.json")"
