@@ -56,6 +56,7 @@ Rules for `since`:
 - Use the date of the first release that shipped it, even behind a flag. Do not move it forward when partial support becomes full.
 - Leave it out if you are not sure. Cells without `since` still count in the table and are left out of the time series. See [the methodology](methodology/METHODOLOGY.md#dating-support).
 - Add it whenever a source dates it: the site's changelog shows a cell's first support on its `since` date, and falls back to the date the board picked it up only when there is none.
+- It also places the client on its feature page: the adoption chart, the early and late list and the days after the spec all come from `since`. A supporting cell without it shows under No release date yet.
 
 Other fields you can update: `version_checked` (the version you checked against), `website`, `docs`, `repo`, and `note` (one line shown under the table).
 

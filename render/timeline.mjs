@@ -40,9 +40,9 @@ const specCard = f => ({ who: 'MCP spec', what: f.label, f: f.id, hue: hue(FEATU
 const card = c => `<li class="tl-card${c.logo ? '' : ' spec'}" data-f="${attr(c.f)}">${c.logo ? `<img src="/assets/logos/${attr(c.logo)}" alt="" width="28" height="28">` : `<svg width="28" height="28" aria-hidden="true"><path d="M7,9h14l-7,12z" fill="${c.hue}"/></svg>`}<span><b>${esc(c.who)}</b> ${c.logo ? 'shipped' : 'added'} <em>${icon(c.f, c.hue)}${esc(c.what)}</em>${c.partly ? ' (partly)' : ''}<small>${esc(c.note)}</small></span></li>`;
 
 // The time axis: from two weeks before the first release to as_of, with a tick on the first of every few months
-function axis(data, list, x0, x1) {
+function axis(data, list, x0, x1, specs = data.features.filter(f => f.spec_date && FEATURES.some(([k]) => k === f.id)).map(f => String(f.spec_date))) {
   // The axis opens before the earliest release or spec date, so every marker has room
-  const firsts = [...list.map(r => day(r.date)), ...data.features.filter(f => f.spec_date && FEATURES.some(([k]) => k === f.id)).map(f => day(String(f.spec_date)))];
+  const firsts = [...list.map(r => day(r.date)), ...specs.map(day)];
   const start = (firsts.length ? Math.min(...firsts) : day(String(data.as_of)) - 16 * DAY) - 14 * DAY;
   const end = day(String(data.as_of));
   const x = t => x0 + ((t - start) / Math.max(DAY, end - start)) * (x1 - x0);
@@ -187,6 +187,38 @@ ${stage(ax, true, `${bar(data, ax, list.at(-1), 'the adoption charts', zoom)}
 // announcement feed as the home page; without JS the chart shows today
 const num = v => String(+v.toFixed(1));
 const LABEL = Object.fromEntries(COLUMNS);
+// The steps of a step chart: releases grouped by `key` share one riser, each adding 1 (or half for partial support).
+// A half step is closer than a badge is wide, so a badge that would cover an earlier one takes the nearest free spot
+// along its level, left or right, tied to the riser by a short line. Phones draw badges 1.15 times larger
+// (style.css), so the gap is measured at that size
+function stepMarks(list, ax, y, x0, x1, R, key, mark) {
+  const byKey = new Map();
+  for (const r of list) {
+    const k = key(r);
+    if (!byKey.has(k)) byKey.set(k, { date: r.date, rs: [] });
+    byKey.get(k).rs.push(r);
+  }
+  const groups = [...byKey.values()];
+  const placed = [], CLEAR = 2.3 * R + 2;
+  let v = 0, d = `M${x0},${y(0)}`;
+  const steps = groups.map(g => {
+    const X = ax.x(day(g.date));
+    const marks = g.rs.map(r => {
+      v += r.partial ? 0.5 : 1;
+      const Y = y(v);
+      // The nearest free spot inside the plot, left before right at each distance
+      const slots = [X, ...Array.from({ length: 16 }, (_, i) => [X - (i + 1) * R, X + (i + 1) * R]).flat()].filter(x => x - R >= x0 && x + R <= x1);
+      const cx = slots.find(x => !placed.some(([px, py]) => Math.hypot(px - x, py - Y) < CLEAR)) ?? X;
+      placed.push([cx, Y]);
+      const tie = cx === X ? '' : `<line class="tl-tie" x1="${Math.min(cx + R, X)}" x2="${Math.max(cx - R, X)}" y1="${Y}" y2="${Y}"/>`;
+      return mark(r, cx, Y, R, tie);
+    });
+    d += `H${X}V${y(v)}`;
+    return `<g class="tl-step" data-t="${t0(ax, g.date)}">${marks.join('')}</g>`;
+  });
+  return { steps, groups, d: `${d}H${x1}`, v };
+}
+
 export function clientTimeline(data, c, featureUrl) {
   const list = releases({ ...data, clients: [c] }).list;
   if (!list.length) return '';
@@ -204,38 +236,12 @@ export function clientTimeline(data, c, featureUrl) {
     const i = FEATURES.findIndex(([k]) => k === f.id), X = ax.x(day(String(f.spec_date)));
     return `<g class="tl-spec" data-f="${f.id}" data-t="${t0(ax, String(f.spec_date))}" data-card="${attr(JSON.stringify(specCard(f)))}"><title>${esc(`${f.label}: ${f.spec_event ?? 'entered the MCP spec'}, ${formatDate(String(f.spec_date))}`)}</title><line x1="${X}" x2="${X}" y1="${P.t}" y2="${H - P.b}" stroke="${hue(i)}"/><path d="M${X - 6},${H - P.b + 2}h12l-6,9z" fill="${hue(i)}"/></g>`;
   }).join('');
-  // A release is one version on one day; the features it shipped stack up its step
-  const byRelease = new Map();
-  for (const r of list) {
-    const key = `${r.date}@${r.version ?? ''}`;
-    if (!byRelease.has(key)) byRelease.set(key, { date: r.date, rs: [] });
-    byRelease.get(key).rs.push(r);
-  }
-  const groups = [...byRelease.values()];
-  let v = 0, d = `M${P.l},${y(0)}`;
-  // A half step is closer than a badge is wide, so a badge that would cover an earlier one takes the nearest free
-  // spot along its level, left or right, tied to the riser by a short line
-  // Phones draw badges 1.15 times larger (style.css), so the gap is measured at that size
-  const placed = [], R = 13, CLEAR = 2.3 * R + 2;
-  const steps = groups.map(g => {
-    const X = ax.x(day(g.date));
-    const marks = g.rs.map(r => {
-      v += r.partial ? 0.5 : 1;
-      const Y = y(v);
-      // The nearest free spot inside the plot, left before right at each distance
-      const slots = [X, ...Array.from({ length: 16 }, (_, i) => [X - (i + 1) * R, X + (i + 1) * R]).flat()].filter(x => x - R >= P.l && x + R <= X1);
-      const cx = slots.find(x => !placed.some(([px, py]) => Math.hypot(px - x, py - Y) < CLEAR)) ?? X;
-      placed.push([cx, Y]);
-      const tie = cx === X ? '' : `<line class="tl-tie" x1="${Math.min(cx + R, X)}" x2="${Math.max(cx - R, X)}" y1="${Y}" y2="${Y}"/>`;
-      const badge = r.partial
-        ? `<g class="tl-badge part" color="${hue(r.f)}"><circle cx="${cx}" cy="${Y}" r="${R}"/><use href="#fi-${r.k}" x="${cx - 8}" y="${Y - 8}" width="16" height="16"/>${tie}</g>`
-        : `<g class="tl-badge"><circle cx="${cx}" cy="${Y}" r="${R}" fill="${hue(r.f)}"/><use href="#fi-${r.k}" x="${cx - 8}" y="${Y - 8}" width="16" height="16"/>${tie}</g>`;
-      return `<a class="tl-pt" href="${featureUrl(r.k)}" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-w="${r.partial ? 0.5 : 1}" data-tip="${attr(say(r))}" data-logo="${attr(c.logo)}" data-card="${attr(JSON.stringify(cardOf(r)))}"><title>${esc(say(r))}</title>${badge}</a>`;
-    });
-    d += `H${X}V${y(v)}`;
-    return `<g class="tl-step" data-t="${t0(ax, g.date)}">${marks.join('')}</g>`;
+  const { steps, groups, d, v } = stepMarks(list, ax, y, P.l, X1, 13, r => `${r.date}@${r.version ?? ''}`, (r, cx, Y, R, tie) => {
+    const badge = r.partial
+      ? `<g class="tl-badge part" color="${hue(r.f)}"><circle cx="${cx}" cy="${Y}" r="${R}"/><use href="#fi-${r.k}" x="${cx - 8}" y="${Y - 8}" width="16" height="16"/>${tie}</g>`
+      : `<g class="tl-badge"><circle cx="${cx}" cy="${Y}" r="${R}" fill="${hue(r.f)}"/><use href="#fi-${r.k}" x="${cx - 8}" y="${Y - 8}" width="16" height="16"/>${tie}</g>`;
+    return `<a class="tl-pt" href="${featureUrl(r.k)}" data-f="${r.k}" data-t="${t0(ax, r.date)}" data-w="${r.partial ? 0.5 : 1}" data-tip="${attr(say(r))}" data-logo="${attr(c.logo)}" data-card="${attr(JSON.stringify(cardOf(r)))}"><title>${esc(say(r))}</title>${badge}</a>`;
   });
-  d += `H${X1}`;
   const dated = v, total = baseScore(c);
   // Supported cells no release dates (Live tool lists never has one) join the line at today, dashed
   const undated = SCORED.filter(k => ['y', 'p'].includes(c.cells[k].value) && !list.some(r => r.k === k)).map(k => LABEL[k]);
@@ -255,6 +261,49 @@ export function clientTimeline(data, c, featureUrl) {
 ${stage(ax, false, `${bar(data, ax, list.at(-1), `${c.name}'s timeline`)}
 ${legend}
 ${feed(data, list, `${c.name}'s latest releases`)}
+<div class="tl-a">${svg}</div>`)}
+<div class="tl-tip" hidden></div></section>`;
+}
+
+// A feature page's chart: how many clients support the feature over time, one step per client release that shipped
+// it, marked with that client's logo, and the feature's dated milestones on the time axis. Same Play button, slider
+// and feed as the other charts. Live tool lists has no dated releases (see FEATURES), so it gets no chart
+export function featureTimeline(data, k) {
+  const i = FEATURES.findIndex(([f]) => f === k);
+  if (i < 0) return '';
+  const list = releases(data).list.filter(r => r.k === k);
+  if (!list.length) return '';
+  const f = data.features.find(x => x.id === k), n = data.clients.length;
+  const marks = [...(f.spec_date ? [{ date: String(f.spec_date), event: f.spec_event }] : []), ...(f.milestones ?? []).map(m => ({ date: String(m.date), event: m.event }))];
+  const weightOf = c => ({ y: 1, p: 0.5 })[c.cells[k].value] ?? 0;
+  const total = data.clients.reduce((s, c) => s + weightOf(c), 0);
+  const W = 760, H = 440, P = { l: 44, r: 112, t: 24, b: 44 }, top = Math.max(4, Math.ceil(total / 2) * 2);
+  const ax = axis(data, list, P.l, W - P.r, marks.map(m => m.date));
+  const y = v => +(P.t + (H - P.t - P.b) * (1 - v / top)).toFixed(1);
+  const X1 = W - P.r;
+  let grid = '';
+  for (let v = 0; v <= top; v += top > 12 ? 2 : 1) grid += `<line class="tl-grid" x1="${P.l}" x2="${X1}" y1="${y(v)}" y2="${y(v)}"/><text class="tl-ax" x="${P.l - 12}" y="${y(v) + 5}" text-anchor="end">${v}</text>`;
+  grid += ax.ticks.filter((t, j) => j % 2 === 0).map(t => `<text class="tl-ax" x="${ax.x(t)}" y="${H - P.b + 28}" text-anchor="middle">${tickLabel(t)}</text>`).join('');
+  const milestone = m => ({ who: 'MCP spec', what: f.label, f: k, hue: hue(i), note: `${m.event} · ${formatDate(m.date)}` });
+  const spec = marks.map(m => {
+    const X = ax.x(day(m.date));
+    return `<g class="tl-spec" data-f="${k}" data-t="${t0(ax, m.date)}" data-card="${attr(JSON.stringify(milestone(m)))}"><title>${esc(`${m.event}, ${formatDate(m.date)}`)}</title><line x1="${X}" x2="${X}" y1="${P.t}" y2="${H - P.b}" stroke="${hue(i)}"/><path d="M${X - 6},${H - P.b + 2}h12l-6,9z" fill="${hue(i)}"/></g>`;
+  }).join('');
+  const { steps, d, v } = stepMarks(list, ax, y, P.l, X1, 13, r => r.date, (r, cx, Y, R, tie) =>
+    `<a class="tl-pt" href="/clients/${attr(r.c.slug)}/" data-f="${k}" data-t="${t0(ax, r.date)}" data-w="${r.partial ? 0.5 : 1}" data-tip="${attr(say(r))}" data-logo="${attr(r.c.logo)}" data-card="${attr(JSON.stringify(cardOf(r)))}"><title>${esc(say(r))}</title><g class="tl-badge logo${r.partial ? ' part' : ''}" color="${hue(i)}"><circle cx="${cx}" cy="${Y}" r="${R}"/><image href="/assets/logos/${attr(r.c.logo)}" x="${cx - 9}" y="${Y - 9}" width="18" height="18"/>${tie}</g></a>`);
+  // Clients that support it with no dated release join the line at today, dashed
+  const undated = data.clients.filter(c => weightOf(c) && !list.some(r => r.c === c));
+  const rise = total > v ? `<g class="tl-undated"><title>${esc(`${num(total - v)} more today with no dated release: ${undated.map(c => c.name).join(', ')}`)}</title><path d="M${X1},${y(v)}V${y(total)}"/><circle cx="${X1}" cy="${y(total)}" r="5"/></g>` : '';
+  const endY = Math.min(H - P.b - 50, Math.max(P.t + 24, y(total)));
+  const end = `<g class="tl-end"><text class="tl-sum" x="${X1 + 22}" y="${endY + 8}">${num(total)}</text><text class="tl-of" x="${X1 + 22}" y="${endY + 30}" data-top="${n}">of ${n} today</text><text class="tl-of" x="${X1 + 22}" y="${endY + 46}">support it</text></g>`;
+  const label = `How many of the ${n} MCP clients supported ${f.label} over time, partial support counting half: ${num(total)} today. ${list.map(say).join('. ')}.`;
+  const svg = `<svg class="tl-svg tl-steps" viewBox="0 0 ${W} ${H}" role="group" aria-label="${attr(label)}" data-undated="${num(total - v)}">
+<defs><clipPath id="tl-clip"><rect class="tl-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>${grid}${spec}<g aria-hidden="true"><path class="tl-step-ghost" d="${d}"/></g><g clip-path="url(#tl-clip)" aria-hidden="true"><path class="tl-area" d="${d}V${y(0)}H${P.l}Z"/><path class="tl-step-line" d="${d}"/></g>${rise}${end}${cursor(P.l, X1, P.t - 8, H - P.b)}${steps.join('')}</svg>`;
+  const news = [...marks.map(m => ({ date: m.date, c: milestone(m) })), ...list.map(r => ({ date: r.date, c: cardOf(r) }))].sort((a, b) => a.date.localeCompare(b.date));
+  const feedHtml = `<ol class="tl-news" aria-label="${attr(`Latest ${f.label} releases`)}">${news.slice(-4).reverse().map(e => card(e.c)).join('')}</ol>`;
+  return `<section id="adoption" class="tl-sec tl-client tl-feature"><h2>Adoption over time</h2><p class="note">The line steps up by one for each client release that shipped ${esc(f.label)}, by half for partial support, marked with the client's logo. Triangles on the time axis mark its spec milestones.${undated.length ? ` ${undated.length} supporting client${undated.length === 1 ? ' has' : 's have'} no dated release yet, so ${undated.length === 1 ? 'it joins' : 'they join'} the line at today.` : ''} Press play or drag the slider to replay it.</p>
+${stage(ax, false, `${bar(data, ax, list.at(-1), `the ${f.label} timeline`)}
+${feedHtml}
 <div class="tl-a">${svg}</div>`)}
 <div class="tl-tip" hidden></div></section>`;
 }

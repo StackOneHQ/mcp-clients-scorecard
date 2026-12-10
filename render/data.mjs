@@ -64,7 +64,7 @@ const META_KEYS = new Set(['as_of', 'spec_versions', 'bug_window_start', 'image_
 const RUBRIC_CHANGE_KEYS = new Set(['date', 'change', 'why', 'source']);
 const TRACKER_KEYS = new Set(['repo', 'mcp_in_title']);
 const QUALITIES = new Set(['strong', 'basic']);
-const FEATURE_KEYS = new Set(['id', 'label', 'definition', 'ref', 'url', 'spec_date', 'spec_source', 'spec_event', 'kind', 'icon']);
+const FEATURE_KEYS = new Set(['id', 'label', 'definition', 'ref', 'url', 'spec_date', 'spec_source', 'spec_event', 'milestones', 'kind', 'icon']);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const HTTPS = /^https:\/\/\S+$/;
 // A real calendar day: 2026-02-31 matches the pattern but does not survive the round trip
@@ -171,6 +171,15 @@ function validate(data, bugs) {
     if (f.spec_date !== undefined && (!isDate(f.spec_date) || !isUrl(f.spec_source))) errs.push(`${at}: spec_date must be YYYY-MM-DD with an https spec_source`);
     if (f.spec_date !== undefined && !f.spec_event) errs.push(`${at}: spec_date needs a spec_event that says what happened on that date`);
     if (f.spec_date !== undefined && String(f.spec_date) > String(data.as_of)) errs.push(`${at}: spec_date is after as_of`);
+    if (f.milestones !== undefined && !Array.isArray(f.milestones)) errs.push(`${at}: milestones must be a list`);
+    for (const [i, m] of (Array.isArray(f.milestones) ? f.milestones : []).entries()) {
+      const mat = `${at} milestones[${i}]`;
+      for (const k of Object.keys(m ?? {})) if (!['date', 'event', 'source'].includes(k)) errs.push(`${mat}: unknown key ${k}`);
+      if (!isDate(m?.date) || String(m.date) > String(data.as_of)) errs.push(`${mat}: date must be YYYY-MM-DD, not after as_of`);
+      if (!isUrl(m?.source)) errs.push(`${mat}: source must be an https URL`);
+      if (!m?.event || MARKUP.test(m.event) || /[\r\n]/.test(m.event)) errs.push(`${mat}: event is one line of plain text: no *, \`, [, ], < or >`);
+      if (String(m?.date) === String(f.spec_date)) errs.push(`${mat}: spec_date already dates ${m.date}`);
+    }
   }
   if (!ids.has('protocol')) errs.push('data/features.yaml: the protocol column is required');
   const firstHarness = data.features.findIndex(f => f.kind === 'harness');

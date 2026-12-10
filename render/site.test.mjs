@@ -377,6 +377,28 @@ test('the build reports the number of HTML pages it wrote', () => {
   assert.equal(built.pages, html.length);
 });
 
+test('a feature page shows adoption over time, early and late adopters and its recent changes', () => {
+  for (const k of FEATURE_IDS) {
+    const html = read(`features/${k}/index.html`);
+    const dated = data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since);
+    // One point per dated release, each linking its client; Live tool lists has no dated releases and no chart
+    assert.equal((html.match(/<a class="tl-pt" href="\/clients\//g) || []).length, dated.length, k);
+    assert.equal(html.includes('id="adoption"'), dated.length > 0, k);
+    assert.match(html, /<dl class="fstats"><div><dt>Adoption<\/dt><dd><b>\d+%<\/b> fully/, k);
+    const order = html.slice(html.indexOf('id="early-and-late"'), html.indexOf('id="history"'));
+    for (const c of data.clients.filter(c => c.cells[k].value !== 'na')) assert.equal(order.split(`href="/clients/${c.slug}/"`).length - 1, 1, `${k} ${c.slug}`);
+    assert.ok(html.indexOf('id="history"') < html.indexOf('id="yes"'), `${k}: recent changes come before the full list`);
+  }
+});
+
+test('a feature milestone joins that feature\'s changes and its chart', () => {
+  const tasks = data.features.find(f => f.id === 'tasks');
+  assert.ok(tasks.milestones?.length, 'the Tasks extension move is a milestone');
+  const own = forFeature(changelog({ data }), 'tasks');
+  for (const m of tasks.milestones) assert.ok(own.some(e => e.kind === 'spec' && e.date === String(m.date) && e.text === m.event), m.event);
+  assert.equal((read('features/tasks/index.html').match(/<g class="tl-spec"/g) || []).length, 1 + tasks.milestones.length);
+});
+
 test('/features/ links every feature page, and every page reaches it from the nav', () => {
   const index = read('features/index.html');
   for (const k of FEATURE_IDS) assert.ok(index.includes(`<a class="fx" href="/features/${k}/">`), k);
@@ -521,11 +543,11 @@ test('a feature feed carries only the events about that feature', () => {
   for (const k of FEATURE_IDS) {
     const own = forFeature(events, k);
     for (const e of own) {
-      const ok = e.key === `feature:${k}` || e.key === `ship:${e.client?.slug}:${k}` || (e.key.startsWith('recheck:') && e.key.split(':').slice(2).join(':').split(',').some(p => p.startsWith(`${k}=`)));
+      const ok = e.key === `feature:${k}` || e.key.startsWith(`feature:${k}:`) || e.key === `ship:${e.client?.slug}:${k}` || (e.key.startsWith('recheck:') && e.key.split(':').slice(2).join(':').split(',').some(p => p.startsWith(`${k}=`)));
       assert.ok(ok, `${k}: ${e.key}`);
     }
     // A recheck's key also names a column told by its ship event instead, so count by the changes it shows
-    const expected = events.filter(e => e.key === `feature:${k}` || e.key.endsWith(`:${k}`) && e.key.startsWith('ship:') || e.changes?.some(([c]) => c === k));
+    const expected = events.filter(e => e.key === `feature:${k}` || e.key.startsWith(`feature:${k}:`) || e.key.endsWith(`:${k}`) && e.key.startsWith('ship:') || e.changes?.some(([c]) => c === k));
     assert.equal(own.length, expected.length, k);
     assert.equal(JSON.parse(read(`features/${k}/changelog.json`)).events.length, own.length, k);
     assert.equal((read(`features/${k}/changelog.xml`).match(/<entry>/g) || []).length, Math.min(own.length, 100), k);

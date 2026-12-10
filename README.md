@@ -104,7 +104,7 @@ The last 30 days to 9 Dec 2026. Clients: 25 · Feature support: 34 · Tier moves
 
 </details>
 
-<details><summary>Older changes (126)</summary>
+<details><summary>Older changes (127)</summary>
 
 | Date | Kind | Change |
 | --- | --- | --- |
@@ -168,6 +168,7 @@ The last 30 days to 9 Dec 2026. Clients: 25 · Feature support: 34 · Tier moves
 | 2026-08-05 | Feature | [Cherry Studio](EVIDENCE.md#cherry-studio) ships Tool search in 2.0.0 ([source](https://github.com/CherryHQ/cherry-studio/releases/tag/v2.0.0)) |
 | 2026-07-31 | Feature | [Antigravity](EVIDENCE.md#antigravity) ships Admin policy in 2.5.0 ([source](https://antigravity.google/docs/changelog#rel-hub-2.5.0)) |
 | 2026-07-28 | Spec | MCP spec 2026-07-28 released ([source](https://modelcontextprotocol.io/specification/2026-07-28)) |
+| 2026-07-28 | Spec | Tasks move out of the core spec into the official Tasks extension ([source](https://modelcontextprotocol.io/specification/2026-07-28/changelog)) |
 | 2026-07-15 | Feature | [OpenClaw](EVIDENCE.md#openclaw) ships MCP Apps in 2026.7.2-beta.1 ([source](https://github.com/openclaw/openclaw/releases/tag/v2026.7.2-beta.1)) |
 | 2026-07-07 | Feature | [OpenHands](EVIDENCE.md#openhands) ships CIMD (partly) in 1.31.2 ([source](https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.31.2)) |
 | 2026-07-06 | Feature | [opencode](EVIDENCE.md#opencode) ships Code mode (partly) in 1.17.14 ([source](https://github.com/anomalyco/opencode/releases/tag/v1.17.14)) |

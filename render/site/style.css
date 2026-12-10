@@ -522,6 +522,17 @@ html:not(.js) .code .btn{display:none}
 .fgroup h2{display:flex;align-items:center;gap:12px;font-size:28px}.fgroup h2 img{width:22px;height:22px}
 .fgroup h2 .n{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:400}
 .fgroup > .note{margin-top:12px}
+.fstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:16px 0 24px}
+.fstats div{padding:14px 16px;border-radius:12px;background:var(--card)}.fstats dt{font-size:12px;color:var(--muted)}
+.fstats dd{margin:4px 0 0;font-size:18px;color:var(--text)}.fstats dd b{font-family:var(--mono);font-weight:500;color:var(--green)}.fstats small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.tl-feature{margin-top:48px}.tl-badge.logo circle{fill:var(--raised);stroke:currentColor;stroke-width:2}.tl-badge.logo.part circle{stroke-dasharray:4 3}
+.ao{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:16px}.ao h3{margin:0 0 4px;font-size:16px}.ao .note{margin:0 0 12px}
+.ao-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ao-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;border-radius:10px;background:var(--panel);font-size:14px}
+.ao-list .lg{width:28px;height:28px;border-radius:7px}.ao-list .lg img{width:20px;height:20px}
+.ao-n{min-width:20px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ao-list li>a:first-of-type{display:inline-flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;font-weight:500}.ao-list li>a:first-of-type:hover span{text-decoration:underline}
+.ao-when{flex-basis:100%;padding-left:28px;font-size:12px}.ao-when a{color:var(--muted)}
 .fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}
 .fx{display:flex;flex-direction:column;gap:10px;min-width:0;padding:20px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:var(--body);text-decoration:none;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
 .fx:hover,.fx:focus-visible{border-color:var(--line3);background:var(--raised);color:var(--body)}

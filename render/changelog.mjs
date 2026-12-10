@@ -128,6 +128,7 @@ export function changelog({ data }) {
     }
   }
   for (const f of data.features) if (f.spec_date && f.spec_event) events.push({ date: String(f.spec_date), kind: 'spec', client: null, text: f.spec_event, source: f.spec_source ?? f.url, key: `feature:${f.id}`, feature: f.id });
+  for (const f of data.features) for (const m of f.milestones ?? []) events.push({ date: String(m.date), kind: 'spec', client: null, text: m.event, source: m.source, key: `feature:${f.id}:${m.date}`, feature: f.id });
   for (const [date, r] of rubricOn) events.push({ date, kind: 'rubric', client: null, text: r.change, source: r.source, key: `rubric:${date}`, detail: [r.why] });
   for (const v of data.spec_versions) events.push({ date: String(v), kind: 'spec', client: null, text: `MCP spec ${v} released`, source: `https://modelcontextprotocol.io/specification/${v}`, key: `spec:${v}` });
   const asOf = String(data.as_of);

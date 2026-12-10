@@ -24,6 +24,10 @@
   spec_date: 2025-11-25
   spec_source: https://modelcontextprotocol.io/specification/2025-11-25/changelog
   spec_event: Tasks enter the spec as experimental
+  milestones:
+    - date: 2026-07-28
+      event: Tasks move out of the core spec into the official Tasks extension
+      source: https://modelcontextprotocol.io/specification/2026-07-28/changelog
 - id: events
   label: Events
   icon: bell-ring

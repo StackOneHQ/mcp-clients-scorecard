@@ -9,7 +9,7 @@ import { TIER_COLOR, logo, esc, attr } from './images.mjs';
 import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
 import { changelog, splitRecent, plainEvent, forFeature, KINDS, KIND_LABEL, RECENT_DAYS, CHANGES_PAGE } from './changelog.mjs';
-import { timelineSection, clientTimeline } from './timeline.mjs';
+import { timelineSection, clientTimeline, featureTimeline } from './timeline.mjs';
 import { KEY as INDEXNOW_KEY } from '../scripts/indexnow.mjs';
 import { fi, sprite } from './icons.mjs';
 
@@ -448,17 +448,73 @@ ${list.length ? `<div class="fcells${v === 'n' || v === 'na' ? ' dense' : ''}">$
 <h1 class="fh1"><span class="fh-ico">${fi(k)}</span>Which MCP clients support ${esc(f.label)}?</h1>
 <p class="fanswer">${inlineHtml(featureLead(data, k, f.label))}</p>
 ${glance(data, k)}
+${adoptionFacts(data, f)}
 <p class="fdef">${inlineHtml(f.definition)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}</p>
 <dl class="proof-meta"><dt>Defined in</dt><dd><a href="${attr(f.url)}" rel="nofollow">${esc(f.ref)} ↗</a></dd>
 ${f.spec_date && f.spec_event ? `<dt>Spec</dt><dd>${esc(f.spec_event)}, <a href="${attr(f.spec_source ?? f.url)}" rel="nofollow">${formatDate(f.spec_date)} ↗</a></dd>` : ''}${reading.map(([, u, t]) => `<dt>Read more</dt><dd><a href="${SO}${u}">${esc(t)}</a></dd>`).join('')}</dl>
 <p class="follow">Follow this feature: <a href="${dir}changelog.xml">Atom feed</a> · <a href="${dir}changelog.json">JSON</a></p>
 <div class="ctas"><a class="btn" href="/?f=${k}#board">Filter the tier list by ${esc(f.label)}</a><p class="share-line">Share ${share(`Which MCP clients support ${f.label}? ${countLine(data, k)}`, SITE + dir)}</p></div></section>
+${featureTimeline(data, k)}
+${adoptionOrder(data, k)}
+${featureChanges(data, f, own)}
 ${groups}
-<section class="fgroup" id="history"><h2>Changes</h2><p class="note">The spec milestone, each client shipping ${esc(f.label)} and every weekly recheck that moved it. <a href="${dir}changelog.xml">Atom feed</a> · <a href="${dir}changelog.json">JSON</a></p>
-${own.length ? `<ol class="cl">${own.map(eventLi).join('')}</ol>` : '<p class="note">No dated changes yet.</p>'}</section>
 <p class="so-note">A cell wrong or out of date? <a href="${REPO}/blob/main/CONTRIBUTING.md">Send a fix with a source</a>.</p>
 ${faqSection(qa, 'sec')}
 </main>`;
+}
+
+// The release that first shipped a feature in each supporting client, oldest first
+const shipped = (data, k) => data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since).map(c => ({ c, s: c.cells[k].since, date: String(c.cells[k].since.date) })).sort((a, b) => a.date.localeCompare(b.date) || a.c.name.localeCompare(b.c.name));
+const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
+const pct = (x, n) => `${Math.round((100 * x) / n)}%`;
+
+// Adoption in four numbers: the share of clients, the last 90 days, the first to ship and how long after the spec
+function adoptionFacts(data, f) {
+  const k = f.id, n = data.clients.length, y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length;
+  const list = shipped(data, k), asOf = String(data.as_of);
+  const recent = list.filter(e => daysBetween(e.date, asOf) <= 90).length;
+  const after = f.spec_date ? list.filter(e => e.date >= String(f.spec_date)).map(e => daysBetween(String(f.spec_date), e.date)).sort((a, b) => a - b) : [];
+  const median = after.length >= 2 ? after[Math.floor((after.length - 1) / 2)] : null;
+  const first = list[0];
+  const facts = [
+    ['Adoption', `<b>${pct(y, n)}</b> fully${p ? `, ${pct(p, n)} partly` : ''}`, `${y} and ${p} of ${n} clients`],
+    // A feature with no dated release at all (Live tool lists predates the board's dating) has no recent count to show
+    ...(list.length ? [['Last 3 months', `<b>${recent ? `+${recent}` : '0'}</b> client${recent === 1 ? '' : 's'}`, 'shipped it']] : []),
+    ...(first ? [['First to ship', `<a href="${clientUrl(first.c)}">${esc(first.c.name)}</a>`, formatDate(first.date)]] : []),
+    ...(median !== null ? [['After the spec', `<b>${median}</b> days`, `median of ${after.length} clients`]] : []),
+  ];
+  return `<dl class="fstats">${facts.map(([t, v, sub]) => `<div><dt>${t}</dt><dd>${v}<small>${esc(sub)}</small></dd></div>`).join('')}</dl>`;
+}
+
+// Early adopters, then the rest in the order they shipped, the supporters with no release date, and the clients that
+// do not support it yet, best tier first, so the laggards that matter most lead that list
+function adoptionOrder(data, k) {
+  const f = data.features.find(x => x.id === k), list = shipped(data, k), spec = f.spec_date ? String(f.spec_date) : null;
+  const early = Math.ceil(list.length / 3);
+  const when = e => {
+    const gap = spec ? daysBetween(spec, e.date) : null;
+    return `${formatDate(e.date)}${e.s.version ? ` in ${esc(String(e.s.version))}` : ''}${gap === null ? '' : gap > 0 ? ` · ${gap} days after the spec` : gap < 0 ? ` · ${-gap} days before the spec` : ' · the day of the spec'}`;
+  };
+  const who = (c, extra = '') => `<a href="${clientUrl(c)}">${logoImg(c, 24)}<span>${esc(c.name)}</span></a><span class="tb t-${c.tier}" title="${c.tier} tier">${c.tier}</span>${c.cells[k].value === 'p' ? '<span class="pill v-p">Partial</span>' : ''}${extra}`;
+  const row = (e, i) => `<li><span class="ao-n">${i + 1}</span>${who(e.c)}<span class="ao-when"><a href="${attr(e.s.source)}" rel="nofollow">${when(e)}</a></span></li>`;
+  const undated = data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && !c.cells[k].since).sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
+  const missing = withValue(data, k, 'n').sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
+  const block = (title, note, items) => items ? `<div class="ao-col"><h3>${title}</h3><p class="note">${note}</p>${items}</div>` : '';
+  return `<section class="fgroup" id="early-and-late"><h2>Early and late</h2><p class="note">Who shipped ${esc(f.label)} first, dated by each client's own release note, and who still has not.</p><div class="ao">
+${block('Early adopters', `The first ${early} to ship it.`, list.length ? `<ol class="ao-list">${list.slice(0, early).map(row).join('')}</ol>` : '')}
+${block('Followed', 'In the order they shipped.', list.length > early ? `<ol class="ao-list" start="${early + 1}">${list.slice(early).map((e, i) => row(e, early + i)).join('')}</ol>` : '')}
+${block(list.length ? 'No release date yet' : 'Supports it', list.length ? 'They support it, but no release note dates it.' : 'Its releases are not dated on the board.', undated.length ? `<ul class="ao-list">${undated.map(c => `<li>${who(c)}</li>`).join('')}</ul>` : '')}
+${block('Not yet', 'Best tier first: these are the laggards a buyer notices.', missing.length ? `<ul class="ao-list">${missing.map(c => `<li>${who(c)}</li>`).join('')}</ul>` : '<p class="note">Every client it applies to supports it.</p>')}
+</div></section>`;
+}
+
+// The feature's changes, newest first: the last 30 days in view, older ones folded
+function featureChanges(data, f, own) {
+  const { recent, older } = splitRecent(own, String(data.as_of));
+  const dir = featureUrl(f.id);
+  return `<section class="fgroup" id="history"><h2>Recent changes</h2><p class="note">Its spec milestones, each client shipping ${esc(f.label)} and every weekly recheck that moved it, the last ${RECENT_DAYS} days first. <a href="${dir}changelog.xml">Atom feed</a> · <a href="${dir}changelog.json">JSON</a></p>
+${recent.length ? `<ol class="cl">${recent.map(e => eventLi(e)).join('')}</ol>` : `<p class="note">Nothing in the last ${RECENT_DAYS} days.</p>`}
+${older.length ? `<details class="cl-more"><summary>Show <span class="cl-n">${older.length}</span> older change${older.length === 1 ? '' : 's'}</summary><ol class="cl">${older.map(e => eventLi(e)).join('')}</ol></details>` : ''}</section>`;
 }
 
 function share(text, url) {
