@@ -12,7 +12,7 @@ import { attr, esc } from './images.mjs';
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-'));
 const SHA = 'c0ffee0000000000000000000000000000000000';
 process.env.SITE_COMMIT = SHA;
-buildSite(out);
+const built = buildSite(out);
 delete process.env.SITE_COMMIT;
 after(() => fs.rmSync(out, { recursive: true, force: true }));
 const read = f => fs.readFileSync(path.join(out, f), 'utf8');
@@ -370,6 +370,11 @@ test('every feature column gets a page that lists every client, with its source,
     assert.ok(read('sitemap.md').includes(`/features/${k}/index.md`), k);
     assert.ok(read('llms.txt').includes(`/features/${k}/changelog.xml`), k);
   }
+});
+
+test('the build reports the number of HTML pages it wrote', () => {
+  const html = fs.readdirSync(out, { recursive: true }).filter(f => f.endsWith('.html'));
+  assert.equal(built.pages, html.length);
 });
 
 test('/features/ links every feature page, and every page reaches it from the nav', () => {

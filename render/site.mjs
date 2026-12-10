@@ -134,7 +134,8 @@ export function buildSite(out) {
   // Short badge URLs for READMEs: /badges/<slug>.svg
   fs.cpSync(ROOT + 'assets/badges', path.join(out, 'badges'), { recursive: true });
 
-  return { pages: data.clients.length + FEATURES.length + 2, changes: splitRecent(events, String(data.as_of)).recent.length };
+  // The home page, the 404 and the features index, then one page per client and per feature
+  return { pages: data.clients.length + FEATURES.length + 3, changes: splitRecent(events, String(data.as_of)).recent.length };
 }
 
 // ---------- pages
