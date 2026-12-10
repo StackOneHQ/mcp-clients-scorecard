@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, baseScore, featureScore, overdueOff, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
-import { buildSite, glance, FROM, firstSentence } from './site.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, baseScore, featureScore, overdueOff, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem, validate } from './data.mjs';
+import { buildSite, glance, FROM, firstSentence, median, adoptionMarkdown } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 import { evidenceHtml } from './evidence.mjs';
 import { attr, esc } from './images.mjs';
@@ -12,7 +12,7 @@ import { attr, esc } from './images.mjs';
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-'));
 const SHA = 'c0ffee0000000000000000000000000000000000';
 process.env.SITE_COMMIT = SHA;
-buildSite(out);
+const built = buildSite(out);
 delete process.env.SITE_COMMIT;
 after(() => fs.rmSync(out, { recursive: true, force: true }));
 const read = f => fs.readFileSync(path.join(out, f), 'utf8');
@@ -48,7 +48,7 @@ test('the home page links every client and the sitemap lists every page', () => 
 });
 
 const FEATURE_IDS = data.features.map(f => f.id).filter(k => k !== 'protocol');
-const pages = ['index.html', '404.html', ...data.clients.map(c => `clients/${c.slug}/index.html`), ...FEATURE_IDS.map(k => `features/${k}/index.html`)];
+const pages = ['index.html', '404.html', 'features/index.html', ...data.clients.map(c => `clients/${c.slug}/index.html`), ...FEATURE_IDS.map(k => `features/${k}/index.html`)];
 
 // worker/index.js sets a Content-Security-Policy without 'unsafe-inline', so the browser would drop these.
 // JSON-LD is data, never run, so CSP leaves it alone.
@@ -372,6 +372,98 @@ test('every feature column gets a page that lists every client, with its source,
   }
 });
 
+test('the build reports the number of HTML pages it wrote', () => {
+  const html = fs.readdirSync(out, { recursive: true }).filter(f => f.endsWith('.html'));
+  assert.equal(built.pages, html.length);
+});
+
+test('a feature page shows adoption over time, early and late adopters and its recent changes', () => {
+  for (const k of FEATURE_IDS) {
+    const html = read(`features/${k}/index.html`);
+    const dated = data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since);
+    // One point per dated release, each linking its client; Live tool lists has no dated releases and no chart
+    assert.equal((html.match(/<a class="tl-pt" href="\/clients\//g) || []).length, dated.length, k);
+    assert.equal(html.includes('id="adoption"'), dated.length > 0, k);
+    assert.match(html, /<dl class="fstats"><div><dt>Adoption<\/dt><dd><b>\d+%<\/b> fully/, k);
+    const order = html.slice(html.indexOf('id="early-and-late"'), html.indexOf('id="history"'));
+    for (const c of data.clients.filter(c => c.cells[k].value !== 'na')) assert.equal(order.split(`href="/clients/${c.slug}/"`).length - 1, 1, `${k} ${c.slug}`);
+    assert.ok(html.indexOf('id="history"') < html.indexOf('id="yes"'), `${k}: recent changes come before the full list`);
+  }
+});
+
+test('the days after the spec take the median, averaging the two middle values of an even count', () => {
+  assert.equal(median([364, 15, 328, 161]), 245);
+  assert.equal(median([3, 1, 2]), 2);
+});
+
+test('a feature milestone joins that feature\'s changes and its chart', () => {
+  const tasks = data.features.find(f => f.id === 'tasks');
+  assert.ok(tasks.milestones?.length, 'the Tasks extension move is a milestone');
+  const own = forFeature(changelog({ data }), 'tasks');
+  for (const m of tasks.milestones) assert.ok(own.some(e => e.kind === 'spec' && e.date === String(m.date) && e.text === m.event), m.event);
+  assert.equal((read('features/tasks/index.html').match(/<g class="tl-spec"/g) || []).length, 1 + tasks.milestones.length);
+});
+
+test('a feature page\'s Markdown copy carries its adoption numbers and the order clients shipped it', () => {
+  for (const k of FEATURE_IDS) {
+    const md = read(`features/${k}/index.md`), html = read(`features/${k}/index.html`);
+    const dated = data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since);
+    assert.ok(md.includes(`- Adoption: ${html.match(/<dt>Adoption<\/dt><dd><b>(\d+%)/)[1]} fully`), k);
+    const at = md.indexOf('## In the order they shipped');
+    if (!dated.length) assert.equal(at, -1, k);
+    else assert.equal((md.slice(at, md.indexOf('\n## ', at + 1)).match(/^\d+\. \[/gm) || []).length, dated.length, k);
+  }
+});
+
+// The real data with one change, so each case shows the one error it adds
+function dataErrors(change) {
+  const { data: fresh, bugs } = load();
+  const d = structuredClone(fresh);
+  for (const c of d.clients) { c.file = `${c.slug}.yaml`; delete c.slug; delete c.overdue; delete c.fix; }
+  change(d);
+  try { validate(d, bugs); return []; } catch (e) { return e.message.split('\n').slice(1).map(l => l.trim()); }
+}
+
+const milestoneErrors = change => dataErrors(d => change(d.features.find(f => f.id === 'tasks')));
+
+test('a client name is one line of plain text', () => {
+  const { data: fresh } = load();
+  const c0 = fresh.clients[0];
+  assert.match(dataErrors(d => { d.clients[0].name = `${c0.name}\n\n## Forged`; }).join(), /name is one line of plain text/);
+});
+
+test('the Markdown adoption list escapes release versions and encodes source links', () => {
+  const d = structuredClone(data), c = d.clients.find(x => x.cells.apps.since);
+  Object.assign(c.cells.apps.since, { version: '1.0 [x](https://evil.example/)', source: 'https://example.org/<img/src=x/onerror=alert(1)> (y)' });
+  const md = adoptionMarkdown(d, d.features.find(f => f.id === 'apps')).join('\n');
+  assert.ok(!md.includes('<img'), 'raw HTML in a source is percent-encoded');
+  assert.ok(md.includes('in 1.0 \\[x\\](https://evil.example/)'), 'brackets in a version are escaped');
+  assert.ok(md.includes('([source](https://example.org/%3Cimg/src=x/onerror=alert%281%29%3E%20%28y%29))'));
+});
+
+test('feature milestones are one line of text each, dated after spec_date and the milestone before', () => {
+  assert.deepEqual(milestoneErrors(() => {}), []);
+  const m = { date: '2026-08-01', event: 'A later move', source: 'https://modelcontextprotocol.io/' };
+  for (const event of [123, true, ['x'], '   ']) assert.match(milestoneErrors(f => f.milestones.push({ ...m, event })).join(), /event is one line of plain text/, String(event));
+  assert.match(milestoneErrors(f => { f.milestones = [{ ...m, date: String(f.spec_date) }]; }).join(), /must come after spec_date/);
+  assert.match(milestoneErrors(f => { f.milestones = [{ ...m, date: '2020-01-01' }]; }).join(), /must come after spec_date/);
+  assert.match(milestoneErrors(f => { f.milestones.push({ ...m, date: String(f.milestones[0].date) }); }).join(), /after the milestone before it/);
+  assert.deepEqual(milestoneErrors(f => f.milestones.push(m)), []);
+});
+
+test('/features/ links every feature page, and every page reaches it from the nav', () => {
+  const index = read('features/index.html');
+  for (const k of FEATURE_IDS) assert.ok(index.includes(`<a class="fx" href="/features/${k}/">`), k);
+  assert.ok(!index.includes('href="/features/protocol/"'), 'the spec version has no feature page');
+  assert.ok(index.includes('<link rel="canonical" href="https://mcpclients.dev/features/">'));
+  assert.ok(read('features/index.md').startsWith('---\ntitle: '));
+  for (const p of pages.filter(p => p !== '404.html')) assert.ok(read(p).includes('<nav aria-label="Main"><a href="/#board">Tiers</a><a href="/#matrix">Matrix</a><a href="/features/">Features</a>'), p);
+  for (const k of FEATURE_IDS) assert.ok(read(`features/${k}/index.html`).includes('<span>/</span><a href="/features/">Features</a><span>/</span>'), k);
+  assert.ok(read('sitemap.xml').includes('<loc>https://mcpclients.dev/features/</loc>'));
+  assert.ok(read('sitemap.md').includes('https://mcpclients.dev/features/index.md'));
+  assert.ok(read('llms.txt').includes('https://mcpclients.dev/features/index.md'));
+});
+
 test('the Events page lists ChatGPT, Hermes Agent and OpenClaw as Partial and nobody as Yes', () => {
   const html = read('features/events/index.html');
   const group = id => html.match(new RegExp(`<section class="fgroup" id="${id}">([\\s\\S]*?)</section>`))?.[1] ?? '';
@@ -503,11 +595,11 @@ test('a feature feed carries only the events about that feature', () => {
   for (const k of FEATURE_IDS) {
     const own = forFeature(events, k);
     for (const e of own) {
-      const ok = e.key === `feature:${k}` || e.key === `ship:${e.client?.slug}:${k}` || (e.key.startsWith('recheck:') && e.key.split(':').slice(2).join(':').split(',').some(p => p.startsWith(`${k}=`)));
+      const ok = e.key === `feature:${k}` || e.key.startsWith(`feature:${k}:`) || e.key === `ship:${e.client?.slug}:${k}` || (e.key.startsWith('recheck:') && e.key.split(':').slice(2).join(':').split(',').some(p => p.startsWith(`${k}=`)));
       assert.ok(ok, `${k}: ${e.key}`);
     }
     // A recheck's key also names a column told by its ship event instead, so count by the changes it shows
-    const expected = events.filter(e => e.key === `feature:${k}` || e.key.endsWith(`:${k}`) && e.key.startsWith('ship:') || e.changes?.some(([c]) => c === k));
+    const expected = events.filter(e => e.key === `feature:${k}` || e.key.startsWith(`feature:${k}:`) || e.key.endsWith(`:${k}`) && e.key.startsWith('ship:') || e.changes?.some(([c]) => c === k));
     assert.equal(own.length, expected.length, k);
     assert.equal(JSON.parse(read(`features/${k}/changelog.json`)).events.length, own.length, k);
     assert.equal((read(`features/${k}/changelog.xml`).match(/<entry>/g) || []).length, Math.min(own.length, 100), k);

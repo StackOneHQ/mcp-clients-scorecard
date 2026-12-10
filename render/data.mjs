@@ -64,7 +64,7 @@ const META_KEYS = new Set(['as_of', 'spec_versions', 'bug_window_start', 'image_
 const RUBRIC_CHANGE_KEYS = new Set(['date', 'change', 'why', 'source']);
 const TRACKER_KEYS = new Set(['repo', 'mcp_in_title']);
 const QUALITIES = new Set(['strong', 'basic']);
-const FEATURE_KEYS = new Set(['id', 'label', 'definition', 'ref', 'url', 'spec_date', 'spec_source', 'spec_event', 'kind', 'icon']);
+const FEATURE_KEYS = new Set(['id', 'label', 'definition', 'ref', 'url', 'spec_date', 'spec_source', 'spec_event', 'milestones', 'kind', 'icon']);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const HTTPS = /^https:\/\/\S+$/;
 // A real calendar day: 2026-02-31 matches the pattern but does not survive the round trip
@@ -123,7 +123,7 @@ export function summaryErrors(key, { value, summary, summary_for: written }) {
   return [];
 }
 
-function validate(data, bugs) {
+export function validate(data, bugs) {
   const errs = [];
   // Every file in these folders is published, used or not, so all of them are checked
   for (const dir of ['assets/logos', 'assets/icons']) {
@@ -171,6 +171,18 @@ function validate(data, bugs) {
     if (f.spec_date !== undefined && (!isDate(f.spec_date) || !isUrl(f.spec_source))) errs.push(`${at}: spec_date must be YYYY-MM-DD with an https spec_source`);
     if (f.spec_date !== undefined && !f.spec_event) errs.push(`${at}: spec_date needs a spec_event that says what happened on that date`);
     if (f.spec_date !== undefined && String(f.spec_date) > String(data.as_of)) errs.push(`${at}: spec_date is after as_of`);
+    if (f.milestones !== undefined && !Array.isArray(f.milestones)) errs.push(`${at}: milestones must be a list`);
+    for (const [i, m] of (Array.isArray(f.milestones) ? f.milestones : []).entries()) {
+      const mat = `${at} milestones[${i}]`;
+      for (const k of Object.keys(m ?? {})) if (!['date', 'event', 'source'].includes(k)) errs.push(`${mat}: unknown key ${k}`);
+      if (!isDate(m?.date) || String(m.date) > String(data.as_of)) errs.push(`${mat}: date must be YYYY-MM-DD, not after as_of`);
+      if (!isUrl(m?.source)) errs.push(`${mat}: source must be an https URL`);
+      if (typeof m?.event !== 'string' || !m.event.trim() || MARKUP.test(m.event) || /[\r\n]/.test(m.event)) errs.push(`${mat}: event is one line of plain text: no *, \`, [, ], < or >`);
+      // Strictly after spec_date and the milestone before it: a milestone's changelog key is its feature and date, so
+      // two on one date would share an anchor and a feed id
+      const prev = i ? f.milestones[i - 1]?.date : f.spec_date;
+      if (prev !== undefined && String(m?.date) <= String(prev)) errs.push(`${mat}: date must come after ${i ? 'the milestone before it' : 'spec_date'} (${prev})`);
+    }
   }
   if (!ids.has('protocol')) errs.push('data/features.yaml: the protocol column is required');
   const firstHarness = data.features.findIndex(f => f.kind === 'harness');
@@ -186,7 +198,7 @@ function validate(data, bugs) {
   for (const c of data.clients) {
     const at = `data/clients/${c.file}`;
     if (!c.name) { errs.push(`${at}: name is required`); continue; }
-    if (MARKUP.test(c.name)) errs.push(`${at}: name is plain text: no *, \`, [, ], < or >`);
+    if (MARKUP.test(c.name) || /[\r\n]/.test(c.name)) errs.push(`${at}: name is one line of plain text: no *, \`, [, ], < or >`);
     if (c.tier_note !== undefined && (typeof c.tier_note !== 'string' || !c.tier_note.trim() || c.tier_note.trim().includes('\n'))) errs.push(`${at}: tier_note must be one line, since the client page renders it inline`);
     if (c.file !== slugOf(c.name) + '.yaml') errs.push(`${at}: file name must be ${slugOf(c.name)}.yaml for "${c.name}"`);
     if (seen.has(c.name)) errs.push(`${at}: duplicate name ${c.name}`);

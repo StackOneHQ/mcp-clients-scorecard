@@ -36,6 +36,7 @@ A list, in column order.
 | `spec_date` | no | Date the feature entered the spec, became an official extension, or was first published as a draft, YYYY-MM-DD. Two months later the feature is due: a client marked `n` on it loses 0.5 points ([Overdue features](../methodology/RUBRIC.md#overdue-features)). A date whose `spec_event` names a draft never makes the feature due. A spec column without `spec_date` counts as due from the start. |
 | `spec_source` | with `spec_date` | https link that dates it |
 | `spec_event` | with `spec_date` | What happened on that date, shown in the README timeline. Say so when it is a draft and not a released spec. |
+| `milestones` | no | Later dated news about the feature itself, oldest first: a list of `date` (YYYY-MM-DD, after `spec_date` and the milestone before it, not after `as_of`), `event` (one line of plain text) and `source` (https). For example a draft that became Final, or a move from the core spec into an extension. Each one is a Spec entry in the changelog and a triangle on the feature page's adoption chart. `spec_date` keeps the first date, so it never repeats here. |
 
 ## clients/&lt;slug&gt;.yaml
 

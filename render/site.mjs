@@ -9,7 +9,7 @@ import { TIER_COLOR, logo, esc, attr } from './images.mjs';
 import { fixText, escText, encUrl } from './markdown.mjs';
 import { evidenceHtml, evidencePlain, evidenceLead, inlineHtml, inlinePlain } from './evidence.mjs';
 import { changelog, splitRecent, plainEvent, forFeature, KINDS, KIND_LABEL, RECENT_DAYS, CHANGES_PAGE } from './changelog.mjs';
-import { timelineSection, clientTimeline } from './timeline.mjs';
+import { timelineSection, clientTimeline, featureTimeline } from './timeline.mjs';
 import { KEY as INDEXNOW_KEY } from '../scripts/indexnow.mjs';
 import { fi, sprite } from './icons.mjs';
 
@@ -26,6 +26,7 @@ const GRADE = { g: 'current spec', a: 'one version behind', rd: 'older spec', x:
 const clientUrl = c => `/clients/${c.slug}/`;
 // One page per feature column. The spec version is a version, not yes, partly or no, so it has none
 const featureUrl = k => `/features/${k}/`;
+const FEATURES_URL = '/features/';
 const shortUrl = u => u.replace(/^https:\/\/(www\.)?/, '').replace(/[?#].*$/, '');
 
 export function buildSite(out) {
@@ -76,6 +77,17 @@ export function buildSite(out) {
     // Rendered evidence for the hover cards, fetched by app.js only when a reader adds this client to a comparison
     write(`clients/${c.slug}/evidence.json`, JSON.stringify(Object.fromEntries(COLUMNS.map(([k]) => [k, evidenceHtml(c.cells[k].evidence)]))));
   });
+  const featuresQa = featuresFaq(data);
+  both('features/', {
+    title: `MCP client support by feature: ${FEATURES.length} features, ${data.clients.length} clients`,
+    description: `One page per MCP feature we check, from ${FEATURES.slice(0, 3).map(([, l]) => l).join(', ')} to ${FEATURES.at(-1)[1]}: which clients support it, with a dated source for every cell.`,
+    path: FEATURES_URL,
+    image: ogImage('index'),
+    modified: featuresModified(data, events),
+    jsonld: featuresJsonld(data, events, featuresQa),
+    markdown: `${FEATURES_URL}index.md`,
+    body: featuresIndex(data, featuresQa),
+  }, featuresMarkdown(data, featuresQa));
   for (const f of data.features.filter(f => f.id !== 'protocol')) {
     const dir = featureUrl(f.id);
     const own = forFeature(events, f.id);
@@ -122,7 +134,8 @@ export function buildSite(out) {
   // Short badge URLs for READMEs: /badges/<slug>.svg
   fs.cpSync(ROOT + 'assets/badges', path.join(out, 'badges'), { recursive: true });
 
-  return { pages: data.clients.length + FEATURES.length + 2, changes: splitRecent(events, String(data.as_of)).recent.length };
+  // The home page, the 404 and the features index, then one page per client and per feature
+  return { pages: data.clients.length + FEATURES.length + 3, changes: splitRecent(events, String(data.as_of)).recent.length };
 }
 
 // ---------- pages
@@ -152,14 +165,14 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <link rel="preload" href="/assets/fonts/stack-sans-text.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v=${VERSION}"><script src="/app.js?v=${VERSION}" defer></script></head>
 <body>${icons}<header class="top"><div class="wrap bar"><div class="brand"><a class="home" href="/" aria-label="${TITLE}, home"><img class="mark" src="/favicon.svg" alt="" width="28" height="28"><span>${TITLE}</span></a><a class="by" href="${SO}/">by ${STACKONE}</a></div>
-<nav aria-label="Main"><a href="/#board">Tiers</a><a href="/#matrix">Matrix</a><a href="/#changes">Changes</a><a href="${REPO}/blob/main/methodology/RUBRIC.md">Method</a></nav>
+<nav aria-label="Main"><a href="/#board">Tiers</a><a href="/#matrix">Matrix</a><a href="${FEATURES_URL}">Features</a><a href="/#changes">Changes</a><a href="${REPO}/blob/main/methodology/RUBRIC.md">Method</a></nav>
 <button type="button" class="search-btn" data-palette aria-label="Search clients and features">${SEARCH}<span>Search</span><kbd data-mod>Ctrl</kbd><kbd>K</kbd></button>
 <a class="btn sm gh" href="${REPO}" aria-label="GitHub repo">${GITHUB}<span>GitHub</span></a></div></header>
 ${body}
 <footer class="foot"><div class="wrap foot-in">
 <div class="foot-brand"><a href="${SO}/">${STACKONE.replace('width="90" height="12"', 'width="120" height="16"')}</a>
 <p>We test the <a href="${SO}/platform/mcp/">StackOne MCP server</a> against every client on this board, so we keep this list up to date for ourselves anyway, and publish it. StackOne is integration infrastructure for AI agents.</p></div>
-<nav class="foot-links" aria-label="Project"><a href="${REPO}">${GITHUB}GitHub repo</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Fix a wrong cell</a><a href="${REPO}/blob/main/methodology/RUBRIC.md">How tiers are scored</a><a href="/data.json">data.json</a><a href="${REPO}#mcp-server">MCP server</a><a href="/llms.txt">llms.txt</a><a href="/index.md">Markdown</a></nav>
+<nav class="foot-links" aria-label="Project"><a href="${REPO}">${GITHUB}GitHub repo</a><a href="${FEATURES_URL}">Every feature</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Fix a wrong cell</a><a href="${REPO}/blob/main/methodology/RUBRIC.md">How tiers are scored</a><a href="/data.json">data.json</a><a href="${REPO}#mcp-server">MCP server</a><a href="/llms.txt">llms.txt</a><a href="/index.md">Markdown</a></nav>
 <p class="foot-meta">Data MIT licensed · <kbd data-mod>Ctrl</kbd> <kbd>K</kbd> search · <kbd>/</kbd> filter</p></div></footer>
 <dialog class="dlg palette" id="palette" aria-label="Search" data-repo="${attr(REPO)}"><div class="pal-in">${SEARCH}<input id="pal-q" type="search" placeholder="Search clients, tiers, features…" autocomplete="off" spellcheck="false" role="combobox" aria-controls="pal-list" aria-expanded="true"><kbd>esc</kbd></div>
 <ul class="pal-list" id="pal-list" role="listbox"></ul><div class="pal-ft"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd data-mod>Ctrl</kbd><kbd>↵</kbd> new tab</span></div></dialog>
@@ -199,7 +212,7 @@ function home(data, events, faq) {
     return `<div class="ask-panel${i === 0 ? ' on' : ''}" id="ask-${k}" role="tabpanel" aria-labelledby="tab-${k}"><p class="ask-q">${fi(k)}Who supports ${esc(LABEL[k])}?</p>
 <p class="ask-n"><b>${yes.length}</b> of ${data.clients.length} clients${part.length ? `, ${part.length} partly` : ''}</p>
 <div class="ask-who">${who(yes, 'y') || `<span class="muted">${part.length ? 'No full support yet' : 'Nobody yet'}</span>`}${who(part, 'p')}</div>
-<p class="ask-more"><a href="${featureUrl(k)}">See every ${esc(LABEL[k])} cell</a><button type="button" class="link" data-apply="${k}">Filter the tier list by ${esc(LABEL[k])}</button></p></div>`;
+<p class="ask-more"><a href="${featureUrl(k)}">See every ${esc(LABEL[k])} cell</a><a href="${FEATURES_URL}">All ${FEATURES.length} features</a><button type="button" class="link" data-apply="${k}">Filter the tier list by ${esc(LABEL[k])}</button></p></div>`;
   };
   return `<main>
 <section class="wrap hero"><div class="hero-copy"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday</p>
@@ -221,7 +234,7 @@ ${TIERS.map(t => `<div class="trow t-${t}"><div class="tlabel"><b>${t}</b><small
 </div>
 <div class="legend"><span><i class="bdot y"></i>Yes</span><span><i class="bdot p"></i>Partly</span><span><i class="bdot"></i>No</span><span class="muted dots-order">Dots in column order:${FEATURES.map(([k, l]) => `<span class="fl">${fi(k)}${esc(l)}</span>`).join('<span class="sr">, </span>')}</span></div></section>
 
-<section id="matrix" class="wrap sec"><div class="sec-hd"><h2>Every cell, with its source</h2><p class="note">Hover a cell for the evidence, click it to open the source, and click a column to sort. The <strong>harness</strong> columns show how a client handles tools, which the MCP spec does not define.</p></div>
+<section id="matrix" class="wrap sec"><div class="sec-hd"><h2>Every cell, with its source</h2><p class="note">Hover a cell for the evidence, click it to open the source, and click a column to sort. The <strong>harness</strong> columns show how a client handles tools, which the MCP spec does not define. Each feature has <a href="${FEATURES_URL}">its own page</a>.</p></div>
 <div class="mx">${matrix(data)}</div>
 <details class="defs"><summary>What each column means</summary><dl>${data.features.map(f => `<div><dt>${fi(f.id)}${f.id === 'protocol' ? esc(f.label) : `<a href="${featureUrl(f.id)}">${esc(f.label)}</a>`}${HARNESS.has(f.id) ? ' <span class="tag">harness</span>' : ''}</dt><dd>${inlineHtml(f.definition)} <a href="${attr(f.url)}">${esc(f.ref)}</a>${READING.filter(([k]) => k === f.id).map(([, p, t]) => ` · <a href="${SO}${p}">${esc(t)}</a>`).join('')}</dd></div>`).join('')}
 <div><dt>MCP bugs fixed</dt><dd>The share of the client's MCP issues since ${formatDate(data.bug_window_start)} closed as completed, duplicates removed. <a href="${REPO}/blob/main/methodology/METHODOLOGY.md#mcp-bugs-fixed">How it is counted</a></dd></div></dl></details></section>
@@ -430,22 +443,87 @@ function featurePage(data, f, own, qa) {
 ${list.length ? `<div class="fcells${v === 'n' || v === 'na' ? ' dense' : ''}">${list.map(row).join('\n')}</div>` : `<p class="note">No client fully supports ${esc(f.label)} yet.</p>`}</section>`).join('\n');
   const reading = READING.filter(([r]) => r === k);
   return `<main class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>${fi(k)}${esc(f.label)}</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span><a href="${FEATURES_URL}">Features</a><span>/</span>${fi(k)}${esc(f.label)}</nav>
 <section class="fhero"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday${HARNESS.has(k) ? ' <span class="tag">harness</span>' : ''}</p>
 <h1 class="fh1"><span class="fh-ico">${fi(k)}</span>Which MCP clients support ${esc(f.label)}?</h1>
 <p class="fanswer">${inlineHtml(featureLead(data, k, f.label))}</p>
 ${glance(data, k)}
+${adoptionFacts(data, f)}
 <p class="fdef">${inlineHtml(f.definition)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}</p>
 <dl class="proof-meta"><dt>Defined in</dt><dd><a href="${attr(f.url)}" rel="nofollow">${esc(f.ref)} ↗</a></dd>
 ${f.spec_date && f.spec_event ? `<dt>Spec</dt><dd>${esc(f.spec_event)}, <a href="${attr(f.spec_source ?? f.url)}" rel="nofollow">${formatDate(f.spec_date)} ↗</a></dd>` : ''}${reading.map(([, u, t]) => `<dt>Read more</dt><dd><a href="${SO}${u}">${esc(t)}</a></dd>`).join('')}</dl>
 <p class="follow">Follow this feature: <a href="${dir}changelog.xml">Atom feed</a> · <a href="${dir}changelog.json">JSON</a></p>
 <div class="ctas"><a class="btn" href="/?f=${k}#board">Filter the tier list by ${esc(f.label)}</a><p class="share-line">Share ${share(`Which MCP clients support ${f.label}? ${countLine(data, k)}`, SITE + dir)}</p></div></section>
+${featureTimeline(data, k)}
+${adoptionOrder(data, k)}
+${featureChanges(data, f, own)}
 ${groups}
-<section class="fgroup" id="history"><h2>Changes</h2><p class="note">The spec milestone, each client shipping ${esc(f.label)} and every weekly recheck that moved it. <a href="${dir}changelog.xml">Atom feed</a> · <a href="${dir}changelog.json">JSON</a></p>
-${own.length ? `<ol class="cl">${own.map(eventLi).join('')}</ol>` : '<p class="note">No dated changes yet.</p>'}</section>
 <p class="so-note">A cell wrong or out of date? <a href="${REPO}/blob/main/CONTRIBUTING.md">Send a fix with a source</a>.</p>
 ${faqSection(qa, 'sec')}
 </main>`;
+}
+
+// The release that first shipped a feature in each supporting client, oldest first
+const shipped = (data, k) => data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since).map(c => ({ c, s: c.cells[k].since, date: String(c.cells[k].since.date) })).sort((a, b) => a.date.localeCompare(b.date) || a.c.name.localeCompare(b.c.name));
+const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
+const pct = (x, n) => `${Math.round((100 * x) / n)}%`;
+// In whole days: an even count averages its two middle values
+export const median = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
+
+// Adoption in four numbers: the share of clients, the last 90 days, the first to ship and how long after the spec.
+// The page and its Markdown copy both draw from this
+function adoptionStats(data, f) {
+  const k = f.id, n = data.clients.length, y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length;
+  const list = shipped(data, k), asOf = String(data.as_of);
+  const after = f.spec_date ? list.filter(e => e.date >= String(f.spec_date)).map(e => daysBetween(String(f.spec_date), e.date)) : [];
+  return { n, y, p, list, recent: list.filter(e => daysBetween(e.date, asOf) <= 90).length, first: list[0], after, mid: after.length >= 2 ? median(after) : null };
+}
+
+function adoptionFacts(data, f) {
+  const { n, y, p, list, recent, first, after, mid } = adoptionStats(data, f);
+  const facts = [
+    ['Adoption', `<b>${pct(y, n)}</b> fully${p ? `, ${pct(p, n)} partly` : ''}`, `${y} and ${p} of ${n} clients`],
+    // A feature with no dated release at all (Live tool lists predates the board's dating) has no recent count to show
+    ...(list.length ? [['Last 3 months', `<b>${recent ? `+${recent}` : '0'}</b> client${recent === 1 ? '' : 's'}`, 'shipped it']] : []),
+    ...(first ? [['First to ship', `<a href="${clientUrl(first.c)}">${esc(first.c.name)}</a>`, formatDate(first.date)]] : []),
+    ...(mid !== null ? [['After the spec', `<b>${mid}</b> days`, `median of ${after.length} clients`]] : []),
+  ];
+  return `<dl class="fstats">${facts.map(([t, v, sub]) => `<div><dt>${t}</dt><dd>${v}<small>${esc(sub)}</small></dd></div>`).join('')}</dl>`;
+}
+
+// How long after (or before) the spec a client shipped it, for the early and late list
+function specGap(spec, date) {
+  const gap = spec ? daysBetween(spec, date) : null;
+  return gap === null ? '' : gap > 0 ? `${gap} days after the spec` : gap < 0 ? `${-gap} days before the spec` : 'the day of the spec';
+}
+const undatedSupporters = (data, k) => data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && !c.cells[k].since).sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
+
+// Early adopters, then the rest in the order they shipped, the supporters with no release date, and the clients that
+// do not support it yet, best tier first, so the laggards that matter most lead that list
+function adoptionOrder(data, k) {
+  const f = data.features.find(x => x.id === k), list = shipped(data, k), spec = f.spec_date ? String(f.spec_date) : null;
+  const early = Math.ceil(list.length / 3);
+  const when = e => [`${formatDate(e.date)}${e.s.version ? ` in ${esc(String(e.s.version))}` : ''}`, specGap(spec, e.date)].filter(Boolean).join(' · ');
+  const who = (c, extra = '') => `<a href="${clientUrl(c)}">${logoImg(c, 24)}<span>${esc(c.name)}</span></a><span class="tb t-${c.tier}" title="${c.tier} tier">${c.tier}</span>${c.cells[k].value === 'p' ? '<span class="pill v-p">Partial</span>' : ''}${extra}`;
+  const row = (e, i) => `<li><span class="ao-n">${i + 1}</span>${who(e.c)}<span class="ao-when"><a href="${attr(e.s.source)}" rel="nofollow">${when(e)}</a></span></li>`;
+  const undated = undatedSupporters(data, k);
+  const missing = withValue(data, k, 'n').sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
+  const block = (title, note, items) => items ? `<div class="ao-col"><h3>${title}</h3><p class="note">${note}</p>${items}</div>` : '';
+  return `<section class="fgroup" id="early-and-late"><h2>Early and late</h2><p class="note">Who shipped ${esc(f.label)} first, dated by each client's own release note, and who still has not.</p><div class="ao">
+${block('Early adopters', `The first ${early} to ship it.`, list.length ? `<ol class="ao-list">${list.slice(0, early).map(row).join('')}</ol>` : '')}
+${block('Followed', 'In the order they shipped.', list.length > early ? `<ol class="ao-list" start="${early + 1}">${list.slice(early).map((e, i) => row(e, early + i)).join('')}</ol>` : '')}
+${block(list.length ? 'No release date yet' : 'Supports it', list.length ? 'They support it, but no release note dates it.' : 'Its releases are not dated on the board.', undated.length ? `<ul class="ao-list">${undated.map(c => `<li>${who(c)}</li>`).join('')}</ul>` : '')}
+${block('Not yet', 'Best tier first: these are the laggards a buyer notices.', missing.length ? `<ul class="ao-list">${missing.map(c => `<li>${who(c)}</li>`).join('')}</ul>` : '<p class="note">Every client it applies to supports it.</p>')}
+</div></section>`;
+}
+
+// The feature's changes, newest first: the last 30 days in view, older ones folded
+function featureChanges(data, f, own) {
+  const { recent, older } = splitRecent(own, String(data.as_of));
+  const dir = featureUrl(f.id);
+  return `<section class="fgroup" id="history"><h2>Recent changes</h2><p class="note">Its spec milestones, each client shipping ${esc(f.label)} and every weekly recheck that moved it, the last ${RECENT_DAYS} days first. <a href="${dir}changelog.xml">Atom feed</a> · <a href="${dir}changelog.json">JSON</a></p>
+${recent.length ? `<ol class="cl">${recent.map(e => eventLi(e)).join('')}</ol>` : `<p class="note">Nothing in the last ${RECENT_DAYS} days.</p>`}
+${older.length ? `<details class="cl-more"><summary>Show <span class="cl-n">${older.length}</span> older change${older.length === 1 ? '' : 's'}</summary><ol class="cl">${older.map(e => eventLi(e)).join('')}</ol></details>` : ''}</section>`;
 }
 
 function share(text, url) {
@@ -489,6 +567,54 @@ function homeFaq(data) {
     ['Which MCP clients support the latest MCP spec?', current.length ? `**${current.length} of ${n}** clients speak the current MCP spec, ${latest}: ${list(current)}.` : `None of the ${n} clients speaks the current MCP spec, ${latest}, yet.`],
     ['How often is the MCP clients scorecard updated?', `**Every Monday.** Each cell records the date it was last checked and links to its source: a live probe, the client's source code, its docs or a changelog. The last refresh was on ${formatDate(data.as_of)}.`],
   ];
+}
+
+// The way in to every feature page: what each feature is and how many clients support it
+function featuresIndex(data, qa) {
+  const n = data.clients.length;
+  const tile = ([k, l]) => {
+    const f = data.features.find(x => x.id === k);
+    const y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length;
+    return `<a class="fx" href="${featureUrl(k)}"><span class="fx-hd"><span class="fh-ico">${fi(k)}</span><span class="fx-t">${esc(l)}</span></span>
+<span class="fx-n"><b>${y}</b> of ${n} support it${p ? `, ${p} partly` : ''}</span><svg class="fx-bar" viewBox="0 0 ${n} 6" preserveAspectRatio="none" aria-hidden="true"><rect class="y" width="${y}" height="6"/><rect class="p" x="${y}" width="${p}" height="6"/></svg>
+<span class="fx-def">${esc(inlinePlain(f.definition))}</span>${f.spec_date ? `<span class="fx-meta">In the spec since ${formatDate(f.spec_date)}</span>` : ''}</a>`;
+  };
+  const group = (id, title, note, list) => `<section class="sec fx-sec" id="${id}"><div class="sec-hd"><h2>${title}</h2><p class="note">${note}</p></div><div class="fx-grid">${list.map(tile).join('\n')}</div></section>`;
+  return `<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>Features</nav>
+<section class="fhero"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday</p>
+<h1>MCP client support, feature by feature</h1>
+<p class="fanswer">Each feature we check has its own page: which of the ${n} clients support it, the evidence and source behind every cell, and a feed of its changes. The spec version is on each client page instead.</p></section>
+${group('spec', 'In the MCP spec', 'Parts of the Model Context Protocol a client implements.', FEATURES.filter(([k]) => !HARNESS.has(k)))}
+${group('harness', 'Harness', 'How a client handles tools, which the MCP spec does not define.', FEATURES.filter(([k]) => HARNESS.has(k)))}
+${faqSection(qa, 'sec')}
+</main>`;
+}
+
+// Most and least supported, counting full support only, then the check itself
+function featuresFaq(data) {
+  const ranked = FEATURES.map(([k, l]) => [l, withValue(data, k, 'y').length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const say = list => list.map(([l, y]) => `**${l}** (${y} of ${data.clients.length})`).join(', ');
+  return [['Which MCP features do the most clients support?', `${say(ranked.slice(0, 3))}.`],
+    ['Which MCP features do the fewest clients support?', `${say(ranked.slice(-3).reverse())}.`],
+    ['How is each feature checked?', 'Every Monday, each client is rechecked against a live probe, its source code, its docs or its changelog. Every cell links to what was checked and when.']];
+}
+
+const featuresModified = (data, events) => FEATURES.map(([k]) => featureModified(data, k, events)).sort().at(-1);
+
+function featuresJsonld(data, events, qa) {
+  const url = SITE + FEATURES_URL;
+  return { '@context': 'https://schema.org', '@graph': [ORG, WEBSITE,
+    { '@type': 'CollectionPage', '@id': url, url, name: 'MCP client support by feature', dateModified: featuresModified(data, events), isPartOf: { '@id': WEBSITE['@id'] }, publisher: { '@id': ORG['@id'] }, breadcrumb: { '@id': `${url}#breadcrumb` },
+      mainEntity: { '@type': 'ItemList', numberOfItems: FEATURES.length, itemListElement: FEATURES.map(([k, l], i) => ({ '@type': 'ListItem', position: i + 1, name: l, url: SITE + featureUrl(k) })) } },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tier list', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: 'Features', item: url }] },
+    faqLd(qa)] };
+}
+
+function featuresMarkdown(data, qa) {
+  const line = ([k, l]) => `- [${l}](${SITE + featureUrl(k)}index.md): ${countLine(data, k)}. ${inlinePlain(data.features.find(f => f.id === k).definition)}`;
+  return ['# MCP client support, feature by feature', '', `Each feature has its own page: which of the ${data.clients.length} clients support it, the evidence and source behind every cell, and a feed of its changes.`, '',
+    '## In the MCP spec', '', ...FEATURES.filter(([k]) => !HARNESS.has(k)).map(line), '', '## Harness', '', 'How a client handles tools, which the MCP spec does not define.', '', ...FEATURES.filter(([k]) => HARNESS.has(k)).map(line), '', ...qa.flatMap(([q, a]) => [`### ${q}`, '', a, '']), `Full scorecard: ${SITE}/`, ''].join('\n');
 }
 
 function featureAnswer(data, k, l) {
@@ -610,7 +736,7 @@ function featureJsonld(data, f, qa, events) {
     { '@type': 'WebPage', '@id': url, url, name: `${f.label} support in MCP clients`, description: inlinePlain(featureAnswer(data, f.id, f.label)), dateModified: featureModified(data, f.id, events), isPartOf: { '@id': WEBSITE['@id'] },
       publisher: { '@id': ORG['@id'] }, author: { '@id': ORG['@id'] }, breadcrumb: { '@id': `${url}#breadcrumb` }, citation: sources([f.url, ...data.clients.map(c => c.cells[f.id].source)]),
       about: { '@type': 'Thing', name: f.label, description: inlinePlain(f.definition), url: f.url } },
-    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tier list', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: f.label, item: url }] },
+    { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Tier list', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: 'Features', item: SITE + FEATURES_URL }, { '@type': 'ListItem', position: 3, name: f.label, item: url }] },
     faqLd(qa)] };
 }
 
@@ -631,6 +757,20 @@ function homeMarkdown(data, faq, events) {
     `Source and methodology: ${REPO}`, ''].join('\n');
 }
 
+// The feature page's adoption numbers and its early and late list, as Markdown. The chart is these same dates
+export function adoptionMarkdown(data, f) {
+  const k = f.id, { n, y, p, list: dated, recent, first, after, mid } = adoptionStats(data, f), spec = f.spec_date ? String(f.spec_date) : null;
+  const undated = undatedSupporters(data, k);
+  const line = (e, i) => `${i + 1}. [${escText(e.c.name)}](${SITE + clientUrl(e.c)}) (${e.c.tier} tier${e.c.cells[k].value === 'p' ? ', partial' : ''}): ${[`${e.date}${e.s.version ? ` in ${escText(String(e.s.version))}` : ''}`, specGap(spec, e.date)].filter(Boolean).join(', ')} ([source](${encUrl(e.s.source)}))`;
+  return ['## Adoption', '',
+    `- Adoption: ${pct(y, n)} fully${p ? `, ${pct(p, n)} partly` : ''} (${y} and ${p} of ${n} clients).`,
+    ...(dated.length ? [`- Last 3 months: ${recent} client${recent === 1 ? '' : 's'} shipped it.`] : []),
+    ...(first ? [`- First to ship: ${escText(first.c.name)}, ${first.date}.`] : []),
+    ...(mid !== null ? [`- After the spec: a median of ${mid} days, over ${after.length} clients.`] : []), '',
+    ...(dated.length ? ['## In the order they shipped', '', `The first ${Math.ceil(dated.length / 3)} are the early adopters.`, '', ...dated.map(line), ''] : []),
+    ...(undated.length ? [`## ${dated.length ? 'No release date yet' : 'Supports it, no release dates on the board'}`, '', list(undated.map(c => escText(c.name))) + '.', ''] : [])];
+}
+
 function featureMarkdown(data, f, qa, own) {
   const k = f.id, dir = SITE + featureUrl(k);
   const na = withValue(data, k, 'na').length;
@@ -640,6 +780,7 @@ function featureMarkdown(data, f, qa, own) {
     `- ${countLine(data, k)}.${na ? ` It does not apply to ${na} terminal CLIs.` : ''}`, `- Follow this feature: ${dir}changelog.xml (Atom), ${dir}changelog.json (JSON)`, '',
     ...valueGroups(data, k).flatMap(([v, list]) => [`## ${VALUE_HEAD[v]} (${list.length})`, '',
       ...(list.length ? ['| Client | Tier | Evidence | Source | Checked | Shipped |', '| --- | --- | --- | --- | --- | --- |', ...list.map(row)] : [`No client fully supports ${f.label} yet.`]), '']),
+    ...adoptionMarkdown(data, f),
     '## Changes', '', ...(own.length ? own.map(mdEvent) : ['No dated changes yet.']), '',
     ...qa.flatMap(([q, a]) => [`### ${q}`, '', a, '']), `Full scorecard: ${SITE}/`, ''].join('\n');
 }
@@ -743,7 +884,7 @@ function llms(data) {
   return [`# ${TITLE}`, '', `> Which MCP clients support which parts of the Model Context Protocol, with a linked source for every cell. As of ${data.as_of}. Maintained by StackOne.`, '',
     `Full data as JSON: ${SITE}/data.json`, `Read-only MCP server (Streamable HTTP, no sign-in) with the tools list_features, find_clients, get_client and compare_clients: ${SITE}/mcp`, `Every change, dated: ${SITE}/changelog.json (Atom: ${SITE}/changelog.xml)`, `Every page with its Markdown copy: ${SITE}/sitemap.md`, `Source and methodology: ${REPO}`, '', '## Clients', '', 'Best first: S tier to D tier, each with its Markdown copy.', '',
     ...byRank(data).map(c => `- [${c.name}](${SITE + clientUrl(c)}index.md): ${c.tier} tier, ${supportLine(c)} features`), '',
-    '## Features', '', 'One page per feature, every client\'s cell with its evidence, and a feed of its changes.', '',
+    '## Features', '', `One page per feature, every client's cell with its evidence, and a feed of its changes. All of them on one page: ${SITE + FEATURES_URL}index.md`, '',
     ...FEATURES.map(([k, l]) => `- [${l}](${SITE + featureUrl(k)}index.md): ${countLine(data, k)}. Feed: ${SITE + featureUrl(k)}changelog.xml`), '',
     '## Optional', '', `- [llms-full.txt](${SITE}/llms-full.txt): every page in one file`, `- [data.json](${SITE}/data.json): every cell with its source, evidence and checked date`, `- [sitemap.md](${SITE}/sitemap.md): every page and its Markdown copy`, ''].join('\n');
 }
@@ -752,14 +893,14 @@ function llms(data) {
 function sitemapMd(data) {
   const row = (name, u) => `- [${name}](${SITE + u}) ([Markdown](${SITE + u}index.md))`;
   return [`# ${TITLE}: sitemap`, '', `Last updated ${data.as_of}.`, '', row('Tier list', '/'), '', '## Clients', '',
-    ...byRank(data).map(c => row(`${c.name}, ${c.tier} tier`, clientUrl(c))), '', '## Features', '',
+    ...byRank(data).map(c => row(`${c.name}, ${c.tier} tier`, clientUrl(c))), '', '## Features', '', row('Every feature', FEATURES_URL),
     ...FEATURES.map(([k, l]) => `${row(l, featureUrl(k))} ([Atom](${SITE + featureUrl(k)}changelog.xml), [JSON](${SITE + featureUrl(k)}changelog.json))`), '', '## Data', '',
     `- [data.json](${SITE}/data.json)`, `- [changelog.json](${SITE}/changelog.json)`, `- [llms-full.txt](${SITE}/llms-full.txt)`, ''].join('\n');
 }
 
 function sitemap(data, events) {
   // Each page's own lastmod, so a crawler can tell which pages really changed
-  const urls = [['/', String(data.as_of)], ...data.clients.map(c => [clientUrl(c), clientModified(c, events)]), ...FEATURES.map(([k]) => [featureUrl(k), featureModified(data, k, events)])];
+  const urls = [['/', String(data.as_of)], ...data.clients.map(c => [clientUrl(c), clientModified(c, events)]), [FEATURES_URL, featuresModified(data, events)], ...FEATURES.map(([k]) => [featureUrl(k), featureModified(data, k, events)])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `<url><loc>${SITE + u}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
