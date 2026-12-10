@@ -467,21 +467,23 @@ ${faqSection(qa, 'sec')}
 const shipped = (data, k) => data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since).map(c => ({ c, s: c.cells[k].since, date: String(c.cells[k].since.date) })).sort((a, b) => a.date.localeCompare(b.date) || a.c.name.localeCompare(b.c.name));
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
 const pct = (x, n) => `${Math.round((100 * x) / n)}%`;
+// In whole days: an even count averages its two middle values
+export const median = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
 
 // Adoption in four numbers: the share of clients, the last 90 days, the first to ship and how long after the spec
 function adoptionFacts(data, f) {
   const k = f.id, n = data.clients.length, y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length;
   const list = shipped(data, k), asOf = String(data.as_of);
   const recent = list.filter(e => daysBetween(e.date, asOf) <= 90).length;
-  const after = f.spec_date ? list.filter(e => e.date >= String(f.spec_date)).map(e => daysBetween(String(f.spec_date), e.date)).sort((a, b) => a - b) : [];
-  const median = after.length >= 2 ? after[Math.floor((after.length - 1) / 2)] : null;
+  const after = f.spec_date ? list.filter(e => e.date >= String(f.spec_date)).map(e => daysBetween(String(f.spec_date), e.date)) : [];
+  const mid = after.length >= 2 ? median(after) : null;
   const first = list[0];
   const facts = [
     ['Adoption', `<b>${pct(y, n)}</b> fully${p ? `, ${pct(p, n)} partly` : ''}`, `${y} and ${p} of ${n} clients`],
     // A feature with no dated release at all (Live tool lists predates the board's dating) has no recent count to show
     ...(list.length ? [['Last 3 months', `<b>${recent ? `+${recent}` : '0'}</b> client${recent === 1 ? '' : 's'}`, 'shipped it']] : []),
     ...(first ? [['First to ship', `<a href="${clientUrl(first.c)}">${esc(first.c.name)}</a>`, formatDate(first.date)]] : []),
-    ...(median !== null ? [['After the spec', `<b>${median}</b> days`, `median of ${after.length} clients`]] : []),
+    ...(mid !== null ? [['After the spec', `<b>${mid}</b> days`, `median of ${after.length} clients`]] : []),
   ];
   return `<dl class="fstats">${facts.map(([t, v, sub]) => `<div><dt>${t}</dt><dd>${v}<small>${esc(sub)}</small></dd></div>`).join('')}</dl>`;
 }

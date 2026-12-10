@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, baseScore, featureScore, overdueOff, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
-import { buildSite, glance, FROM, firstSentence } from './site.mjs';
+import { buildSite, glance, FROM, firstSentence, median } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 import { evidenceHtml } from './evidence.mjs';
 import { attr, esc } from './images.mjs';
@@ -389,6 +389,11 @@ test('a feature page shows adoption over time, early and late adopters and its r
     for (const c of data.clients.filter(c => c.cells[k].value !== 'na')) assert.equal(order.split(`href="/clients/${c.slug}/"`).length - 1, 1, `${k} ${c.slug}`);
     assert.ok(html.indexOf('id="history"') < html.indexOf('id="yes"'), `${k}: recent changes come before the full list`);
   }
+});
+
+test('the days after the spec take the median, averaging the two middle values of an even count', () => {
+  assert.equal(median([364, 15, 328, 161]), 245);
+  assert.equal(median([3, 1, 2]), 2);
 });
 
 test('a feature milestone joins that feature\'s changes and its chart', () => {

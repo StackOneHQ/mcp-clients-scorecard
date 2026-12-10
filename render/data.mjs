@@ -178,7 +178,8 @@ function validate(data, bugs) {
       if (!isDate(m?.date) || String(m.date) > String(data.as_of)) errs.push(`${mat}: date must be YYYY-MM-DD, not after as_of`);
       if (!isUrl(m?.source)) errs.push(`${mat}: source must be an https URL`);
       if (!m?.event || MARKUP.test(m.event) || /[\r\n]/.test(m.event)) errs.push(`${mat}: event is one line of plain text: no *, \`, [, ], < or >`);
-      if (String(m?.date) === String(f.spec_date)) errs.push(`${mat}: spec_date already dates ${m.date}`);
+      // A milestone's changelog key is its feature and date, so two on one date would share an anchor and a feed id
+      if (String(m?.date) === String(f.spec_date) || f.milestones.slice(0, i).some(o => String(o?.date) === String(m?.date))) errs.push(`${mat}: another milestone or spec_date already dates ${m?.date}`);
     }
   }
   if (!ids.has('protocol')) errs.push('data/features.yaml: the protocol column is required');
