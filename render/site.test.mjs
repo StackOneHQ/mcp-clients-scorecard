@@ -699,6 +699,61 @@ test('the adoption timeline places every dated release, each a link to its clien
   assert.equal([...sec.slice(sec.indexOf('class="tl-b"')).matchAll(/class="tl-pt"/g)].length, dated.length);
 });
 
+test('client by client marks each release with its feature icon, named in full, and no two icons in a row overlap', () => {
+  const home = read('index.html');
+  const sec = home.slice(home.indexOf('<section id="adoption"'), home.indexOf('</section>', home.indexOf('<section id="adoption"')));
+  const chartB = sec.slice(sec.indexOf('class="tl-b"'));
+  const gap = Number(chartB.match(/<svg class="tl-svg"[^>]* data-gap="(\d+)"/)[1]);
+  // A badge's painted width: its radius plus half its stroke, at the largest scale style.css draws it (phones), hover included
+  const css = read('style.css');
+  const stroke = Number(css.match(/\.tl-b \.tl-badge circle\{stroke-width:([\d.]+)\}/)[1]);
+  const scale = Math.max(1, ...[...css.matchAll(/\.tl-b \.tl-badge\{scale:([\d.]+)\}/g)].map(m => Number(m[1])));
+  const hover = css.match(/\.tl-b \.tl-pt:hover circle[^{]*\{r:(\d+)/);
+  const label = Object.fromEntries(COLUMNS);
+  const unesc = v => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const rows = chartB.split('<g class="tl-row">').slice(1);
+  assert.ok(rows.length > 0);
+  for (const row of rows) {
+    const name = unesc(row.match(/<text class="tl-name"[^>]*>([^<]+)<\/text>/)[1]);
+    const marks = [...row.matchAll(/<a class="tl-pt" href="[^"]+" data-f="(\w+)" data-t="\d+" data-x="([\d.]+)"[^>]*><title>([^<]+)<\/title><g class="tl-badge(?: part)?"[^>]*><circle cx="([\d.]+)" cy="[\d.]+" r="(\d+)"[^>]*\/><use href="#fi-(\w+)"/g)];
+    assert.equal(marks.length, (row.match(/class="tl-pt"/g) || []).length, `${name}: every mark is a feature badge`);
+    for (const [, f, x, title, cx, r, icon] of marks) {
+      assert.equal(icon, f, `${name} ${f} is drawn with its own icon`);
+      assert.equal(Number(x), Number(cx), `${name} ${f} tells app.js where the server put it`);
+      const painted = 2 * (Math.max(Number(r), Number(hover?.[1] ?? r)) + stroke / 2) * scale;
+      assert.ok(painted <= gap + 1e-9, `a ${painted} wide badge fits the ${gap} spacing`);
+      const t = unesc(title);
+      assert.ok(t.startsWith(`${name} shipped ${label[f]}`), t);
+      assert.match(t, /, \d{1,2} \w{3,4} \d{4}$/);
+    }
+    const xs = marks.map(m => Number(m[4])).sort((a, b) => a - b);
+    for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= gap - 0.2, `${name}: icons at ${xs[i - 1]} and ${xs[i]} overlap`);
+  }
+});
+
+test('the timeline offers periods inside its range, and the home charts tick every month for app.js to space', () => {
+  const home = read('index.html');
+  const sec = home.slice(home.indexOf('<section id="adoption"'), home.indexOf('</section>', home.indexOf('<section id="adoption"')));
+  const [, days, start] = sec.match(/<div class="tl" data-scrolly data-days="(\d+)" data-start="([\d-]+)"/);
+  const btns = [...sec.matchAll(/<button type="button" data-from="([\d-]*)" aria-pressed="(true|false)">([^<]+)<\/button>/g)];
+  assert.match(sec, /<div class="tl-zoom" role="group" aria-label="Period shown">/);
+  assert.ok(btns.length >= 2, 'All and at least one shorter period');
+  assert.deepEqual(btns[0].slice(1), ['', 'true', 'All']);
+  const froms = btns.slice(1).map(([, from, pressed]) => {
+    assert.equal(pressed, 'false');
+    assert.match(from, /^\d{4}-(0[1-9]|1[0-2])$/);
+    return from;
+  });
+  assert.deepEqual(froms, [...new Set(froms)].sort(), 'periods narrow from left to right');
+  for (const from of froms) {
+    const d = (Date.parse(`${from}-01`) - Date.parse(start)) / 864e5;
+    assert.ok(d > 0 && d < Number(days) - 14, `${from} is inside the timeline`);
+  }
+  const ticks = [...sec.matchAll(/<g class="tl-tk( tl-off)?" data-t="(\d+)">/g)];
+  assert.ok(ticks.length && ticks.every(m => Number(m[2]) <= Number(days)));
+  assert.ok(ticks.some(m => !m[1]), 'without JS the full range keeps its ticks');
+});
+
 test('a spec feature is due DUE_MONTHS after its spec_date, and each one a client lacks costs OVERDUE_PENALTY', () => {
   assert.equal(addMonths('2027-03-10', 2), '2027-05-10');
   assert.equal(addMonths('2027-07-31', 2), '2027-09-30');

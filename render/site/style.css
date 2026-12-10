@@ -238,6 +238,9 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-play .tl-i-pause,.tl-play[aria-pressed=true] .tl-i-play{display:none}.tl-play[aria-pressed=true] .tl-i-pause{display:inline}
 .tl-range{display:none;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.js .tl-range{display:flex}
 .tl-range input{width:min(360px,60vw);accent-color:var(--green)}
+.tl-zoom{display:none;gap:2px;padding:3px;border-radius:10px;background:var(--page)}.js .tl-zoom{display:inline-flex}
+.tl-zoom button{height:30px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .15s var(--ease),background-color .15s var(--ease)}
+.tl-zoom button:hover{color:var(--text)}.tl-zoom button[aria-pressed=true]{background:var(--card);color:var(--text)}
 .tl-legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;margin:12px 0 4px;padding:0 4px}
 .tl-legend a{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;font-size:14px;color:var(--body);text-decoration:none}
 .tl-legend a:hover,.tl-legend a.on{background:var(--line);color:var(--text)}
@@ -245,7 +248,8 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-svg{display:block;width:100%;height:auto;overflow:visible}
 .tl-grid{stroke:var(--line)}.tl-rule{stroke:var(--line);stroke-dasharray:2 6}
 .tl-ax{font-family:var(--mono);font-size:13px;fill:var(--muted)}
-.tl-line{fill:none;stroke-width:3;stroke-linejoin:round;transition:opacity .2s}
+.tl-line{fill:none;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:opacity .2s}
+.tl-off{display:none}.tl-zx,.tl-tk,.tl-spec,.tl-sec .tl-pt{transition:transform .5s var(--ease)}
 .tl-ghost .tl-line{opacity:.16}
 .tl-spec line{stroke-width:1;stroke-dasharray:3 5;opacity:.5}
 .tl-cursor{stroke:var(--text);stroke-width:1;opacity:0}.tl-sec.scrub .tl-cursor{opacity:.5}
@@ -256,6 +260,8 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-sec.dim .tl-pt.later,.tl-sec.dim .tl-spec.later{opacity:.08}
 .tl-name{font-size:14px;fill:var(--body)}.tl-row a:hover .tl-name{fill:var(--text)}
 .tl-tier{font-family:var(--mono);font-size:13px;font-weight:600;fill:var(--muted)}
+.tl-row>a{transition:opacity .2s}.tl-row.tl-quiet>a{opacity:.4}
+.tl-b .tl-badge circle{stroke-width:2}.tl-b .tl-pt:hover circle,.tl-b .tl-pt:focus-visible circle{r:9;stroke:var(--text);stroke-dasharray:none}
 .tl-h{margin:32px 0 12px;font-size:20px;font-weight:500}
 .tl-b{border-radius:16px;background:var(--panel);padding:12px 8px;overflow-x:auto}
 .tl-b .tl-svg{min-width:760px}
@@ -291,14 +297,16 @@ th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;verti
 .tl-tierbox rect{fill:var(--tc)}.tl-tierbox text{font-family:var(--head);font-size:21px;font-weight:500;fill:#222121}
 .tl-tierbox,.tl-score{transition:opacity .2s}.tl-sec.scrub .tl-tierbox,.tl-sec.scrub .tl-score,.tl-sec.scrub .tl-undated{opacity:.15}
 @media (max-width:899px){.tl-news,.tl-client .tl-news{position:static;width:auto;flex-direction:column;margin:8px 0 12px}.tl-card:nth-child(n+3){display:none}}
+/* A zoomed period fills the plot's empty corner with data, so the feed moves out of it, into a row above the chart */
+@media (min-width:900px){.tl.zoomed .tl-news{position:static;width:auto;flex-direction:row;margin:8px 0 12px}.tl.zoomed .tl-card{flex:1 1 0;min-width:0}}
 /* The charts scale down with the screen, so their text grows in chart units to stay readable on a phone */
-@media (max-width:720px){.tl-a .tl-svg{min-width:640px}.tl-ax{font-size:24px}.tl-name,.tl-tier{font-size:20px}.tl-b .tl-svg{min-width:900px}.tl-date{font-size:22px}.tl-a .tl-odd{display:none}
+@media (max-width:720px){.tl-a .tl-svg{min-width:640px}.tl-ax{font-size:24px}.tl-name,.tl-tier{font-size:20px}.tl-b .tl-svg{min-width:900px}.tl-b .tl-badge{scale:1.1}.tl-date{font-size:22px}.tl-a .tl-odd,.tl-b .tl-odd{display:none}
   /* A client's step chart scrolls sideways and opens on its right end, today's count and tier, without JS (rtl) */
   .tl-client .tl-a{direction:rtl}.tl-client .tl-a>*{direction:ltr}.tl-client .tl-a .tl-svg{min-width:600px}.tl-client .tl-ax{font-size:16px}.tl-client .tl-badge{scale:1.15;transform-box:fill-box;transform-origin:center}.tl-of,.tl-score{font-size:14px}}
 .tl-tip{position:fixed;z-index:30;pointer-events:none;max-width:280px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#111;border:1px solid var(--line);color:var(--text);font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .tl-tip[hidden]{display:none}
 .tl-tip img{width:22px;height:22px;border-radius:5px;background:#fff;padding:2px;flex:none}
-@media (min-width:900px) and (prefers-reduced-motion:no-preference){.js .tl.scrolly{height:240vh}.js .tl.scrolly .tl-stage{position:sticky;top:76px}.js .tl.scrolly .tl-a .tl-svg{max-height:calc(100vh - 230px)}}
+@media (min-width:900px) and (prefers-reduced-motion:no-preference){.js .tl.scrolly{height:240vh}.js .tl.scrolly .tl-stage{position:sticky;top:76px}.js .tl.scrolly .tl-a .tl-svg{max-height:calc(100vh - 230px)}.js .tl.scrolly.zoomed .tl-a .tl-svg{max-height:calc(100vh - 420px)}}
 
 /* ---------- evidence popover */
 .pop{position:fixed;z-index:60;max-width:360px;text-align:left;white-space:normal;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:13px;color:var(--body);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s var(--ease),transform .16s var(--ease)}
