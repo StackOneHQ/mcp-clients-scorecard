@@ -791,9 +791,8 @@
             row.classList.toggle('tl-quiet', !lit.length);
           }
         }
-        // A drag frame still queued would redraw the old slider value over the new period
-        cancelAnimationFrame(dragFrame);
-        dragFrame = 0;
+        // A drag frame still queued is drawn first, so the chart and the slider agree before the period applies
+        if (dragFrame) drawDrag();
         range.min = String(from);
         tl.classList.toggle('zoomed', from > 0);
         for (const b of zoomBtns) b.setAttribute('aria-pressed', String(b.dataset.from ? dayOf(b.dataset.from) === from : !from));
