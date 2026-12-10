@@ -133,8 +133,9 @@ ${grid}${spec}<g clip-path="url(#tl-plot)"><g class="tl-ghost" aria-hidden="true
 }
 
 // Chart 2: one row per client, one feature badge per release that shipped it. Badges closer than GAP spread out around
-// their dates, so several features in one month all stay visible; phones draw them 1.1 times larger (style.css)
-const R = 9, GAP = 20;
+// their dates, so several features in one month all stay visible. GAP is the painted width at its largest: radius R,
+// a 2 unit stroke and the 1.1 scale phones draw (style.css), so neighbours never overlap
+const R = 9, GAP = 22;
 function clientsSvg(data, list, ax, W, P) {
   const rows = [...new Set(list.map(r => r.c))]
     .sort((a, b) => list.filter(r => r.c === b).length - list.filter(r => r.c === a).length || TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));

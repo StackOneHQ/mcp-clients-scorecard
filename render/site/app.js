@@ -799,6 +799,7 @@
         place(main, shownDay);
         place(side, shownDay);
         resync();
+        idle();
       };
       // A period starts on the first of a month inside the range and leaves at least a fortnight to show
       const fromParam = m => {

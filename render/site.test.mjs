@@ -609,6 +609,11 @@ test('client by client marks each release with its feature icon, named in full, 
   const sec = home.slice(home.indexOf('<section id="adoption"'), home.indexOf('</section>', home.indexOf('<section id="adoption"')));
   const chartB = sec.slice(sec.indexOf('class="tl-b"'));
   const gap = Number(chartB.match(/<svg class="tl-svg"[^>]* data-gap="(\d+)"/)[1]);
+  // A badge's painted width: its radius plus half its stroke, at the largest scale style.css draws it (phones), hover included
+  const css = read('style.css');
+  const stroke = Number(css.match(/\.tl-b \.tl-badge circle\{stroke-width:([\d.]+)\}/)[1]);
+  const scale = Math.max(1, ...[...css.matchAll(/\.tl-b \.tl-badge\{scale:([\d.]+)\}/g)].map(m => Number(m[1])));
+  const hover = css.match(/\.tl-b \.tl-pt:hover circle[^{]*\{r:(\d+)/);
   const label = Object.fromEntries(COLUMNS);
   const unesc = v => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   const rows = chartB.split('<g class="tl-row">').slice(1);
@@ -620,7 +625,8 @@ test('client by client marks each release with its feature icon, named in full, 
     for (const [, f, x, title, cx, r, icon] of marks) {
       assert.equal(icon, f, `${name} ${f} is drawn with its own icon`);
       assert.equal(Number(x), Number(cx), `${name} ${f} tells app.js where the server put it`);
-      assert.ok(2 * Number(r) <= gap, 'badges fit the spacing');
+      const painted = 2 * (Math.max(Number(r), Number(hover?.[1] ?? r)) + stroke / 2) * scale;
+      assert.ok(painted <= gap + 1e-9, `a ${painted} wide badge fits the ${gap} spacing`);
       const t = unesc(title);
       assert.ok(t.startsWith(`${name} shipped ${label[f]}`), t);
       assert.match(t, /, \d{1,2} \w{3,4} \d{4}$/);
