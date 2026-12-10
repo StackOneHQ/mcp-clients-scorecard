@@ -151,8 +151,8 @@ jobs:
             # Only a 403 falls back: any other failure on the domain stays a failure. A transfer curl did not finish
             # (a timeout mid-body) counts as failed even when the status line said 200
             if [ "$code" = 403 ]; then
-              via=" (read from $WORKER_URL: $SITE answers 403 to this runner)"
               code="$(curl -sS --max-time 10 -o "$RUNNER_TEMP/version.json" -w '%{http_code}' "$WORKER_URL/version.json?t=$i")" || code=failed
+              if [ "$code" = 200 ]; then via=" (read from $WORKER_URL: $SITE answers 403 to this runner)"; else via=" ($SITE answered 403, $WORKER_URL answered $code)"; fi
             fi
             got=""
             [ "$code" = 200 ] && got="$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).commit)}catch{}})' < "$RUNNER_TEMP/version.json")"
