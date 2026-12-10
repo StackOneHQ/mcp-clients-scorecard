@@ -295,7 +295,8 @@ export function featureTimeline(data, k) {
   const undated = data.clients.filter(c => weightOf(c) && !list.some(r => r.c === c));
   const rise = total > v ? `<g class="tl-undated"><title>${esc(`${num(total - v)} more today with no dated release: ${undated.map(c => c.name).join(', ')}`)}</title><path d="M${X1},${y(v)}V${y(total)}"/><circle cx="${X1}" cy="${y(total)}" r="5"/></g>` : '';
   const endY = Math.min(H - P.b - 50, Math.max(P.t + 24, y(total)));
-  const end = `<g class="tl-end"><text class="tl-sum" x="${X1 + 22}" y="${endY + 8}">${num(total)}</text><text class="tl-of" x="${X1 + 22}" y="${endY + 30}" data-top="${n}">of ${n} today</text><text class="tl-of" x="${X1 + 22}" y="${endY + 46}">support it</text></g>`;
+  const full = data.clients.filter(c => weightOf(c) === 1).length, part = data.clients.filter(c => weightOf(c) === 0.5).length;
+  const end = `<g class="tl-end"><title>${esc(`${full} full and ${part} partial of ${n} clients: partial support counts half`)}</title><text class="tl-sum" x="${X1 + 22}" y="${endY + 8}">${num(total)}</text><text class="tl-of" x="${X1 + 22}" y="${endY + 30}" data-top="${n}">of ${n} today</text><text class="tl-of" x="${X1 + 22}" y="${endY + 46}">support it</text></g>`;
   const label = `How many of the ${n} MCP clients supported ${f.label} over time, partial support counting half: ${num(total)} today. ${list.map(say).join('. ')}.`;
   const svg = `<svg class="tl-svg tl-steps" viewBox="0 0 ${W} ${H}" role="group" aria-label="${attr(label)}" data-undated="${num(total - v)}">
 <defs><clipPath id="tl-clip"><rect class="tl-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>${grid}${spec}<g aria-hidden="true"><path class="tl-step-ghost" d="${d}"/></g><g clip-path="url(#tl-clip)" aria-hidden="true"><path class="tl-area" d="${d}V${y(0)}H${P.l}Z"/><path class="tl-step-line" d="${d}"/></g>${rise}${end}${cursor(P.l, X1, P.t - 8, H - P.b)}${steps.join('')}</svg>`;

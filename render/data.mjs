@@ -123,7 +123,7 @@ export function summaryErrors(key, { value, summary, summary_for: written }) {
   return [];
 }
 
-function validate(data, bugs) {
+export function validate(data, bugs) {
   const errs = [];
   // Every file in these folders is published, used or not, so all of them are checked
   for (const dir of ['assets/logos', 'assets/icons']) {
@@ -177,9 +177,11 @@ function validate(data, bugs) {
       for (const k of Object.keys(m ?? {})) if (!['date', 'event', 'source'].includes(k)) errs.push(`${mat}: unknown key ${k}`);
       if (!isDate(m?.date) || String(m.date) > String(data.as_of)) errs.push(`${mat}: date must be YYYY-MM-DD, not after as_of`);
       if (!isUrl(m?.source)) errs.push(`${mat}: source must be an https URL`);
-      if (!m?.event || MARKUP.test(m.event) || /[\r\n]/.test(m.event)) errs.push(`${mat}: event is one line of plain text: no *, \`, [, ], < or >`);
-      // A milestone's changelog key is its feature and date, so two on one date would share an anchor and a feed id
-      if (String(m?.date) === String(f.spec_date) || f.milestones.slice(0, i).some(o => String(o?.date) === String(m?.date))) errs.push(`${mat}: another milestone or spec_date already dates ${m?.date}`);
+      if (typeof m?.event !== 'string' || !m.event.trim() || MARKUP.test(m.event) || /[\r\n]/.test(m.event)) errs.push(`${mat}: event is one line of plain text: no *, \`, [, ], < or >`);
+      // Strictly after spec_date and the milestone before it: a milestone's changelog key is its feature and date, so
+      // two on one date would share an anchor and a feed id
+      const prev = i ? f.milestones[i - 1]?.date : f.spec_date;
+      if (prev !== undefined && String(m?.date) <= String(prev)) errs.push(`${mat}: date must come after ${i ? 'the milestone before it' : 'spec_date'} (${prev})`);
     }
   }
   if (!ids.has('protocol')) errs.push('data/features.yaml: the protocol column is required');

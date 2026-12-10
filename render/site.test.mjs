@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, baseScore, featureScore, overdueOff, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem } from './data.mjs';
+import { load, METHODS, COLUMNS, SCORED, S_SHARE, S_POINTS, SCORE_STEP, OVERDUE_PENALTY, OVERDUE_SINCE, DUE_MONTHS, addMonths, dueColumns, baseScore, featureScore, overdueOff, rubric, rubricLifts, rubricTier, summaryErrors, formatDate, svgProblem, validate } from './data.mjs';
 import { buildSite, glance, FROM, firstSentence, median } from './site.mjs';
 import { changelog, splitRecent, recentCutoff, forFeature, KINDS, CHANGES_PAGE } from './changelog.mjs';
 import { evidenceHtml } from './evidence.mjs';
@@ -402,6 +402,36 @@ test('a feature milestone joins that feature\'s changes and its chart', () => {
   const own = forFeature(changelog({ data }), 'tasks');
   for (const m of tasks.milestones) assert.ok(own.some(e => e.kind === 'spec' && e.date === String(m.date) && e.text === m.event), m.event);
   assert.equal((read('features/tasks/index.html').match(/<g class="tl-spec"/g) || []).length, 1 + tasks.milestones.length);
+});
+
+test('a feature page\'s Markdown copy carries its adoption numbers and the order clients shipped it', () => {
+  for (const k of FEATURE_IDS) {
+    const md = read(`features/${k}/index.md`), html = read(`features/${k}/index.html`);
+    const dated = data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since);
+    assert.ok(md.includes(`- Adoption: ${html.match(/<dt>Adoption<\/dt><dd><b>(\d+%)/)[1]} fully`), k);
+    const at = md.indexOf('## In the order they shipped');
+    if (!dated.length) assert.equal(at, -1, k);
+    else assert.equal((md.slice(at, md.indexOf('\n## ', at + 1)).match(/^\d+\. \[/gm) || []).length, dated.length, k);
+  }
+});
+
+// The real data with one feature changed, so each case shows the one error it adds
+function milestoneErrors(change) {
+  const { data: fresh, bugs } = load();
+  const d = structuredClone(fresh);
+  for (const c of d.clients) { c.file = `${c.slug}.yaml`; delete c.slug; delete c.overdue; delete c.fix; }
+  change(d.features.find(f => f.id === 'tasks'));
+  try { validate(d, bugs); return []; } catch (e) { return e.message.split('\n').slice(1).map(l => l.trim()); }
+}
+
+test('feature milestones are one line of text each, dated after spec_date and the milestone before', () => {
+  assert.deepEqual(milestoneErrors(() => {}), []);
+  const m = { date: '2026-08-01', event: 'A later move', source: 'https://modelcontextprotocol.io/' };
+  for (const event of [123, true, ['x'], '   ']) assert.match(milestoneErrors(f => f.milestones.push({ ...m, event })).join(), /event is one line of plain text/, String(event));
+  assert.match(milestoneErrors(f => { f.milestones = [{ ...m, date: String(f.spec_date) }]; }).join(), /must come after spec_date/);
+  assert.match(milestoneErrors(f => { f.milestones = [{ ...m, date: '2020-01-01' }]; }).join(), /must come after spec_date/);
+  assert.match(milestoneErrors(f => { f.milestones.push({ ...m, date: String(f.milestones[0].date) }); }).join(), /after the milestone before it/);
+  assert.deepEqual(milestoneErrors(f => f.milestones.push(m)), []);
 });
 
 test('/features/ links every feature page, and every page reaches it from the nav', () => {

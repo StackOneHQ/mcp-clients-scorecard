@@ -470,14 +470,17 @@ const pct = (x, n) => `${Math.round((100 * x) / n)}%`;
 // In whole days: an even count averages its two middle values
 export const median = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
 
-// Adoption in four numbers: the share of clients, the last 90 days, the first to ship and how long after the spec
-function adoptionFacts(data, f) {
+// Adoption in four numbers: the share of clients, the last 90 days, the first to ship and how long after the spec.
+// The page and its Markdown copy both draw from this
+function adoptionStats(data, f) {
   const k = f.id, n = data.clients.length, y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length;
   const list = shipped(data, k), asOf = String(data.as_of);
-  const recent = list.filter(e => daysBetween(e.date, asOf) <= 90).length;
   const after = f.spec_date ? list.filter(e => e.date >= String(f.spec_date)).map(e => daysBetween(String(f.spec_date), e.date)) : [];
-  const mid = after.length >= 2 ? median(after) : null;
-  const first = list[0];
+  return { n, y, p, list, recent: list.filter(e => daysBetween(e.date, asOf) <= 90).length, first: list[0], after, mid: after.length >= 2 ? median(after) : null };
+}
+
+function adoptionFacts(data, f) {
+  const { n, y, p, list, recent, first, after, mid } = adoptionStats(data, f);
   const facts = [
     ['Adoption', `<b>${pct(y, n)}</b> fully${p ? `, ${pct(p, n)} partly` : ''}`, `${y} and ${p} of ${n} clients`],
     // A feature with no dated release at all (Live tool lists predates the board's dating) has no recent count to show
@@ -488,18 +491,22 @@ function adoptionFacts(data, f) {
   return `<dl class="fstats">${facts.map(([t, v, sub]) => `<div><dt>${t}</dt><dd>${v}<small>${esc(sub)}</small></dd></div>`).join('')}</dl>`;
 }
 
+// How long after (or before) the spec a client shipped it, for the early and late list
+function specGap(spec, date) {
+  const gap = spec ? daysBetween(spec, date) : null;
+  return gap === null ? '' : gap > 0 ? `${gap} days after the spec` : gap < 0 ? `${-gap} days before the spec` : 'the day of the spec';
+}
+const undatedSupporters = (data, k) => data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && !c.cells[k].since).sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
+
 // Early adopters, then the rest in the order they shipped, the supporters with no release date, and the clients that
 // do not support it yet, best tier first, so the laggards that matter most lead that list
 function adoptionOrder(data, k) {
   const f = data.features.find(x => x.id === k), list = shipped(data, k), spec = f.spec_date ? String(f.spec_date) : null;
   const early = Math.ceil(list.length / 3);
-  const when = e => {
-    const gap = spec ? daysBetween(spec, e.date) : null;
-    return `${formatDate(e.date)}${e.s.version ? ` in ${esc(String(e.s.version))}` : ''}${gap === null ? '' : gap > 0 ? ` · ${gap} days after the spec` : gap < 0 ? ` · ${-gap} days before the spec` : ' · the day of the spec'}`;
-  };
+  const when = e => [`${formatDate(e.date)}${e.s.version ? ` in ${esc(String(e.s.version))}` : ''}`, specGap(spec, e.date)].filter(Boolean).join(' · ');
   const who = (c, extra = '') => `<a href="${clientUrl(c)}">${logoImg(c, 24)}<span>${esc(c.name)}</span></a><span class="tb t-${c.tier}" title="${c.tier} tier">${c.tier}</span>${c.cells[k].value === 'p' ? '<span class="pill v-p">Partial</span>' : ''}${extra}`;
   const row = (e, i) => `<li><span class="ao-n">${i + 1}</span>${who(e.c)}<span class="ao-when"><a href="${attr(e.s.source)}" rel="nofollow">${when(e)}</a></span></li>`;
-  const undated = data.clients.filter(c => ['y', 'p'].includes(c.cells[k].value) && !c.cells[k].since).sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
+  const undated = undatedSupporters(data, k);
   const missing = withValue(data, k, 'n').sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
   const block = (title, note, items) => items ? `<div class="ao-col"><h3>${title}</h3><p class="note">${note}</p>${items}</div>` : '';
   return `<section class="fgroup" id="early-and-late"><h2>Early and late</h2><p class="note">Who shipped ${esc(f.label)} first, dated by each client's own release note, and who still has not.</p><div class="ao">
@@ -750,6 +757,20 @@ function homeMarkdown(data, faq, events) {
     `Source and methodology: ${REPO}`, ''].join('\n');
 }
 
+// The feature page's adoption numbers and its early and late list, as Markdown. The chart is these same dates
+function adoptionMarkdown(data, f) {
+  const k = f.id, { n, y, p, list: dated, recent, first, after, mid } = adoptionStats(data, f), spec = f.spec_date ? String(f.spec_date) : null;
+  const undated = undatedSupporters(data, k);
+  const line = (e, i) => `${i + 1}. [${e.c.name}](${SITE + clientUrl(e.c)}) (${e.c.tier} tier${e.c.cells[k].value === 'p' ? ', partial' : ''}): ${[`${e.date}${e.s.version ? ` in ${e.s.version}` : ''}`, specGap(spec, e.date)].filter(Boolean).join(', ')} (${e.s.source})`;
+  return ['## Adoption', '',
+    `- Adoption: ${pct(y, n)} fully${p ? `, ${pct(p, n)} partly` : ''} (${y} and ${p} of ${n} clients).`,
+    ...(dated.length ? [`- Last 3 months: ${recent} client${recent === 1 ? '' : 's'} shipped it.`] : []),
+    ...(first ? [`- First to ship: ${first.c.name}, ${first.date}.`] : []),
+    ...(mid !== null ? [`- After the spec: a median of ${mid} days, over ${after.length} clients.`] : []), '',
+    ...(dated.length ? ['## In the order they shipped', '', `The first ${Math.ceil(dated.length / 3)} are the early adopters.`, '', ...dated.map(line), ''] : []),
+    ...(undated.length ? [`## ${dated.length ? 'No release date yet' : 'Supports it, no release dates on the board'}`, '', list(undated.map(c => c.name)) + '.', ''] : [])];
+}
+
 function featureMarkdown(data, f, qa, own) {
   const k = f.id, dir = SITE + featureUrl(k);
   const na = withValue(data, k, 'na').length;
@@ -759,6 +780,7 @@ function featureMarkdown(data, f, qa, own) {
     `- ${countLine(data, k)}.${na ? ` It does not apply to ${na} terminal CLIs.` : ''}`, `- Follow this feature: ${dir}changelog.xml (Atom), ${dir}changelog.json (JSON)`, '',
     ...valueGroups(data, k).flatMap(([v, list]) => [`## ${VALUE_HEAD[v]} (${list.length})`, '',
       ...(list.length ? ['| Client | Tier | Evidence | Source | Checked | Shipped |', '| --- | --- | --- | --- | --- | --- |', ...list.map(row)] : [`No client fully supports ${f.label} yet.`]), '']),
+    ...adoptionMarkdown(data, f),
     '## Changes', '', ...(own.length ? own.map(mdEvent) : ['No dated changes yet.']), '',
     ...qa.flatMap(([q, a]) => [`### ${q}`, '', a, '']), `Full scorecard: ${SITE}/`, ''].join('\n');
 }
