@@ -357,7 +357,7 @@ function cmpTable(data, cs, pinned) {
     return `<tr class="${same ? 'same' : 'diff'}"><th scope="row">${k === 'protocol' ? `<span class="rh">${fi(k)}${esc(l)}</span>` : `<a class="rh" href="${featureUrl(k)}">${fi(k)}${esc(l)}</a>`}</th>${cs.map((c, i) => {
       const cell = cells[i];
       const v = k === 'protocol' ? `<span class="pv ${protocolGrade(cell.value, data.spec_versions)}">${esc(cell.value)}</span>` : `<img src="/assets/icons/${cell.value}.svg" alt="" width="18" height="18"><span class="w">${MARK[cell.value]}</span>${cell.value === 'y' && cell.label ? `<span class="lbl">${esc(cell.label)}</span>` : ''}`;
-      return `<td${!same && rank(k, cell) === top ? ' class="best"' : ''}><span class="cv" tabindex="0" data-cell="${attr(`${c.slug}:${k}`)}" data-evh="${attr(evidenceHtml(cell.evidence))}" data-v="${k === 'protocol' ? '' : cell.value}" data-m="${METHOD[cell.method]}" data-ck="${formatDate(cell.checked)}" data-head="${attr(`${c.name}, ${l}`)}">${v}</span></td>`;
+      return `<td${!same && rank(k, cell) === top ? ' class="best"' : ''}><span class="cv" tabindex="0" data-cell="${attr(`${c.slug}:${k}`)}" data-src="${attr(cell.source)}" data-evh="${attr(evidenceHtml(cell.evidence))}" data-v="${k === 'protocol' ? '' : cell.value}" data-m="${METHOD[cell.method]}" data-ck="${formatDate(cell.checked)}" data-head="${attr(`${c.name}, ${l}`)}">${v}</span></td>`;
     }).join('')}</tr>`;
   }).join('');
   const fixSame = cs.every(c => fixText(c.fix) === fixText(cs[0].fix));

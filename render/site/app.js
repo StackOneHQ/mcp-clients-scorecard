@@ -45,18 +45,21 @@
   document.addEventListener('pointerdown', e => pops.forEach(d => { if (d.open && !d.contains(e.target)) d.open = false; }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') for (const d of pops) if (d.open) { d.open = false; $('summary', d).focus(); } });
 
-  // ---------- client page: "See the proof"opens a side panel; without JS the details expand in place
+  // ---------- client page: "See the proof" opens a side panel; without JS the details expand in place
   const drawer = $('#proof');
+  // A #compare= hash names the reader's comparison: it comes back when the panel closes
+  let hashBefore = '';
   const openProof = d => {
     const card = d.closest('.check');
     $('#proof-title', drawer).innerHTML = `${esc($('h3', card).textContent)} <span class="ck-v">${$('.ck-v', card).innerHTML}</span>`;
     $('.drawer-body', drawer).innerHTML = $('.proof-body', d).innerHTML;
+    if (!drawer.open) hashBefore = location.hash.startsWith('#compare=') ? location.hash : '';
     history.replaceState(null, '', '#' + d.id);
     drawer.showModal();
   };
   if (drawer) {
     $$('details.proof > summary').forEach(sm => sm.addEventListener('click', e => { e.preventDefault(); openProof(sm.parentElement); }));
-    drawer.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+    drawer.addEventListener('close', () => { history.replaceState(null, '', location.pathname + location.search + hashBefore); hashBefore = ''; });
     const onBackdrop = e => {
       const r = drawer.getBoundingClientRect();
       return e.target === drawer && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
@@ -157,7 +160,7 @@
     pop.innerHTML = `<div class="ph">${v && MARK[v] ? `<img src="/assets/icons/${v}.svg" alt="">${MARK[v]}` : esc(el.textContent.trim())}${head ? ` <span class="muted">· ${esc(head)}</span>` : ''}</div>`
       + '<div class="pb"></div>'
       + `<div class="pm">${esc(el.dataset.m)}${el.dataset.ck ? ` · checked ${esc(el.dataset.ck)}` : ''}</div>`
-      + (touch && el.href ? `<div class="pm"><a href="${esc(el.href)}" rel="nofollow">Open source ↗</a></div>` : '');
+      + (touch && (el.href || el.dataset.src) ? `<div class="pm"><a href="${esc(el.href || el.dataset.src)}" rel="nofollow">Open source ↗</a></div>` : '');
     // data-evh is the evidence Markdown rendered and escaped by the build (render/evidence.mjs); plain text otherwise
     const body = $('.pb', pop);
     if (el.dataset.evh) body.innerHTML = el.dataset.evh; else body.textContent = el.dataset.ev;
@@ -168,6 +171,8 @@
     pop.setAttribute('role', live ? 'dialog' : 'tooltip');
     if (live) pop.setAttribute('aria-label', 'Evidence'); else pop.removeAttribute('aria-label');
     const r = el.getBoundingClientRect();
+    // Measured from the left edge: left at its last spot near the right, it would shrink to fit and come out narrow
+    pop.style.left = '0px';
     pop.classList.add('on');
     pop.setAttribute('aria-hidden', 'false');
     pop.inert = false;
@@ -320,7 +325,7 @@
       const label = `${featIcon(k)}${esc(f.label)}`;
       return `<tr class="${same ? 'same' : 'diff'}"><th scope="row">${k === 'protocol' ? `<span class="rh">${label}</span>` : `<a class="rh" href="/features/${esc(k)}/">${label}</a>`}</th>${vals.map((v, i) => {
         const inner = k === 'protocol' ? `<span class="pv ${grade(d, v.value)}">${esc(v.value)}</span>` : `<img src="/assets/icons/${esc(v.value)}.svg" alt="" width="18" height="18"><span class="w">${MARK[v.value] ?? ''}</span>${v.value === 'y' && v.label ? `<span class="lbl">${esc(v.label)}</span>` : ''}`;
-        return `<td${!same && rank(k, v) === top ? ' class="best"' : ''}><span class="cv" tabindex="0" data-ev="${esc(v.evidence_text)}" data-evh="${esc(evidenceOf(cs[i].slug, k))}" data-v="${k === 'protocol' ? '' : esc(v.value)}" data-m="${esc(METHOD[v.method] ?? v.method)}" data-ck="${esc(new Date(`${v.checked}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }))}" data-head="${esc(`${cs[i].name}, ${f.label}`)}">${inner}</span></td>`;
+        return `<td${!same && rank(k, v) === top ? ' class="best"' : ''}><span class="cv" tabindex="0" data-src="${esc(v.source)}" data-ev="${esc(v.evidence_text)}" data-evh="${esc(evidenceOf(cs[i].slug, k))}" data-v="${k === 'protocol' ? '' : esc(v.value)}" data-m="${esc(METHOD[v.method] ?? v.method)}" data-ck="${esc(new Date(`${v.checked}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }))}" data-head="${esc(`${cs[i].name}, ${f.label}`)}">${inner}</span></td>`;
       }).join('')}</tr>`;
     }).join('');
     const fixSame = cs.every(c => c.mcp_bugs_fixed_text === cs[0].mcp_bugs_fixed_text);

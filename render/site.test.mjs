@@ -177,7 +177,7 @@ test('each client ships its rendered evidence for the compare cells app.js adds,
     assert.deepEqual(Object.keys(ev), COLUMNS.map(([k]) => k), c.slug);
     for (const [k] of COLUMNS) assert.equal(ev[k], evidenceHtml(c.cells[k].evidence), `${c.slug} ${k}`);
     const html = read(`clients/${c.slug}/index.html`);
-    assert.ok(html.includes(`data-cell="${c.slug}:tasks" data-evh="${attr(ev.tasks)}"`), `${c.slug}: matches the server-drawn cell`);
+    assert.equal(html.match(new RegExp(`data-cell="${c.slug}:tasks"[^>]* data-evh="([^"]*)"`))[1], attr(ev.tasks), `${c.slug}: matches the server-drawn cell`);
   }
 });
 
@@ -202,6 +202,8 @@ test('a client page compares it with its closest peers without JS, and the picke
       assert.deepEqual(vals.map(m => m[1]), shown, `${c.slug} ${k}`);
       const want = shown.map(s => String(data.clients.find(o => o.slug === s).cells[k].value));
       if (k !== 'protocol') assert.deepEqual(vals.map(m => m[3]), want, `${c.slug} ${k}`);
+      // The source rides on the cell, so the touch popover can offer "Open source" as the matrix does
+      for (const s of shown) assert.ok(rows[i][2].includes(`data-cell="${s}:${k}" data-src="${attr(data.clients.find(o => o.slug === s).cells[k].source)}"`), `${c.slug} ${s} ${k}`);
       assert.equal(rows[i][1], new Set(want).size > 1 ? 'diff' : 'same', `${c.slug} ${k}`);
       if (rows[i][1] === 'diff') assert.match(rows[i][2], /<td class="best">/, `${c.slug} ${k}: the best value is lit`);
     });
