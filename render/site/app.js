@@ -159,11 +159,17 @@
     const head = el.dataset.head || '';
     pop.innerHTML = `<div class="ph">${v && MARK[v] ? `<img src="/assets/icons/${v}.svg" alt="">${MARK[v]}` : esc(el.textContent.trim())}${head ? ` <span class="muted">· ${esc(head)}</span>` : ''}</div>`
       + '<div class="pb"></div>'
-      + `<div class="pm">${esc(el.dataset.m)}${el.dataset.ck ? ` · checked ${esc(el.dataset.ck)}` : ''}</div>`
-      + (touch && (el.href || el.dataset.src) ? `<div class="pm"><a href="${esc(el.href || el.dataset.src)}" rel="nofollow">Open source ↗</a></div>` : '');
+      + `<div class="pm">${esc(el.dataset.m)}${el.dataset.ck ? ` · checked ${esc(el.dataset.ck)}` : ''}</div>`;
     // data-evh is the evidence Markdown rendered and escaped by the build (render/evidence.mjs); plain text otherwise
     const body = $('.pb', pop);
     if (el.dataset.evh) body.innerHTML = el.dataset.evh; else body.textContent = el.dataset.ev;
+    // Touch has no hover to reach the source, so it gets a link: built as a node, and only to an https page
+    const src = touch && (el.href || el.dataset.src);
+    if (src?.startsWith('https://')) {
+      const row = Object.assign(document.createElement('div'), { className: 'pm' });
+      row.append(Object.assign(document.createElement('a'), { href: src, rel: 'nofollow', textContent: 'Open source ↗' }));
+      pop.append(row);
+    }
     pop.classList.toggle('touch', touch);
     // Only a popover with links takes the pointer; one without lets it pass to the cells beneath
     const live = !!$('a', pop);
