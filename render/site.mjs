@@ -73,6 +73,8 @@ export function buildSite(out) {
       markdown: `${clientUrl(c)}index.md`,
       body: clientPage(data, c, qa, data.clients[i - 1], data.clients[i + 1]),
     }, clientMarkdown(data, c, qa));
+    // Rendered evidence for the hover cards, fetched by app.js only when a reader adds this client to a comparison
+    write(`clients/${c.slug}/evidence.json`, JSON.stringify(Object.fromEntries(COLUMNS.map(([k]) => [k, evidenceHtml(c.cells[k].evidence)]))));
   });
   for (const f of data.features.filter(f => f.id !== 'protocol')) {
     const dir = featureUrl(f.id);
@@ -233,8 +235,8 @@ ${timelineSection(data, featureUrl)}
 ${faqSection(faq, 'wrap sec')}
 </main>
 <div class="tray" id="tray" aria-live="polite"><span class="lgs"></span><span class="txt"></span><button type="button" class="btn sm primary" id="tray-go" disabled>Compare</button><button type="button" class="xbtn" id="tray-clear" aria-label="Clear the selection">×</button></div>
-<dialog class="dlg" id="compare" aria-label="Compare clients"><div class="dlg-hd"><h3>Compare</h3><label class="toggle"><input type="checkbox" id="cmp-diff">Only differences</label><button type="button" class="btn sm" id="cmp-share" data-copy="">Copy link</button><button type="button" class="xbtn" data-close aria-label="Close">×</button></div>
-<div class="cmp-body"></div><div class="cmp-add"><select id="cmp-pick" aria-label="Add a client to the comparison"></select><span>A dot marks the rows where the clients differ. Hover a cell for its evidence.</span></div></dialog>`;
+<dialog class="dlg cmp-dlg" id="compare" aria-labelledby="cmp-title"><div class="dlg-hd"><h3 id="cmp-title">Compare</h3><button type="button" class="xbtn" data-close aria-label="Close">×</button></div>
+${cmpTools('dcmp', `${SITE}/`)}<div class="cmp-out"><p class="cmp-sum" aria-live="polite"></p><div class="cmp-wrap"></div></div></dialog>`;
 }
 
 const card = (data, c) => `<div class="card t-${c.tier}" ${filterAttrs(data, c)}><a class="card-link" href="${clientUrl(c)}">${logoImg(c, 40)}<span class="nm">${esc(c.name)}</span>${strip(c)}<span class="sr">${supportLine(c)} features</span></a><button type="button" class="cmp-btn" data-cmp="${attr(c.slug)}" aria-pressed="false" aria-label="Compare ${attr(c.name)}">+</button></div>`;
@@ -280,7 +282,7 @@ function clientPage(data, c, qa, prev, next) {
     const value = k === 'protocol'
       ? `<span class="pv ${g}">${esc(cell.value)}</span>${g === 'x' ? '' : ` ${GRADE[g]}`}${cell.fallback ? `, falls back to ${esc(cell.fallback)}` : ''}`
       : `<img src="/assets/icons/${cell.value}.svg" alt="" width="18" height="18">${MARK[cell.value]}${cell.value === 'y' && cell.label ? ` · ${esc(cell.label)}` : ''}`;
-    return `<article class="check v-${g || cell.value}"><div class="ck-hd"><h3 title="${attr(inlinePlain(f.definition))}">${fi(k)}${k === 'protocol' ? esc(l) : `<a href="${featureUrl(k)}">${esc(l)}</a>`}</h3>${HARNESS.has(k) ? '<span class="tag">harness</span>' : ''}<span class="ck-v">${value}</span></div>
+    return `<article class="check v-${g || cell.value}" id="check-${k}"><div class="ck-hd"><h3 title="${attr(inlinePlain(f.definition))}">${fi(k)}${k === 'protocol' ? esc(l) : `<a href="${featureUrl(k)}">${esc(l)}</a>`}</h3>${HARNESS.has(k) ? '<span class="tag">harness</span>' : ''}<span class="ck-v">${value}</span></div>
 <p class="ck-lead">${esc(leadLine(cell))}</p>
 <details class="proof" id="proof-${k}"><summary>See the proof</summary><div class="proof-body">
 <p class="proof-def"><em>${inlineHtml(f.definition)}</em></p>
@@ -300,22 +302,77 @@ ${s ? `<dt>Shipped</dt><dd><a href="${attr(s.source)}" rel="nofollow">${formatDa
 <p class="links">${links.map(([l, u]) => `<a href="${attr(u)}">${l} ↗</a>`).join('')}</p></div>
 <div class="scorebox"><div class="ring" title="Feature score: yes counts 1, partly counts half, and a spec feature missing ${DUE_MONTHS} months after it shipped costs ${OVERDUE_PENALTY}"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="trk" cx="56" cy="56" r="${R}" fill="none" stroke-width="9"/><circle class="val" cx="56" cy="56" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><b>${score}</b><span>of ${FEATURES.length}</span></div></div>
 <div class="tierbig" title="Tier ${c.tier}">${c.tier}</div></div></section>
-<p class="summary">${esc(summary(data, c))}</p>
-<p class="summary"><strong>Why ${c.tier} tier:</strong> ${inlineHtml(tierWhy(data, c))}</p>
+<div class="cbar"><div class="ctas"><a class="btn sm" href="#compare" data-cmp-open>${COLS}<span>Compare<span class="wide"> with another client</span></span></a><a class="btn sm" href="${REPO}/edit/main/data/clients/${c.slug}.yaml">${GITHUB}Wrong? Edit ${esc(c.slug)}.yaml</a></div>
+<div class="sharebox"><p class="share-line">Share ${share(`${c.name} is ${c.tier} tier on the MCP clients scorecard`, pageUrl)}</p>
+<details class="embed" id="embed" data-pop><summary aria-label="Embed the ${attr(c.name)} tier badge"><img src="/badges/${c.slug}.svg" alt="" ${badgeSize(c)}><span>Embed</span></summary>
+<div class="embed-pop"><p class="embed-hd"><b>Show your tier</b><span class="muted">The badge updates when the tier does.</span></p>
+${[['Markdown', md], ['HTML', html], ['Page link', pageUrl]].map(([l, s]) => `<div class="code"><span class="code-l">${l}</span><pre>${esc(s)}</pre><button type="button" class="btn sm" data-copy="${attr(s)}" aria-label="Copy ${l}">Copy</button></div>`).join('')}</div></details></div></div>
+${clientSummary(data, c)}
 ${c.tier_note ? `<p class="callout">${inlineHtml(c.tier_note)}</p>` : ''}${c.note ? `<p class="callout">${inlineHtml(c.note)}</p>` : ''}
-<div class="ctas"><a class="btn" href="/#compare=${attr(c.slug)}">Compare with another client</a><a class="btn" href="${REPO}/edit/main/data/clients/${c.slug}.yaml">${GITHUB}Wrong? Edit ${esc(c.slug)}.yaml</a><p class="share-line">Share ${share(`${c.name} is ${c.tier} tier on the MCP clients scorecard`, pageUrl)}</p></div>
 ${clientTimeline(data, c, featureUrl)}
 <h2 class="checks-hd">Every check, with its source</h2>
 <div class="checks">${checks}</div>
+${compareSection(data, c)}
 ${SO_GUIDE[c.slug] ? `<p class="so-note">Connect ${esc(c.name)} to the business apps your team already uses: <a href="${SO}/platform/mcp/ai-agent/${SO_GUIDE[c.slug]}/">set up the StackOne MCP server in ${esc(c.name)}</a>.</p>` : ''}
-<section class="embed"><h2>Show your tier</h2><p><img src="/badges/${c.slug}.svg" alt="MCP clients scorecard: tier ${c.tier}" ${badgeSize(c)}></p>
-<p class="muted">Add the badge to a README. It updates when the tier does.</p>
-<div class="code"><pre>${esc(md)}</pre><button type="button" class="btn" data-copy="${attr(md)}">Copy Markdown</button></div>
-<div class="code"><pre>${esc(html)}</pre><button type="button" class="btn" data-copy="${attr(html)}">Copy HTML</button></div></section>
 ${faqSection(qa, 'sec')}
 <nav class="pager" aria-label="Other clients">${prev ? pagerLink(prev, 'prev', '← previous') : ''}${next ? pagerLink(next, 'next', 'next →') : ''}</nav>
 </main>
 <dialog class="dlg drawer" id="proof" aria-labelledby="proof-title"><div class="dlg-hd"><h3 id="proof-title"></h3><button type="button" class="xbtn" data-close aria-label="Close">×</button></div><div class="drawer-body"></div></dialog>`;
+}
+
+// The summary under the client hero: one sentence, then each value's features as chips that jump to their check card
+function clientSummary(data, c) {
+  const rows = [['y', 'Supports'], ['p', 'Partly supports'], ['n', 'Does not support']].map(([v, l]) => [v, l, FEATURES.filter(([k]) => c.cells[k].value === v)]).filter(([, , ks]) => ks.length);
+  const g = protocolGrade(c.cells.protocol.value, data.spec_versions);
+  const t = tierReasons(data, c);
+  return `<section class="csum" aria-label="Summary"><div class="csum-main"><p class="csum-lead"><strong>${esc(c.name)}</strong> is <strong class="tword">${c.tier} tier</strong> on the MCP clients scorecard as of ${formatDate(data.as_of)}.</p>
+<dl class="csum-rows">${rows.map(([v, l, ks]) => `<div class="v-${v}"><dt><img src="/assets/icons/${v}.svg" alt="" width="16" height="16">${l}<span class="n">${ks.length}</span></dt><dd><ul class="chips">${ks.map(([k, lab]) => `<li><a class="chip" href="#check-${k}">${fi(k)}${esc(lab)}</a></li>`).join('')}</ul></dd></div>`).join('')}
+<div class="v-spec"><dt>${fi('protocol')}MCP spec</dt><dd><a class="chip spec" href="#check-protocol">${g === 'x' ? 'Not published' : `<span class="pv ${g}">${esc(c.cells.protocol.value)}</span>${GRADE[g]}`}</a></dd></div></dl></div>
+<div class="why"><p><strong>Why ${c.tier} tier:</strong> ${inlineHtml(t.why)}</p>${t.late ? `<p class="why-late">${inlineHtml(t.late)}</p>` : ''}${t.up.length ? `<p class="why-up"><strong>To move up:</strong> ${t.up.map(inlineHtml).join(' ')}</p>` : t.stay ? `<p class="why-up">${t.stay}</p>` : ''}</div></section>`;
+}
+
+// The clients a reader most likely weighs this one against: same type first, then the nearest tier, then the nearest score
+const peers = (data, c) => data.clients.filter(o => o !== c)
+  .map(o => [o, (o.group === c.group ? 0 : 100) + 10 * Math.abs(TIERS.indexOf(o.tier) - TIERS.indexOf(c.tier)) + Math.abs(featureScore(o) - featureScore(c))])
+  .sort((a, b) => a[1] - b[1] || a[0].name.localeCompare(b[0].name)).map(([o]) => o);
+const CMP_PEERS = 2;
+const COLS = icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>');
+const PLUS = icon('<path d="M12 5v14M5 12h14"/>');
+
+// The search picker that adds a client to a comparison. app.js fills and opens it; without JS it stays hidden
+const picker = id => `<div class="picker"><button type="button" class="btn sm picker-btn" aria-expanded="false" aria-controls="${id}-pop">${PLUS}Add a client</button>
+<div class="picker-pop" id="${id}-pop" hidden><div class="picker-in">${SEARCH}<input type="search" placeholder="Search clients" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search clients to add" aria-controls="${id}-list" aria-expanded="true" aria-autocomplete="list"></div><ul class="pal-list picker-list" id="${id}-list" role="listbox" aria-label="Clients"></ul></div></div>`;
+const cmpTools = (id, link) => `<div class="cmp-tools">${picker(id)}<label class="toggle"><input type="checkbox" data-cmp-diff>Only differences</label><button type="button" class="btn sm" data-cmp-link data-copy="${attr(link)}">Copy link</button></div>`;
+
+// The comparison table, the same markup app.js draws (cmpHtml there): a row per check, the differing rows marked and
+// the best value in each of them highlighted. Every cell carries its evidence for the hover card
+function cmpTable(data, cs, pinned) {
+  const rank = (k, cell) => (k === 'protocol' ? { g: 3, a: 2, rd: 1, x: 0 }[protocolGrade(cell.value, data.spec_versions)] : { y: 3, p: 2, n: 1, na: 0 }[cell.value]);
+  let diffs = 0;
+  const rows = COLUMNS.map(([k, l]) => {
+    const cells = cs.map(c => c.cells[k]);
+    const same = cells.every(x => String(x.value) === String(cells[0].value));
+    if (!same) diffs++;
+    const top = Math.max(...cells.map(x => rank(k, x)));
+    return `<tr class="${same ? 'same' : 'diff'}"><th scope="row">${k === 'protocol' ? `<span class="rh">${fi(k)}${esc(l)}</span>` : `<a class="rh" href="${featureUrl(k)}">${fi(k)}${esc(l)}</a>`}</th>${cs.map((c, i) => {
+      const cell = cells[i];
+      const v = k === 'protocol' ? `<span class="pv ${protocolGrade(cell.value, data.spec_versions)}">${esc(cell.value)}</span>` : `<img src="/assets/icons/${cell.value}.svg" alt="" width="18" height="18"><span class="w">${MARK[cell.value]}</span>${cell.value === 'y' && cell.label ? `<span class="lbl">${esc(cell.label)}</span>` : ''}`;
+      return `<td${!same && rank(k, cell) === top ? ' class="best"' : ''}><span class="cv" tabindex="0" data-cell="${attr(`${c.slug}:${k}`)}" data-src="${attr(cell.source)}" data-evh="${attr(evidenceHtml(cell.evidence))}" data-v="${k === 'protocol' ? '' : cell.value}" data-m="${METHOD[cell.method]}" data-ck="${formatDate(cell.checked)}" data-head="${attr(`${c.name}, ${l}`)}">${v}</span></td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  const fixSame = cs.every(c => fixText(c.fix) === fixText(cs[0].fix));
+  const head = `<tr><th scope="col"><span class="sr">Check</span></th>${cs.map(c => `<th scope="col"><div class="who"><a href="${clientUrl(c)}">${logoImg(c, 32)}<span class="nm">${esc(c.name)}</span></a><span class="tb t-${c.tier}" title="${c.tier} tier">${c.tier}</span>${c === pinned ? '' : `<button type="button" class="xbtn" data-cmp-rm="${attr(c.slug)}" aria-label="Remove ${attr(c.name)}">×</button>`}</div></th>`).join('')}</tr>`;
+  const sum = cs.length < 2 ? 'Add a client to compare.' : diffs ? `${esc(list(cs.map(c => c.name)))} differ on <b>${diffs}</b> of ${COLUMNS.length} checks.` : `${esc(list(cs.map(c => c.name)))} agree on every check.`;
+  return `<p class="cmp-sum" aria-live="polite">${sum}</p><div class="cmp-wrap"><table class="cmp-table n-${cs.length}"><thead>${head}</thead><tbody>${rows}<tr class="${fixSame ? 'same' : 'diff'}"><th scope="row"><span class="rh">MCP bugs fixed</span></th>${cs.map(c => `<td class="fix">${esc(fixText(c.fix))}</td>`).join('')}</tr></tbody></table></div>`;
+}
+
+function compareSection(data, c) {
+  const near = peers(data, c);
+  const cs = [c, ...near.slice(0, CMP_PEERS)];
+  return `<section id="compare" class="sec cmp-sec" data-home="${attr(c.slug)}" data-peers="${attr(near.slice(0, 8).map(o => o.slug).join(','))}"><div class="sec-hd"><h2>Compare ${esc(c.name)}</h2><p class="note">Next to the closest clients on the board: the same type, then the nearest tier and score. Rows that differ are marked, with the best value lit. Hover or focus a cell for its evidence.</p></div>
+${cmpTools('cmp', `${SITE + clientUrl(c)}#compare=${cs.map(o => o.slug).join(',')}`)}
+<div class="cmp-out">${cmpTable(data, cs, c)}</div>
+<p class="cmp-all">Every client side by side, with its source: <a href="/#matrix">the full matrix</a>.</p></section>`;
 }
 
 const VALUE_HEAD = { y: 'Full support', p: 'Partial support', n: 'No support', na: 'Not applicable' };
@@ -376,7 +433,7 @@ ${list.length ? `<div class="fcells${v === 'n' || v === 'na' ? ' dense' : ''}">$
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Tier list</a><span>/</span>${fi(k)}${esc(f.label)}</nav>
 <section class="fhero"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday${HARNESS.has(k) ? ' <span class="tag">harness</span>' : ''}</p>
 <h1 class="fh1"><span class="fh-ico">${fi(k)}</span>Which MCP clients support ${esc(f.label)}?</h1>
-<p class="fanswer">${inlineHtml(featureAnswer(data, k, f.label))}</p>
+<p class="fanswer">${inlineHtml(featureLead(data, k, f.label))}</p>
 ${glance(data, k)}
 <p class="fdef">${inlineHtml(f.definition)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}</p>
 <dl class="proof-meta"><dt>Defined in</dt><dd><a href="${attr(f.url)}" rel="nofollow">${esc(f.ref)} ↗</a></dd>
@@ -441,6 +498,13 @@ function featureAnswer(data, k, l) {
   return `${lead}${p.length ? ` ${list(p)} support${p.length === 1 ? 's' : ''} it partly.` : ''}`;
 }
 
+// The feature page's opening line: the counts only, since the logos right under it show every client. The names stay in
+// featureAnswer, which the FAQ, the description, JSON-LD and the Markdown copy carry
+function featureLead(data, k, l) {
+  const n = data.clients.length, y = withValue(data, k, 'y').length, p = withValue(data, k, 'p').length;
+  return `${y ? `**${y} of ${n}** MCP clients support${y === 1 ? 's' : ''} ${l}` : `None of the ${n} MCP clients fully supports ${l} yet`}${p ? `, and **${p}** support${p === 1 ? 's' : ''} it partly` : ''}.`;
+}
+
 function featureFaq(data, f) {
   const na = withValue(data, f.id, 'na').length;
   return [[`Which MCP clients support ${f.label}?`, `${featureAnswer(data, f.id, f.label)}${na ? ` It does not apply to ${na} terminal CLIs.` : ''}`],
@@ -466,19 +530,20 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const another = n => (n === 1 ? 'one more point' : `another ${points(n)}`);
 const S_PCT = Math.round(S_SHARE * 100);
 
-// Which rubric rule placed the client, in the words of methodology/RUBRIC.md, and what would move it up
-function tierWhy(data, c) {
-  if (c.tier_note) return c.tier_note;
+// Which rubric rule placed the client, in the words of methodology/RUBRIC.md, and what would move it up. Markdown:
+// the client page and its FAQ render the bold, JSON-LD flattens it. Three parts, so the page can show each on its own line
+function tierReasons(data, c) {
+  if (c.tier_note) return { why: c.tier_note, late: '', up: [] };
   const r = rubric(c, data.spec_versions);
   const off = overdueOff(c);
-  const late = off > 0 ? ` (${points(off)} off for lacking ${list(c.overdue.map(k => LABEL[k]))}, in the spec for ${DUE_MONTHS} months or more${off > baseScore(c) ? ', floored at 0' : ''})` : '';
-  const has = `It scores ${r.score} of ${SCORED.length} feature points${late} and ${r.spec === 'x' ? 'publishes no MCP spec version' : `speaks MCP spec ${c.cells.protocol.value}, ${{ g: 'the current spec', a: 'one version behind', rd: 'an older spec' }[r.spec]}`}`;
+  const late = off > 0 && !(r.rule === 'inactive' && r.unmaintained) ? `That is after ${points(off)} off for lacking ${list(c.overdue.map(k => LABEL[k]))}, in the spec for ${DUE_MONTHS} months or more${off > baseScore(c) ? ', floored at 0' : ''}.` : '';
+  const has = `It scores **${r.score} of ${SCORED.length}** feature points and ${r.spec === 'x' ? '**publishes no MCP spec version**' : `speaks MCP spec **${c.cells.protocol.value}**, ${{ g: 'the current spec', a: 'one version behind', rd: 'an older spec' }[r.spec]}`}`;
   const WHY = {
-    inactive: r.unmaintained ? `${c.name} is no longer maintained, which puts a client in D whatever it supports.` : `${has}. One point or less on an older spec is D.`,
+    inactive: r.unmaintained ? `${c.name} is **no longer maintained**, which puts a client in D whatever it supports.` : `${has}. One point or less on an older spec is D.`,
     top: `${has}. S needs ${points(S_POINTS)} (${S_PCT}% of the feature columns) on the current spec or the one before it, and it meets both.`,
     // the rubric's 15% applies to the exact ratio, so the rate is floored, never rounded up to 15
-    lagging: `${has}, and closes ${Math.floor(c.fix.ratio * 1000) / 10}% of its MCP issues. Three points or more on an older spec with under 15% of MCP issues fixed is C.`,
-    unverified: `${has} and has no public issue tracker. A client that publishes neither is B at most, since nothing about its MCP support can be checked.`,
+    lagging: `${has}, and closes **${Math.floor(c.fix.ratio * 1000) / 10}%** of its MCP issues. Three points or more on an older spec with under 15% of MCP issues fixed is C.`,
+    unverified: `${has} and has **no public issue tracker**. A client that publishes neither is B at most, since nothing about its MCP support can be checked.`,
     solid: `${has}. Three points or more is A.`,
     some: `${has}. Two points or more is B.`,
     few: `${has}. Under two points is C.`,
@@ -491,8 +556,9 @@ function tierWhy(data, c) {
     maintained: () => 'being maintained again',
   };
   const up = rubricLifts(r).map(l => `${cap(STEP[l.change](l.by))} would put it in ${l.tier}.`);
-  return [WHY[r.rule], ...(up.length ? up : [r.tier === 'S' ? 'It stays in S while that holds.' : 'No single change would lift it.'])].join(' ');
+  return { why: WHY[r.rule], late, up, stay: up.length ? '' : r.tier === 'S' ? 'It stays in S while that holds.' : 'No single change would lift it.' };
 }
+const tierWhy = (data, c) => { const t = tierReasons(data, c); return [t.why, t.late, ...t.up, t.stay].filter(Boolean).join(' '); };
 
 // The newest check behind a page: its dateModified and sitemap lastmod
 const lastChecked = c => COLUMNS.map(([k]) => String(c.cells[k].checked)).sort().at(-1);
