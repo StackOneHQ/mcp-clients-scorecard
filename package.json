@@ -23,7 +23,7 @@
     "site": "node render/site.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.5.0",
     "yaml": "^2.9.1",
     "zod": "4.6.7"
   },
