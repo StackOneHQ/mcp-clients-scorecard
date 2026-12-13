@@ -3,6 +3,6 @@
   "private": true,
   "description": "Probe server for live MCP handshakes",
   "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0"
+    "@modelcontextprotocol/server": "2.5.0"
   }
 }
