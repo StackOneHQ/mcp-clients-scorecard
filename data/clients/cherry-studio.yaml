@@ -37,7 +37,7 @@ cells:
     checked: 2026-12-08
     since:
       date: 2026-08-19
-      version: 2.0.8
+      version: "2.0.8"
       source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.0.8
   tool_search:
     value: y
@@ -73,13 +73,13 @@ cells:
     value: n
     method: docs
     source: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
-    evidence: "Source: **no MCP tasks support**. No `tasks/` method or `io.modelcontextprotocol/tasks` in the 2.2.7 source, and the MCP docs do not mention it."
+    evidence: "Docs: **no MCP tasks support**. The MCP docs page does not mention Tasks, so this rests on the docs alone."
     checked: 2026-12-08
   events:
     value: n
     method: docs
     source: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
-    evidence: "Source: **no MCP events support**. No `events/subscribe` or `io.modelcontextprotocol/events` in the 2.2.7 source, and the MCP docs do not mention it."
+    evidence: "Docs: **no MCP events support**. The MCP docs page does not mention Events, so this rests on the docs alone."
     checked: 2026-12-08
   skills:
     value: p
@@ -94,7 +94,7 @@ cells:
     checked: 2026-11-30
     since:
       date: 2026-11-28
-      version: 2.2.5
+      version: "2.2.5"
       source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.5
   cimd:
     value: n

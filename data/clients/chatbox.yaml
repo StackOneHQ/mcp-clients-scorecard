@@ -51,7 +51,7 @@ cells:
     checked: 2026-12-14
     since:
       date: 2026-12-11
-      version: 1.25.0
+      version: "1.25.0"
       source: https://github.com/chatboxai/chatbox/releases/tag/v1.25.0
   apps:
     value: n

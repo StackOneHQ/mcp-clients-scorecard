@@ -34,6 +34,7 @@ cells:
 
       - The Cloud Sandbox runs model-written code and shell commands, but it has no bridge that calls MCP tools from a script.
       - A grep of `src/libs/mcp`, `packages/device-mcp` and `packages/builtin-tool-cloud-sandbox` at v2.3.7 for `code mode` and `execute_javascript` finds **nothing**, and `lh connector` has only `list`, `add`, `request`, `refresh` and `remove`.
+      - Also searched `run_program`, `execute_code`, `programmaticToolCalling` and code execution at a75ad3d1: no MCP script bridge. `execute_code` appears only as a skill permission name in a test fixture.
     checked: 2026-12-08
   tool_search:
     value: y
@@ -171,5 +172,5 @@ cells:
     checked: 2026-12-08
     since:
       date: 2026-10-29
-      version: 2.2.21
+      version: "2.2.21"
       source: https://github.com/lobehub/lobehub/releases/tag/v2.2.21

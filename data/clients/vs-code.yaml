@@ -94,7 +94,7 @@ cells:
     checked: 2026-11-26
     since:
       date: 2026-11-11
-      version: 1.146.0
+      version: "1.146.0"
       source: https://github.com/microsoft/vscode-docs/blob/main/release-notes/v1_146.md
   cimd:
     value: y

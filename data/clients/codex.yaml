@@ -33,7 +33,7 @@ cells:
     checked: 2026-12-08
     since:
       date: 2026-03-11
-      version: 0.114.0
+      version: "0.114.0"
       source: https://github.com/openai/codex/releases/tag/rust-v0.114.0
   tool_search:
     value: y
@@ -108,7 +108,7 @@ cells:
     checked: 2026-12-08
     since:
       date: 2026-10-23
-      version: 0.164.0
+      version: "0.164.0"
       source: https://github.com/openai/codex/releases/tag/rust-v0.164.0
   elicitation:
     value: y
