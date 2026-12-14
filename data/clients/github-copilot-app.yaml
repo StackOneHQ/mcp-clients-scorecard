@@ -22,18 +22,24 @@ cells:
       - The app pins that runtime by version and SHA-256 in its binary and refuses `COPILOT_RUNTIME_PATH` overrides in shipped builds.
       - The pinned `copilot-linux-x64.tar.gz` from [Copilot CLI 1.0.119-3](https://github.com/github/copilot-cli/releases/tag/v1.0.119-3) matches that hash.
       - The runtime falls back to legacy `initialize` when `server/discover` fails.
-    checked: 2026-12-08
+    checked: 2026-12-14
   code_mode:
-    value: n
+    value: p
     method: source
-    source: https://github.com/github/app/releases/tag/v1.6.2
+    source: https://github.com/github/app/releases/tag/v1.7.0
     evidence: |-
-      App 1.6.2 has **no code mode setting or experiment**, and sets no programmatic tool calling flag on its runtime.
+      Source: app 1.7.0 adds an experiment, `programmatic_tool_calling`, that offers a `run_program` tool, so code mode is partial.
 
-      - `copilot help config` from the bundled 1.0.119-3 runtime lists no `programmaticToolCalling` setting.
-      - The runtime's `run_program` tool sits behind the internal flag `copilot_cli_programmatic_tool_calling`, which the app never sets.
-      - Neither the app changelog through v1.6.2 nor its docs mention code mode.
-    checked: 2026-12-08
+      - The experiment reads: "When enabled, Copilot SDK sessions offer a `run_program` tool that runs a sandboxed JavaScript program to call other tools and return a reduced result, instead of making each call separately."
+      - The 1.7.0 binary carries `CLIENT_SIDE_PROGRAMMATIC_TOOL_CALLING` and `CLIENT_SIDE_PTC_GUIDANCE` beside the runtime flags it sets, and bundles Copilot CLI **1.0.124-3**. The 1.6.2 binary has neither the experiment nor those names.
+      - Its default is *not* readable from the binary strings, and the app changelog through v1.7.0 and the docs do not mention it.
+    summary: Has an experimental setting that lets the model call tools from a short program, new in app 1.7.0; the default and docs are not visible.
+    summary_for: p
+    checked: 2026-12-14
+    since:
+      date: 2026-12-10
+      version: "1.7.0"
+      source: https://github.com/github/app/releases/tag/v1.7.0
   tool_search:
     value: y
     label: Hosted
@@ -52,12 +58,17 @@ cells:
     method: changelog
     source: https://github.com/github/app/blob/be5ef32f6f3f19b8e813af04f66c569fc94ff2ff/changelog.md#L5726
     evidence: |-
-      Changelog v0.2.20 turns MCP Apps **on for all users**, and app 1.6.2 renders SEP-1865 UI resources inline in the conversation.
+      Changelog v0.2.20 turns MCP Apps **on for all users**, and app 1.7.0 renders SEP-1865 UI resources inline in the conversation.
 
+      - The v1.7.0 changelog adds an "MCP Apps setting for all users to show interactive apps from connected MCP servers in conversations and the side panel".
       - The `mcp_apps` experiment ("Inline MCP Apps") opens apps in the side panel too, and is listed under Settings, Experimental.
-      - The app passes `COPILOT_MCP_APPS` to its runtime, which declares `io.modelcontextprotocol/ui` and fetches `ui://` resources.
+      - The app passes `COPILOT_MCP_APPS` to its runtime (still in the 1.7.0 binary), which declares `io.modelcontextprotocol/ui` and fetches `ui://` resources.
       - Changelog v1.5.0 fixes inline MCP App views failing to load on macOS.
-    checked: 2026-12-08
+    checked: 2026-12-14
+    since:
+      date: 2026-06-02
+      version: "0.2.22"
+      source: https://github.com/github/app/releases/tag/v0.2.22
   tasks:
     value: p
     method: source
@@ -69,7 +80,7 @@ cells:
       - The experiment reads "Enable MCP Tasks in local sessions. Turn off to test fallback tools.", which suggests it ships on, but no docs or changelog entry says so.
       - With the flag on, the bundled 1.0.119-3 runtime runs tools marked `taskSupport: "required"` as background subagents with `callToolAsTask`.
       - Cloud sessions are *not* covered.
-    checked: 2026-12-08
+    checked: 2026-12-14
   events:
     value: n
     method: source
@@ -78,7 +89,7 @@ cells:
       **No** `events/list` or `events/subscribe` in app 1.6.2 or its bundled 1.0.119-3 runtime, and nothing in the changelog through v1.6.2.
 
       - The app's "Project event subscriptions" experiment wakes Projects on app and GitHub events, *not* MCP server events.
-    checked: 2026-12-08
+    checked: 2026-12-14
   skills:
     value: n
     method: source
@@ -89,7 +100,7 @@ cells:
       - `runtime_config::apply_runtime_experiments` inserts `MCP_SKILLS` with the value false, with no experiment or setting to change it.
       - The bundled 1.0.119-3 runtime has SEP-2640 code (`skills/list`, `skills/get`, `io.modelcontextprotocol/skills`) behind that flag.
       - The [Customize docs](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app) describe only skills from repositories, Copilot CLI and plugins.
-    checked: 2026-12-08
+    checked: 2026-12-14
   cimd:
     value: y
     method: source
@@ -99,7 +110,7 @@ cells:
 
       - The URL is [github.com/copilot/desktop/client-metadata.json](https://github.com/copilot/desktop/client-metadata.json), which serves a native client whose `client_id` is that URL.
       - The bundled 1.0.119-3 runtime checks `client_id_metadata_document_supported` and ignores a malformed host-provided CIMD URL.
-    checked: 2026-12-08
+    checked: 2026-12-14
   id_jag:
     value: n
     method: source

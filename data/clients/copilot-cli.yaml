@@ -29,7 +29,7 @@ cells:
       - `copilot help config` describes `programmaticToolCalling`: "Let the agent call tools from a short program with run_program", and says the setting overrides any feature flag or experiment.
       - Live probe of 1.0.123 on 2026-12-08 with `programmaticToolCalling: true`: one `run_program` call made **three `tools/call` requests to the MCP test server**.
       - `copilot help config` of 1.0.106, 1.0.112, 1.0.118 and 1.0.122 has no such setting.
-    checked: 2026-12-08
+    checked: 2026-12-14
     since:
       date: 2026-12-08
       version: "1.0.123"
@@ -61,7 +61,7 @@ cells:
 
       - The 1.0.112 runtime has an undocumented `copilot_cli_mcp_apps` flag for UI passthrough to a host.
       - There is nothing in the changelog through 1.0.122.
-    checked: 2026-12-08
+    checked: 2026-12-14
   tasks:
     value: p
     method: changelog
@@ -72,7 +72,7 @@ cells:
       - Turn it on with `--experimental` or `/settings experimental on`.
       - Live probe of 1.0.123: the `--experimental` run declares `io.modelcontextprotocol/tasks` and the default run does not.
       - Nothing in the changelog through 1.0.122 moves it out of experimental mode.
-    checked: 2026-12-08
+    checked: 2026-12-14
     since:
       date: 2026-05-05
       version: "1.0.41"
@@ -83,7 +83,7 @@ cells:
     source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.112
     evidence: |-
       **No** `events/list` or `events/subscribe` in the 1.0.112 bundle and nothing in the changelog through 1.0.122.
-    checked: 2026-12-08
+    checked: 2026-12-14
   skills:
     value: p
     method: probe
@@ -95,7 +95,7 @@ cells:
       - Loading it then asks the user to approve the skill; a headless `-p` run stops at that prompt.
       - In default mode it declares no extension and never calls `skills/list`, even when the server declares the extension.
       - The same experimental probe calls `skills/list` from 1.0.106 on, and not on 1.0.103 to 1.0.105. Nothing in the changelog through 1.0.123 mentions it.
-    checked: 2026-12-08
+    checked: 2026-12-14
     since:
       date: 2026-11-05
       version: "1.0.106"
@@ -117,7 +117,7 @@ cells:
     source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.112
     evidence: |-
       **No** ID-JAG token type or enterprise-managed authorization extension in the 1.0.112 bundle, and nothing in the changelog through 1.0.122.
-    checked: 2026-12-08
+    checked: 2026-12-14
   elicitation:
     value: y
     method: probe

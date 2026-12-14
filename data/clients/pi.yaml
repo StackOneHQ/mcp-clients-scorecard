@@ -6,7 +6,7 @@ logo: icon-pi.svg
 website: https://pi.dev
 docs: https://pi.dev/docs/latest
 repo: https://github.com/earendil-works/pi
-version_checked: 1.8.0
+version_checked: 1.10.0
 tracker:
   repo: earendil-works/pi
   mcp_in_title: true
@@ -69,27 +69,25 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/extensions/mcp/runtime.ts#L396-L405
+    source: https://github.com/earendil-works/pi/blob/23b38e60d3506a7fefc2b31db65e680f4d7a8350/packages/coding-agent/src/extensions/mcp/runtime.ts#L397-L405
     evidence: |-
-      Source at v1.8.0: the MCP extension builds `McpClient` with `roots` only, so it declares **no tasks capability**.
+      Source at v1.10.0: the MCP extension builds `McpClient` with `roots` only, so it declares **no tasks capability**.
 
-      - `extensions/mcp/runtime.ts:396-405` passes `name`, `protocol`, timeouts and `roots`, nothing else.
-      - Code search for `io.modelcontextprotocol/tasks` and `tasks/get` in the repo finds nothing.
-      - Own probe of 1.4.0 also declared `roots` and nothing else.
-    checked: 2026-12-08
+      - `extensions/mcp/runtime.ts:397-405` passes `name`, `protocol`, timeouts and `roots`, nothing else.
+      - Code search for `io.modelcontextprotocol/tasks` and `tasks/get` in `packages` finds nothing.
+    checked: 2026-12-14
   events:
     value: n
     method: source
-    source: https://github.com/earendil-works/pi/tree/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/mcp/src
-    evidence: "Source at v1.8.0: code search for `events/subscribe` and `notifications/events` finds **nothing** in `packages/mcp` or the coding agent. The only `subscriptions/listen` use follows tool list changes (`runtime.ts:485`), not Events."
-    checked: 2026-12-08
+    source: https://github.com/earendil-works/pi/tree/23b38e60d3506a7fefc2b31db65e680f4d7a8350/packages/mcp/src
+    evidence: "Source at v1.10.0: code search for `events/subscribe`, `notifications/events` and `io.modelcontextprotocol/events` finds **nothing** in `packages`. The only `subscriptions/listen` use follows tool list changes (`runtime.ts:474`), not Events."
+    checked: 2026-12-14
   skills:
     value: n
     method: issue
     source: https://github.com/earendil-works/pi/issues/12651
-    evidence: |-
-      Issue #12651 'Load skills from MCP servers' is an **open feature request** (2026-11-28), and `packages/mcp` has no `skills/list` or `skill://` handling at v1.8.0.
-    checked: 2026-12-08
+    evidence: "Issue #12651 'Load skills from MCP servers' is an **open feature request** (2026-11-28, one comment, still open on 2026-12-14), and `packages` has no `skills/list`, `skill://` or `io.modelcontextprotocol/skills` at v1.10.0."
+    checked: 2026-12-14
   cimd:
     value: y
     method: docs
@@ -107,19 +105,19 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/earendil-works/pi/tree/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/mcp/src
-    evidence: "Source at v1.8.0: code search for `id-jag`, `jwt-bearer` and `enterprise-managed` finds **nothing** in `packages/mcp` or the coding agent."
-    checked: 2026-12-08
+    source: https://github.com/earendil-works/pi/tree/23b38e60d3506a7fefc2b31db65e680f4d7a8350/packages/mcp/src
+    evidence: "Source at v1.10.0: code search for `id-jag`, `jwt-bearer` and `enterprise-managed` finds **nothing** in `packages/mcp` or the coding agent."
+    checked: 2026-12-14
   elicitation:
     value: n
     method: docs
-    source: https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/mcp.md#L115
+    source: https://github.com/earendil-works/pi/blob/23b38e60d3506a7fefc2b31db65e680f4d7a8350/packages/coding-agent/docs/mcp.md#L115
     evidence: |-
-      Docs at v1.8.0: Pi **fails tool calls that ask for elicitation** (or sampling), which it does not support; the extension declares `roots` only.
+      Docs at v1.10.0: Pi **fails tool calls that ask for elicitation** (or sampling), which it does not support; the extension declares `roots` only.
 
-      - `runtime.ts:396-405` passes no elicitation capability or handler.
+      - `runtime.ts:397-405` passes no elicitation capability or handler, and a `packages/mcp` test expects 'MCP server asked for input this client does not provide: elicitation/create'.
       - Issue #10274 'Support MCP elicitation' was closed as not planned on 2026-10-01.
-    checked: 2026-12-08
+    checked: 2026-12-14
   list_changed:
     value: y
     method: source
@@ -138,4 +136,4 @@ cells:
       - Only per-user switches exist: `-builtin:mcp` in settings and `--no-mcp` per run.
       - The request for a system-level config at highest precedence (issue #10895) was closed as not planned on 2026-10-13; the SDK server filter (#11048) and host MCP hooks (#10647) are open proposals.
       - Searched the MCP, security, settings and configuration docs and repo issues for allowlist, denylist, managed, policy, enterprise and admin; nothing shipped.
-    checked: 2026-12-08
+    checked: 2026-12-14

@@ -1,0 +1,161 @@
+# Paperclip (self-hosted agent orchestration app whose Apps feature connects to remote MCP servers). Field reference: data/README.md. After editing, run npm run build.
+# Checked against the v2026.1207.0 release (commit 89c6e38ad182962d6deb99f58580b822131316f2). Paperclip's MCP client is its own code (server/src/services/mcp-http.ts), not the MCP SDK.
+name: Paperclip
+group: app
+tier: A
+logo: gh-paperclipai.png
+website: https://paperclip.ing
+docs: https://docs.paperclip.ing/connectors/custom-mcp-servers/
+repo: https://github.com/paperclipai/paperclip
+version_checked: "2026.1207.0"
+tracker:
+  repo: paperclipai/paperclip
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2026-07-28
+    method: source
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/server/src/services/mcp-http.ts#L469-L474
+    evidence: |-
+      Source: Paperclip asks `server/discover` first and speaks **2026-07-28**, then falls back to `initialize` on 2025-11-25.
+
+      - `MCP_SUPPORTED_PROTOCOL_VERSIONS` lists 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05, and `selectMcpProtocolVersion` picks the newest one a server offers (`mcp-http.ts:23-27`, `:83`).
+      - A server that does not answer `server/discover` as a modern one gets `initialize` with `MCP_PROTOCOL_VERSION`, **2025-11-25** (`mcp-http.ts:469-474`, `:547-552`).
+      - The client is hand-written: `@modelcontextprotocol/sdk` 1.31.0 in the lockfile is imported only by Paperclip's own MCP server (`routes/public-mcp.ts`).
+      - The [MCP-PROTOCOL-VERSIONS.md](https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-PROTOCOL-VERSIONS.md) doc says the client speaks the stateless 2026-07-28 revision and stays compatible with 2025-11-25 and older.
+    checked: 2026-12-14
+    fallback: 2025-11-25
+  code_mode:
+    value: n
+    method: source
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/architecture/runner-pi-capabilities.md#L225
+    evidence: |-
+      **No** code mode: the code has no `run_program`, `execute_code` or `programmaticToolCalling` that runs MCP tools from a script.
+
+      - A search of `server/`, `packages/`, `cli/` and `ui/` at commit 89c6e38 for `run_program`, `execute_code`, `programmaticToolCalling`, code execution and `codemode` finds only a Hermes stdout parser that maps its own `execute_code` tool name.
+      - The runner capability doc says Pi's upstream codemode and nested calls stay **disabled** until their provenance and permission checks are qualified.
+    checked: 2026-12-14
+  tool_search:
+    value: p
+    label: Substring match
+    quality: basic
+    method: source
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/server/src/services/tool-gateway.ts#L3729-L3753
+    evidence: |-
+      Partial: `search_tools` exists, but only through an **undocumented** `onDemandTools` connection key that is off by default.
+
+      - `executeVirtualSearchTools` lowercases the query and returns tools whose name, description or application key contains it (`tool-gateway.ts:3729-3753`), with a limit of 1 to 50.
+      - `readOnDemandToolsEnabled` reads `config.onDemandTools` or `config.loadToolsOnDemand` from the connection, and no UI, doc or default sets it (`tool-gateway.ts:4279-4302`); only the gateway tests do.
+      - Without it the agent gets every approved tool in its list, and `VIRTUAL_TOOLS` (`search_tools`, `run_tool`) are added only when a tool is flagged on demand (`tool-gateway.ts:3563-3564`).
+    checked: 2026-12-14
+  apps:
+    value: y
+    method: docs
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-APPS.md#L60
+    evidence: |-
+      Docs: Paperclip **renders MCP Apps views in the task chat** and declares `io.modelcontextprotocol/ui` to every server it connects to.
+
+      - `MCP_APPS_CLIENT_CAPABILITY` carries `io.modelcontextprotocol/ui` with the `text/html;profile=mcp-app` mime type and `mcpClientCapabilities` adds it on both the stateless and the handshake paths (`packages/shared/src/mcp-apps.ts:18-21`, `mcp-http.ts:60-79`).
+      - A view runs in a `srcdoc` iframe with `allow-scripts` and no `allow-same-origin`, and the host answers `ui/message`, `ui/open-link`, `ui/update-model-context` and `ui/request-display-mode`.
+      - No setting in `feature-catalog.ts` gates it, unlike Tasks.
+    checked: 2026-12-14
+    since:
+      date: 2026-12-03
+      version: "2026.1202.0"
+      source: https://github.com/paperclipai/paperclip/releases/tag/v2026.1202.0
+  tasks:
+    value: p
+    method: source
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/packages/shared/src/feature-catalog.ts#L405-L411
+    evidence: |-
+      Partial: the Tasks extension works, but only after an admin turns on the **experimental** setting *Durable app actions (MCP Tasks)*, which is off by default.
+
+      - `enableMcpTasks` has `cloudDefault: false` and `selfHostedDefault: false`, and the client declares `io.modelcontextprotocol/tasks` only when it is on (`mcp-http.ts:60-72`, `tool-gateway.ts:8740-8747`).
+      - With it on, Paperclip stores the task handle, polls `tasks/get`, relays `tasks/update` and sends `tasks/cancel` on Stop (`mcp-tasks.ts`), on stateless servers only.
+      - The [MCP-TASKS.md](https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-TASKS.md#L49-L51) walkthrough starts with **Instance settings, Experimental**.
+    checked: 2026-12-14
+    since:
+      date: 2026-12-03
+      version: "2026.1202.0"
+      source: https://github.com/paperclipai/paperclip/releases/tag/v2026.1202.0
+  events:
+    value: n
+    method: source
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/server/src/services/mcp-http.ts#L60-L79
+    evidence: |-
+      **No** events: the client declares elicitation and the ui, skills and tasks extensions, never `io.modelcontextprotocol/events`.
+
+      - A search of the code at commit 89c6e38 for `io.modelcontextprotocol/events`, `events/list`, `events/subscribe` finds them only in Paperclip's own MCP server (`routes/public-mcp.ts:147-160`), its docs and a demo script.
+      - Nothing in `mcp-http.ts`, `tool-gateway.ts` or the catalog discovery code subscribes to a connected server's events.
+    checked: 2026-12-14
+  skills:
+    value: y
+    method: docs
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-SKILLS.md#L41-L43
+    evidence: |-
+      Docs: a catalog refresh lists the skills a **stateless server** publishes, and a board member approves each one before agents use it.
+
+      - Every stateless request declares `io.modelcontextprotocol/skills`, and `discoverSkills` sends `skills/list` only when the server declared the extension in `server/discover` (`discovery.ts:741-752`).
+      - Paperclip then reads each file with `resources/read`, checks its `sha256` digest against the approved manifest, and calls `skills/get` to refresh it.
+      - Handshake (2025-11-25 and older) sessions do not declare the extension.
+    checked: 2026-12-14
+    since:
+      date: 2026-12-03
+      version: "2026.1202.0"
+      source: https://github.com/paperclipai/paperclip/releases/tag/v2026.1202.0
+  cimd:
+    value: y
+    method: source
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/server/src/services/tool-access/oauth/client-registration.ts#L552-L575
+    evidence: |-
+      Source: when a server advertises `client_id_metadata_document_supported`, Paperclip uses **its own metadata document URL as the `client_id`**.
+
+      - `client-registration.ts:552-575` prefers the document over dynamic registration, and the OAuth discovery code reads the flag (`oauth/discovery.ts:108`).
+      - The [generic remote MCP doc](https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/GENERIC-REMOTE-MCP.md#L165-L170) says it **requires a public HTTPS base URL** (`PAPERCLIP_PUBLIC_URL`), so loopback and plain-HTTP installs fall through to dynamic registration.
+    checked: 2026-12-14
+  id_jag:
+    value: n
+    method: docs
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-PROTOCOL-VERSIONS.md#L162-L173
+    evidence: |-
+      **No** ID-JAG: Paperclip's own protocol doc lists enterprise-managed authorization under *Not yet supported*.
+
+      - The machine sign-in doc says enterprise single sign-on and enterprise-managed authorization (ID-JAG) are later phases (`MCP-CLIENT-CREDENTIALS.md:128-129`).
+      - A search of `server/`, `packages/`, `cli/` and `ui/` at commit 89c6e38 for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` finds no code.
+    checked: 2026-12-14
+  elicitation:
+    value: y
+    method: docs
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-ELICITATION.md#L15-L33
+    evidence: |-
+      Docs: Paperclip declares **form and URL elicitation** and shows an app's question as a card in the task chat, then sends the answer back.
+
+      - On 2026-07-28 it sends `elicitation: { form: {}, url: {} }` on task `tools/call` requests and `{ url: {} }` elsewhere (`mcp-http.ts:69`); on older sessions it declares `form` and `url` at `initialize` for 2025-11-25.
+      - Form questions from older servers (`elicitation/create` on the stream) are answered `cancel` at once and shown as a card, and URL requests show the provider link.
+      - Forms outside a task are not asked, and password, key or token fields are refused.
+    checked: 2026-12-14
+  list_changed:
+    value: n
+    method: docs
+    source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-PROTOCOL-VERSIONS.md#L162-L173
+    evidence: |-
+      **No** live tool lists: Paperclip's protocol doc lists `subscriptions/listen` change notifications as *not yet supported*.
+
+      - A search of the code at commit 89c6e38 for `notifications/tools/list_changed`, `listChanged` and `subscriptions/listen` finds `listChanged: false` only in Paperclip's own bridge servers, no client handler.
+      - Cached `tools/list` results with `ttlMs` are reused for at most 10 minutes (`MCP-PROTOCOL-VERSIONS.md:119-134`).
+    checked: 2026-12-14
+  admin_policy:
+    value: y
+    method: docs
+    source: https://docs.paperclip.ing/connectors/action-permissions/
+    evidence: |-
+      Docs: admins set every connector action to **Allowed, Ask first or Off** per connection, and the gateway enforces it on each agent call.
+
+      - Policies are `allow`, `block`, `require_approval`, `rate_limit` and `trust_rule`, with deny winning over allow, and profiles decide which agents see a tool at all ([governance doc](https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/MCP-ACCESS-GOVERNANCE.md#L289-L299)).
+      - Tools a server adds later are quarantined until a board member reviews them.
+      - The guide says enforcement covers calls that enter the Paperclip gateway, not an unmanaged client that reaches a server directly.
+    checked: 2026-12-14
+    since:
+      date: 2026-07-20
+      version: "2026.720.0"
+      source: https://github.com/paperclipai/paperclip/releases/tag/v2026.720.0

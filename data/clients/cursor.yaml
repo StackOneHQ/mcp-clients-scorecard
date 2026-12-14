@@ -6,7 +6,7 @@ logo: icon-cursor.svg
 website: https://cursor.com
 docs: https://cursor.com/docs/mcp
 repo: null
-version_checked: 3.33.23
+version_checked: 3.34.14
 tracker: null
 cells:
   protocol:
@@ -25,13 +25,13 @@ cells:
   code_mode:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
+    source: https://downloads.cursor.com/production/7150af14776f93fecc5aa6e07b0ad37930f6e921/linux/x64/deb/amd64/deb/cursor_3.34.14_amd64.deb
     evidence: |-
-      **No** `execute_javascript` or code mode in any 3.33.23 bundle under `extensions/` or `out/`.
+      **No** `execute_javascript`, `run_program`, `execute_code` or code mode in any 3.34.14 bundle under `extensions/` or `out/`.
 
       - None in `cursor.com/docs/mcp` either.
       - The changelog through 2026-12-07 adds none.
-    checked: 2026-12-08
+    checked: 2026-12-14
   tool_search:
     value: y
     label: Files
@@ -66,51 +66,53 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
+    source: https://downloads.cursor.com/production/7150af14776f93fecc5aa6e07b0ad37930f6e921/linux/x64/deb/amd64/deb/cursor_3.34.14_amd64.deb
     evidence: |-
-      The 3.33.23 client capabilities have **no tasks entry**.
+      The 3.34.14 client capabilities have **no tasks entry**.
 
-      - `createSdkClient` declares only `elicitation`, `roots` and the ui extension; `io.modelcontextprotocol/tasks` appears in no bundle.
+      - The capability builder in `cursor-mcp`, `cursor-agent-host` and `cursor-agent-exec` knows `io.modelcontextprotocol/tasks` but passes **`supportsTasks:false`** (hard-coded), so it is never declared.
+      - `createSdkClient` in `cursor-mcp` declares only `elicitation`, `roots` and the ui extension.
       - The docs support table lists Tools, Prompts, Resources, Roots, Elicitation, Apps only.
-    checked: 2026-12-08
+    checked: 2026-12-14
   events:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
-    evidence: |-
-      **No** `notifications/events` and no `events/list` in any 3.33.23 bundle. `events/subscribe` appears only in a header list inside the 2026-07-28 wrapper. There is no Events row in the docs support table.
-    checked: 2026-12-08
+    source: https://downloads.cursor.com/production/7150af14776f93fecc5aa6e07b0ad37930f6e921/linux/x64/deb/amd64/deb/cursor_3.34.14_amd64.deb
+    evidence: "**No** `io.modelcontextprotocol/events`, `notifications/events` or `events/list` in any 3.34.14 bundle. `events/subscribe` appears only in a header list inside the 2026-07-28 wrapper. There is no Events row in the docs support table."
+    checked: 2026-12-14
   skills:
     value: n
-    method: docs
-    source: https://cursor.com/docs/mcp
+    method: source
+    source: https://downloads.cursor.com/production/7150af14776f93fecc5aa6e07b0ad37930f6e921/linux/x64/deb/amd64/deb/cursor_3.34.14_amd64.deb
     evidence: |-
-      Docs: The MCP page lists supported capabilities as Tools, Prompts, Resources, Roots, Elicitation and Apps, and **does not mention skills served by MCP servers** (`skills/list`, `skill://`).
+      Source: the 3.34.14 bundles carry the `io.modelcontextprotocol/skills` id in a capability builder, but it **stays off**: no `skills/list` or `skill://` handling exists in any bundle.
 
-      - The 3.33.23 bundles contain no `io.modelcontextprotocol/skills`.
-      - The changelog through 2026-12-07 never mentions it.
-    checked: 2026-12-08
+      - The builder adds the skills extension only when a connection option `skills` is true (`skillsMode:true===e.skills?"auto":"disabled"`); the live `createSdkClient` in `cursor-mcp` still declares only elicitation, roots and the ui extension.
+      - `mcp.json` entries accept a per-server `skills` key (new in 3.34.14, absent from 3.33.23), but nothing reads it for MCP skills.
+      - Docs: the MCP page lists Tools, Prompts, Resources, Roots, Elicitation and Apps, and does not mention skills served by MCP servers.
+      - *Lead:* this is groundwork, so recheck the next release.
+    checked: 2026-12-14
   cimd:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
+    source: https://downloads.cursor.com/production/7150af14776f93fecc5aa6e07b0ad37930f6e921/linux/x64/deb/amd64/deb/cursor_3.34.14_amd64.deb
     evidence: |-
-      The bundled SDK checks `client_id_metadata_document_supported` but Cursor **never** sets `clientMetadataUrl` in 3.33.23.
+      The bundled SDK checks `client_id_metadata_document_supported` but Cursor **never** sets `clientMetadataUrl` for general use in 3.34.14.
 
       - Docs list only DCR and static client credentials.
-      - A CIMD document does exist at `cursor.com/oauth/mcp-client.json`, but the bundle uses it only as a pinned `publicClientId` for Databricks AI Gateway MCP servers, not as a general choice.
+      - `cursor.com/oauth/mcp-client.json` exists, but the bundle uses it only as a pinned `publicClientId` for Databricks AI Gateway MCP servers.
       - The CIMD forum thread (staff reply 2026-11-02: "We haven't officially announced support") has no timeline.
-    checked: 2026-12-08
+    checked: 2026-12-14
   id_jag:
     value: n
     method: source
-    source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
+    source: https://downloads.cursor.com/production/7150af14776f93fecc5aa6e07b0ad37930f6e921/linux/x64/deb/amd64/deb/cursor_3.34.14_amd64.deb
     evidence: |-
-      **No** `id-jag` token type or `requested_token_type` in any 3.33.23 bundle, and no Cursor docs or changelog entry.
+      **No** `id-jag` token type or `requested_token_type` in any 3.34.14 bundle, and no Cursor docs or changelog entry.
 
       - `jwt-bearer` and `token-exchange` appear only in a grant-type telemetry classifier.
       - Okta's 2026-06-23 press release lists Cursor as an XAA requesting app with availability from August 2026, **unconfirmed by Cursor**.
-    checked: 2026-12-08
+    checked: 2026-12-14
   elicitation:
     value: p
     method: source

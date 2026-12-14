@@ -6,7 +6,7 @@ logo: icon-antigravity.svg
 website: https://antigravity.google/product/antigravity-cli
 docs: https://antigravity.google/docs/cli/mcp
 repo: null
-version_checked: "1.5.26"
+version_checked: "1.5.30"
 tracker: null
 cells:
   protocol:
@@ -25,9 +25,8 @@ cells:
     value: n
     method: docs
     source: https://antigravity.google/docs/dynamic-workflows
-    evidence: |-
-      Docs: the CLI shares the App's agent, whose only scripting feature, Dynamic Workflows, runs Python that **starts agents, not MCP tool calls**. No `execute_code` or script runner over MCP tools in the 1.5.26 binary.
-    checked: 2026-12-08
+    evidence: "Docs: the CLI shares the App's agent, whose only scripting feature, Dynamic Workflows, runs Python that **starts agents, not MCP tool calls**. No `execute_code` or `run_program` script runner over MCP tools in the 1.5.30 binary."
+    checked: 2026-12-14
   tool_search:
     value: y
     label: Files
@@ -56,22 +55,20 @@ cells:
       Own probe of 1.5.26: the handshake declares **no tasks capability or extension**.
 
       - Capabilities were only `elicitation` and `roots`.
-      - No `tasks/get` or `io.modelcontextprotocol/tasks` in the binary.
-    checked: 2026-12-08
+      - No `tasks/get` or `io.modelcontextprotocol/tasks` in the 1.5.26 or 1.5.30 binary.
+    checked: 2026-12-14
   events:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-5842117080252416/linux-x64/cli_linux_x64.tar.gz
-    evidence: |-
-      Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 1.5.26 binary. The docs and changelog do not mention MCP events.
-    checked: 2026-12-08
+    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.30-6546581994995712/linux-x64/cli_linux_x64.tar.gz
+    evidence: "Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 1.5.30 binary. The docs and changelog do not mention MCP events."
+    checked: 2026-12-14
   skills:
     value: n
     method: docs
     source: https://antigravity.google/docs/skills
-    evidence: |-
-      Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the 1.5.26 binary.
-    checked: 2026-12-08
+    evidence: "Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the 1.5.30 binary."
+    checked: 2026-12-14
   cimd:
     value: y
     method: docs
@@ -90,10 +87,9 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-5842117080252416/linux-x64/cli_linux_x64.tar.gz
-    evidence: |-
-      Source: **no** `id-jag` token type in the 1.5.26 binary, and no doc or changelog entry for Cross App Access. The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers.
-    checked: 2026-12-08
+    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.30-6546581994995712/linux-x64/cli_linux_x64.tar.gz
+    evidence: "Source: **no** `id-jag` token type in the 1.5.30 binary, and no doc or changelog entry for Cross App Access. The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers."
+    checked: 2026-12-14
   elicitation:
     value: y
     method: probe

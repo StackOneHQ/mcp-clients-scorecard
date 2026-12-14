@@ -6,7 +6,7 @@ logo: gh-QwenLM.png
 website: https://qwenlm.github.io/qwen-code-docs/
 docs: https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/
 repo: https://github.com/QwenLM/qwen-code
-version_checked: "0.29.6"
+version_checked: "0.30.0"
 npm: "@qwen-code/qwen-code"
 tracker:
   repo: QwenLM/qwen-code
@@ -15,13 +15,14 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/ada0d5da8ef283a62dc403b99ef5d7cbebd47ad5/packages/core/package.json#L114
+    source: https://github.com/QwenLM/qwen-code/blob/3f562bcce7ecc95052c95df5db58cab09c91e7fb/packages/core/src/tools/mcp-client.ts#L444-L475
     evidence: |-
-      Source: v0.29.6 bundles `@modelcontextprotocol/client` 2.4.0, whose core `LATEST_PROTOCOL_VERSION` is **2025-11-25**.
+      Source: the MCP client is `@modelcontextprotocol/client` **2.4.0** and the default handshake stays on **2025-11-25**; a stdio server can opt in to 2026-07-28 negotiation.
 
-      - `createMcpClient` (`mcp-client.ts:476`) uses legacy `initialize` for remote and default stdio servers.
-      - It negotiates the **2026-07-28** modern revision only for stdio servers that opt in with `versionNegotiation: auto` (`mcpVersionNegotiationFor`, `mcp-client.ts:449-474`; documented in `docs/users/features/mcp.md:511`).
-    checked: 2026-12-08
+      - `packages/core/package.json:114` pins client 2.4.0.
+      - `mcpVersionNegotiationFor` (`mcp-client.ts:449-475`) returns `legacy` unless a *stdio* server sets `versionNegotiation: "auto"`; remote, internal and default stdio servers stay legacy.
+      - The v0.30.0 MCP docs describe the opt-in under "Automatic stdio negotiation" and say the default is `"legacy"`.
+    checked: 2026-12-14
   code_mode:
     value: y
     method: docs
@@ -71,51 +72,51 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/99fcf89892f1a3a8027c75468546c7e7be906245/packages/core/src/tools/mcp-client.ts#L476-L492
-    evidence: |-
-      Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension and **no tasks capability**. The file has no tasks handling.
-    checked: 2026-11-22
+    source: https://github.com/QwenLM/qwen-code/blob/3f562bcce7ecc95052c95df5db58cab09c91e7fb/packages/core/src/tools/mcp-client.ts#L485-L491
+    evidence: "Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension (`mcp-client.ts:485-491`) and **no tasks capability**. No `tasks/get`, `tasks/result` or `io.modelcontextprotocol/tasks` in `packages/core/src`."
+    checked: 2026-12-14
   events:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/99fcf89892f1a3a8027c75468546c7e7be906245/packages/core/src/tools/mcp-client.ts#L476-L492
-    evidence: "Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension and registers **no server-event handler** or `subscriptions/listen` stream."
-    checked: 2026-11-22
+    source: https://github.com/QwenLM/qwen-code/blob/3f562bcce7ecc95052c95df5db58cab09c91e7fb/packages/core/src/tools/mcp-client.ts#L485-L491
+    evidence: "Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension (`mcp-client.ts:485-491`) and registers **no server-event handler** or `subscriptions/listen` stream. No `events/subscribe`, `events/list` or `notifications/events` in `packages/core/src`."
+    checked: 2026-12-14
   skills:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/tree/ada0d5da8ef283a62dc403b99ef5d7cbebd47ad5
-    evidence: |-
-      Repo search at v0.29.6: **no match for `skills/list`, `skill://` or `io.modelcontextprotocol/skills`** in the CLI or core, and no issue or PR about skills served by MCP servers. The MCP docs page covers `prompts/list` and `resources/list` only.
-    checked: 2026-12-08
+    source: https://github.com/QwenLM/qwen-code/tree/3f562bcce7ecc95052c95df5db58cab09c91e7fb
+    evidence: "Repo search at v0.30.0: **no match for `skills/list`, `skill://` or `io.modelcontextprotocol/skills`** in `packages/core/src` or `packages/cli/src/config`, and no issue or PR about skills served by MCP servers. The MCP docs page covers `prompts/list` and `resources/list` only."
+    checked: 2026-12-14
   cimd:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/99fcf89892f1a3a8027c75468546c7e7be906245/packages/core/src/mcp/oauth-provider.ts#L162
+    source: https://github.com/QwenLM/qwen-code/blob/3f562bcce7ecc95052c95df5db58cab09c91e7fb/packages/core/src/mcp/oauth-provider.ts#L168
     evidence: |-
-      Source: the MCP OAuth provider has **no Client ID Metadata Document path**. It takes a configured `clientId` or registers dynamically (`registerClient`).
-    checked: 2026-11-22
+      Source: the MCP OAuth provider has **no Client ID Metadata Document path**. It takes a configured `clientId` or registers dynamically (`registerClient`, `oauth-provider.ts:168`).
+
+      - No `client_id_metadata`, `clientMetadataUrl` or `metadata_url` in `packages/core/src` at v0.30.0; the only `clientMetadata` hits are the Google and service-account providers' OAuth registration metadata.
+    checked: 2026-12-14
   id_jag:
     value: n
     method: docs
     source: https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/
-    evidence: |-
-      Docs: enterprise-managed authorization (ID-JAG) is **not documented**. The MCP docs list OAuth, Google credentials and service account impersonation as auth providers.
-    checked: 2026-11-22
+    evidence: "Docs: enterprise-managed authorization (ID-JAG) is **not documented**. The MCP docs list OAuth, Google credentials and service account impersonation as auth providers. No `id-jag`, `id_jag`, `jwt-bearer` or `enterprise-managed` in `packages/core/src` at v0.30.0."
+    checked: 2026-12-14
   elicitation:
     value: n
     method: issue
     source: https://github.com/QwenLM/qwen-code/issues/17316
-    evidence: |-
-      Issue: an **open feature request** 'support the elicitation capability in the MCP client' (last updated 2026-11-23). v0.29.6 `createMcpClient` declares no elicitation capability. A related PR, #17358 'declare elicitation capability and register a protocol-level decline handler', is still open.
-    checked: 2026-12-08
+    evidence: 'Issue: an **open feature request** "support the elicitation capability in the MCP client" (#17316, last updated 2026-11-23). v0.30.0 `createMcpClient` declares no elicitation capability (`mcp-client.ts:485-491`). A related PR, #17358 "declare elicitation capability and register a protocol-level decline handler", is still open (updated 2026-12-13).'
+    checked: 2026-12-14
   list_changed:
     value: n
     method: issue
     source: https://github.com/QwenLM/qwen-code/issues/13632
     evidence: |-
-      Issue: an **open feature request** to refresh a server's tools on `notifications/tools/list_changed`. `mcp-client.ts` at v0.29.6 registers no handler for it; the tool snapshot is re-read *only* on reconnect or restart.
-    checked: 2026-12-08
+      Issue: an **open feature request** to refresh a server's tools on `notifications/tools/list_changed` (#13632, open). `mcp-client.ts` at v0.30.0 registers no handler for it; tools are re-read *only* on reconnect or restart.
+
+      - The new connection pool (`mcp-pool-entry.ts`) emits `toolsChanged` only after a restart or reconnect; a doc comment in `mcp-pool-events.ts:40` mentions the notification, but no code registers a handler (`list_changed` appears only for roots, `mcp-client.ts:2262`).
+    checked: 2026-12-14
   admin_policy:
     value: p
     method: docs
@@ -127,3 +128,7 @@ cells:
       - `settings.md:675` says matching is on names "which can be modified" and the lists "should not be used as an airtight security mechanism".
       - `packages/cli/src/config/config.ts:2225-2228` drops both settings lists whenever `--allowed-mcp-server-names` is passed, so a user can override them at launch.
     checked: 2026-12-08
+    since:
+      date: 2025-08-03
+      version: "0.0.4"
+      source: https://github.com/QwenLM/qwen-code/releases/tag/v0.0.4

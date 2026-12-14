@@ -29,14 +29,14 @@ cells:
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/context/mcp
     evidence: |-
       A grep of `core` and `extensions/cli` at the final commit for code mode and `execute_javascript` finds **nothing**. The repository is read-only after the final 2.0.0 release.
-    checked: 2026-11-06
+    checked: 2026-12-14
   tool_search:
     value: n
     method: source
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/context/mcp
     evidence: |-
       A grep of `core` and `extensions/cli` at the final commit for `tool_search`, `defer_loading` and deferred tools finds **nothing**. The only BM25 is the codebase index, not MCP tools.
-    checked: 2026-10-30
+    checked: 2026-12-14
   apps:
     value: p
     method: source
@@ -57,33 +57,36 @@ cells:
     source: https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/services/MCPService.ts#L405
     evidence: |-
       The `cn` 1.5.47 probe declared `capabilities: {}` with **no tasks extension**. A grep of `core` and `extensions/cli` for `tasks/get` and `io.modelcontextprotocol/tasks` finds nothing.
-    checked: 2026-10-30
+    checked: 2026-12-14
   events:
     value: n
     method: source
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core
     evidence: A grep of `core` and `extensions/cli` at the final commit for `events/subscribe` and `notifications/events` finds **nothing**.
-    checked: 2026-10-30
+    checked: 2026-12-14
   skills:
     value: n
     method: source
-    source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470
+    source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core
     evidence: |-
-      Repo search: **no match for `skills/list` or `skill://`** and no issue or PR about skills over MCP. The MCP docs page does not mention skills.
-    checked: 2026-11-26
+      Source at the final commit: a search of `core`, `extensions/cli`, `gui/src` and `packages` finds **no** `skills/list`, `skill://` or `io.modelcontextprotocol/skills`.
+
+      - The MCP docs page does not mention skills served by MCP servers.
+      - The repository is read-only and no longer maintained, so none is coming.
+    checked: 2026-12-14
   cimd:
     value: n
     method: source
     source: https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/context/mcp/MCPOauth.ts#L119
     evidence: |-
       `MCPOauth.ts:119-133` registers with DCR `clientMetadata` (`redirect_uris`, `client_name`) and has **no** `clientMetadataUrl`.
-    checked: 2026-10-30
+    checked: 2026-12-14
   id_jag:
     value: n
     method: source
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core
     evidence: A grep of `core` and `extensions/cli` at the final commit for `id-jag`, `jwt-bearer` and `token-exchange` finds **nothing**.
-    checked: 2026-10-30
+    checked: 2026-12-14
   elicitation:
     value: n
     method: probe
@@ -93,7 +96,7 @@ cells:
 
       - `MCPConnection.ts:88-96` in the IDE core declares the same.
       - A grep for `elicit` finds no handler.
-    checked: 2026-10-30
+    checked: 2026-12-14
   list_changed:
     value: n
     method: source

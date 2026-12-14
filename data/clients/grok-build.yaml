@@ -63,21 +63,21 @@ cells:
     source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
       Only bundled MCP library schemas mention tasks in the 2.0.15 binary, and the probe saw **no tasks capability**. `tasks/get` and `tasks/cancel` appear only there, with no `io.modelcontextprotocol/tasks`.
-    checked: 2026-12-08
+    checked: 2026-12-14
   events:
     value: n
     method: source
     source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: |-
       **0 hits** for `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 2.0.15 binary.
-    checked: 2026-12-08
+    checked: 2026-12-14
   skills:
     value: n
     method: docs
     source: https://docs.grok.com/build/features/mcp-servers
     evidence: |-
       Docs: the Grok Build MCP servers page **does not mention skills served over MCP** (no `skills/list`, `skill://` or SEP-2640). The 2.0.15 binary has no `skill://` or `io.modelcontextprotocol/skills`; its `x.ai/skills/list` is Grok's own session protocol.
-    checked: 2026-12-08
+    checked: 2026-12-14
   cimd:
     value: y
     method: changelog
@@ -94,7 +94,7 @@ cells:
     method: source
     source: https://x.ai/cli/unified/agent-host-2.0.15-linux-x86_64
     evidence: Only the generic `jwt-bearer` and `token-exchange` grant strings from the bundled OAuth library in the 2.0.15 binary, with **no ID-JAG wiring** (no `id-jag` or `io.modelcontextprotocol/enterprise`).
-    checked: 2026-12-08
+    checked: 2026-12-14
   elicitation:
     value: y
     method: changelog
@@ -120,7 +120,7 @@ cells:
 
       - In the 1.0.77 doctor probe the client did not list again after `notifications/tools/list_changed`.
       - Changelog 0.2.112 (tools appear without restart after enrolling a managed service) covers Grok's managed services, not this notification.
-    checked: 2026-12-08
+    checked: 2026-12-14
   admin_policy:
     value: y
     method: docs
@@ -132,3 +132,7 @@ cells:
       - The Agents Window has a Cloud Agent Allowlist that admins set (changelog entry of 2026-11-20).
       - No entry dates the first release, so `since` is left out.
     checked: 2026-12-08
+    since:
+      date: 2026-09-02
+      version: "1.0.18"
+      source: https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/changelogs/1.0.18.md

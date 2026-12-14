@@ -6,7 +6,7 @@ logo: icon-antigravity.svg
 website: https://antigravity.google
 docs: https://antigravity.google/docs/mcp
 repo: null
-version_checked: "2.39.0"
+version_checked: "2.40.0"
 tracker: null
 cells:
   protocol:
@@ -32,8 +32,8 @@ cells:
       Docs: the only scripting feature, Dynamic Workflows, runs Python that **starts agents, not MCP tool calls**.
 
       - The script API is `phase`, `log`, `agent`, `parallel`, `pipeline` and `trajectory`; each agent then makes its own tool calls.
-      - No `execute_code` or script runner over MCP tools in the 2.35.2 or [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) strings.
-    checked: 2026-12-08
+      - No `execute_code` or `run_program` script runner over MCP tools in the 2.35.2 or 2.40.0 `language_server` strings.
+    checked: 2026-12-14
   tool_search:
     value: y
     label: Files
@@ -72,24 +72,21 @@ cells:
       Own probe of 2.35.2: the handshake declares **no tasks capability or extension**.
 
       - Capabilities were only `elicitation` and `roots`.
-      - No `tasks/get` or `io.modelcontextprotocol/tasks` in the `language_server` strings.
+      - No `tasks/get` or `io.modelcontextprotocol/tasks` in the 2.35.2 or 2.40.0 `language_server` strings.
       - The `tools.<name>.background` setting in the MCP docs runs a call as an Antigravity background task, not an MCP task.
-      - The [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) has no `tasks/get` or `io.modelcontextprotocol/tasks` either (strings only, not re-run).
-    checked: 2026-12-08
+    checked: 2026-12-14
   events:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz
-    evidence: |-
-      Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 2.39.0 `language_server`. The docs and changelog do not mention MCP events.
-    checked: 2026-12-08
+    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.40.0-5902526466359296/linux-x64/Antigravity.tar.gz
+    evidence: "Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 2.40.0 `language_server`. The docs and the Hub changelog through 2.40.0 do not mention MCP events."
+    checked: 2026-12-14
   skills:
     value: n
     method: docs
     source: https://antigravity.google/docs/skills
-    evidence: |-
-      Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) strings.
-    checked: 2026-12-08
+    evidence: "Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the 2.40.0 `language_server` strings."
+    checked: 2026-12-14
   cimd:
     value: y
     method: docs
@@ -105,14 +102,13 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz
+    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.40.0-5902526466359296/linux-x64/Antigravity.tar.gz
     evidence: |-
-      Source: **no** `id-jag` token type in the 2.39.0 `language_server`, and no doc or changelog entry for Cross App Access.
+      Source: **no** `id-jag` token type in the 2.40.0 `language_server`, and no doc or changelog entry for Cross App Access.
 
       - `jwt-bearer` and `token-exchange` appear only in Google auth libraries (STS, Workforce Identity Federation).
       - The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers.
-      - The enterprise docs' identity provider support (BYOID) is for signing in to Antigravity.
-    checked: 2026-12-08
+    checked: 2026-12-14
   elicitation:
     value: y
     method: probe

@@ -1,7 +1,7 @@
 # Claude app. Field reference: data/README.md. After editing, run npm run build.
 name: Claude app
 group: app
-tier: A
+tier: S
 logo: icon-claude.svg
 website: https://claude.com/product/overview
 docs: https://claude.com/docs/connectors/building
@@ -26,17 +26,23 @@ cells:
     checked: 2026-12-08
     fallback: 2025-11-25
   code_mode:
-    value: n
+    value: p
     method: changelog
     source: https://claude.com/docs/cowork/changelog
     evidence: |-
-      The Claude Desktop changelog only announces Code Mode as **coming soon** to the Code tab, so it has *not* shipped in the app.
+      Changelog 18.57950.1: Code Mode is added to the desktop app's Code tab as an **experimental opt-in** in `settings.json`, for some installs only.
 
-      - The 2026-12-02 notice says the experimental Code Mode "stays off for anyone who doesn't turn it on", and tells admins how to keep it off.
-      - Claude Code docs on 2026-12-08 still say Code Mode "doesn't work with" the Desktop app.
-      - Neither the connector docs nor the changelog through v18.35363.2 (2026-12-04) mention a code mode for connector tools.
-      - Recheck when a release note says it is available.
-    checked: 2026-12-08
+      - 18.57950.1 (2026-12-08): local Code sessions and Linux and Mac SSH hosts on Bedrock, Vertex AI or Foundry. Installs set by a device profile or a server do not get it.
+      - 19.9903.0 (2026-12-10): adds it to installs that an organization manages, when `coworkEgressAllowedHosts` is `*` and folders and built-in tools are not limited. `REPL` in `disabledBuiltinTools` keeps it off.
+      - The 2026-12-02 notice says it "stays off for anyone who doesn't turn it on". Claude Code docs on 2026-12-14 still call Code Mode experimental and off by default.
+      - Nothing announces it for connectors in Chat or Cowork.
+    summary: Code Mode is an experimental, opt-in feature in the desktop app's Code tab; it is not announced for chat connectors.
+    summary_for: p
+    checked: 2026-12-14
+    since:
+      date: 2026-12-08
+      version: "18.57950.1"
+      source: https://claude.com/docs/cowork/changelog
   tool_search:
     value: y
     label: Deferred
@@ -45,13 +51,13 @@ cells:
     source: https://support.claude.com/en/articles/13730515-manage-claude-s-tool-access
     evidence: |-
       The default Auto mode lets Claude decide "dynamically which connectors to load", and **ranking is not documented**. On demand mode loads no connector "until Claude searches for the right one based on your request".
-    checked: 2026-10-30
+    checked: 2026-12-14
   apps:
     value: y
     method: docs
     source: https://claude.com/docs/connectors/building/mcp-apps/getting-started
     evidence: The MCP Apps getting-started page describes an MCP App as interactive UI "that your MCP server renders inside a Claude conversation", built with the MCP Apps SDK.
-    checked: 2026-10-30
+    checked: 2026-12-14
     since:
       date: 2026-01-26
       source: https://claude.com/resources/articles/interactive-tools-in-claude
@@ -64,7 +70,7 @@ cells:
 
       - The page lists "New chats in the unified Claude experience on Pro, Max, Ultra, and Team plans", and adds that not every existing chat has tasks.
       - [Anthropic's 2026-11-24 announcement](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) calls Tasks *generally available*, rolling out to Enterprise.
-    checked: 2026-11-27
+    checked: 2026-12-14
     since:
       date: 2026-11-24
       source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
@@ -74,7 +80,7 @@ cells:
     source: https://claude.com/docs/connectors/building
     evidence: |-
       The connector build page says Claude **"doesn't yet support"** resource subscriptions, sampling, or advanced or draft capabilities. Nothing documents MCP Events. The Desktop changelog through v18.35363.2 (2026-12-04) and the 2026-11-24 announcement never mention it.
-    checked: 2026-12-08
+    checked: 2026-12-14
   skills:
     value: y
     method: docs
@@ -84,7 +90,7 @@ cells:
 
       - Team plans get it on request; Enterprise is listed as coming.
       - Open issue [claude-ai-mcp#1160](https://github.com/anthropics/claude-ai-mcp/issues/1160) reports that *Cowork* does not run served skills yet.
-    checked: 2026-11-26
+    checked: 2026-12-14
     since:
       date: 2026-11-24
       source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
@@ -112,18 +118,21 @@ cells:
       date: 2026-06-18
       source: https://claude.com/resources/articles/enterprise-managed-auth
   elicitation:
-    value: n
-    method: issue
-    source: https://github.com/anthropics/claude-ai-mcp/issues/1085
+    value: y
+    method: docs
+    source: https://claude.com/docs/connectors/building/elicitation.md
     evidence: |-
-      Cowork declares `elicitation` with `form` and `url` but **never renders the request**.
+      Docs: Claude shows MCP **form and link elicitation** in chat on claude.ai and in the desktop and mobile apps, on 2026-07-28 connections.
 
-      - Still reproducing on 2.1.310 on 2026-10-25.
-      - The claude.ai request for elicitation (issue 153) is still open, with new complaints on 2026-12-01 and 2026-12-04.
-      - A 2026-11-27 comment on issue 1085 reports claude.ai web chat declaring form elicitation and never showing it.
-      - The 2026-11-24 announcement calls Elicitation *generally available* in Claude for Pro, Max and Ultra, which these reports contradict. Held at `n` until a release note or the issues confirm it.
-      - The connector docs list no elicitation support.
-    checked: 2026-12-08
+      - The connector docs list chat conversations on the web, desktop and mobile, and local Code tab sessions, when the call declares `elicitation`.
+      - The 2026-11-24 announcement calls Elicitation *generally available* in Claude for Pro, Max and Ultra, rolling out to Team and Enterprise.
+      - Caveats: the docs say "Don't expect these requests in Cowork where it's separate from chat", and servers on 2025-11-25 or earlier get no forms or links. Open issues 153 and 1085 report requests that never appear (leads, not sources).
+    summary: Claude shows form and link requests from connectors in chat on the web, desktop and mobile; Cowork and older protocol versions are excluded.
+    summary_for: y
+    checked: 2026-12-14
+    since:
+      date: 2026-11-24
+      source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
   list_changed:
     value: n
     method: issue
@@ -133,7 +142,7 @@ cells:
 
       - Desktop v18.35363.2 only changes that after a connector renames its tools, "your next message usually picks up the new names". That is not a live refresh.
       - Desktop v18.19841.1 refuses a call to a tool the server did not list when it last connected.
-    checked: 2026-12-08
+    checked: 2026-12-14
   admin_policy:
     value: y
     method: docs

@@ -7,7 +7,7 @@ logo: gh-NousResearch.png
 website: https://hermes-agent.nousresearch.com
 docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
 repo: https://github.com/NousResearch/hermes-agent
-version_checked: "1.0.0"
+version_checked: "1.0.3"
 tracker:
   repo: NousResearch/hermes-agent
   mcp_in_title: true
@@ -28,10 +28,9 @@ cells:
   code_mode:
     value: n
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/code-execution.md#L153
-    evidence: |-
-      The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the v1.0.0 docs still state scripts **cannot call MCP tools**. `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:41`) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
-    checked: 2026-12-08
+    source: https://github.com/NousResearch/hermes-agent/blob/0d1146454c1f98757ec420f14ab480c29dc8367e/apps/docs/content/en/user-guide/features/code-execution.md#L153
+    evidence: The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the v1.0.3 docs still state scripts **cannot call MCP tools**. `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:41-43`) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
+    checked: 2026-12-14
   tool_search:
     value: y
     label: BM25 search
@@ -51,29 +50,27 @@ cells:
   apps:
     value: na
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/0d1146454c1f98757ec420f14ab480c29dc8367e/tools/mcp
     evidence: |-
-      Terminal agent: **no MCP Apps support** found at tag v1.0.0.
+      Terminal agent: **no MCP Apps support** found at tag v1.0.3.
 
-      - Grep for `ui://`, `mcp-app` and `io.modelcontextprotocol/ui` across `tools/mcp/*.py` finds nothing.
-      - The session kwargs built in `connection.py:1005-1017` pass sampling, elicitation, message and logging callbacks but no UI extension.
-      - Issue #61095 'Support MCP apps' is still open.
-    checked: 2026-12-08
+      - Search for `ui://`, `mcp-app` and `io.modelcontextprotocol/ui` across `tools/mcp/*.py` and `tools/mcp_tool.py` finds nothing.
+      - Issue #61095 "Support MCP apps" is still open (updated 2026-12-09).
+    checked: 2026-12-14
   tasks:
     value: n
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/0d1146454c1f98757ec420f14ab480c29dc8367e/tools/mcp
     evidence: |-
-      **No MCP Tasks support** found at tag v1.0.0.
+      **No MCP Tasks support** found at tag v1.0.3.
 
-      - Grep for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `enable_tasks` in `tools/mcp/*.py` finds nothing.
+      - Search for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `enable_tasks` in `tools/mcp` and `tools/mcp_tool.py` finds nothing.
       - The MCP docs page does not mention tasks.
-      - The only tasks hits in the repo are the A2A plugin, a different protocol.
-    checked: 2026-12-08
+    checked: 2026-12-14
   events:
     value: p
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/mcp.md#L956
+    source: https://github.com/NousResearch/hermes-agent/blob/0d1146454c1f98757ec420f14ab480c29dc8367e/apps/docs/content/en/user-guide/features/mcp.md#L978
     evidence: |-
       Documented as **experimental and opt-in** per server (`mcp_servers.<name>.events: true`, default false).
 
@@ -81,7 +78,7 @@ cells:
       - `tools/mcp/events.py:1-11` and the docs (`mcp.md:1009`) say the `poll` and `push` delivery modes are not implemented.
     summary: Receives events by webhook only, opt-in per server and experimental; poll and push modes are not implemented.
     summary_for: p
-    checked: 2026-12-08
+    checked: 2026-12-14
     since:
       date: 2026-11-05
       version: "v0.23.0"
@@ -93,9 +90,9 @@ cells:
     evidence: |-
       Both PRs that add server-published skills are **unmerged**: #137746 was **closed unmerged on 2026-12-01** in favour of the open salvage PR #160962.
 
-      - Grep for `skill://`, `skills/list` and `io.modelcontextprotocol/skills` in `tools/mcp/` at v1.0.0 finds nothing.
-      - #160962 (opened by a maintainer, 2026-11-28) and #148240 are still open and not in the 1.0.0 release notes.
-    checked: 2026-12-08
+      - Search for `skill://`, `skills/list` and `io.modelcontextprotocol/skills` in `tools/mcp/` and `tools/mcp_tool.py` at v1.0.3 finds nothing.
+      - #160962 (opened by a maintainer, 2026-11-28) and #148240 (2026-11-28) are still open on 2026-12-14 and not in the v1.0.1 to v1.0.3 release notes.
+    checked: 2026-12-14
   cimd:
     value: y
     method: docs
@@ -114,13 +111,13 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/0d1146454c1f98757ec420f14ab480c29dc8367e/tools/mcp
     evidence: |-
-      **No enterprise-managed authorization** found at tag v1.0.0.
+      **No enterprise-managed authorization** found at tag v1.0.3.
 
-      - Grep for `id-jag`, `id_jag`, `enterprise-managed`, `jwt-bearer` and `token-exchange` in `tools/mcp/` (including `auth/`) finds nothing.
+      - Search for `id-jag`, `id_jag`, `enterprise-managed`, `jwt-bearer` and `token-exchange` in `tools/mcp/` (including `auth/`) and `tools/mcp_tool.py` finds nothing.
       - The MCP docs and config reference do not mention enterprise-managed authorization.
-    checked: 2026-12-08
+    checked: 2026-12-14
   elicitation:
     value: p
     method: docs
@@ -145,7 +142,7 @@ cells:
   admin_policy:
     value: n
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/managed-scope.md
+    source: https://github.com/NousResearch/hermes-agent/blob/0d1146454c1f98757ec420f14ab480c29dc8367e/apps/docs/content/en/user-guide/managed-scope.md
     evidence: |-
       Hermes has an admin-pinned config layer but **no MCP allowlist, denylist or managed server list**, so an admin cannot pick which servers users run.
 
@@ -153,4 +150,4 @@ cells:
       - The page never mentions MCP, and users can still add `mcp_servers` entries of their own; enforcement is filesystem permissions only (`:156-160`).
       - `trust: untrusted` is a per-user approval tier and `tools/mcp/mcp_security.py` is a local IOC check, not an admin policy.
       - Searched the MCP docs, managed-scope page and release notes for allowlist, denylist, managed, policy and enterprise; found nothing MCP-specific.
-    checked: 2026-12-08
+    checked: 2026-12-14

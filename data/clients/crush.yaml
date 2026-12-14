@@ -7,7 +7,7 @@ logo: gh-charmbracelet.png
 website: https://charm.land/crush/
 docs: https://crush.charm.land/integrations/mcps
 repo: https://github.com/charmbracelet/crush
-version_checked: "0.105.0"
+version_checked: "1.0.0"
 npm: "@charmland/crush"
 tracker:
   repo: charmbracelet/crush
@@ -28,15 +28,15 @@ cells:
   code_mode:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go
-    evidence: "Source: **no code mode**. A search of the source finds no script runner over MCP tools; `code-mode` is only a Docker MCP gateway tool name that Crush allows."
-    checked: 2026-11-30
+    source: https://github.com/charmbracelet/crush/blob/d8b018f8a4fd7c50be413cf2d50363587358a1d7/internal/agent/tools/mcp/init.go
+    evidence: "Source at v1.0.0: **no code mode**. A search of `internal` finds no `run_program`, `execute_code` or `code_execution`, so no script runner over MCP tools exists."
+    checked: 2026-12-14
   tool_search:
     value: n
     method: issue
     source: https://github.com/charmbracelet/crush/issues/3792
-    evidence: "Source: **no tool search**; every MCP tool is added to the model's context. Issue [#3792](https://github.com/charmbracelet/crush/issues/3792), *open*, reports high token use from an MCP server."
-    checked: 2026-11-30
+    evidence: "Source: **no tool search**; every MCP tool is added to the model's context, and `tool_search` and `defer_loading` appear nowhere in `internal` at v1.0.0. Issue [#3792](https://github.com/charmbracelet/crush/issues/3792), *open*, reports high token use from an MCP server."
+    checked: 2026-12-14
   apps:
     value: na
     method: docs
@@ -46,39 +46,39 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/b4d24ca9f82ed347d2cb09c00ccc68e078b7d928/internal/agent/tools/mcp/init.go#L1139-L1173
-    evidence: "Source: **no MCP tasks support**. The client options in `init.go` have no tasks handler, and the docs do not mention it."
-    checked: 2026-12-08
+    source: https://github.com/charmbracelet/crush/blob/d8b018f8a4fd7c50be413cf2d50363587358a1d7/internal/agent/tools/mcp/init.go#L1139-L1163
+    evidence: "Source at v1.0.0: **no MCP tasks support**. The client options in `internal/agent/tools/mcp/init.go` set only logging and list-changed handlers, and `io.modelcontextprotocol/tasks` and `tasks/get` appear nowhere in `internal`."
+    checked: 2026-12-14
   events:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/agent/tools/mcp/init.go#L1139-L1173
-    evidence: "Source: **no MCP events support**. No `events/subscribe` or `io.modelcontextprotocol/events` in the source. The `claude/channel` capability is a different feature."
-    checked: 2026-11-30
+    source: https://github.com/charmbracelet/crush/blob/d8b018f8a4fd7c50be413cf2d50363587358a1d7/internal/agent/tools/mcp/init.go#L1139-L1163
+    evidence: "Source at v1.0.0: **no MCP events support**. No `events/subscribe` or `io.modelcontextprotocol/events` in `internal`. The `claude/channel` capability (`docs/integrations/04-channels.md`) is a different, experimental feature."
+    checked: 2026-12-14
   skills:
     value: n
     method: docs
     source: https://crush.charm.land/integrations/skills
-    evidence: "Docs: Crush's Agent Skills are **local `SKILL.md` folders** found in config and project paths, not skills served by an MCP server, so they do not count for this column."
-    checked: 2026-12-08
+    evidence: "Docs: Crush's Agent Skills are **local `SKILL.md` folders** found in config and project paths, not skills served by an MCP server, and `skills/list`, `skill://` and `io.modelcontextprotocol/skills` appear nowhere in the v1.0.0 source, so they do not count for this column."
+    checked: 2026-12-14
   cimd:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/oauth/mcp/handler.go#L195
-    evidence: "Source: MCP OAuth uses **dynamic client registration** and sets no client metadata URL."
-    checked: 2026-11-30
+    source: https://github.com/charmbracelet/crush/blob/d8b018f8a4fd7c50be413cf2d50363587358a1d7/internal/oauth/mcp/handler.go#L195
+    evidence: "Source at v1.0.0: MCP OAuth uses **dynamic client registration** (`DynamicClientRegistrationConfig` in `internal/oauth/mcp/handler.go`) and sets no client metadata URL."
+    checked: 2026-12-14
   id_jag:
     value: n
     method: source
-    source: https://github.com/charmbracelet/crush/blob/ca5ca5584d16f1044eefe0556d55b0ca191124ed/internal/oauth/mcp/handler.go
-    evidence: "Source: **no enterprise-managed authorization**. No `id-jag` or `jwt-bearer` token exchange in the MCP OAuth code at this commit."
-    checked: 2026-11-30
+    source: https://github.com/charmbracelet/crush/blob/d8b018f8a4fd7c50be413cf2d50363587358a1d7/internal/oauth/mcp/handler.go
+    evidence: "Source at v1.0.0: **no enterprise-managed authorization**. No `id-jag` or `jwt-bearer` token exchange anywhere in `internal`, including the MCP OAuth code."
+    checked: 2026-12-14
   elicitation:
     value: n
     method: issue
     source: https://github.com/charmbracelet/crush/issues/2567
-    evidence: "Source: **no elicitation handler** in `init.go`. Feature request [#2567](https://github.com/charmbracelet/crush/issues/2567) was closed as *stale*, not shipped."
-    checked: 2026-11-30
+    evidence: "Source at v1.0.0: **no elicitation handler** anywhere in `internal`. Feature request [#2567](https://github.com/charmbracelet/crush/issues/2567) was closed as *stale* on 2026-10-21, not shipped."
+    checked: 2026-12-14
   list_changed:
     value: p
     method: source
@@ -93,7 +93,7 @@ cells:
     evidence: |-
       Docs: **no admin policy for MCP servers**; the only system-level file is read *below* user and project config, so nothing is enforced.
 
-      - On Unix, `/etc/crush/crush.json` is read "below everything else", and project and global settings override it.
-      - The MCPs page offers per-server `disabled_tools` and `enabled_tools`, set by the user.
-      - Docs and repo issues searched for allowlist, managed, policy and enterprise; nothing found.
-    checked: 2026-12-08
+      - `/etc/crush/crush.json` is read "below everything else" (`docs/configuration/index.md:226` at v1.0.0), and project and global settings override it.
+      - The MCPs page offers per-server `disabled_tools` and `enabled_tools`, set by the user; `allowed_mcp` in config is a per-agent tool list, not an admin control.
+      - Docs and source searched for allowlist, managed, policy and enterprise; nothing found.
+    checked: 2026-12-14

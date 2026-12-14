@@ -75,28 +75,31 @@ cells:
     method: source
     source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp
     evidence: |-
-      A grep of `packages`, `api` and `client` at the v0.8.9 tag for `tasks/get`, `callToolStream` and `io.modelcontextprotocol/tasks` finds **nothing**.
+      Code at v0.8.9: **no MCP Tasks support**.
 
-      - The client declares no tasks capability (`connection.ts:1327-1337`).
-      - The [MCP docs page](https://www.librechat.ai/docs/features/mcp) does not mention tasks.
-    checked: 2026-12-08
+      - Searched the whole repo at v0.8.9 (`d4e85d2`, tests and locales left out) for `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`, `io.modelcontextprotocol/tasks`, `callToolStream`, `capabilities.tasks` and `experimental.tasks`: the only hit is an unrelated `background-tasks/cancel` route (`api/server/routes/convos.js:311`).
+      - The client declares no tasks capability (`packages/api/src/mcp/connection.ts:1327-1337`).
+    checked: 2026-12-14
   events:
     value: n
     method: source
     source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp
     evidence: |-
-      A grep of `packages`, `api` and `client` at the v0.8.9 tag for `events/subscribe`, `notifications/events` and `io.modelcontextprotocol/events` finds **nothing**. The [MCP docs page](https://www.librechat.ai/docs/features/mcp) does not mention server events.
-    checked: 2026-12-08
+      Code at v0.8.9: **no MCP Events support**. The [MCP docs page](https://www.librechat.ai/docs/features/mcp) does not mention server events.
+
+      - Searched the whole repo at v0.8.9 (`d4e85d2`) for `events/list`, `events/subscribe`, `events/poll`, `notifications/events` and `io.modelcontextprotocol/events`: **no hits**.
+      - The nearest feature is LibreChat's own agent trigger dispatch (PR 14916), which is not an MCP extension.
+    checked: 2026-12-14
   skills:
     value: n
-    method: docs
-    source: https://www.librechat.ai/docs/features/mcp
+    method: source
+    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp
     evidence: |-
-      The MCP docs describe no skills served by an MCP server; LibreChat *Skills* are separate features, not loaded through MCP.
+      Code at v0.8.9: **no skills are loaded from an MCP server**; LibreChat *Skills* are its own feature, not served over MCP.
 
-      - A grep of the English docs for `skill://`, `skills/list` and `io.modelcontextprotocol/skills` finds **nothing**.
-      - The same grep of `packages`, `api` and `client` at the v0.8.9 tag finds nothing.
-    checked: 2026-12-08
+      - Searched the whole repo at v0.8.9 (`d4e85d2`, tests and locales left out) for `skills/list`, `skills/get`, `skill://` and `io.modelcontextprotocol/skills`: **no hits**.
+      - The [MCP docs page](https://www.librechat.ai/docs/features/mcp) describes no skills served by an MCP server.
+    checked: 2026-12-14
   cimd:
     value: n
     method: source
@@ -107,7 +110,7 @@ cells:
       - `oauth/handler.ts:727-754` builds the registration metadata with `client_name: 'LibreChat MCP Client'` and `redirect_uris`.
       - The MCP docs say to leave the client fields empty when the provider supports dynamic client registration.
       - A grep for `clientMetadataUrl` and `client_id_metadata` finds nothing.
-    checked: 2026-12-08
+    checked: 2026-12-14
   id_jag:
     value: n
     method: source
@@ -117,7 +120,7 @@ cells:
 
       - `OboTokenService.js:100` sends a `jwt-bearer` grant to the identity provider to get a token scoped to the MCP server.
       - It works only when users sign in with OpenID Connect, and it is not the ID-JAG token exchange of the enterprise-managed authorization extension.
-    checked: 2026-12-08
+    checked: 2026-12-14
   elicitation:
     value: n
     method: source
@@ -128,7 +131,7 @@ cells:
       - `connection.ts:1327-1337` builds the `Client` with those capabilities.
       - A grep of `packages`, `api` and `client` for `elicit` finds nothing, and the MCP docs page does not mention elicitation.
       - The inline *Ask User* questions in v0.8.9 are an agent tool, not MCP elicitation.
-    checked: 2026-12-08
+    checked: 2026-12-14
   list_changed:
     value: y
     method: source

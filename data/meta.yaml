@@ -1,6 +1,6 @@
 # Scorecard settings. Field reference: data/README.md.
 # Date the data was last reviewed. The history snapshot and the charts are cut at this date.
-as_of: 2026-12-09
+as_of: 2026-12-14
 # Newest first. A client on the first entry is current, the second is one version behind.
 spec_versions: [2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05]
 # MCP issues opened on or after this date count toward "MCP bugs fixed". Set to the release date of the current spec.
@@ -16,4 +16,4 @@ rubric_changes:
     why: Without a cost for skipping new spec features, a client that ignored them kept its tier while the rest of the field moved on.
     source: https://github.com/StackOneHQ/mcp-clients-scorecard/pull/40
 # Footnote printed under assets/matrix.png
-image_note: opencode rated on V2 2.4.6 (npm `@opencode/cli`); the V1 line (1.19.6) does not enable code mode by default and has no search, CIMD, elicitation, skills or events. *Speaks both 2026-07-28 and 2025-11-25; Cursor and Pi try 2025-11-25 first, the others try 2026-07-28 first.
+image_note: opencode rated on V2 2.4.6 (npm `@opencode/cli`), MCP Apps on the 2.5.1 source; the V1 line (1.19.6) does not enable code mode by default and has no search, CIMD, elicitation, skills or events. *Speaks both 2026-07-28 and 2025-11-25; Cursor and Pi try 2025-11-25 first, the others try 2026-07-28 first.
