@@ -108,7 +108,27 @@ test('the worker leaves error responses alone: no Markdown type, long cache, COR
 });
 
 test('the FAQ names the newest spec revision as current', () => {
-  assert.match(read('index.html'), new RegExp(`(speaks? the|The) current MCP spec, ${data.spec_versions[0]}`));
+  assert.match(read('index.html'), new RegExp(`The current MCP spec is ${data.spec_versions[0]}[^<]*\\. (<strong>\\d+ of ${data.clients.length}</strong> clients speak it|None of the)`));
+});
+
+test('the home FAQ leads with the informative questions, then one row per feature', () => {
+  const html = read('index.html');
+  const qs = [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(m => m[1]).filter(q => q.endsWith('?'));
+  assert.equal(qs[0], 'What is the best MCP client?');
+  const live = qs.indexOf('When did each MCP feature go live, and which client shipped it first?');
+  const firstRow = qs.findIndex(q => q.startsWith('Which MCP clients support '));
+  assert.ok(live > 0 && live < firstRow, 'go-live question comes before the per-feature rows');
+  assert.equal(qs.filter(q => q.startsWith('Which MCP clients support ') && q !== 'Which MCP clients support the latest MCP spec?').length, data.features.filter(f => f.id !== 'protocol').length);
+  assert.equal((html.match(/<details class="fq"/g) || []).length, data.features.filter(f => f.id !== 'protocol').length, 'each feature row carries a meter');
+});
+
+test('only harness features are called outside the MCP spec', () => {
+  for (const f of data.features.filter(x => x.id !== 'protocol')) {
+    const page = read(`features/${f.id}/index.html`);
+    if (f.kind !== 'harness') assert.doesNotMatch(page, /is not part of the MCP spec/, f.id);
+  }
+  const outside = read('index.html').match(/([^.>]*) are not in the MCP spec: they are how a client handles tools/)[1];
+  for (const f of data.features.filter(x => x.id !== 'protocol' && x.kind !== 'harness')) assert.ok(!outside.includes(f.label), f.label);
 });
 
 test('client summaries read as plain sentences', () => {

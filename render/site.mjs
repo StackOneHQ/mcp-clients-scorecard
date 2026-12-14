@@ -566,9 +566,9 @@ function homeFaq(data, events) {
   const latest = String(data.spec_versions[0]); // newest first (data/meta.yaml)
   const current = byRank(data).filter(c => protocolGrade(c.cells.protocol.value, data.spec_versions) === 'g').map(c => c.name);
   const released = events.find(e => e.key === `spec:${latest}`);
-  const specFeatures = data.features.filter(f => f.id !== 'protocol' && f.spec_date).sort(latestFirst);
+  const specFeatures = data.features.filter(f => f.id !== 'protocol' && f.spec_date && f.spec_event).sort(latestFirst);
   const outsideSpec = data.features.filter(f => f.kind === 'harness').map(f => f.label);
-  const undated = data.features.filter(f => f.id !== 'protocol' && f.kind !== 'harness' && !f.spec_date).map(f => f.label);
+  const undated = data.features.filter(f => f.id !== 'protocol' && f.kind !== 'harness' && !(f.spec_date && f.spec_event)).map(f => f.label);
   const golive = f => {
     const { y, p, first } = adoptionStats(data, f);
     const then = (f.milestones || []).map(m => ` On ${formatDate(m.date)}: ${sentence(m.event)}`).join('');
@@ -576,17 +576,18 @@ function homeFaq(data, events) {
     return `- **${f.label}**, ${formatDate(f.spec_date)}: ${sentence(f.spec_event)}${then}${firstShip} Now ${y} of ${n}${p ? `, ${p} partly` : ''}.`;
   };
   const pace = data.features.filter(f => f.id !== 'protocol').map(f => ({ f, ...adoptionStats(data, f) })).filter(a => a.recent).sort((a, b) => b.recent - a.recent || a.f.label.localeCompare(b.f.label));
-  const fresh = events.filter(e => daysBetween(String(e.date), String(data.as_of)) < RECENT_DAYS);
+  const fresh = splitRecent(events, String(data.as_of)).recent;
+  const latestMoves = fresh.filter(e => e.kind !== 'client').slice(0, 5);
   const keyCount = p => fresh.filter(e => e.key.startsWith(p)).length;
-  const rare = FEATURES.map(([k, l]) => [l, withValue(data, k, 'y').map(c => c.name)]).sort((a, b) => a[1].length - b[1].length || a[0].localeCompare(b[0])).slice(0, 3);
+  const rare = FEATURES.map(([k, l]) => [l, withValue(data, k, 'y').map(c => c.name), withValue(data, k, 'p').length]).sort((a, b) => a[1].length - b[1].length || a[2] - b[2] || a[0].localeCompare(b[0])).slice(0, 3);
   return [
     ['What is the best MCP client?', `The highest ranked MCP clients as of ${formatDate(data.as_of)}:\n\n${top.map(t => `- **${t} tier:** ${list(tier(t))}`).join('\n')}\n\nTiers come from ${COLUMNS.length} checks: the MCP spec version and features such as MCP Apps, Skills, Tasks, Events, CIMD and elicitation, plus how the client handles tools (code mode, tool search). Every cell links to a dated source.`],
     ['What is the best MCP client for the terminal, and the best app or IDE?', `The top three of each kind as of ${formatDate(data.as_of)}:\n\n${GROUPS.map(([g, l]) => `- **${l}:** ${list(byRank(data).filter(c => c.group === g).slice(0, 3).map(c => `${c.name} (${c.tier})`))}`).join('\n')}`],
     ['When did each MCP feature go live, and which client shipped it first?', `Newest first. Dates are when the feature entered the spec or became an official extension; first to ship is dated by the client's own release note.\n\n${specFeatures.map(golive).join('\n')}${undated.length ? `\n\n${list(undated)} ${undated.length > 1 ? 'are' : 'is'} in the core spec with no single go-live date on the board.` : ''}${outsideSpec.length ? ` ${list(outsideSpec)} are not in the MCP spec: they are how a client handles tools.` : ''}`],
     ...(pace.length ? [['Which MCP features are clients adopting fastest?', `Counted by release notes: of the clients that shipped each feature, how many did so in the last 3 months.\n\n${pace.slice(0, 4).map(a => `- **${a.f.label}:** ${a.recent} of ${a.list.length}`).join('\n')}`]] : []),
-    ...(fresh.length ? [['What changed in MCP client support recently?', `In the last ${RECENT_DAYS} days: **${keyCount('ship:')} features shipped** by clients, **${keyCount('tier:')} tier moves** and **${keyCount('join:')} clients added** to the board. The latest:\n\n${fresh.filter(e => e.kind !== 'client').slice(0, 5).map(e => `- ${formatDate(e.date)}: ${plainEvent(e)}`).join('\n')}`]] : []),
-    ['Which MCP clients support the latest MCP spec?', `${released ? `The current MCP spec, ${latest}, was released on ${formatDate(released.date)}. ` : ''}${current.length ? `**${current.length} of ${n}** clients speak it: ${list(current)}.` : `None of the ${n} clients speaks it yet.`}`],
-    ['Which MCP features do the fewest clients support?', rare.map(([l, names]) => `- **${l}:** ${names.length ? `${names.length} of ${n}, ${list(names)}` : 'no client yet'}`).join('\n')],
+    ...(fresh.length ? [['What changed in MCP client support recently?', `In the last ${RECENT_DAYS} days: **${keyCount('ship:')} features shipped** by clients, **${keyCount('tier:')} tier moves** and **${keyCount('join:')} clients added** to the board.${latestMoves.length ? ` The latest:\n\n${latestMoves.map(e => `- ${formatDate(e.date)}: ${plainEvent(e)}`).join('\n')}` : ''}`]] : []),
+    ['Which MCP clients support the latest MCP spec?', `The current MCP spec is ${latest}${released ? `, released on ${formatDate(released.date)}` : ''}. ${current.length ? `**${current.length} of ${n}** clients speak it: ${list(current)}.` : `None of the ${n} clients speaks it yet.`}`],
+    ['Which MCP features do the fewest clients support?', rare.map(([l, names, part]) => `- **${l}:** ${names.length ? `${names.length} of ${n}, ${list(names)}` : 'no client fully yet'}${part ? `, plus ${part} partly` : ''}`).join('\n')],
     ['How are the tiers calculated?', `Each client scores points over the ${SCORED.length} feature columns:\n\n- **1 point** for each feature it supports, **half a point** for partial support.\n- **Minus ${points(OVERDUE_PENALTY)}** for each spec feature it lacks once that feature has been in the spec or an official extension for ${DUE_MONTHS} months.\n\nThen the tier:\n\n- **S** needs ${S_PCT}% of the points (${points(S_POINTS)}) on the current MCP spec or the one before it.\n- **A** needs 3 points, **B** needs 2, and the rest is **C**.\n- On an older spec (two or more versions behind), 3 points or more is C when the client fixes under 15% of its MCP issues.\n- A client that publishes neither a spec version nor an issue tracker is B at most.\n- An unmaintained client, or one with 1 point or less on an older spec, is **D**.\n\nThe full rules and the reasons for them are in [the rubric](${REPO}/blob/main/methodology/RUBRIC.md).`],
     ['How often is the MCP clients scorecard updated?', `**Every Monday.** Each cell records the date it was last checked and links to its source: a live probe, the client's source code, its docs or a changelog. The last refresh was on ${formatDate(data.as_of)}.`],
     ...FEATURES.map(([k, l]) => [`Which MCP clients support ${l}?`, featureAnswer(data, k, l), { k, n, y: withValue(data, k, 'y').length, p: withValue(data, k, 'p').length }]),
@@ -663,7 +664,7 @@ function featureFaq(data, f) {
   const firstShip = first ? `${shipNote(first)}${f.spec_date ? ` (${specGap(String(f.spec_date), first.date)})` : ''}` : '';
   const live = f.spec_date && f.spec_event
     ? [[`When did ${l} go live in MCP?`, `**${formatDate(f.spec_date)}:** ${sentence(f.spec_event)}${then}${first ? `\n\nThe first client to ship it was ${firstShip}.` : ''}`]]
-    : first ? [[`When did MCP clients start shipping ${l}?`, `${l} is not part of the MCP spec: it is how a client handles tools. The first client to ship it was **${firstShip}**.`]] : [];
+    : first ? [[`When did MCP clients start shipping ${l}?`, `${HARNESS.has(k) ? `${l} is not part of the MCP spec: it is how a client handles tools. ` : ''}The first client to ship it was **${firstShip}**.`]] : [];
   const last = dated.at(-1);
   const pace = dated.length ? [[`How fast are MCP clients adopting ${l}?`, `**${recent} client${recent === 1 ? '' : 's'}** shipped it in the last 3 months${last ? `, most recently ${shipNote(last)}` : ''}.${mid !== null ? ` The median client shipped it **${mid} days** after the spec (${after.length} clients).` : ''}`]] : [];
   const missing = byRank(data).filter(c => c.cells[k].value === 'n');
