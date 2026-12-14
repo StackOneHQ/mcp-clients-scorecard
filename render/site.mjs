@@ -577,7 +577,7 @@ function homeFaq(data, events) {
   };
   const pace = data.features.filter(f => f.id !== 'protocol').map(f => ({ f, ...adoptionStats(data, f) })).filter(a => a.recent).sort((a, b) => b.recent - a.recent || a.f.label.localeCompare(b.f.label));
   const fresh = splitRecent(events, String(data.as_of)).recent;
-  const latestMoves = fresh.filter(e => e.kind !== 'client').slice(0, 5);
+  const latestMoves = fresh.filter(e => e.kind === 'support' || e.kind === 'tier').slice(0, 5);
   const keyCount = p => fresh.filter(e => e.key.startsWith(p)).length;
   const rare = FEATURES.map(([k, l]) => [l, withValue(data, k, 'y').map(c => c.name), withValue(data, k, 'p').length]).sort((a, b) => a[1].length - b[1].length || a[2] - b[2] || a[0].localeCompare(b[0])).slice(0, 3);
   return [
@@ -681,7 +681,7 @@ function clientFaq(data, c) {
   const missing = FEATURES.filter(([k]) => c.cells[k].value === 'n').map(([, l]) => l);
   const why = [[`Why is ${c.name} in ${c.tier} tier?`, tierWhy(data, c)],
     ...(recent.length ? [[`Which MCP features did ${c.name} ship most recently?`, `${daysBetween(recent[0].date, String(data.as_of)) > 90 ? `None in the last 3 months. ` : ''}Newest first, dated by ${c.name}'s own release notes:\n\n${recent.slice(0, 4).map(r => `- **${r.l}**${r.cell.value === 'p' ? ' (partly)' : ''}${r.cell.since.version ? ` in ${r.cell.since.version}` : ''}, ${formatDate(r.date)}`).join('\n')}`]] : []),
-    [`Which MCP features is ${c.name} missing?`, missing.length ? `${c.name} does not support ${list(missing, 'or')} yet.` : `None: ${c.name} supports every feature on the board, at least partly.`]];
+    [`Which MCP features is ${c.name} missing?`, missing.length ? `${c.name} does not support ${list(missing, 'or')} yet.` : `None: ${c.name} supports every feature on the board${FEATURES.some(([k]) => c.cells[k].value === 'na') ? ' that applies to it' : ''}, at least partly.`]];
   return [...why, ...COLUMNS.map(([k, l]) => {
     const cell = c.cells[k];
     const s = cell.since;
