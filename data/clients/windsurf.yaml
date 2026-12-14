@@ -20,13 +20,13 @@ cells:
       - Matches Desktop v3.10.67: "Added support for connecting to MCP servers on protocol revision 2026-07-28".
     checked: 2026-12-08
   code_mode:
-    value: p
+    value: n
     method: source
     source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |
       Source: the 3000.16.16 binary has no `execute_javascript` tool and no `programmaticToolCalling` identifier.
 
-      But the same binary describes **a tool that runs a JavaScript script calling the other tools programmatically**, and it contains `McpToolCall` and `mcp_call` symbols. *Whether that script reaches MCP tools is not probed*, so this is **p until confirmed**.
+      But the same binary describes **a tool that runs a JavaScript script calling the other tools programmatically**, and it contains `McpToolCall` and `mcp_call` symbols. *Whether that script reaches MCP tools is not probed*, so this **n is provisional**.
 
       - The `/code` command in the changelog is a permission mode next to `/plan`, `/ask` and `/smart`.
       - The Desktop and CLI changelogs through 3.16.16 add no MCP scripting.

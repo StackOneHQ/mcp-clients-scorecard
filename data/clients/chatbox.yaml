@@ -28,7 +28,7 @@ cells:
   code_mode:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** code mode; searching v1.25.0 (commit `1120dbe`) for `run_program`, `execute_code`, `programmaticToolCalling` and programmatic tool calling finds nothing, and the MCP docs page does not mention it.
 
@@ -56,7 +56,7 @@ cells:
   apps:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** MCP Apps; searching v1.25.0 (commit `1120dbe`) for `io.modelcontextprotocol/ui`, `ui://` and `text/html;profile=mcp-app` finds nothing, and the MCP docs page does not mention it.
 
@@ -66,7 +66,7 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** Tasks; searching v1.25.0 (commit `1120dbe`) for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` finds nothing, and the MCP docs page does not mention it.
 
@@ -76,7 +76,7 @@ cells:
   events:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** Events; searching v1.25.0 (commit `1120dbe`) for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` finds nothing, and the MCP docs page does not mention it.
 
@@ -85,7 +85,7 @@ cells:
   skills:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** server-served skills; searching v1.25.0 (commit `1120dbe`) for `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` finds nothing, and the MCP docs page does not mention it.
 
@@ -109,7 +109,7 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** ID-JAG; searching v1.25.0 (commit `1120dbe`) for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag`, `id_jag` and `enterpriseManaged` finds nothing, and the MCP docs page does not mention it.
 
@@ -118,7 +118,7 @@ cells:
   elicitation:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** elicitation; searching v1.25.0 (commit `1120dbe`) for `elicitation/create`, `capabilities.elicitation` and URL mode finds nothing in `src` or `packages`, and the MCP docs page does not mention it.
 
@@ -128,7 +128,7 @@ cells:
   list_changed:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** live tool lists; searching v1.25.0 (commit `1120dbe`) for `notifications/tools/list_changed`, `listChanged` and `subscriptions/listen` finds nothing, and the MCP docs page does not mention it.
 
@@ -139,7 +139,7 @@ cells:
   admin_policy:
     value: n
     method: source
-    source: https://docs.chatboxai.app/en/guides/mcp
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
     evidence: |-
       Source: **no** admin policy; searching v1.25.0 (commit `1120dbe`) for `allowedMcpServers`, `deniedMcpServers`, managed settings and policy finds nothing about MCP, and the MCP docs page does not mention it.
 

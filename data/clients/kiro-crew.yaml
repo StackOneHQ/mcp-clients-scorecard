@@ -3,7 +3,7 @@
 name: Kiro Crew
 group: app
 tier: B
-note: Kiro's separate Crew workspace, not the Kiro IDE or Kiro CLI rows; MCP in a chat runs through the selected agent harness (Kiro CLI by default).
+note: Kiro's separate Crew workspace, not the Kiro row; MCP in a chat runs through the selected agent harness (Kiro CLI by default).
 logo: icon-kiro-crew.png
 website: https://kiro.dev/crew/
 docs: https://kiro.dev/docs/crew/capabilities/mcp-tools/

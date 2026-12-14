@@ -8,6 +8,7 @@ Everything the scorecard shows comes from this folder. `npm run build` reads it,
 | [features.yaml](features.yaml) | maintainers | One entry per column |
 | [clients/](clients/) | anyone, by pull request | One file per client |
 | [bugs.json](bugs.json) | `npm run bugs` | MCP issue counts per tracker |
+| [cli-settings.json](cli-settings.json) | `probe/run.sh` | Each CLI's settings and flags, kept as leads to test; not shown on the scorecard |
 | [history/](history/) | `npm run build` | One snapshot per review date |
 
 ## meta.yaml

@@ -31,16 +31,16 @@ cells:
     method: source
     source: https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/crates/runtime/src/features.rs#L247-L256
     evidence: |-
-      Source: `execute_tools` runs a JavaScript program that calls MCP tools, and `code_mode` is **on by default** since 0.10.1, though the README and feature stage still call it experimental.
+      Source: `execute_tools` runs a JavaScript program that calls MCP tools, and `code_mode` is on by default since 0.10.1, though the README and feature stage still call it **experimental**.
 
       - `features.rs:247-256` sets `Feature::CodeMode` to `Stage::Experimental` with `default_enabled: true`, and `[features] code_mode = false` turns it off.
       - The [tool surface doc](https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/docs/TOOL_SURFACE.md#L178-L190) says the program calls `tools.call(name, args)` and is the default way to compose MCP and plugin tools, with every nested call passing the approval gate.
       - The 0.10.1 changelog says "Code mode composes MCP and plugin tools and is on by default"; 0.10.0 shipped it as default-off and read-only.
     checked: 2026-12-14
     since:
-      date: 2026-09-22
-      version: "0.10.0"
-      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.0
+      date: 2026-10-08
+      version: "0.10.1"
+      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.1
   tool_search:
     value: y
     label: BM25-style, regex

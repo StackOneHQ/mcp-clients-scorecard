@@ -154,7 +154,3 @@ cells:
       - The [MCP docs](https://qwenpaw.agentscope.io/docs/mcp.en.md) say new cards default to `ask`, and that clients are added by pasting JSON under **Agent > MCP**.
       - No managed server list or organization-level lock; searched `allowedMcpServers`, `deniedMcpServers` and managed settings in `src/` at commit ee58cb1.
     checked: 2026-12-14
-    since:
-      date: 2026-07-10
-      version: "2.0.0"
-      source: https://github.com/agentscope-ai/QwenPaw/releases/tag/v2.0.0
