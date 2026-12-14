@@ -68,8 +68,7 @@ cells:
     value: n
     method: docs
     source: https://ampcode.com/docs/customize/mcp
-    evidence: |-
-      Tasks are **not documented**, and the probe of 0.0.1796731248-ga3960d declares no `tasks` capability. The MCP docs page covers tools, elicitation, OAuth and apps and never mentions tasks.
+    evidence: Tasks are **not documented**, and the probe of 0.0.1796731248-ga3960d declares no `tasks` capability. The MCP docs page covers tools, elicitation, OAuth and apps and never mentions tasks.
     checked: 2026-12-08
   events:
     value: n
@@ -97,8 +96,7 @@ cells:
     value: n
     method: docs
     source: https://ampcode.com/docs/customize/mcp
-    evidence: |-
-      The docs list **no enterprise-managed authorization or ID-JAG**; not documented. Documented auth: OAuth with CIMD or DCR, manual client registration, bearer headers and Amp's own workload ID tokens (`"${amp:id-token}"` for orbs).
+    evidence: "The docs list **no enterprise-managed authorization or ID-JAG**; not documented. Documented auth: OAuth with CIMD or DCR, manual client registration, bearer headers and Amp's own workload ID tokens (`\"${amp:id-token}\"` for orbs)."
     checked: 2026-11-22
   elicitation:
     value: y

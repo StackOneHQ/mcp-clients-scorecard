@@ -69,8 +69,11 @@ cells:
     method: source
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470
     evidence: |-
-      Repo search: **no match for `skills/list` or `skill://`** and no issue or PR about skills over MCP. The MCP docs page does not mention skills.
-    checked: 2026-11-26
+      Source at the final commit: a search of `core`, `extensions/cli`, `gui/src` and `packages` finds **no** `skills/list`, `skill://` or `io.modelcontextprotocol/skills`.
+
+      - The MCP docs page does not mention skills served by MCP servers.
+      - The repository is read-only and no longer maintained, so none is coming.
+    checked: 2026-12-14
   cimd:
     value: n
     method: source

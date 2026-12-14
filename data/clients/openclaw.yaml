@@ -78,6 +78,7 @@ cells:
       - Code search for `io.modelcontextprotocol/tasks` in the repo finds no hit, and `tasks/get` and `tasks/list` appear in no MCP client file under `src/agents`.
       - The client capabilities at `mcp-metadata.ts:11-21` declare no tasks entry.
       - docs.openclaw.ai/tools/mcp does not mention Tasks (the only task store hits are the A2A extension, a different protocol).
+      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` at 7dea2a3: `tasks/result` and `capabilities.tasks` have no hit, and `tasks/get` appears only in the A2A protocol mapping.
     checked: 2026-12-08
   events:
     value: p
@@ -104,6 +105,7 @@ cells:
 
       - Code search for `skills/list` and `io.modelcontextprotocol/skills` finds hits only in the Codex app-server extension (Codex's own protocol), and `skill://` only in local-skill code and docs.
       - No open issue or PR in the repo mentions SEP-2640 or MCP-served skills.
+      - Searched `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` at 7dea2a3: `skills/get` has no hit, and `skills/list` is the Codex app-server request, not MCP-served skills.
     checked: 2026-12-08
   cimd:
     value: p
@@ -129,6 +131,7 @@ cells:
 
       - Code search for `id-jag` finds nothing, and `enterprise-managed` appears only in an unrelated GitHub extension and Codex test files.
       - docs.openclaw.ai/cli/mcp/transports lists only auth `oauth` with `login`, `authProfileId` and per-requester identity.
+      - Searched `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` at 7dea2a3: no MCP hit. The `enterpriseManaged` hits are the Codex config layer in `extensions/codex`, not MCP authorization.
     checked: 2026-12-08
   elicitation:
     value: p

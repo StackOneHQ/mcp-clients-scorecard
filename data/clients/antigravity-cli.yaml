@@ -25,8 +25,7 @@ cells:
     value: n
     method: docs
     source: https://antigravity.google/docs/dynamic-workflows
-    evidence: |-
-      Docs: the CLI shares the App's agent, whose only scripting feature, Dynamic Workflows, runs Python that **starts agents, not MCP tool calls**. No `execute_code` or script runner over MCP tools in the 1.5.26 binary.
+    evidence: "Docs: the CLI shares the App's agent, whose only scripting feature, Dynamic Workflows, runs Python that **starts agents, not MCP tool calls**. No `execute_code` or script runner over MCP tools in the 1.5.26 binary."
     checked: 2026-12-08
   tool_search:
     value: y
@@ -62,15 +61,13 @@ cells:
     value: n
     method: source
     source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-5842117080252416/linux-x64/cli_linux_x64.tar.gz
-    evidence: |-
-      Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 1.5.26 binary. The docs and changelog do not mention MCP events.
+    evidence: "Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 1.5.26 binary. The docs and changelog do not mention MCP events."
     checked: 2026-12-08
   skills:
     value: n
     method: docs
     source: https://antigravity.google/docs/skills
-    evidence: |-
-      Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the 1.5.26 binary.
+    evidence: "Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the 1.5.26 binary."
     checked: 2026-12-08
   cimd:
     value: y
@@ -91,8 +88,7 @@ cells:
     value: n
     method: source
     source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-5842117080252416/linux-x64/cli_linux_x64.tar.gz
-    evidence: |-
-      Source: **no** `id-jag` token type in the 1.5.26 binary, and no doc or changelog entry for Cross App Access. The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers.
+    evidence: "Source: **no** `id-jag` token type in the 1.5.26 binary, and no doc or changelog entry for Cross App Access. The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers."
     checked: 2026-12-08
   elicitation:
     value: y

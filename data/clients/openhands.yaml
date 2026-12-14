@@ -137,7 +137,11 @@ cells:
 
       - A Super Admin turns it on with `Enable Organization MCP Servers (beta)` in Instance Settings, or `ENABLE_ORG_MCP_SERVERS`.
       - Admins and Owners add servers in `Settings > MCP`, and new conversations launch with them, with a shared or per-member credential.
-      - There is no allowlist or block: members add personal servers, and the page says the personal one wins on a name clash.
+      - There is no allowlist or block of member servers: members add personal servers, and the page says the personal one wins on a name clash.
+      - Separate **proxy allowlist** (Enterprise 0.134.0, 2026-12-11): the app server connects to an MCP server for Test connection, OAuth sign-in and saved-server tool calls only if its host is allowlisted, but the page says it does *not* restrict agents in sandboxes.
       - An organization Agent Profile can be limited to organization-managed servers, but members can still launch personal profiles.
-      - [Release notes 0.105.0](https://docs.openhands.dev/enterprise/release-notes/0.105.0) of 2026-11-12 added the Instance Settings switch.
-    checked: 2026-12-08
+    checked: 2026-12-14
+    since:
+      date: 2026-11-12
+      version: "0.105.0"
+      source: https://docs.openhands.dev/enterprise/release-notes/0.105.0

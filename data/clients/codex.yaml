@@ -29,8 +29,7 @@ cells:
     value: p
     method: docs
     source: https://developers.openai.com/codex/config-reference
-    evidence: |-
-      `features.code_mode` is **under development and off by default**. The config reference still says so on 2026-12-08, and `features/src/lib.rs` at rust-v0.174.0 has it as `Stage::UnderDevelopment` with `default_enabled` false (key `code_mode`, [`lib.rs#L1425-L1430`](https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/features/src/lib.rs#L1425-L1430)).
+    evidence: "`features.code_mode` is **under development and off by default**. The config reference still says so on 2026-12-08, and `features/src/lib.rs` at rust-v0.174.0 has it as `Stage::UnderDevelopment` with `default_enabled` false (key `code_mode`, [`lib.rs#L1425-L1430`](https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/features/src/lib.rs#L1425-L1430))."
     checked: 2026-12-08
     since:
       date: 2026-03-11
@@ -72,8 +71,7 @@ cells:
     value: n
     method: source
     source: https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/codex-mcp/src/resource_client.rs#L372
-    evidence: |-
-      `events/list` and `events/stream` are sent **only to the built-in `codex_apps` hosted server**, not to user-configured MCP servers. Re-read at rust-v0.174.0. Issue 49665 about event subscriptions is **still open**.
+    evidence: "`events/list` and `events/stream` are sent **only to the built-in `codex_apps` hosted server**, not to user-configured MCP servers. Re-read at rust-v0.174.0. Issue 49665 about event subscriptions is **still open**."
     summary: Only the built-in hosted apps server gets events; MCP servers you add do not.
     summary_for: n
     checked: 2026-12-08

@@ -87,8 +87,7 @@ cells:
     value: n
     method: issue
     source: https://github.com/earendil-works/pi/issues/12651
-    evidence: |-
-      Issue #12651 'Load skills from MCP servers' is an **open feature request** (2026-11-28), and `packages/mcp` has no `skills/list` or `skill://` handling at v1.8.0.
+    evidence: "Issue #12651 'Load skills from MCP servers' is an **open feature request** (2026-11-28), and `packages/mcp` has no `skills/list` or `skill://` handling at v1.8.0."
     checked: 2026-12-08
   cimd:
     value: y

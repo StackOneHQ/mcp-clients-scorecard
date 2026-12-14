@@ -64,11 +64,13 @@ cells:
     checked: 2026-12-08
   skills:
     value: n
-    method: docs
-    source: https://docs.cline.bot/mcp/mcp-overview
-    evidence: |-
-      Docs: **the MCP overview does not mention skills served by MCP servers**, and the repo has no `skills/list` or `skill://` code and no open request.
-    checked: 2026-11-26
+    method: source
+    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2
+    evidence: |
+      Source at v4.1.28: a search of `apps` and `sdk` finds **no** `skills/list`, `skill://`, `io.modelcontextprotocol/skills` or `SEP-2640`.
+
+      Docs: the [MCP overview](https://docs.cline.bot/mcp/mcp-overview) does not mention skills served by MCP servers.
+    checked: 2026-12-14
   cimd:
     value: n
     method: source

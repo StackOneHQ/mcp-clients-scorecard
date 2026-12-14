@@ -82,11 +82,11 @@ cells:
     method: issue
     source: https://github.com/Kilo-Org/kilocode/issues/15733
     evidence: |-
-      Issue: **client support for SEP-2640 is requested in issue #15733 (open)**; no implementing PR found.
+      Issue: **client support for SEP-2640 is requested in issue #15733 (open, no comments)**; no implementing PR found.
 
-      - Kilo v7.8.40 and v7.8.44 have no `skills/list`, `skill://` or `io.modelcontextprotocol/skills` code.
-      - Upstream OpenCode merged [load skills from MCP servers](https://github.com/anomalyco/opencode/pull/66201) on 2026-11-25 behind an `mcp_skills` flag that is *off in releases*; Kilo has not taken it into a release.
-    checked: 2026-12-08
+      - Kilo v7.8.44 has no `skills/list`, `skill://`, `io.modelcontextprotocol/skills` or `mcp_skills` in `packages/opencode`, `packages/codemode`, `packages/kilo-vscode/src` or `packages/kilo-docs`.
+      - Upstream OpenCode merged [load skills from MCP servers](https://github.com/anomalyco/opencode/pull/66201) on 2026-11-25 behind an `mcp_skills` flag that is *off in releases*, and [PR #69563](https://github.com/anomalyco/opencode/pull/69563) removes that flag on 2026-12-10; Kilo has taken neither.
+    checked: 2026-12-14
   cimd:
     value: y
     method: source

@@ -105,7 +105,7 @@ cells:
     checked: 2026-12-08
     since:
       date: 2026-11-24
-      version: 2.1.332
+      version: "2.1.332"
       source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/2.1.332
   cimd:
     value: y

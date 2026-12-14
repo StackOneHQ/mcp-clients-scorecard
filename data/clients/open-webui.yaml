@@ -1,7 +1,7 @@
 # Open WebUI. Field reference: data/README.md. After editing, run npm run build.
 name: Open WebUI
 group: app
-tier: B
+tier: A
 logo: gh-open-webui.png
 website: https://openwebui.com
 docs: https://docs.openwebui.com/features/extensibility/mcp/
@@ -24,15 +24,23 @@ cells:
     checked: 2026-12-08
     fallback: 2025-11-25
   code_mode:
-    value: n
-    method: docs
-    source: https://docs.openwebui.com/features/extensibility/mcp/
+    value: p
+    method: source
+    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/tools/builtin.py#L801
     evidence: |-
-      The MCP docs page does not mention code mode or a way for the model to script MCP tool calls, so there is **no code mode**.
+      Code at v0.14.0: **Programmatic Tool Calling** gives the model a `run_program` tool that scripts calls to its tools, MCP tools included. It is **off by default** and marked *experimental*.
 
-      - Grep for code mode and `code_mode` across backend at v0.14.0 finds 0 hits.
-      - MCP tools reach the model as ordinary tool definitions, or through `search_tools` and `call_tool` when Tool Search is on.
-    checked: 2026-12-08
+      - `config.py:2380` sets `ENABLE_PROGRAMMATIC_TOOL_CALLING` to False; an admin turns it on in Settings > Features, Tools section, next to an `ExperimentalBadge` (`Features.svelte:681`).
+      - `tools/builtin.py:801` defines `run_program`: the model writes a short Python program that calls `await tools["name"](...)`, and only what it prints or returns comes back to the chat.
+      - `builtin.py:838` lets a program call every chat tool except `ask_user` and `run_program`; MCP tools are in that set, since `utils/middleware.py:3069-3075` registers each as a `callable` of type `mcp` and `:3108` merges them into the tool dict.
+      - The [Tools docs](https://docs.openwebui.com/features/tools/#programmatic-tool-calling) call it experimental, off by default and limited to Native mode; the [0.14.0 release notes](https://github.com/open-webui/open-webui/releases/tag/v0.14.0) add it (PR 35547).
+    summary: The model can write a short Python program that calls its tools, MCP tools included; an admin must turn it on and it is experimental.
+    summary_for: p
+    checked: 2026-12-14
+    since:
+      date: 2026-12-07
+      version: "0.14.0"
+      source: https://github.com/open-webui/open-webui/releases/tag/v0.14.0
   tool_search:
     value: p
     label: BM25 or embeddings
@@ -64,13 +72,13 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/mcp/client.py#L169
+    source: https://github.com/open-webui/open-webui/tree/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui
     evidence: |-
-      The only extension the client advertises is `io.modelcontextprotocol/ui` (`client.py:169`), so there is **no MCP Tasks support**.
+      Code at v0.14.0: **no MCP Tasks support**. The only extension the client advertises is `io.modelcontextprotocol/ui` (`backend/open_webui/utils/mcp/client.py:169`).
 
-      - Grep for `io.modelcontextprotocol/tasks`, `tasks/get` and `tasks/result` across backend at v0.14.0 finds 0 hits; `ENABLE_TASKS` is Open WebUI's own project task board, *not* MCP Tasks.
-      - The MCP docs page does not mention tasks.
-    checked: 2026-12-08
+      - Searched the whole repo at v0.14.0 (`f8e9e6c`) for `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`, `io.modelcontextprotocol/tasks`, `callToolStream`, `capabilities.tasks` and `experimental.tasks`: **no hits**. `ENABLE_TASKS` is Open WebUI's own project task board, *not* MCP Tasks.
+      - The [MCP docs page](https://docs.openwebui.com/features/extensibility/mcp/) does not mention tasks.
+    checked: 2026-12-14
   events:
     value: n
     method: source
@@ -83,14 +91,14 @@ cells:
     checked: 2026-12-08
   skills:
     value: n
-    method: docs
-    source: https://docs.openwebui.com/features/extensibility/mcp/
+    method: source
+    source: https://github.com/open-webui/open-webui/tree/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui
     evidence: |-
-      Docs: the MCP page covers tools and MCP Apps only, with **no skills served by MCP servers**.
+      Code at v0.14.0: **no skills are loaded from an MCP server**. Open WebUI's own workspace skills are local to the instance.
 
-      - Grep for `skills/list`, `skill://` and `io.modelcontextprotocol/skills` across backend at v0.14.0 finds 0 hits.
-      - Open WebUI's own workspace skills are local to the instance, *not* loaded from an MCP server.
-    checked: 2026-12-08
+      - Searched the whole repo at v0.14.0 (`f8e9e6c`, tests and locales left out) for `skills/list`, `skills/get`, `skill://` and `io.modelcontextprotocol/skills`: the only hits are Open WebUI's own REST route `/skills/list` in `src/lib/apis/skills/index.ts:71`, which lists workspace skills.
+      - The [MCP docs page](https://docs.openwebui.com/features/extensibility/mcp/) covers tools and MCP Apps only.
+    checked: 2026-12-14
   cimd:
     value: y
     method: source

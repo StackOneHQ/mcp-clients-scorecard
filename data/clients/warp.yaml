@@ -78,8 +78,7 @@ cells:
     value: n
     method: issue
     source: https://github.com/warpdotdev/warp/issues/16967
-    evidence: |-
-      Issue: **support for the MCP Skills extension is requested in issue #16967 (still open, no maintainer reply)**; the MCP docs page does not mention it. The weekly changelog through 2026.12.03 lists only local, Factory and repository skills, none served by an MCP server.
+    evidence: "Issue: **support for the MCP Skills extension is requested in issue #16967 (still open, no maintainer reply)**; the MCP docs page does not mention it. The weekly changelog through 2026.12.03 lists only local, Factory and repository skills, none served by an MCP server."
     checked: 2026-12-08
   cimd:
     value: n

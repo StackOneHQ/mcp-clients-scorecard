@@ -85,36 +85,31 @@ cells:
     value: n
     method: source
     source: https://github.com/QwenLM/qwen-code/tree/ada0d5da8ef283a62dc403b99ef5d7cbebd47ad5
-    evidence: |-
-      Repo search at v0.29.6: **no match for `skills/list`, `skill://` or `io.modelcontextprotocol/skills`** in the CLI or core, and no issue or PR about skills served by MCP servers. The MCP docs page covers `prompts/list` and `resources/list` only.
+    evidence: "Repo search at v0.29.6: **no match for `skills/list`, `skill://` or `io.modelcontextprotocol/skills`** in the CLI or core, and no issue or PR about skills served by MCP servers. The MCP docs page covers `prompts/list` and `resources/list` only."
     checked: 2026-12-08
   cimd:
     value: n
     method: source
     source: https://github.com/QwenLM/qwen-code/blob/99fcf89892f1a3a8027c75468546c7e7be906245/packages/core/src/mcp/oauth-provider.ts#L162
-    evidence: |-
-      Source: the MCP OAuth provider has **no Client ID Metadata Document path**. It takes a configured `clientId` or registers dynamically (`registerClient`).
+    evidence: "Source: the MCP OAuth provider has **no Client ID Metadata Document path**. It takes a configured `clientId` or registers dynamically (`registerClient`)."
     checked: 2026-11-22
   id_jag:
     value: n
     method: docs
     source: https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/
-    evidence: |-
-      Docs: enterprise-managed authorization (ID-JAG) is **not documented**. The MCP docs list OAuth, Google credentials and service account impersonation as auth providers.
+    evidence: "Docs: enterprise-managed authorization (ID-JAG) is **not documented**. The MCP docs list OAuth, Google credentials and service account impersonation as auth providers."
     checked: 2026-11-22
   elicitation:
     value: n
     method: issue
     source: https://github.com/QwenLM/qwen-code/issues/17316
-    evidence: |-
-      Issue: an **open feature request** 'support the elicitation capability in the MCP client' (last updated 2026-11-23). v0.29.6 `createMcpClient` declares no elicitation capability. A related PR, #17358 'declare elicitation capability and register a protocol-level decline handler', is still open.
+    evidence: "Issue: an **open feature request** 'support the elicitation capability in the MCP client' (last updated 2026-11-23). v0.29.6 `createMcpClient` declares no elicitation capability. A related PR, #17358 'declare elicitation capability and register a protocol-level decline handler', is still open."
     checked: 2026-12-08
   list_changed:
     value: n
     method: issue
     source: https://github.com/QwenLM/qwen-code/issues/13632
-    evidence: |-
-      Issue: an **open feature request** to refresh a server's tools on `notifications/tools/list_changed`. `mcp-client.ts` at v0.29.6 registers no handler for it; the tool snapshot is re-read *only* on reconnect or restart.
+    evidence: "Issue: an **open feature request** to refresh a server's tools on `notifications/tools/list_changed`. `mcp-client.ts` at v0.29.6 registers no handler for it; the tool snapshot is re-read *only* on reconnect or restart."
     checked: 2026-12-08
   admin_policy:
     value: p

@@ -1,0 +1,144 @@
+# Chatbox (desktop, mobile and web AI client). Field reference: data/README.md. After editing, run npm run build.
+name: Chatbox
+group: app
+tier: C
+note: Servers added in Auto mode try 2026-07-28 first and fall back to 2025-11-25; built-in servers and servers saved before that mode stay on the legacy handshake.
+logo: gh-chatboxai.png
+website: https://chatboxai.app
+docs: https://docs.chatboxai.app/en/guides/mcp
+repo: https://github.com/chatboxai/chatbox
+version_checked: "1.25.0"
+tracker:
+  repo: chatboxai/chatbox
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2026-07-28
+    method: source
+    source: https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/packages/chatbox-core/src/mcp/controller.ts#L219-L233
+    evidence: |-
+      Source: a server in **Auto** mode connects with `server/discover` on **2026-07-28** first, then falls back to `initialize` with 2025-11-25.
+
+      - `connectNegotiatingClient` builds a `@modelcontextprotocol/client` 2.0.0 `Client` with `versionNegotiation: { mode }` (`controller.ts:226`); in that SDK the `auto` mode probes `server/discover`, and its only modern revision is `FIRST_MODERN_PROTOCOL_VERSION` 2026-07-28 ([protocolEras.ts](https://github.com/modelcontextprotocol/typescript-sdk/blob/cc4b41617ce3601b1290d67216ea0b194a3cd9ac/packages/core-internal/src/shared/protocolEras.ts#L25)).
+      - It retries with the `initialize` handshake when the probe gets a 401 or an HTTP 5xx, and a 404 or 405 on Streamable HTTP falls back to SSE (`controller.ts:252-263`, `:318-321`).
+      - **Auto is the default for new servers** (add form, registry install, JSON import: `config.ts:192`, `config.ts:208`), while built-in servers and servers saved before the mode existed use `legacy` (`builtin.ts:44`, `config.ts:127`), which sends `initialize` with 2025-11-25.
+      - The repo's [technical doc](https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/docs/technical/tools-and-integrations.md#L37-L42) says the 2026-07-28 path covers tool discovery and tool calls only.
+    checked: 2026-12-14
+    fallback: 2025-11-25
+  code_mode:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** code mode; searching v1.25.0 (commit `1120dbe`) for `run_program`, `execute_code`, `programmaticToolCalling` and programmatic tool calling finds nothing, and the MCP docs page does not mention it.
+
+      - The only code runner is the `code_execution` tool, a sandbox for short Node.js, PowerShell or Bash snippets (`src/renderer/packages/model-calls/toolsets/code-execution.ts`).
+      - That sandbox has **no bridge to MCP tools**: MCP tools reach the model as tool definitions or through `tool_invoke`, never as functions a script can call.
+    checked: 2026-12-14
+  tool_search:
+    value: y
+    label: BM25
+    quality: strong
+    method: source
+    source: https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/packages/chatbox-core/src/mcp/deferred-tools.ts#L166-L180
+    evidence: |-
+      Source: MCP tools are **deferred automatically** once a conversation has at least 5 of them and more than 6000 estimated tokens of definitions, then found with a BM25 `tool_search`.
+
+      - Below either limit the definitions are sent as usual (`DEFERRED_MCP_MIN_TOOLS` 5, `DEFERRED_MCP_MIN_TOKENS` 6000, `deferred-tools.ts:9-11`, `:166`). There is no setting for it.
+      - Past both limits the model sees tool names in its instructions and gets `tool_search`, `tool_inspect` and `tool_invoke`; `tool_invoke` refuses to run until the parameters were read with `tool_inspect`.
+      - The search is **BM25** over tool names (counted twice), descriptions, parameter text and server names, and returns up to 8 hits (`createSearch`, `deferred-tools.ts:94-125`).
+      - First shipped in [v1.25.0](https://github.com/chatboxai/chatbox/releases/tag/v1.25.0) ("Added on-demand MCP tool loading to reduce context usage when many tools are connected"), published 2026-12-11.
+    checked: 2026-12-14
+    since:
+      date: 2026-12-11
+      version: "1.25.0"
+      source: https://github.com/chatboxai/chatbox/releases/tag/v1.25.0
+  apps:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** MCP Apps; searching v1.25.0 (commit `1120dbe`) for `io.modelcontextprotocol/ui`, `ui://` and `text/html;profile=mcp-app` finds nothing, and the MCP docs page does not mention it.
+
+      - The client declares no extensions: the 2026-07-28 requests carry `io.modelcontextprotocol/clientCapabilities: {}` ([controller.test.ts](https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/src/renderer/packages/mcp/controller.test.ts#L430-L436)).
+      - Tool results are turned into text, JSON or image parts for the model (`toModelOutput`, `controller.ts:47-79`), with no UI resource rendering.
+    checked: 2026-12-14
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** Tasks; searching v1.25.0 (commit `1120dbe`) for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` finds nothing, and the MCP docs page does not mention it.
+
+      - The client declares empty capabilities, so a server never sees a tasks capability from it (`controller.ts:226` passes only `versionNegotiation`; the `@ai-sdk/mcp` legacy client is created without `capabilities`).
+      - Tool calls are a single awaited `client.callTool` (`controller.ts:157-164`).
+    checked: 2026-12-14
+  events:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** Events; searching v1.25.0 (commit `1120dbe`) for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` finds nothing, and the MCP docs page does not mention it.
+
+      - The repo's technical doc says modern subscriptions are *not* wired in yet ([tools-and-integrations.md](https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/docs/technical/tools-and-integrations.md#L42)).
+    checked: 2026-12-14
+  skills:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** server-served skills; searching v1.25.0 (commit `1120dbe`) for `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` finds nothing, and the MCP docs page does not mention it.
+
+      - Chatbox has its own Agent Skills, but they come from built-in definitions, local folders and GitHub (`src/main/skills`), not from an MCP server, so they do not count here.
+    checked: 2026-12-14
+  cimd:
+    value: p
+    method: source
+    source: https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/src/renderer/packages/mcp/oauth-provider.ts#L41-L44
+    evidence: |-
+      Source: the desktop OAuth provider sets **`clientMetadataUrl` to https://chatboxai.app/.well-known/oauth-client**, so the SDK uses that URL as `client_id` when the server's authorization server supports CIMD. Partial, because mobile has no OAuth.
+
+      - A server that does not advertise `client_id_metadata_document_supported` gets dynamic client registration instead, as the code comment says (`oauth-provider.ts:41-43`).
+      - The hosted document answered 200 on 2026-12-14 with a matching `client_id`, `redirect_uris` on loopback port 1456 and `token_endpoint_auth_method` `none`.
+      - OAuth is wired on desktop only: the mobile dependencies have no `createOAuthProvider` (`src/renderer/packages/mcp/platform.ts:12-18`).
+    checked: 2026-12-14
+  id_jag:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** ID-JAG; searching v1.25.0 (commit `1120dbe`) for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag`, `id_jag` and `enterpriseManaged` finds nothing, and the MCP docs page does not mention it.
+
+      - The OAuth provider only stores a dynamic or CIMD client, a PKCE verifier and tokens per server (`oauth-provider.ts:57-94`), with a browser round trip for sign-in.
+    checked: 2026-12-14
+  elicitation:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** elicitation; searching v1.25.0 (commit `1120dbe`) for `elicitation/create`, `capabilities.elicitation` and URL mode finds nothing in `src` or `packages`, and the MCP docs page does not mention it.
+
+      - The 2026-07-28 requests declare empty client capabilities ([controller.test.ts](https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/src/renderer/packages/mcp/controller.test.ts#L430-L436)), and the legacy client is created without `capabilities`.
+      - The repo's technical doc says `input_required` interactions are not wired in yet ([tools-and-integrations.md](https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/docs/technical/tools-and-integrations.md#L42)).
+    checked: 2026-12-14
+  list_changed:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** live tool lists; searching v1.25.0 (commit `1120dbe`) for `notifications/tools/list_changed`, `listChanged` and `subscriptions/listen` finds nothing, and the MCP docs page does not mention it.
+
+      - `MCPServer.start` lists tools once at connect time (`controller.ts:550`) and keeps them until the server restarts.
+      - `refreshTools` re-lists them, but only the **Refresh button** in the server settings dialog calls it (`ConfigModal.tsx:111-124`), not a server notice.
+      - The SDK's `listChanged` client option is not passed (`controller.ts:226`).
+    checked: 2026-12-14
+  admin_policy:
+    value: n
+    method: source
+    source: https://github.com/chatboxai/chatbox/tree/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9
+    evidence: |-
+      Source: **no** admin policy; searching v1.25.0 (commit `1120dbe`) for `allowedMcpServers`, `deniedMcpServers`, managed settings and policy finds nothing about MCP, and the MCP docs page does not mention it.
+
+      - Servers are a per-user list in settings, with an enable switch and a deep link (`chatbox://mcp/install`) for adding one.
+      - The only `policy` matches are unrelated runtime and Sentry settings (`src/main/qa-runtime.ts`).
+    checked: 2026-12-14

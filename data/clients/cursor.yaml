@@ -77,8 +77,7 @@ cells:
     value: n
     method: source
     source: https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb
-    evidence: |-
-      **No** `notifications/events` and no `events/list` in any 3.33.23 bundle. `events/subscribe` appears only in a header list inside the 2026-07-28 wrapper. There is no Events row in the docs support table.
+    evidence: "**No** `notifications/events` and no `events/list` in any 3.33.23 bundle. `events/subscribe` appears only in a header list inside the 2026-07-28 wrapper. There is no Events row in the docs support table."
     checked: 2026-12-08
   skills:
     value: n

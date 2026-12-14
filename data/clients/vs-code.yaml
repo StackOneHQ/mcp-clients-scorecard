@@ -83,7 +83,7 @@ cells:
     value: n
     method: source
     source: https://github.com/microsoft/vscode/tree/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/workbench/contrib/mcp
-    evidence: "At tag 1.149.0, a grep of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` for \"events/subscribe\", \"notifications/events\" and \"io.modelcontextprotocol/events\" gives **no hits**."
+    evidence: At tag 1.149.0, a grep of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` for "events/subscribe", "notifications/events" and "io.modelcontextprotocol/events" gives **no hits**.
     checked: 2026-12-08
   skills:
     value: y
@@ -94,7 +94,7 @@ cells:
     checked: 2026-11-26
     since:
       date: 2026-11-11
-      version: 1.146.0
+      version: "1.146.0"
       source: https://github.com/microsoft/vscode-docs/blob/main/release-notes/v1_146.md
   cimd:
     value: y

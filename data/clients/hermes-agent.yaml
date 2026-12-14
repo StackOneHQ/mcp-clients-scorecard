@@ -29,8 +29,7 @@ cells:
     value: n
     method: docs
     source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/code-execution.md#L153
-    evidence: |-
-      The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the v1.0.0 docs still state scripts **cannot call MCP tools**. `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:41`) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
+    evidence: The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the v1.0.0 docs still state scripts **cannot call MCP tools**. `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:41`) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
     checked: 2026-12-08
   tool_search:
     value: y

@@ -142,6 +142,10 @@ cells:
       - On stateless servers, elicitation works by continuation, so multi-round requests survive load balancing.
       - The [CLI docs](https://learning.postman.com/docs/postman-cli/postman-cli-mcp/) say `postman mcp` declines elicitation and sampling, since each command runs once and exits.
     checked: 2026-12-09
+    since:
+      date: 2025-09-04
+      version: "11.61.8"
+      source: https://www.postman.com/release-notes/postman-app/v11/
   list_changed:
     value: p
     method: source

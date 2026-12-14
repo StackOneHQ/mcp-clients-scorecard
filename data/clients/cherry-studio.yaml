@@ -73,13 +73,13 @@ cells:
     value: n
     method: docs
     source: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
-    evidence: "Source: **no MCP tasks support**. No `tasks/` method or `io.modelcontextprotocol/tasks` in the 2.2.7 source, and the MCP docs do not mention it."
+    evidence: "Docs: **no MCP tasks support**. The MCP docs page does not mention Tasks, so this rests on the docs alone."
     checked: 2026-12-08
   events:
     value: n
     method: docs
     source: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
-    evidence: "Source: **no MCP events support**. No `events/subscribe` or `io.modelcontextprotocol/events` in the 2.2.7 source, and the MCP docs do not mention it."
+    evidence: "Docs: **no MCP events support**. The MCP docs page does not mention Events, so this rests on the docs alone."
     checked: 2026-12-08
   skills:
     value: p
@@ -130,6 +130,5 @@ cells:
     value: n
     method: issue
     source: https://github.com/CherryHQ/cherry-studio/issues/19315
-    evidence: |-
-      Issue [#19315](https://github.com/CherryHQ/cherry-studio/issues/19315), *open* since 2026-08-24, asks for a managed mode that restricts providers, tools and network destinations, so **no admin control over MCP servers exists yet**. The MCP docs page, the 2.2.6 and 2.2.7 release notes and a repo code and issue search for allowlist, whitelist, managed, policy, enterprise and administrator found nothing.
+    evidence: Issue [#19315](https://github.com/CherryHQ/cherry-studio/issues/19315), *open* since 2026-08-24, asks for a managed mode that restricts providers, tools and network destinations, so **no admin control over MCP servers exists yet**. The MCP docs page, the 2.2.6 and 2.2.7 release notes and a repo code and issue search for allowlist, whitelist, managed, policy, enterprise and administrator found nothing.
     checked: 2026-12-08

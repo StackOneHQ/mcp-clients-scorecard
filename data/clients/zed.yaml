@@ -35,8 +35,7 @@ cells:
     value: n
     method: source
     source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/agent_ui/src/conversation_view/thread_view.rs#L11703
-    evidence: |-
-      Source: at tag v1.31.0 Zed has **no tool search**; every MCP tool is sent to the model. Grep for "tool_search", "deferred_tool", "search_tools", "defer_loading": only an icon name (`IconName::ToolSearch`, `thread_view.rs:11703-11707`).
+    evidence: 'Source: at tag v1.31.0 Zed has **no tool search**; every MCP tool is sent to the model. Grep for "tool_search", "deferred_tool", "search_tools", "defer_loading": only an icon name (`IconName::ToolSearch`, `thread_view.rs:11703-11707`).'
     checked: 2026-12-08
   apps:
     value: n
@@ -52,13 +51,13 @@ cells:
     value: n
     method: source
     source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/types.rs#L467
-    evidence: "At tag v1.31.0, no `tasks/get` or `tasks/result` in `context_server`, and the capabilities struct has **no tasks**."
+    evidence: At tag v1.31.0, no `tasks/get` or `tasks/result` in `context_server`, and the capabilities struct has **no tasks**.
     checked: 2026-12-08
   events:
     value: n
     method: source
     source: https://github.com/zed-industries/zed/tree/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server
-    evidence: "At tag v1.31.0, a grep for \"events/subscribe\" and \"notifications/events\" gives **no hits**."
+    evidence: At tag v1.31.0, a grep for "events/subscribe" and "notifications/events" gives **no hits**.
     checked: 2026-12-08
   skills:
     value: n
@@ -89,7 +88,7 @@ cells:
     value: n
     method: source
     source: https://github.com/zed-industries/zed/tree/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server
-    evidence: "At tag v1.31.0, a grep for \"id-jag\" and \"jwt-bearer\" gives **no hits**."
+    evidence: At tag v1.31.0, a grep for "id-jag" and "jwt-bearer" gives **no hits**.
     checked: 2026-12-08
   elicitation:
     value: n
@@ -116,6 +115,6 @@ cells:
     evidence: |-
       Docs: Zed Business admin controls cover collaboration, hosted models, edit predictions and data sharing, with **no control over MCP servers**.
 
+      - The page says the controls do not cover BYOK, gateways, local models, External Agents, Terminal Threads or third-party extensions.
       - `agent.tool_permissions` in `settings.json` can deny or confirm `mcp:<server>:<tool>` patterns, but it is a per-user setting, *not* an org policy.
-      - Searched the MCP docs, tool permissions docs, Business docs and `zed-industries/zed` issues for allowlist, managed, enterprise, policy and admin: no MCP server policy and no open request for one.
-    checked: 2026-12-08
+    checked: 2026-12-14

@@ -50,15 +50,13 @@ cells:
     value: n
     method: issue
     source: https://github.com/kirodotdev/Kiro/issues/11048
-    evidence: |-
-      Open feature request for native MCP Apps (`ui://` resources) in chat; the MCP docs list **no Apps support**. A maintainer logged it as a feature request on 2026-09-21.
+    evidence: Open feature request for native MCP Apps (`ui://` resources) in chat; the MCP docs list **no Apps support**. A maintainer logged it as a feature request on 2026-09-21.
     checked: 2026-11-22
   tasks:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: |-
-      Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented. The 3.9.0 binary's MCP SDK carries task message types, but no doc or changelog says Kiro uses them.
+    evidence: "Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented. The 3.9.0 binary's MCP SDK carries task message types, but no doc or changelog says Kiro uses them."
     checked: 2026-12-08
   events:
     value: n

@@ -118,8 +118,7 @@ cells:
     value: n
     method: source
     source: https://github.com/aaif-goose/goose/releases/tag/v1.62.0
-    evidence: |-
-      The v1.62.0 release binary contains **no** `id-jag` string, and the same grep of `crates` at v1.57.0 found nothing. The only `jwt-bearer` use is Google provider auth, not MCP.
+    evidence: The v1.62.0 release binary contains **no** `id-jag` string, and the same grep of `crates` at v1.57.0 found nothing. The only `jwt-bearer` use is Google provider auth, not MCP.
     checked: 2026-12-08
   elicitation:
     value: p

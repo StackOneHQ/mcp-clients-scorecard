@@ -67,8 +67,8 @@ cells:
     value: n
     method: docs
     source: https://lmstudio.ai/docs/integrations/mcp-remote
-    evidence: "Docs: OAuth uses browser sign-in with dynamic client registration or your own `CLIENT_ID` and `CLIENT_SECRET` in `mcp.json`; **CIMD is not mentioned**."
-    checked: 2026-11-22
+    evidence: "Docs: remote MCP uses browser OAuth sign-in, and services that lack dynamic client registration need your own OAuth app (`CLIENT_ID` and `CLIENT_SECRET` in the `auth` object of `mcp.json`); **CIMD is not mentioned**."
+    checked: 2026-12-14
   id_jag:
     value: n
     method: docs
