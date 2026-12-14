@@ -30,26 +30,26 @@ cells:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Docs and [changelog](https://dev.meta.ai/docs/muse-code/changelog): **no deferred loading or search** over MCP tools through 1.4.28. The tool search page on dev.meta.ai is a Meta model API feature, not part of Muse Code's MCP client."
-    checked: 2026-12-14
+    evidence: "Docs and [changelog](https://dev.meta.ai/docs/muse-code/changelog): **no deferred loading or search** over MCP tools through 1.4.25. The tool search page on dev.meta.ai is a Meta model API feature, not part of Muse Code's MCP client."
+    checked: 2026-11-30
   apps:
     value: na
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Terminal client: the docs and the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.28 do not mention **MCP Apps** or `ui://` resources."
-    checked: 2026-12-14
+    evidence: "Terminal client: the docs and the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25 do not mention **MCP Apps** or `ui://` resources."
+    checked: 2026-11-30
   tasks:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Docs: **no MCP tasks support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.28 (the changelog's \"tasks\" lines are Muse background tasks)."
-    checked: 2026-12-14
+    evidence: "Docs: **no MCP tasks support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
+    checked: 2026-11-30
   events:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: 'Docs: **no MCP events support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.28 (the "events" lines are the SDK session event stream and hook events).'
-    checked: 2026-12-14
+    evidence: "Docs: **no MCP events support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
+    checked: 2026-11-30
   skills:
     value: n
     method: docs
@@ -67,8 +67,8 @@ cells:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Docs: **no enterprise-managed authorization or ID-JAG token exchange** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.28."
-    checked: 2026-12-14
+    evidence: "Docs: **no enterprise-managed authorization or ID-JAG token exchange** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
+    checked: 2026-11-30
   elicitation:
     value: n
     method: docs
@@ -80,8 +80,8 @@ cells:
     value: n
     method: changelog
     source: https://dev.meta.ai/docs/muse-code/changelog#v1-1-1
-    evidence: "Changelog: **no entry through 1.4.28** says tools are listed again on `notifications/tools/list_changed`. Changelog 1.1.1 mentions live refreshes of the server list."
-    checked: 2026-12-14
+    evidence: "Changelog: **no entry through 1.4.25** says tools are listed again on `notifications/tools/list_changed`. Changelog 1.1.1 mentions live refreshes of the server list."
+    checked: 2026-11-30
 
   admin_policy:
     value: y

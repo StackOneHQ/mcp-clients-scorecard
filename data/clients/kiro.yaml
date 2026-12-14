@@ -27,8 +27,8 @@ cells:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs and tool pages describe one tool call per step, with **no code mode**; not documented. No `run_program` or `execute_code` in the 3.10.2 CLI binary."
-    checked: 2026-12-14
+    evidence: "Docs: the MCP docs and tool pages describe one tool call per step, with **no code mode**; not documented."
+    checked: 2026-11-22
   tool_search:
     value: y
     label: Catalog
@@ -50,24 +50,20 @@ cells:
     value: n
     method: issue
     source: https://github.com/kirodotdev/Kiro/issues/11048
-    evidence: |-
-      Open feature request for native MCP Apps (`ui://` resources) in chat; the MCP docs list **no Apps support**.
-
-      - Issue #11048 is still open (last activity 2026-09-21), logged by a maintainer as a feature request.
-      - The 3.10.2 CLI binary has no `io.modelcontextprotocol/ui` or `ui://`.
-    checked: 2026-12-14
+    evidence: Open feature request for native MCP Apps (`ui://` resources) in chat; the MCP docs list **no Apps support**. A maintainer logged it as a feature request on 2026-09-21.
+    checked: 2026-11-22
   tasks:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented. The 3.10.2 binary has a `tasks/get` string and no `io.modelcontextprotocol/tasks`, and no doc or changelog says Kiro uses tasks."
-    checked: 2026-12-14
+    evidence: "Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented. The 3.9.0 binary's MCP SDK carries task message types, but no doc or changelog says Kiro uses them."
+    checked: 2026-12-08
   events:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs describe **no server-pushed events**; not documented. The 3.10.2 binary has no `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events`."
-    checked: 2026-12-14
+    evidence: "Docs: the MCP docs describe **no server-pushed events**; not documented. The 3.9.0 binary has no `events/subscribe` or `io.modelcontextprotocol/events`."
+    checked: 2026-12-08
   skills:
     value: p
     method: changelog

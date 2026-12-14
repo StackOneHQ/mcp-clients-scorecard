@@ -28,9 +28,9 @@ cells:
   code_mode:
     value: n
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/0d1146454c1f98757ec420f14ab480c29dc8367e/apps/docs/content/en/user-guide/features/code-execution.md#L153
-    evidence: The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the v1.0.3 docs still state scripts **cannot call MCP tools**. `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:41-43`) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
-    checked: 2026-12-14
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/code-execution.md#L153
+    evidence: The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the v1.0.0 docs still state scripts **cannot call MCP tools**. `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:41`) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: BM25 search
@@ -50,23 +50,25 @@ cells:
   apps:
     value: na
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/0d1146454c1f98757ec420f14ab480c29dc8367e/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
     evidence: |-
-      Terminal agent: **no MCP Apps support** found at tag v1.0.3.
+      Terminal agent: **no MCP Apps support** found at tag v1.0.0.
 
-      - Search for `ui://`, `mcp-app` and `io.modelcontextprotocol/ui` across `tools/mcp/*.py` and `tools/mcp_tool.py` finds nothing.
-      - Issue #61095 "Support MCP apps" is still open (updated 2026-12-09).
-    checked: 2026-12-14
+      - Grep for `ui://`, `mcp-app` and `io.modelcontextprotocol/ui` across `tools/mcp/*.py` finds nothing.
+      - The session kwargs built in `connection.py:1005-1017` pass sampling, elicitation, message and logging callbacks but no UI extension.
+      - Issue #61095 'Support MCP apps' is still open.
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/0d1146454c1f98757ec420f14ab480c29dc8367e/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
     evidence: |-
-      **No MCP Tasks support** found at tag v1.0.3.
+      **No MCP Tasks support** found at tag v1.0.0.
 
-      - Search for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `enable_tasks` in `tools/mcp` and `tools/mcp_tool.py` finds nothing.
+      - Grep for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `enable_tasks` in `tools/mcp/*.py` finds nothing.
       - The MCP docs page does not mention tasks.
-    checked: 2026-12-14
+      - The only tasks hits in the repo are the A2A plugin, a different protocol.
+    checked: 2026-12-08
   events:
     value: p
     method: docs
@@ -90,9 +92,9 @@ cells:
     evidence: |-
       Both PRs that add server-published skills are **unmerged**: #137746 was **closed unmerged on 2026-12-01** in favour of the open salvage PR #160962.
 
-      - Search for `skill://`, `skills/list` and `io.modelcontextprotocol/skills` in `tools/mcp/` and `tools/mcp_tool.py` at v1.0.3 finds nothing.
-      - #160962 (opened by a maintainer, 2026-11-28) and #148240 (2026-11-28) are still open on 2026-12-14 and not in the v1.0.1 to v1.0.3 release notes.
-    checked: 2026-12-14
+      - Grep for `skill://`, `skills/list` and `io.modelcontextprotocol/skills` in `tools/mcp/` at v1.0.0 finds nothing.
+      - #160962 (opened by a maintainer, 2026-11-28) and #148240 are still open and not in the 1.0.0 release notes.
+    checked: 2026-12-08
   cimd:
     value: y
     method: docs
@@ -111,13 +113,13 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/0d1146454c1f98757ec420f14ab480c29dc8367e/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
     evidence: |-
-      **No enterprise-managed authorization** found at tag v1.0.3.
+      **No enterprise-managed authorization** found at tag v1.0.0.
 
-      - Search for `id-jag`, `id_jag`, `enterprise-managed`, `jwt-bearer` and `token-exchange` in `tools/mcp/` (including `auth/`) and `tools/mcp_tool.py` finds nothing.
+      - Grep for `id-jag`, `id_jag`, `enterprise-managed`, `jwt-bearer` and `token-exchange` in `tools/mcp/` (including `auth/`) finds nothing.
       - The MCP docs and config reference do not mention enterprise-managed authorization.
-    checked: 2026-12-14
+    checked: 2026-12-08
   elicitation:
     value: p
     method: docs

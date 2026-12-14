@@ -22,13 +22,13 @@ cells:
   code_mode:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-x86_64-unknown-linux.tar.gz
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
-      Source: **no** `execute_javascript`, `run_program` or `execute_code` in the 3000.17.16 binary.
+      Source: **no** `execute_javascript` or code execution over MCP tools in the 3000.16.16 binary.
 
       - The `/code` command in the changelog is a permission mode next to `/plan`, `/ask` and `/smart`.
-      - The Desktop and CLI changelogs through 3.17.16 add no MCP scripting.
-    checked: 2026-12-14
+      - The Desktop and CLI changelogs through 3.16.16 add no MCP scripting.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Deferred
@@ -67,9 +67,9 @@ cells:
   events:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-x86_64-unknown-linux.tar.gz
-    evidence: "Source: no `io.modelcontextprotocol/events`, `events/subscribe` or `notifications/events` in the 3000.17.16 binary and **no changelog entry** through 3.17.16."
-    checked: 2026-12-14
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
+    evidence: "Source: no `events/subscribe` or `notifications/events` in the 3000.16.16 binary and **no changelog entry** through 3.16.16."
+    checked: 2026-12-08
   skills:
     value: n
     method: docs

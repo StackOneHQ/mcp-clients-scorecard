@@ -14,32 +14,25 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/platform/mcp/common/modelContextProtocol.ts#L43
+    source: https://github.com/microsoft/vscode/blob/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/platform/mcp/common/modelContextProtocol.ts#L43
     evidence: |-
-      Source: at tag 1.150.0 the client sends `MCP.LATEST_PROTOCOL_VERSION`, which is **2025-11-25**.
+      Source: at tag 1.149.0 the client sends `MCP.LATEST_PROTOCOL_VERSION`, which is **2025-11-25**.
 
       - `mcpServerRequestHandler.ts:116` sends `protocolVersion: MCP.LATEST_PROTOCOL_VERSION`.
       - `platform/mcp/common/modelContextProtocol.ts:43` sets it to "2025-11-25".
-      - A search of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost`, `base/common/oauth.ts` and `extensions/copilot/src` at 1.150.0 finds no "2026-07-28", `server/discover` or `subscriptions/listen`.
-    checked: 2026-12-14
+      - The same line on [main](https://github.com/microsoft/vscode/blob/9ca29b1d1720d691168d1c55e5206f4b8241a9eb/src/vs/platform/mcp/common/modelContextProtocol.ts#L43) still reads "2025-11-25" on 2026-12-08.
+      - A search of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` at 1.149.0 finds no "2026-07-28".
+    checked: 2026-12-08
   code_mode:
-    value: p
+    value: n
     method: source
-    source: https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts#L1785-L1792
+    source: https://github.com/microsoft/vscode/tree/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/workbench/contrib/mcp
     evidence: |-
-      Source: at tag 1.150.0 an **experimental, off by default** setting, `chat.copilot.programmaticToolCalling.enabled`, offers a `run_program` tool in Copilot SDK agent sessions.
+      Source: at tag 1.149.0, **no** "execute_javascript" or code mode in `contrib/mcp`, `contrib/chat`, `platform/agentHost` or `extensions/copilot/src`.
 
-      - The setting is tagged `experimental` and `advanced`, with default false ([`chat.shared.contribution.ts:1785-1792`](https://github.com/microsoft/vscode/blob/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts#L1785-L1792)).
-      - When on, the launcher sets `CLIENT_SIDE_PROGRAMMATIC_TOOL_CALLING` and adds `builtin:run_program` to the tool filter, whose default also lists `mcp:*` (`copilotSessionLauncher.ts:1694` and `:1798`, `copilotBuiltinToolAllowlist.ts:56-70`).
-      - It covers only agent host sessions that run the Copilot SDK runtime, not every chat mode, and no VS Code docs page or release note through 1.150 names it.
-      - Added by PR 350437 (merged 2026-11-25), which is first in 1.149.0.
-    summary: Has an experimental, off by default setting that lets Copilot SDK agent sessions call tools from a short program; not documented.
-    summary_for: p
-    checked: 2026-12-14
-    since:
-      date: 2026-12-02
-      version: "1.149.0"
-      source: https://github.com/microsoft/vscode/releases/tag/1.149.0
+      - The only "code_mode" hit is a generated type for the separate Codex agent host (`agentHost/node/codex/protocol/generated/ToolExposureSurface.ts`).
+      - The 1.149 release notes list no code mode feature either.
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Embeddings
@@ -89,9 +82,9 @@ cells:
   events:
     value: n
     method: source
-    source: https://github.com/microsoft/vscode/tree/c1c08d4bc39acf595a956a93846b9cd257d466af/src/vs/workbench/contrib/mcp
-    evidence: At tag 1.150.0, a grep of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` for "events/subscribe", "notifications/events" and "io.modelcontextprotocol/events" gives **no hits**.
-    checked: 2026-12-14
+    source: https://github.com/microsoft/vscode/tree/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/workbench/contrib/mcp
+    evidence: At tag 1.149.0, a grep of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` for "events/subscribe", "notifications/events" and "io.modelcontextprotocol/events" gives **no hits**.
+    checked: 2026-12-08
   skills:
     value: y
     method: changelog

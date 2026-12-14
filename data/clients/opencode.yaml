@@ -68,14 +68,10 @@ cells:
     checked: 2026-12-08
   tasks:
     value: n
-    method: source
-    source: https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/mcp/client.ts#L446-L460
-    evidence: |-
-      Source at v2.5.1: **no tasks capability**; `packages/core/src/mcp/client.ts:446-460` declares only `elicitation`, `roots` and the events, skills and apps extensions.
-
-      - A search of `packages/core`, `schema`, `server`, `app` and `tui` finds no `io.modelcontextprotocol/tasks`, `tasks/get` or `tasks/result`.
-      - The earlier live probe of 2.4.6 declared no `tasks` capability either.
-    checked: 2026-12-14
+    method: probe
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L440-L452
+    evidence: Live probe of V2 2.4.6 declared **no `tasks` capability**, only `elicitation`, `roots` and the `io.modelcontextprotocol/events` extension. Code search of the `dev` branch finds no `io.modelcontextprotocol/tasks`.
+    checked: 2026-12-08
   events:
     value: y
     method: probe
@@ -96,20 +92,19 @@ cells:
       source: https://github.com/anomalyco/opencode/releases/tag/v2.3.0
   skills:
     value: p
-    method: source
-    source: https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/mcp/index.ts#L443-L444
+    method: probe
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/schema/src/config/flag.ts#L28
     evidence: |-
-      Source at v2.5.1: `skills/list` support is behind the **`mcp_skills` flag, which is off in releases**; the client declares `io.modelcontextprotocol/skills` only when it is on.
+      V2 ships `skills/list` support behind the **`mcp_skills` flag, which is off in releases**, through v2.4.6.
 
-      - `Flag.enabled("mcp_skills")` gates it (`mcp/index.ts:443`) and `client.ts:455` adds the extension; flags default to on only for local and dev builds (`packages/core/src/flag/resolve.ts`).
-      - Live probe of V2 2.4.6 declared no skills extension by default, and declared **`io.modelcontextprotocol/skills`** with `OPENCODE_FLAGS=mcp_skills`.
-      - PR #66201 merged 2026-11-25 and v2.4.2 is the first release containing it; v2.4.3 and v2.4.4 add per-version approval prompts, then allow versioned MCP skills without asking.
-      - **PR #69563 (merged 2026-12-10) deletes the flag so MCP skills load in every build, but no release contains it yet**: v2.5.1 (2026-12-09) is still the newest, and the published docs already describe MCP skills as loaded by default.
+      - Live probe of V2 2.4.6 declares no skills extension by default, and declares **`io.modelcontextprotocol/skills`** with `OPENCODE_FLAGS=mcp_skills`.
+      - PR #66201 merged 2026-11-25; v2.4.2 is the first release containing it, and v2.4.3 and v2.4.4 add approval prompts for MCP skills.
+      - The flag registry says flags default to off in releases.
       - V1 1.19.6 (2026-11-17) predates it.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-11-26
-      version: "2.4.2"
+      version: 2.4.2
       source: https://github.com/anomalyco/opencode/releases/tag/v2.4.2
   cimd:
     value: y
@@ -129,13 +124,9 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/anomalyco/opencode/tree/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/mcp
-    evidence: |-
-      Source: a search of `packages` at v2.5.1 for `id-jag`, `jwt-bearer`, `enterprise-managed`, `token-exchange`, `requested_token_type` and `subject_token` finds **nothing in the MCP code**.
-
-      - The only `urn:ietf:params:oauth` hits are device-code grants for model providers.
-      - The new `identities` flag (OpenID Connect sign-in or a token command, sent as a bearer token to remote MCP servers) is *not* ID-JAG: it does no token exchange.
-    checked: 2026-12-14
+    source: https://github.com/anomalyco/opencode/tree/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp
+    evidence: "Source: code search of the `dev` branch for `id-jag`, `jwt-bearer` and `enterprise-managed` finds **nothing**, and neither V2 2.4.6 nor V1 1.19.6 documents enterprise-managed authorization."
+    checked: 2026-12-08
   elicitation:
     value: y
     method: probe

@@ -29,12 +29,12 @@ cells:
     method: docs
     source: https://lmstudio.ai/docs/app/mcp
     evidence: |-
-      Docs: **not documented** for LM Studio 0.4.31; every tool is still passed to the model.
+      Docs: **not documented** for LM Studio 0.4.30; every tool is still passed to the model.
 
       - MCPs load on demand since 0.4.0 build 17.
       - The on-demand tool discovery in the changelog is Bionic 1.1.9, a separate app.
-      - The LM Studio changelog from 0.4.21 to 0.4.31 has no MCP entry; issue 2676 (open, updated 2026-11-30) asks Bionic for on-demand loading of MCP servers and skills.
-    checked: 2026-12-14
+      - The LM Studio changelog from 0.4.21 to 0.4.30 has no MCP entry; issue 2676 asks Bionic for on-demand loading of MCP servers and skills.
+    checked: 2026-12-08
   apps:
     value: n
     method: issue
@@ -60,9 +60,9 @@ cells:
     evidence: |-
       Docs: the MCP page covers adding servers and tool use only, and has **no mention of skills, `skill://` or MCP resources**.
 
-      - The LM Studio changelog through 0.4.31 has no skills entry; the skill entries (Bionic 1.2.2 skill installation) belong to Bionic, a separate app.
-      - [Issue 1426](https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/1426) ("No Agent Skills Support", updated 2026-07-27) is still open.
-    checked: 2026-12-14
+      - The LM Studio changelog through 0.4.30 has no skills entry; the skill entries are Bionic's, a separate app.
+      - [Issue 1426](https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/1426) ("No Agent Skills Support") is still open.
+    checked: 2026-12-08
   cimd:
     value: n
     method: docs

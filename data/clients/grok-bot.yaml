@@ -37,8 +37,8 @@ cells:
       Docs: **no deferred loading or search of MCP tools** is documented.
 
       - The Bot searches the plugin catalog to install an app, which is not tool search.
-      - The MCP support page and the release notes through 1.11.1 never mention tool search.
-    checked: 2026-12-14
+      - The MCP support page and the release notes through 1.7.0 never mention tool search.
+    checked: 2026-12-08
   apps:
     value: y
     method: docs

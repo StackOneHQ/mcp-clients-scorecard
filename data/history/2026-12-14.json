@@ -590,7 +590,7 @@
       "name": "OpenClaw",
       "group": "cli",
       "tier": "A",
-      "protocol": "2026-07-28",
+      "protocol": "2025-11-25",
       "apps": "y",
       "tasks": "n",
       "events": "p",
@@ -735,7 +735,7 @@
       "id_jag": "y",
       "elicitation": "y",
       "list_changed": "y",
-      "code_mode": "p",
+      "code_mode": "n",
       "tool_search": "y",
       "admin_policy": "y"
     },

@@ -75,19 +75,19 @@ cells:
   tasks:
     value: n
     method: probe
-    source: https://github.com/aaif-goose/goose/blob/b36eb94b2627949b741a07834646bb6b41717061/crates/oi-kit-agent/src/mcp/client.rs#L471-L484
+    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/crates/oi-kit-agent/src/mcp/client.rs#L471-L484
     evidence: |-
       Own probe of 1.62.0 declared roots, form elicitation and empty extensions only, so **no tasks**.
 
-      - `get_info` at `client.rs:471-484` (v1.63.0, unchanged) builds the capabilities with `enable_roots`, extensions and form elicitation, and enables no tasks.
-      - A search of `crates` and `ui/desktop/src` at v1.63.0 finds no `io.modelcontextprotocol/tasks`; `tasks/get` and `tasks/result` appear only in a recorded fastmcp test replay.
-    checked: 2026-12-14
+      - `get_info` at `client.rs:471-484` builds the capabilities with `enable_roots`, extensions and form elicitation, and enables no tasks.
+      - The probe declared no `io.modelcontextprotocol/tasks` extension; the strings in the v1.62.0 release binary come from the MCP SDK.
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://github.com/aaif-goose/goose/tree/b36eb94b2627949b741a07834646bb6b41717061/crates/oi-kit-agent/src/mcp
-    evidence: "Source at v1.63.0: a search of `crates` and `ui/desktop/src` finds **no** `io.modelcontextprotocol/events`, `events/subscribe` or `events/list`, and the v1.63.0 release notes mention none."
-    checked: 2026-12-14
+    source: https://github.com/aaif-goose/goose/releases/tag/v1.62.0
+    evidence: The v1.62.0 release binary contains **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events`; the same grep of `crates` at v1.57.0 found nothing.
+    checked: 2026-12-08
   skills:
     value: n
     method: issue
@@ -95,11 +95,10 @@ cells:
     evidence: |-
       Issue: **host support for SEP-2640 is requested in issue #12068 (still open)** and no pull request has merged.
 
-      - PR #13645 was closed on 2026-12-10 *without merging*, in favour of [PR #14179](https://github.com/aaif-goose/goose/pull/14179) (open), which serves MCP skills through an `oi-kit-agent` `McpSkillsOperation`.
       - PR #12724 was closed on 2026-11-17 without merging.
-      - A search of `crates` and `ui/desktop/src` at v1.63.0 finds no `skills/list`, `skill://` or `io.modelcontextprotocol/skills`.
-      - The v1.63.0 release notes list no MCP skills work.
-    checked: 2026-12-14
+      - PR #13645, its rebased replacement, is *unmerged* (open on 2026-12-08), and the issue thread was still asking for it on 2026-12-07.
+      - The v1.62.0 release notes list only local skill work (`SkillOperation`, symlinked skill files).
+    checked: 2026-12-08
   cimd:
     value: y
     method: source
@@ -118,9 +117,9 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/aaif-goose/goose/blob/b36eb94b2627949b741a07834646bb6b41717061/crates/goose/src/oauth/mod.rs#L25
-    evidence: "Source at v1.63.0: a search of `crates` and `ui/desktop/src` finds **no** `id-jag` string. The only `jwt-bearer` use is Google provider auth (`crates/goose/src/providers/gcpauth.rs`), not MCP."
-    checked: 2026-12-14
+    source: https://github.com/aaif-goose/goose/releases/tag/v1.62.0
+    evidence: The v1.62.0 release binary contains **no** `id-jag` string, and the same grep of `crates` at v1.57.0 found nothing. The only `jwt-bearer` use is Google provider auth, not MCP.
+    checked: 2026-12-08
   elicitation:
     value: p
     method: probe
@@ -150,11 +149,12 @@ cells:
   admin_policy:
     value: p
     method: docs
-    source: https://github.com/aaif-goose/goose/blob/b36eb94b2627949b741a07834646bb6b41717061/crates/goose/src/config/extension_install.rs#L17-L25
+    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/documentation/docs/guides/allowlist.md
     evidence: |-
       Docs: administrators can publish an **extension allowlist** that goose fetches from the `GOOSE_ALLOWLIST` URL, but it only gates *installing* extensions and is *not* set centrally.
 
-      - Each user's environment sets `GOOSE_ALLOWLIST`; with it unset, no restrictions apply. The guide, reworded on 2026-12-07 (PR #13576), says it covers install links opened in Desktop and *not* recipes, schedules, `config.yaml`, `--with-extension` or installed extensions.
-      - At v1.63.0 the desktop fetcher `ui/desktop/src/allowlistFetcher.ts` is joined by a Rust check in `crates/goose/src/config/extension_install.rs`, which `goose plugin import-server` runs before it saves an extension from a `server.json` (`cli.rs:2394`).
-      - It matches exact command strings or URLs; no managed settings file or denylist for servers a user already configured is documented.
-    checked: 2026-12-14
+      - Each user's environment sets `GOOSE_ALLOWLIST`; with it unset, "no allowlist restrictions are applied".
+      - The allowlist checks the install command against exact command strings, and the guide says it covers Desktop and CLI.
+      - The only implementation found at v1.62.0 is the desktop fetcher `ui/desktop/src/allowlistFetcher.ts`, with no Rust module for it.
+      - No managed settings file or denylist for servers a user already configured is documented.
+    checked: 2026-12-08

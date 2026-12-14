@@ -24,41 +24,41 @@ cells:
   code_mode:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/tree/53049128656d3c46bf910399794d78b2ae83c10e/crates/context_server
+    source: https://github.com/zed-industries/zed/tree/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server
     evidence: |-
-      Source: at tag v1.32.0, a search of the MCP and agent crates finds **no code mode** for MCP.
+      Source: at tag v1.31.0, a grep of `crates/*.rs` finds **no code mode** for MCP.
 
-      - Searched `crates/context_server`, `crates/agent`, `crates/agent_ui`, `crates/agent_servers`, `crates/acp_thread` and `crates/project/src` for `execute_javascript`, `code_mode` and `codemode`: no hit.
+      - Grep of `crates/context_server` for "execute_javascript", "code_mode", "codemode": no hit.
       - `crates/agent/src/tools` has no script or code execution tool that calls MCP.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tool_search:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/blob/53049128656d3c46bf910399794d78b2ae83c10e/crates/agent_ui/src/conversation_view/thread_view.rs#L11718
-    evidence: "Source: at tag v1.32.0 Zed has **no tool search**; every MCP tool is sent to the model. Search for `tool_search`, `ToolSearch`, `defer_loading`, `deferred_tool`, `search_tools`: only icon names (`IconName::ToolSearch`, `thread_view.rs:11718` and `:11722`)."
-    checked: 2026-12-14
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/agent_ui/src/conversation_view/thread_view.rs#L11703
+    evidence: 'Source: at tag v1.31.0 Zed has **no tool search**; every MCP tool is sent to the model. Grep for "tool_search", "deferred_tool", "search_tools", "defer_loading": only an icon name (`IconName::ToolSearch`, `thread_view.rs:11703-11707`).'
+    checked: 2026-12-08
   apps:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/blob/53049128656d3c46bf910399794d78b2ae83c10e/crates/context_server/src/types.rs#L467-L474
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/types.rs#L467
     evidence: |-
-      Source: at tag v1.32.0 the client declares **no MCP Apps extension**.
+      Source: at tag v1.31.0 the client declares **no MCP Apps extension**.
 
-      - No `ui://`, `io.modelcontextprotocol` or `profile=mcp-app` in `context_server`, `agent`, `agent_ui` or `project/src`.
+      - No "ui://" or "io.modelcontextprotocol" in `context_server`, `context_server_store` or `project`.
       - `ClientCapabilities` (`types.rs:467-474`) has only `experimental`, `sampling`, `roots`.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/blob/53049128656d3c46bf910399794d78b2ae83c10e/crates/context_server/src/types.rs#L467-L474
-    evidence: At tag v1.32.0, no `tasks/get` or `tasks/result` in the MCP and agent crates, and the capabilities struct (`types.rs:467-474`) has **no tasks**.
-    checked: 2026-12-14
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/types.rs#L467
+    evidence: At tag v1.31.0, no `tasks/get` or `tasks/result` in `context_server`, and the capabilities struct has **no tasks**.
+    checked: 2026-12-08
   events:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/tree/53049128656d3c46bf910399794d78b2ae83c10e/crates/context_server
-    evidence: At tag v1.32.0, a search for `events/subscribe` and `events/list` in the MCP and agent crates gives **no hits**, and the capabilities struct declares no extensions.
-    checked: 2026-12-14
+    source: https://github.com/zed-industries/zed/tree/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server
+    evidence: At tag v1.31.0, a grep for "events/subscribe" and "notifications/events" gives **no hits**.
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
@@ -66,9 +66,9 @@ cells:
     evidence: |-
       Docs: Zed says it supports MCP **Tools and Prompts**, and lists Discovery, Sampling and Elicitation as welcome contributions; skills are not mentioned.
 
-      - The `skill` tool in `crates/agent/src/tools/skill_tool.rs` (v1.32.0) loads *local* skills only: `SkillSource` is global or project-local, from `crates/agent_skills`.
-      - No `skills/list`, `skill://` or `io.modelcontextprotocol` in `crates/context_server`, `crates/agent`, `crates/agent_ui` or `crates/project/src`.
-    checked: 2026-12-14
+      - The `skill` tool in `crates/agent/src/tools/skill_tool.rs` (v1.31.0) loads *local* skills only (`SkillSource` is built-in, global or project-local).
+      - `crates/context_server` has no `skills/list` or `skill://` handling.
+    checked: 2026-12-08
   cimd:
     value: y
     method: source
@@ -87,19 +87,19 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/tree/53049128656d3c46bf910399794d78b2ae83c10e/crates/context_server
-    evidence: At tag v1.32.0, a search for `id-jag` and `jwt-bearer` in the MCP and agent crates gives **no hits**.
-    checked: 2026-12-14
+    source: https://github.com/zed-industries/zed/tree/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server
+    evidence: At tag v1.31.0, a grep for "id-jag" and "jwt-bearer" gives **no hits**.
+    checked: 2026-12-08
   elicitation:
     value: n
     method: source
-    source: https://github.com/zed-industries/zed/blob/53049128656d3c46bf910399794d78b2ae83c10e/crates/context_server/src/protocol.rs#L43-L47
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/protocol.rs#L43
     evidence: |-
-      Source: at tag v1.32.0 Zed declares **no elicitation capability** and `context_server` has no `elicitation/create` handler.
+      Source: at tag v1.31.0 Zed declares **no elicitation capability** and `context_server` has no elicitation handler.
 
       - `protocol.rs:43-47` `capabilities = {experimental: None, sampling: None, roots: None}`.
-      - The elicitation forms in `crates/agent` (`tools/ask_user_tool.rs`) are ACP forms for the built-in agent's own tool, *not* MCP.
-    checked: 2026-12-14
+      - The elicitation forms in `crates/agent` (`thread.rs:6891`) are ACP forms for the built-in agent's own tools, *not* MCP.
+    checked: 2026-12-08
   list_changed:
     value: y
     method: source
