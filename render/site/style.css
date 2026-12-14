@@ -85,7 +85,7 @@ h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;margin:
 /* Every panel shares one grid cell, so the card keeps the tallest panel's height whichever tab is open */
 .js .ask{display:grid}
 .js .ask-panel{grid-area:2/1;display:flex;flex-direction:column}
-.ask-tabs button{flex:1;height:32px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .15s var(--ease),background-color .15s var(--ease)}
+.ask-tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .15s var(--ease),background-color .15s var(--ease)}
 .ask-tabs button:hover{color:var(--text)}
 .ask-tabs button[aria-selected=true]{background:var(--card);color:var(--text)}
 .ask-panel{padding:20px 16px 16px}
