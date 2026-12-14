@@ -680,7 +680,7 @@ function clientFaq(data, c) {
   const recent = FEATURES.filter(([k]) => ['y', 'p'].includes(c.cells[k].value) && c.cells[k].since).map(([k, l]) => ({ l, cell: c.cells[k], date: String(c.cells[k].since.date) })).sort((a, b) => b.date.localeCompare(a.date));
   const missing = FEATURES.filter(([k]) => c.cells[k].value === 'n').map(([, l]) => l);
   const why = [[`Why is ${c.name} in ${c.tier} tier?`, tierWhy(data, c)],
-    ...(recent.length ? [[`What has ${c.name} shipped recently?`, `Newest first, dated by ${c.name}'s own release notes:\n\n${recent.slice(0, 4).map(r => `- **${r.l}**${r.cell.value === 'p' ? ' (partly)' : ''}${r.cell.since.version ? ` in ${r.cell.since.version}` : ''}, ${formatDate(r.date)}`).join('\n')}`]] : []),
+    ...(recent.length ? [[`Which MCP features did ${c.name} ship most recently?`, `${daysBetween(recent[0].date, String(data.as_of)) > 90 ? `None in the last 3 months. ` : ''}Newest first, dated by ${c.name}'s own release notes:\n\n${recent.slice(0, 4).map(r => `- **${r.l}**${r.cell.value === 'p' ? ' (partly)' : ''}${r.cell.since.version ? ` in ${r.cell.since.version}` : ''}, ${formatDate(r.date)}`).join('\n')}`]] : []),
     [`Which MCP features is ${c.name} missing?`, missing.length ? `${c.name} does not support ${list(missing, 'or')} yet.` : `None: ${c.name} supports every feature on the board, at least partly.`]];
   return [...why, ...COLUMNS.map(([k, l]) => {
     const cell = c.cells[k];
