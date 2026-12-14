@@ -65,12 +65,11 @@ cells:
   skills:
     value: n
     method: source
-    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
-    evidence: |-
+    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2
+    evidence: |
       Source at v4.1.28: a search of `apps` and `sdk` finds **no** `skills/list`, `skill://`, `io.modelcontextprotocol/skills` or `SEP-2640`.
 
-      - Docs: the MCP overview does not mention skills served by MCP servers.
-      - No issue or pull request about skills over MCP was found in cline/cline.
+      Docs: the [MCP overview](https://docs.cline.bot/mcp/mcp-overview) does not mention skills served by MCP servers.
     checked: 2026-12-14
   cimd:
     value: n
