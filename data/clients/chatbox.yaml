@@ -102,10 +102,6 @@ cells:
       - The hosted document answered 200 on 2026-12-14 with a matching `client_id`, `redirect_uris` on loopback port 1456 and `token_endpoint_auth_method` `none`.
       - OAuth is wired on desktop only: the mobile dependencies have no `createOAuthProvider` (`src/renderer/packages/mcp/platform.ts:12-18`).
     checked: 2026-12-14
-    since:
-      date: 2026-09-10
-      version: "1.23.2"
-      source: https://github.com/chatboxai/chatbox/releases/tag/v1.23.2
   id_jag:
     value: n
     method: source

@@ -133,6 +133,8 @@ cells:
       - On 2026-07-28 it sends `elicitation: { form: {}, url: {} }` on task `tools/call` requests and `{ url: {} }` elsewhere (`mcp-http.ts:69`); on older sessions it declares `form` and `url` at `initialize` for 2025-11-25.
       - Form questions from older servers (`elicitation/create` on the stream) are answered `cancel` at once and shown as a card, and URL requests show the provider link.
       - Forms outside a task are not asked, and password, key or token fields are refused.
+    summary: Form and link elicitation, but forms only inside a task and older servers get forms cancelled.
+    summary_for: p
     checked: 2026-12-14
   list_changed:
     value: n

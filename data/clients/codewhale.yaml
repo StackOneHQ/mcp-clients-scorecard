@@ -38,12 +38,12 @@ cells:
       - The 0.10.1 changelog says "Code mode composes MCP and plugin tools and is on by default"; 0.10.0 shipped it as default-off and read-only.
     checked: 2026-12-14
     since:
-      date: 2026-10-08
-      version: "0.10.1"
-      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.1
+      date: 2026-09-22
+      version: "0.10.0"
+      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.0
   tool_search:
     value: y
-    label: BM25-style, regex
+    label: BM25, regex
     quality: strong
     method: source
     source: https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/crates/engine/src/core/engine/tool_catalog.rs#L433-L452
@@ -65,10 +65,6 @@ cells:
       - Both handshakes send empty client capabilities (`builtin/mcp.ts:301`, `extension_host/mcp.rs:80-86`), so a server that gates its UI on that extension holds it back.
       - The terminal UI has no view for it, and the Desktop and web front end is not in the repository, so rendering is taken from the docs.
     checked: 2026-12-14
-    since:
-      date: 2026-12-09
-      version: "0.10.5"
-      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.5
   tasks:
     value: n
     method: source

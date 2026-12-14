@@ -165,7 +165,3 @@ cells:
       - `docs/cli/policy.md:12-17` says policy is a conformance layer that "does not enforce tool calls or rewrite runtime behavior at request time"; results surface through `doctor --lint`.
       - Separate from policy: per-server `toolFilter` and approval modes in `docs/tools/mcp.md`, and the Add MCP server dialog needs administrator access.
     checked: 2026-12-08
-    since:
-      date: 2026-05-21
-      version: "2026.5.20-beta.2"
-      source: https://github.com/openclaw/openclaw/releases/tag/v2026.5.20-beta.2

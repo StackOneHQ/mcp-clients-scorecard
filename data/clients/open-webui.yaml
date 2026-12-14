@@ -77,7 +77,7 @@ cells:
       Code at v0.14.0: **no MCP Tasks support**. The only extension the client advertises is `io.modelcontextprotocol/ui` (`backend/open_webui/utils/mcp/client.py:169`).
 
       - Searched the whole repo at v0.14.0 (`f8e9e6c`) for `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`, `io.modelcontextprotocol/tasks`, `callToolStream`, `capabilities.tasks` and `experimental.tasks`: **no hits**. `ENABLE_TASKS` is Open WebUI's own project task board, *not* MCP Tasks.
-      - The [MCP docs page](https://docs.openwebui.com/features/tools/mcp/) does not mention tasks.
+      - The [MCP docs page](https://docs.openwebui.com/features/extensibility/mcp/) does not mention tasks.
     checked: 2026-12-14
   events:
     value: n
@@ -97,7 +97,7 @@ cells:
       Code at v0.14.0: **no skills are loaded from an MCP server**. Open WebUI's own workspace skills are local to the instance.
 
       - Searched the whole repo at v0.14.0 (`f8e9e6c`, tests and locales left out) for `skills/list`, `skills/get`, `skill://` and `io.modelcontextprotocol/skills`: the only hits are Open WebUI's own REST route `/skills/list` in `src/lib/apis/skills/index.ts:71`, which lists workspace skills.
-      - The [MCP docs page](https://docs.openwebui.com/features/tools/mcp/) covers tools and MCP Apps only.
+      - The [MCP docs page](https://docs.openwebui.com/features/extensibility/mcp/) covers tools and MCP Apps only.
     checked: 2026-12-14
   cimd:
     value: y
