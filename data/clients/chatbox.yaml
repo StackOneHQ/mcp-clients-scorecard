@@ -47,7 +47,7 @@ cells:
       - Below either limit the definitions are sent as usual (`DEFERRED_MCP_MIN_TOOLS` 5, `DEFERRED_MCP_MIN_TOKENS` 6000, `deferred-tools.ts:9-11`, `:166`). There is no setting for it.
       - Past both limits the model sees tool names in its instructions and gets `tool_search`, `tool_inspect` and `tool_invoke`; `tool_invoke` refuses to run until the parameters were read with `tool_inspect`.
       - The search is **BM25** over tool names (counted twice), descriptions, parameter text and server names, and returns up to 8 hits (`createSearch`, `deferred-tools.ts:94-125`).
-      - First shipped in [v1.25.0](https://github.com/chatboxai/chatbox/releases/tag/v1.25.0) ("Added on-demand MCP tool loading to reduce context usage when many tools are connected"), published 2026-12-11, after the board's review date, so `since` is left out.
+      - First shipped in [v1.25.0](https://github.com/chatboxai/chatbox/releases/tag/v1.25.0) ("Added on-demand MCP tool loading to reduce context usage when many tools are connected"), published 2026-12-11.
     checked: 2026-12-14
     since:
       date: 2026-12-11
@@ -96,7 +96,7 @@ cells:
     method: source
     source: https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/src/renderer/packages/mcp/oauth-provider.ts#L41-L44
     evidence: |-
-      Source: the OAuth provider sets **`clientMetadataUrl` to https://chatboxai.app/.well-known/oauth-client**, so the SDK uses that URL as `client_id` when the server's authorization server supports CIMD.
+      Source: the desktop OAuth provider sets **`clientMetadataUrl` to https://chatboxai.app/.well-known/oauth-client**, so the SDK uses that URL as `client_id` when the server's authorization server supports CIMD. Partial, because mobile has no OAuth.
 
       - A server that does not advertise `client_id_metadata_document_supported` gets dynamic client registration instead, as the code comment says (`oauth-provider.ts:41-43`).
       - The hosted document answered 200 on 2026-12-14 with a matching `client_id`, `redirect_uris` on loopback port 1456 and `token_endpoint_auth_method` `none`.

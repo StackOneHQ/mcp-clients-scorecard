@@ -124,7 +124,7 @@ cells:
       - A search of `server/`, `packages/`, `cli/` and `ui/` at commit 89c6e38 for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` finds no code.
     checked: 2026-12-14
   elicitation:
-    value: y
+    value: p
     method: docs
     source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-ELICITATION.md#L15-L33
     evidence: |-

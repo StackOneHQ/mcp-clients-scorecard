@@ -103,9 +103,10 @@ cells:
   list_changed:
     value: y
     method: source
-    source: https://github.com/zed-industries/zed/blob/53049128656d3c46bf910399794d78b2ae83c10e/crates/agent/src/tools/context_server_registry.rs#L131-L147
-    evidence: "Source: the native agent registry **reloads tools** on `notifications/tools/list_changed` with `reload_tools_for_server`. It sends `ListTools` and emits `ToolsChanged`. The docs repeat it."
-    checked: 2026-12-14
+    source: https://github.com/zed-industries/zed/blob/v1.26.2/crates/agent/src/tools/context_server_registry.rs#L142-L158
+    evidence: |-
+      Source: the native agent registry **reloads tools** on `notifications/tools/list_changed` with `reload_tools_for_server`. It sends `ListTools` and emits `ToolsChanged`.
+    checked: 2026-11-02
 
   admin_policy:
     value: n

@@ -20,17 +20,17 @@ cells:
       - Matches Desktop v3.10.67: "Added support for connecting to MCP servers on protocol revision 2026-07-28".
     checked: 2026-12-08
   code_mode:
-    value: n
+    value: p
     method: source
     source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |
       Source: the 3000.16.16 binary has no `execute_javascript` tool and no `programmaticToolCalling` identifier.
 
-      But the same binary describes **a tool that runs a JavaScript script calling the other tools programmatically**, and it contains `McpToolCall` and `mcp_call` symbols. *Whether that script reaches MCP tools is not probed*, so this **n is provisional**.
+      But the same binary describes **a tool that runs a JavaScript script calling the other tools programmatically**, and it contains `McpToolCall` and `mcp_call` symbols. *Whether that script reaches MCP tools is not probed*, so this is **p until confirmed**.
 
       - The `/code` command in the changelog is a permission mode next to `/plan`, `/ask` and `/smart`.
       - The Desktop and CLI changelogs through 3.16.16 add no MCP scripting.
-    checked: 2026-12-08
+    checked: 2026-12-14
   tool_search:
     value: y
     label: Deferred
@@ -71,30 +71,31 @@ cells:
     method: source
     source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: "Source: the 3000.16.16 binary has no `events/subscribe`, `notifications/events` or `events/list` (searched for all three) and **no changelog entry** through 3.16.16.\n"
-    checked: 2026-12-08
+    checked: 2026-12-14
   skills:
     value: n
     method: docs
     source: https://docs.devin.ai/windsurf/plugins/cascade/mcp
     evidence: |-
-      Docs: the Cascade MCP page says it supports an MCP server's tools, resources and prompts, and **does not mention skills served by MCP servers**.
+      Docs: the Cascade MCP page says it supports an MCP server's tools, resources and prompts, and **does not mention skills served by MCP servers** (`skills/list`, `skill://`).
 
-      - The 3000.17.16 binary has no `io.modelcontextprotocol/skills` or `skill://`.
-      - `skills/list` and `skills/get` appear there only as method names in the bundled rmcp 3.11 SDK, next to `tasks/get` and `resources/directory/read`, not as client handling.
+      - The 3000.16.16 binary has no `io.modelcontextprotocol/skills` or `skill://`.
       - The skills in the changelogs are local `SKILL.md` folders and plugins.
-    checked: 2026-12-14
+    checked: 2026-12-08
   cimd:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-x86_64-unknown-linux.tar.gz
-    evidence: "Source: **no** `client_id_metadata` string in the 3000.17.16 binary. The CLI MCP configuration docs show *only* dynamic registration, a pre-registered `oauthClientId` and an `oauthResource` override."
-    checked: 2026-12-14
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
+    evidence: |-
+      Source: **no** `client_id_metadata` string in the 3000.16.16 binary. The CLI MCP configuration docs show *only* dynamic registration, a pre-registered `oauthClientId` and an `oauthResource` override.
+    checked: 2026-12-08
   id_jag:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-x86_64-unknown-linux.tar.gz
-    evidence: "Source: **no** `id-jag` token type in the 3000.17.16 binary. No Desktop or CLI doc or changelog mentions Cross App Access."
-    checked: 2026-12-14
+    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
+    evidence: |-
+      Source: **no** `id-jag` token type, `requested_token_type` or `jwt-bearer` grant in the 3000.16.16 binary. No Desktop or CLI doc or changelog mentions Cross App Access.
+    checked: 2026-12-08
   elicitation:
     value: p
     method: probe

@@ -71,15 +71,16 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/3f562bcce7ecc95052c95df5db58cab09c91e7fb/packages/core/src/tools/mcp-client.ts#L485-L491
-    evidence: "Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension (`mcp-client.ts:485-491`) and **no tasks capability**. No `tasks/get`, `tasks/result` or `io.modelcontextprotocol/tasks` in `packages/core/src`."
-    checked: 2026-12-14
+    source: https://github.com/QwenLM/qwen-code/blob/99fcf89892f1a3a8027c75468546c7e7be906245/packages/core/src/tools/mcp-client.ts#L476-L492
+    evidence: |-
+      Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension and **no tasks capability**. The file has no tasks handling.
+    checked: 2026-11-22
   events:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/3f562bcce7ecc95052c95df5db58cab09c91e7fb/packages/core/src/tools/mcp-client.ts#L485-L491
-    evidence: "Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension (`mcp-client.ts:485-491`) and registers **no server-event handler** or `subscriptions/listen` stream. No `events/subscribe`, `events/list` or `notifications/events` in `packages/core/src`."
-    checked: 2026-12-14
+    source: https://github.com/QwenLM/qwen-code/blob/99fcf89892f1a3a8027c75468546c7e7be906245/packages/core/src/tools/mcp-client.ts#L476-L492
+    evidence: "Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension and registers **no server-event handler** or `subscriptions/listen` stream."
+    checked: 2026-11-22
   skills:
     value: n
     method: source
@@ -121,7 +122,3 @@ cells:
       - `settings.md:675` says matching is on names "which can be modified" and the lists "should not be used as an airtight security mechanism".
       - `packages/cli/src/config/config.ts:2225-2228` drops both settings lists whenever `--allowed-mcp-server-names` is passed, so a user can override them at launch.
     checked: 2026-12-08
-    since:
-      date: 2025-08-03
-      version: "0.0.4"
-      source: https://github.com/QwenLM/qwen-code/releases/tag/v0.0.4

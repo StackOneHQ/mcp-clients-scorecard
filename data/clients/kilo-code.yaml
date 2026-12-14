@@ -138,5 +138,5 @@ cells:
 
       - The Enterprise docs list SSO, groups, audit logs and model access controls, and no MCP control.
       - MCP tool permissions are per-user `allow`, `ask` and `deny` rules in config.
-      - The organization permission policy added by PR #16791 (`packages/opencode/src/kilocode/permission/managed.ts`, `config/managed.ts`) has **no reference to MCP** at v7.8.44, so it does not allow or block MCP servers.
-    checked: 2026-12-14
+      - Lead to re-check: v7.8.44 code carries an organization permission policy that is checked before tool calls (`permission/managed.ts`, PR #16791 merged 2026-12-03), but no doc describes it as an MCP server allowlist.
+    checked: 2026-12-08

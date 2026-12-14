@@ -47,10 +47,6 @@ cells:
       - The 1.2.3 package also reads `AUGGIE_ENABLE_TOOL_SEARCH` and a remote flag `cliMcpToolSearchAutoEnable`, which is **off by default**.
       - The changelog lists an Automatic, Always on or Always off choice in `/settings`.
     checked: 2026-12-08
-    since:
-      date: 2026-04-02
-      version: "0.22.0"
-      source: https://www.npmjs.com/package/@augmentcode/auggie/v/0.22.0
   apps:
     value: na
     method: source

@@ -73,7 +73,7 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp
+    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d
     evidence: |-
       Code at v0.8.9: **no MCP Tasks support**.
 
@@ -83,7 +83,7 @@ cells:
   events:
     value: n
     method: source
-    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp
+    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d
     evidence: |-
       Code at v0.8.9: **no MCP Events support**. The [MCP docs page](https://www.librechat.ai/docs/features/mcp) does not mention server events.
 
@@ -93,7 +93,7 @@ cells:
   skills:
     value: n
     method: source
-    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d/packages/api/src/mcp
+    source: https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d
     evidence: |-
       Code at v0.8.9: **no skills are loaded from an MCP server**; LibreChat *Skills* are its own feature, not served over MCP.
 

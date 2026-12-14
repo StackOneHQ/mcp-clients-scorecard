@@ -2,7 +2,7 @@
 name: opencode
 group: cli
 tier: A
-note: Rated on V2 2.4.6 (npm `@opencode/cli`), the build the README and docs now install, except MCP Apps, which is read from the 2.5.1 source (2.5.1 is npm latest, published 2026-12-09). The V1 package `opencode-ai` stays on 1.19.6 (2026-11-17), where code mode sits behind an experimental flag and elicitation, CIMD and MCP events are absent.
+note: Rated on V2 2.4.6 (npm `@opencode/cli`), the build the README and docs now install. The V1 package `opencode-ai` stays on 1.19.6 (2026-11-17), where code mode sits behind an experimental flag and elicitation, CIMD and MCP events are absent.
 logo: icon-opencode.svg
 website: https://opencode.ai
 docs: https://opencode.ai/docs/mcp-servers

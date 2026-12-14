@@ -208,7 +208,7 @@
       "id_jag": "n",
       "elicitation": "n",
       "list_changed": "p",
-      "code_mode": "y",
+      "code_mode": "p",
       "tool_search": "y",
       "admin_policy": "n"
     },
@@ -648,7 +648,7 @@
       "skills": "p",
       "cimd": "y",
       "id_jag": "n",
-      "elicitation": "y",
+      "elicitation": "p",
       "list_changed": "n",
       "code_mode": "n",
       "tool_search": "p",
@@ -769,7 +769,7 @@
       "id_jag": "n",
       "elicitation": "p",
       "list_changed": "n",
-      "code_mode": "n",
+      "code_mode": "p",
       "tool_search": "y",
       "admin_policy": "y"
     },

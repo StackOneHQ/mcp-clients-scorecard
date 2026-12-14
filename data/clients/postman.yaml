@@ -121,10 +121,6 @@ cells:
     summary: The app ships a live Postman client metadata document for MCP sign-in; the CLI registers dynamically instead.
     summary_for: y
     checked: 2026-12-09
-    since:
-      date: 2026-11-05
-      version: "12.35.4"
-      source: https://dl.pstmn.io/download/version/12.35.4/linux64
   id_jag:
     value: n
     method: source

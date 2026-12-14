@@ -133,14 +133,13 @@ cells:
   elicitation:
     value: p
     method: source
-    source: https://github.com/openclaw/openclaw/blob/0f68edcaed4adacaf1ce2df4d887bf603949b664/src/agents/mcp-metadata.ts#L17-L36
+    source: https://github.com/openclaw/openclaw/blob/7dea2a3e6a26f18ffb892546843155b42ca26fb5/src/agents/mcp-metadata.ts#L14
     evidence: |-
-      By default the client declares **URL elicitation only** (`elicitation: {url: {}}`), and form plus URL only when the **opt-in MCP Apps host** is enabled, so p.
+      `mcp-metadata.ts:14` declares `elicitation {form: {}, url: {}}` and `mcp-client-elicitation.ts` handles both modes, but only when the **opt-in MCP Apps host** is enabled, so p.
 
-      - `mcp-metadata.ts:17-36` `buildMcpClientCapabilities`: legacy session without Apps returns `{ elicitation: { url: {} } }`; with `mcp.apps.enabled` it declares `elicitation {form, url}` plus `openai/elicitation` and the Apps extension.
-      - A `modern` (2026-07-28) session declares no elicitation entry at all (`:24-26`).
-      - `mcp-client-elicitation.ts` handles both modes; the gate is `mcp.apps.enabled === true` (`agent-bundle-mcp-runtime.ts:83`).
-    checked: 2026-12-14
+      - The gate is `mcp.apps.enabled === true` at `agent-bundle-mcp-runtime.ts:76` and :372; otherwise the client declares empty capabilities.
+      - The MCP docs pages do not describe elicitation.
+    checked: 2026-12-08
     since:
       date: 2026-10-05
       version: "2026.10.1-beta.1"
