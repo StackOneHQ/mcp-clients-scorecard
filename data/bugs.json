@@ -19,7 +19,7 @@
     },
     "CherryHQ/cherry-studio": {
       "issues": 152,
-      "completed": 63,
+      "completed": 64,
       "duplicates": 11
     },
     "anthropics/claude-ai-mcp": {
@@ -91,6 +91,11 @@
       "issues": 36,
       "completed": 9,
       "duplicates": 0
+    },
+    "kirodotdev/KiroCrew": {
+      "issues": 1071,
+      "completed": 864,
+      "duplicates": 19
     },
     "kirodotdev/Kiro": {
       "issues": 129,

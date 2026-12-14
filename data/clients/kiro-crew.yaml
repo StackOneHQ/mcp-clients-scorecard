@@ -1,0 +1,158 @@
+# Kiro Crew. Field reference: data/README.md. After editing, run npm run build.
+# Crew is a workspace around an agent harness: in a chat the harness (Kiro CLI by default) is the MCP client, and Crew adds an MCP gateway, its own probes and an ACP client. Cells say which layer shows the feature.
+name: Kiro Crew
+group: app
+tier: B
+note: Kiro's separate Crew workspace, not the Kiro IDE or Kiro CLI rows; MCP in a chat runs through the selected agent harness (Kiro CLI by default).
+logo: icon-kiro-crew.png
+website: https://kiro.dev/crew/
+docs: https://kiro.dev/docs/crew/capabilities/mcp-tools/
+repo: https://github.com/kirodotdev/KiroCrew
+version_checked: "0.15.0"
+tracker:
+  repo: kirodotdev/KiroCrew
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2025-06-18
+    method: source
+    source: https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/mcp_discovery_probe_state.py#L31-L33
+    evidence: |-
+      Source: Crew's own MCP clients offer **2025-06-18**, but in a chat the handshake belongs to the harness, not to Crew.
+
+      - The dashboard probe, the sign-in probe and the gateway handshake send `MCP_CLIENT_PROTOCOL_VERSION = "2025-06-18"`, and on a -32602 refusal that lists `data.supported` they retry once with the newest older revision.
+      - The client for script crons (`ctx.call_tool`) sends `2024-11-05` (`cron_script_mcp.py` line 271).
+      - **In a chat the MCP client is the selected harness** (Kiro CLI by default, or Claude Code, Codex and others), with Crew as its ACP client. For a shared stdio server the gateway forwards the harness's own `initialize`, adding only extensions (`backend_handshake.py` line 265), so the harness picks the version.
+      - The gateway answers every `server/discover` with `-32601` (`daemon/connection.py` lines 911-925), so a shared server is never reached on 2026-07-28. Unshared and URL servers are the harness's alone.
+      - No live handshake was run, and the pinned KAS engine bundle was not unpacked.
+    checked: 2026-12-14
+  code_mode:
+    value: n
+    method: docs
+    source: https://kiro.dev/docs/crew/capabilities/mcp-tools/
+    evidence: |-
+      **No** code mode: the agent calls MCP tools one at a time, and no code at v0.15.0 lets the model write a program that calls them.
+
+      - Searched `run_program`, `execute_code`, `programmaticToolCalling`, programmatic tool calling and code execution in commit 744a5d6: the only code execution hits are security comments.
+      - Script crons call MCP tools with `ctx.call_tool`, but they **bypass the model** and run as scheduled jobs, so they are not code mode.
+    checked: 2026-12-14
+  tool_search:
+    value: y
+    label: Catalog
+    quality: basic
+    method: source
+    source: https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/config/sections_agent.py#L922-L946
+    evidence: |-
+      Source: **`agent.tool_search` is on by default**: Crew defers MCP tool specs and the model loads a tool when it needs it.
+
+      - Deferral starts once tool specs pass `tool_search_min_pct` (5) or `tool_search_min_tokens` (50000) on kiro-cli. On KAS the engine's `tool_load` fetches a deferred tool by id, and no ranked search is documented.
+      - The [MCP docs](https://kiro.dev/docs/crew/capabilities/mcp-tools/) say you can tune how aggressively Tool Search defers tools.
+      - The setting reaches **only the Kiro engines**: other harnesses ignore it.
+    checked: 2026-12-14
+  apps:
+    value: y
+    method: source
+    source: https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/mcp_gateway/backend_mcp_apps.py#L133-L166
+    evidence: |-
+      Source: Crew hosts MCP Apps: its gateway declares `io.modelcontextprotocol/ui` to a server and the dashboard renders the `ui://` result in the chat.
+
+      - `_inject_client_extensions` adds `io.modelcontextprotocol/ui` with `text/html;profile=mcp-app` to the forwarded `initialize`; the gateway reads the `ui://` resource itself and the dashboard mounts it in a null-origin iframe.
+      - On Kiro Agent (KAS) apps render for every server the engine connects, **URL servers included**, with nothing to turn on. On Kiro CLI only stdio servers behind the gateway render them, and sharing is on by default from 0.14.0 ([configuration docs](https://kiro.dev/docs/crew/configuration/)).
+      - The repo's `mcp-apps.md` targets the 2026-01-26 apps revision and lists gaps: no sandbox proxy, and `ui/update-model-context` is answered `-32601`.
+    checked: 2026-12-14
+    since:
+      date: 2026-07-28
+      version: "0.1.1"
+      source: https://github.com/kirodotdev/KiroCrew/releases/tag/v0.1.1
+  tasks:
+    value: n
+    method: docs
+    source: https://kiro.dev/docs/crew/capabilities/mcp-tools/
+    evidence: |-
+      **No** MCP Tasks: the MCP docs never mention it, and none of its identifiers appear in Crew's code at v0.15.0.
+
+      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result`, `tasks/cancel` and `capabilities.tasks` in commit 744a5d6.
+      - Crew's own Task Runner (agent runs from a spec file) is a separate feature, not the MCP extension.
+    checked: 2026-12-14
+  events:
+    value: n
+    method: docs
+    source: https://kiro.dev/docs/crew/capabilities/mcp-tools/
+    evidence: |-
+      **No** MCP Events: the MCP docs never mention it, and none of its identifiers appear in Crew's code at v0.15.0.
+
+      - Searched `io.modelcontextprotocol/events`, `events/list`, `events/subscribe`, `events/poll` and `events/stream` in commit 744a5d6.
+      - Crew's webhooks, schedules and monitors are its own triggers, not MCP events.
+    checked: 2026-12-14
+  skills:
+    value: n
+    method: docs
+    source: https://kiro.dev/docs/crew/capabilities/skills/
+    evidence: |-
+      **No** MCP skills: the Skills docs cover local markdown skills only, and Crew's code has no `skills/list` request.
+
+      - Searched `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` in commit 744a5d6: the `skill://` hits are Kiro agent `resources` for local skills, not server skills.
+      - The [capabilities docs](https://kiro.dev/docs/crew/capabilities/) say the skills and MCP servers of installed Kiro Powers *do not* reach sessions yet.
+    checked: 2026-12-14
+  cimd:
+    value: n
+    method: source
+    source: https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/mcp_oauth_projection.py#L29-L31
+    evidence: |-
+      **No** client ID metadata document of Crew's own: sign-in uses dynamic registration or a saved client, and `clientMetadataUrl` is never forwarded.
+
+      - `crew_oauth_dcr.py` registers Crew's own client with RFC 7591 and keeps it in the vault; the Google cards use a client you create in your own Google Cloud project ([MCP docs](https://kiro.dev/docs/crew/capabilities/mcp-tools/)).
+      - `OAUTH_WIRE_KEYS` is `("clientId", "redirectUri")`, so a configured `clientMetadataUrl` is **dropped** before the agent spec reaches the engine.
+      - Searched `client_id_metadata_document_supported`, client ID metadata document and `clientMetadataUrl` in commit 744a5d6. The KAS engine can present Kiro's own metadata document (Crew's secret store has a `first-party-document-refused` marker), but Crew neither configures nor documents it.
+    checked: 2026-12-14
+  id_jag:
+    value: n
+    method: source
+    source: https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/acp/kas_secret_storage.py#L100-L109
+    evidence: |-
+      **No** ID-JAG of Crew's own: none of its identifiers appear in the code, and no Crew docs page describes it.
+
+      - Searched `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` in commit 744a5d6.
+      - The KAS engine's organization sign-in (an `identityProvider` block in `mcp.json`) leaves a `kiro.mcp.idp.<hash>.session` entry that Crew only **stores in its vault**; Crew does not drive or document it.
+    checked: 2026-12-14
+  elicitation:
+    value: y
+    method: source
+    source: https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/acp/types.py#L446-L450
+    evidence: |-
+      Source: Crew declares **form and URL elicitation** to its agent and shows both as cards.
+
+      - `ACP_CLIENT_CAPABILITIES` sets `"elicitation": {"form": {}, "url": {}}`; `acp/elicitation.py` renders a form from `requestedSchema` or a link to open, and answers accept, decline or cancel.
+      - The wire is `elicitation/create`, or `_kiro/mcp/elicitation` on KAS. The MCP client is the harness, so Crew answers what it forwards.
+      - A request Crew cannot render is declined, a trust grant never accepts one, and a session with no person reachable (cron, channel) declines.
+    checked: 2026-12-14
+    since:
+      date: 2026-10-30
+      version: "0.11.0"
+      source: https://github.com/kirodotdev/KiroCrew/releases/tag/v0.11.0
+  list_changed:
+    value: p
+    method: source
+    source: https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/mcp_gateway/backend_routing.py#L138-L142
+    evidence: |-
+      Partial: the gateway relays `notifications/tools/list_changed` to every chat, but Crew does not re-list tools itself.
+
+      - `_GLOBAL_BROADCAST_NOTIFICATIONS` holds the tools, prompts and resources list-changed notices, and the stdout pump broadcasts them to all stubs (`backend_routing.py` lines 817-821).
+      - Whether the harness then calls `tools/list` is **its own behaviour**, which Crew's code and docs do not show.
+      - Crew's own probe declares no capabilities and its results expire after 30 minutes, and Crew's own MCP servers (`mcp_caller.py`) declare `tools.listChanged: false`.
+    checked: 2026-12-14
+  admin_policy:
+    value: y
+    method: docs
+    source: https://kiro.dev/docs/crew/capabilities/mcp-tools/
+    evidence: |-
+      Docs: an administrator can restrict every machine to registry-listed MCP servers with `mcp_registry_mode: true` in the shared security policy.
+
+      - In registry mode Crew **withholds servers the registry does not list**, and a machine's own `agent.mcp_registry_mode` cannot turn off a mode the policy sets.
+      - The [security docs](https://kiro.dev/docs/crew/security/) say a policy can be published at a URL that every host fetches and refreshes, and that org-level MCP controls (including version pins) apply on an enterprise Kiro account.
+      - Crew cannot detect a registry-governed account, so without a policy the mode is a **local, owner-set switch** that defaults to false (`managed_mcp.py` lines 298-326).
+    checked: 2026-12-14
+    since:
+      date: 2026-09-05
+      version: "0.5.0"
+      source: https://github.com/kirodotdev/KiroCrew/releases/tag/v0.5.0

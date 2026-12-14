@@ -467,6 +467,23 @@
       "tool_search": "y",
       "admin_policy": "y"
     },
+    "kiro-crew": {
+      "name": "Kiro Crew",
+      "group": "app",
+      "tier": "B",
+      "protocol": "2025-06-18",
+      "apps": "y",
+      "tasks": "n",
+      "events": "n",
+      "skills": "n",
+      "cimd": "n",
+      "id_jag": "n",
+      "elicitation": "y",
+      "list_changed": "p",
+      "code_mode": "n",
+      "tool_search": "y",
+      "admin_policy": "y"
+    },
     "librechat": {
       "name": "LibreChat",
       "group": "app",
