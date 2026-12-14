@@ -14,13 +14,13 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/zed-industries/zed/blob/53049128656d3c46bf910399794d78b2ae83c10e/crates/context_server/src/protocol.rs#L42-L47
+    source: https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/crates/context_server/src/protocol.rs#L42
     evidence: |-
       Source: at tag v1.31.0 Zed sends **2025-11-25** as its latest protocol version.
 
       - `context_server/src/types.rs:11` `LATEST_PROTOCOL_VERSION = "2025-11-25"` (2025-06-18 also accepted, :16).
       - `protocol.rs:42` sends it in `InitializeParams` (own implementation, no SDK).
-    checked: 2026-12-14
+    checked: 2026-12-08
   code_mode:
     value: n
     method: source

@@ -12,14 +12,14 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://github.com/warpdotdev/warp/blob/517d1146e80c4e60b28fa9c920c2320ec0e92c5d/crates/mcp/src/runtime.rs#L665-L675
+    source: https://github.com/warpdotdev/warp/blob/6d29ad600b9255e41f6de380cb6f3bd82cc778c6/crates/mcp/src/runtime.rs#L650-L658
     evidence: |-
       Source: Warp opens with **2026-07-28**, the latest version in its pinned rmcp, and falls back to 2025-11-25 for servers that do not answer `discover`.
 
       - `negotiate_protocol` starts with `ProtocolVersion::LATEST` and `discover: true`.
       - The rmcp 3.9.0 pinned in `Cargo.lock` defines `LATEST` as `V_2026_07_28` (rust-sdk `model.rs:176`).
       - Warp falls back to `initialize` with 2025-11-25.
-    checked: 2026-12-14
+    checked: 2026-12-08
   code_mode:
     value: n
     method: docs

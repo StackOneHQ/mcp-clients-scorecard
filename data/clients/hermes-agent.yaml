@@ -70,7 +70,7 @@ cells:
   events:
     value: p
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/0d1146454c1f98757ec420f14ab480c29dc8367e/apps/docs/content/en/user-guide/features/mcp.md#L978
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/mcp.md#L956
     evidence: |-
       Documented as **experimental and opt-in** per server (`mcp_servers.<name>.events: true`, default false).
 
@@ -78,7 +78,7 @@ cells:
       - `tools/mcp/events.py:1-11` and the docs (`mcp.md:1009`) say the `poll` and `push` delivery modes are not implemented.
     summary: Receives events by webhook only, opt-in per server and experimental; poll and push modes are not implemented.
     summary_for: p
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-11-05
       version: "v0.23.0"
@@ -142,7 +142,7 @@ cells:
   admin_policy:
     value: n
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/0d1146454c1f98757ec420f14ab480c29dc8367e/apps/docs/content/en/user-guide/managed-scope.md
+    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/managed-scope.md
     evidence: |-
       Hermes has an admin-pinned config layer but **no MCP allowlist, denylist or managed server list**, so an admin cannot pick which servers users run.
 
@@ -150,4 +150,4 @@ cells:
       - The page never mentions MCP, and users can still add `mcp_servers` entries of their own; enforcement is filesystem permissions only (`:156-160`).
       - `trust: untrusted` is a per-user approval tier and `tools/mcp/mcp_security.py` is a local IOC check, not an admin policy.
       - Searched the MCP docs, managed-scope page and release notes for allowlist, denylist, managed, policy and enterprise; found nothing MCP-specific.
-    checked: 2026-12-14
+    checked: 2026-12-08

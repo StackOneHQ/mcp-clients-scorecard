@@ -66,10 +66,10 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/e3dedc5ab692910962d10905a4d7a8b68727d98e/packages/opencode/src/mcp/index.ts#L58-L69
+    source: https://github.com/Kilo-Org/kilocode/blob/2aa002cc0ab69d89f591f8174631152efa720877/packages/opencode/src/mcp/index.ts#L56-L66
     evidence: |-
       Source: **no tasks capability** is declared; `// tasks: {}` is commented out in `CLIENT_OPTIONS`. The comment points to upstream issue `anomalyco/opencode#28567`.
-    checked: 2026-12-14
+    checked: 2026-11-22
   events:
     value: n
     method: source
@@ -114,10 +114,10 @@ cells:
   elicitation:
     value: n
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/e3dedc5ab692910962d10905a4d7a8b68727d98e/packages/opencode/src/mcp/index.ts#L58-L69
+    source: https://github.com/Kilo-Org/kilocode/blob/2aa002cc0ab69d89f591f8174631152efa720877/packages/opencode/src/mcp/index.ts#L56-L66
     evidence: |-
       Source: elicitation is **not declared**; `// elicitation: {}` is commented out in `CLIENT_OPTIONS`. The comment points to upstream issue `anomalyco/opencode#23066`.
-    checked: 2026-12-14
+    checked: 2026-11-22
   list_changed:
     value: y
     method: source
