@@ -6,7 +6,7 @@ logo: icon-pi.svg
 website: https://pi.dev
 docs: https://pi.dev/docs/latest
 repo: https://github.com/earendil-works/pi
-version_checked: 1.10.0
+version_checked: 1.8.0
 tracker:
   repo: earendil-works/pi
   mcp_in_title: true
@@ -136,4 +136,4 @@ cells:
       - Only per-user switches exist: `-builtin:mcp` in settings and `--no-mcp` per run.
       - The request for a system-level config at highest precedence (issue #10895) was closed as not planned on 2026-10-13; the SDK server filter (#11048) and host MCP hooks (#10647) are open proposals.
       - Searched the MCP, security, settings and configuration docs and repo issues for allowlist, denylist, managed, policy, enterprise and admin; nothing shipped.
-    checked: 2026-12-14
+    checked: 2026-12-08

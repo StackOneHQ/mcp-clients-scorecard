@@ -6,7 +6,7 @@ logo: icon-claude.svg
 website: https://claude.com/product/claude-code
 docs: https://code.claude.com/docs/en/overview
 repo: https://github.com/anthropics/claude-code
-version_checked: 2.1.346
+version_checked: 2.1.339
 npm: "@anthropic-ai/claude-code"
 tracker:
   repo: anthropics/claude-code
@@ -30,7 +30,7 @@ cells:
       - The 2.1.325 bundle still refuses it when the server-side gate "isn't open to your account yet".
       - A 2.1.319 bundle already carried the code behind the same flag, but the docs and the changelog first name Code Mode in **2.1.323**.
       - Docs on 2026-12-08 still say it is "experimental and off by default" and "may change or be removed in any release". The 2.1.339 changelog only adds Remote Control, `/background` and `/fork` to it.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-11-12
       version: "2.1.323"
@@ -49,7 +49,7 @@ cells:
       - Then it applies weighted keyword scoring over server and tool name parts, plus a word-boundary match on description and search hint.
       - It uses no BM25 or embeddings.
       - Docs on 2026-12-08 still describe it as on by default, and the 2.1.335 changelog fixes `/context` listing MCP tools as deferred after the API refused tool search.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-01-14
       version: "2.1.7"
@@ -64,7 +64,7 @@ cells:
       - The 2.1.325 bundle adds it only under an undocumented environment variable.
       - The feature request was **closed as not planned** on 2026-11-25 by the stale bot.
       - Docs and changelog through 2.1.339 only say MCP Apps `ui://` resources are skipped from resource lists, with no rendering.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tasks:
     value: y
     method: docs
@@ -75,7 +75,7 @@ cells:
       - Anthropic feature flags turn them on for terminal, Agent SDK and GitHub Actions sessions on 2026-07-28 connections.
       - A one-shot `claude -p` run does not get them, which is why the unauthenticated `-p` probe of 2.1.337 declares no tasks.
       - Docs on 2026-12-08 add that tasks need a 2026-07-28 connection and, in VS Code and the desktop app, v2.1.331 or later.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-10-19
       version: "2.1.304"
@@ -102,7 +102,7 @@ cells:
 
       - The docs add that each new skill version needs approval before it runs.
       - Docs on 2026-12-08: [Use skills from MCP servers](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers) is still marked **public beta**, and 2.1.337 fixes these skills disappearing when a server rate-limits the startup request.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-11-24
       version: 2.1.332
@@ -112,7 +112,7 @@ cells:
     method: docs
     source: https://code.claude.com/docs/en/mcp
     evidence: Docs list **Client ID Metadata Document** support, and the 2.1.81 release note names CIMD (SEP-991)
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2026-03-20
       version: "2.1.81"
@@ -126,7 +126,7 @@ cells:
 
       - Admins can authorize MCP servers across Claude, Claude Code and Cowork.
       - Setting up XAA locally in the CLI without that policy needs an undocumented switch.
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2026-06-18
       source: https://claude.com/blog/enterprise-managed-auth

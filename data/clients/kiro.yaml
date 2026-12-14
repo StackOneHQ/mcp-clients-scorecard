@@ -6,7 +6,7 @@ logo: gh-kirodotdev.png
 website: https://kiro.dev
 docs: https://kiro.dev/docs/mcp/
 repo: https://github.com/kirodotdev/Kiro
-version_checked: 3.10.2
+version_checked: 3.9.0
 tracker:
   repo: kirodotdev/Kiro
   mcp_in_title: true
@@ -79,7 +79,7 @@ cells:
       - A local skill with the same handle wins, so a server cannot replace one you wrote.
       - Only the CLI is named; the IDE changelog and the MCP docs do not mention it.
       - The 3.9.0 binary's MCP SDK carries a `skills/list` request.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-11-27
       version: "3.7.0"

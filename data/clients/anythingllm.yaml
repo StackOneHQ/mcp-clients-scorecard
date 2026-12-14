@@ -6,7 +6,7 @@ logo: gh-Mintplex-Labs.png
 website: https://anythingllm.com
 docs: https://docs.anythingllm.com/mcp-compatibility/overview
 repo: https://github.com/Mintplex-Labs/anything-llm
-version_checked: 1.21.0
+version_checked: 1.20.0
 tracker:
   repo: Mintplex-Labs/anything-llm
   mcp_in_title: true
@@ -44,7 +44,7 @@ cells:
       - `toolReranker.js:32-35` returns enabled unless `AGENT_SKILL_RERANKER_ENABLED` is `false`, and `aibitat/index.js:928` runs `rerank` on each turn.
       - It scores tool name, description and parameters with a local cross encoder (`Xenova/ms-marco-MiniLM-L-6-v2`), default top 15 (`AGENT_SKILL_RERANKER_TOP_N`).
       - It only kicks in when the tool count is above the Max Tools value, and a user can switch it off in Settings, Agent Skills.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-04-02
       version: "1.12.0"
@@ -58,7 +58,7 @@ cells:
 
       - `hypervisor/index.js:536` creates the SDK `Client` with no capabilities, so no `io.modelcontextprotocol/ui` extension is sent.
       - Searched `server` and `frontend/src` at v1.20.0 for `io.modelcontextprotocol`, `mcp-ui` and `profile=mcp-app`: nothing.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tasks:
     value: n
     method: source

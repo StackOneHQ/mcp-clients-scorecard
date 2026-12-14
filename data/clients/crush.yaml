@@ -7,7 +7,7 @@ logo: gh-charmbracelet.png
 website: https://charm.land/crush/
 docs: https://crush.charm.land/integrations/mcps
 repo: https://github.com/charmbracelet/crush
-version_checked: "1.0.0"
+version_checked: "0.105.0"
 npm: "@charmland/crush"
 tracker:
   repo: charmbracelet/crush

@@ -51,13 +51,13 @@ cells:
     source: https://support.claude.com/en/articles/13730515-manage-claude-s-tool-access
     evidence: |-
       The default Auto mode lets Claude decide "dynamically which connectors to load", and **ranking is not documented**. On demand mode loads no connector "until Claude searches for the right one based on your request".
-    checked: 2026-12-14
+    checked: 2026-10-30
   apps:
     value: y
     method: docs
     source: https://claude.com/docs/connectors/building/mcp-apps/getting-started
     evidence: The MCP Apps getting-started page describes an MCP App as interactive UI "that your MCP server renders inside a Claude conversation", built with the MCP Apps SDK.
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2026-01-26
       source: https://claude.com/resources/articles/interactive-tools-in-claude
@@ -70,7 +70,7 @@ cells:
 
       - The page lists "New chats in the unified Claude experience on Pro, Max, Ultra, and Team plans", and adds that not every existing chat has tasks.
       - [Anthropic's 2026-11-24 announcement](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) calls Tasks *generally available*, rolling out to Enterprise.
-    checked: 2026-12-14
+    checked: 2026-11-27
     since:
       date: 2026-11-24
       source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
@@ -80,7 +80,7 @@ cells:
     source: https://claude.com/docs/connectors/building
     evidence: |-
       The connector build page says Claude **"doesn't yet support"** resource subscriptions, sampling, or advanced or draft capabilities. Nothing documents MCP Events. The Desktop changelog through v18.35363.2 (2026-12-04) and the 2026-11-24 announcement never mention it.
-    checked: 2026-12-14
+    checked: 2026-12-08
   skills:
     value: y
     method: docs
@@ -90,7 +90,7 @@ cells:
 
       - Team plans get it on request; Enterprise is listed as coming.
       - Open issue [claude-ai-mcp#1160](https://github.com/anthropics/claude-ai-mcp/issues/1160) reports that *Cowork* does not run served skills yet.
-    checked: 2026-12-14
+    checked: 2026-11-26
     since:
       date: 2026-11-24
       source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
@@ -118,7 +118,7 @@ cells:
       date: 2026-06-18
       source: https://claude.com/resources/articles/enterprise-managed-auth
   elicitation:
-    value: y
+    value: p
     method: docs
     source: https://claude.com/docs/connectors/building/elicitation.md
     evidence: |-
@@ -128,7 +128,7 @@ cells:
       - The 2026-11-24 announcement calls Elicitation *generally available* in Claude for Pro, Max and Ultra, rolling out to Team and Enterprise.
       - Caveats: the docs say "Don't expect these requests in Cowork where it's separate from chat", and servers on 2025-11-25 or earlier get no forms or links. Open issues 153 and 1085 report requests that never appear (leads, not sources).
     summary: Claude shows form and link requests from connectors in chat on the web, desktop and mobile; Cowork and older protocol versions are excluded.
-    summary_for: y
+    summary_for: p
     checked: 2026-12-14
     since:
       date: 2026-11-24
@@ -142,7 +142,7 @@ cells:
 
       - Desktop v18.35363.2 only changes that after a connector renames its tools, "your next message usually picks up the new names". That is not a live refresh.
       - Desktop v18.19841.1 refuses a call to a tool the server did not list when it last connected.
-    checked: 2026-12-14
+    checked: 2026-12-08
   admin_policy:
     value: y
     method: docs

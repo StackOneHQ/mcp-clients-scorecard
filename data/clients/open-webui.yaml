@@ -53,7 +53,7 @@ cells:
       - Ranking is BM25 by default (`tool_search.py:273-289`, engine switch at :566-577, with embeddings and an LLM-based engine as options).
       - `config.py:2357` `ENABLE_TOOL_SEARCH` is False; an admin switches it on in Admin Settings > Features, where the switch carries the `ExperimentalBadge` (`Features.svelte:837-845`).
       - The MCP docs page tells admins to turn it on for large MCP tool sets.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-10-10
       version: "0.12.0"
@@ -88,7 +88,7 @@ cells:
 
       - The patterns were `events/list`, `events/poll`, `events/subscribe`, `subscriptions/listen`, `notifications/events` and `io.modelcontextprotocol/events`.
       - The MCP docs page says the Open WebUI event system is only available for native Python tools, *not* MCP servers.
-    checked: 2026-12-14
+    checked: 2026-12-08
   skills:
     value: n
     method: source
@@ -124,7 +124,7 @@ cells:
 
       - The patterns were `id-jag`, `id_jag`, `jwt-bearer`, `token-exchange` and `enterprise-managed`.
       - The MCP docs page lists None, Bearer, Session, OAuth, OAuth 2.1, OAuth 2.1 (Static) and OAuth 2.1 (CIMD) as the auth types.
-    checked: 2026-12-14
+    checked: 2026-12-08
   elicitation:
     value: y
     method: source
@@ -150,7 +150,7 @@ cells:
       - Grep for `list_changed`, `ListChanged` and `listChanged` across backend at v0.14.0 finds 0 hits.
       - Tools are listed once when the server is connected for a chat request (`utils/tools.py:271-286`), so a new tool shows up on the next request.
       - The MCP docs page does not mention list refresh.
-    checked: 2026-12-14
+    checked: 2026-12-08
   admin_policy:
     value: y
     method: docs

@@ -6,7 +6,7 @@ logo: gh-Factory-AI.png
 website: https://factory.com
 docs: https://docs.factory.com
 repo: https://github.com/Factory-AI/factory
-version_checked: 1.33.0
+version_checked: 1.29.0
 npm: "@factory/cli"
 tracker:
   repo: Factory-AI/factory
@@ -21,7 +21,7 @@ cells:
 
       - The 1.29.0 binary now bundles an SDK that can speak 2026-07-28, behind flag `mcp_2026_07_28` ("MCP 2026-07-28 Protocol Negotiation"), whose default value is **off**.
       - Nothing in the release notes through 1.29.0 turns it on.
-    checked: 2026-12-14
+    checked: 2026-12-08
   code_mode:
     value: p
     method: source
@@ -33,7 +33,7 @@ cells:
       - The execution mode is `direct_only` unless the model is in the `script_tool_models` remote config (default empty list); `--tool-execution-mode script-only` overrides it.
       - The logic is the same as in the 1.12.1 and 1.6.0 binaries.
       - Release notes mention Script from CLI v0.233.0 (October 3, 2026, Script output trimming), but the MCP docs do not.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tool_search:
     value: y
     label: Keyword
@@ -46,7 +46,7 @@ cells:
       - Scoring is matched name tokens over max(name tokens, query words) with a small synonym map, returning the top-scoring ties.
       - The 1.29.0 binary still carries the `mcp_tool_search_*` metrics.
       - Docs only say tools load on demand, ranking not documented.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-06-03
       version: "0.140.0"
@@ -57,7 +57,7 @@ cells:
     source: https://registry.npmjs.org/@factory/cli-linux-x64/1.29.0
     evidence: |-
       **0 hits** for `io.modelcontextprotocol/ui` or `ui://` in the 1.29.0 binary, and the live probe declared no extensions.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tasks:
     value: n
     method: probe
@@ -67,14 +67,14 @@ cells:
 
       - `io.modelcontextprotocol/tasks` appears only in the bundled SDK's result-type handling, which the client never advertises.
       - `tasks/get` appears only in bundled SDK schemas.
-    checked: 2026-12-14
+    checked: 2026-12-08
   events:
     value: n
     method: source
     source: https://registry.npmjs.org/@factory/cli-linux-x64/1.29.0
     evidence: |-
       **0 hits** for `events/subscribe` or `notifications/events` in the 1.29.0 binary.
-    checked: 2026-12-14
+    checked: 2026-12-08
   skills:
     value: n
     method: docs
@@ -84,14 +84,14 @@ cells:
 
       - The 1.29.0 binary has **0 hits** for `skills/list`, `skill://` and `io.modelcontextprotocol/skills`.
       - The Factory-AI/factory issue search for MCP skills finds no request.
-    checked: 2026-12-14
+    checked: 2026-12-08
   cimd:
     value: y
     method: docs
     source: https://docs.factory.com/harness/mcp
     evidence: |-
       Docs: Droid uses Factory's published client metadata when the server supports **Client ID Metadata Documents (CIMD)**, and the `clientMetadataUrl` setting overrides it. The 1.29.0 binary still validates and passes `clientMetadataUrl`.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-06-12
       version: "0.147.0"
@@ -101,7 +101,7 @@ cells:
     method: source
     source: https://registry.npmjs.org/@factory/cli-linux-x64/1.29.0
     evidence: Only bundled SDK schemas for the ID-JAG token exchange (`urn:ietf:params:oauth:token-type:id-jag`) in the 1.29.0 binary, with **no product wiring**.
-    checked: 2026-12-14
+    checked: 2026-12-08
   elicitation:
     value: n
     method: probe
@@ -111,7 +111,7 @@ cells:
 
       - The binary builds its MCP client with only client info and negotiation options, so no `elicitation/create` handler registers.
       - This outranks the v0.112.0 (April 2026) changelog line Resume MCP elicitations.
-    checked: 2026-12-14
+    checked: 2026-12-08
   list_changed:
     value: y
     method: source
@@ -122,7 +122,7 @@ cells:
       - The handler logs `Received ToolListChanged`, clears that server's tool cache and calls `handleToolsListChanged` to refresh and broadcast the new tool set.
       - On a 2026-07-28 connection it also opens a `subscriptions/listen` stream when the server declares `tools.listChanged`.
       - The 1.29.0 probe stops at sign-in, so its `relisted: false` is unconfirmed; the 1.12.1 probe on 2026-11-16 did send a fresh `tools/list` after the notice.
-    checked: 2026-12-14
+    checked: 2026-12-08
   admin_policy:
     value: y
     method: docs
@@ -133,7 +133,7 @@ cells:
       - With `enabled: true`, a server runs only when an allowlist entry matches its hostname (wildcards like `*.example.com` work) or its stdio command or arguments, never its configured name.
       - Servers the policy blocks stay in `mcp.json` but are filtered out and shown as disabled in `/mcp`.
       - Enterprise plan feature; the policy is off until an admin enables it. Release notes date it to CLI v0.76.0 (March 16, 2026), *MCP server allowlist*.
-    checked: 2026-12-14
+    checked: 2026-12-08
     since:
       date: 2026-03-16
       version: "0.76.0"

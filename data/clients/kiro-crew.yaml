@@ -50,7 +50,7 @@ cells:
       - The setting reaches **only the Kiro engines**: other harnesses ignore it.
     checked: 2026-12-14
   apps:
-    value: y
+    value: p
     method: source
     source: https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/mcp_gateway/backend_mcp_apps.py#L133-L166
     evidence: |-

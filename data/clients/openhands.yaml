@@ -7,7 +7,7 @@ logo: gh-OpenHands.png
 website: https://openhands.dev
 docs: https://docs.openhands.dev/openhands/usage/settings/mcp-settings
 repo: https://github.com/OpenHands/OpenHands
-version_checked: "1.54.0"
+version_checked: "1.50.0"
 tracker:
   repo: OpenHands/OpenHands
   mcp_in_title: true
@@ -33,7 +33,7 @@ cells:
 
       - It searched `openhands-sdk`, `openhands-agent-server` and `openhands-tools` for `execute_javascript`, `code_mode` and `code mode`.
       - The docs, the llms.txt index and open issues have no request for it.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tool_search:
     value: n
     method: docs
@@ -43,7 +43,7 @@ cells:
 
       - A grep of the SDK, agent-server and tools at v1.66.0 for `tool_search`, `defer_loading` and `search_tools` finds nothing.
       - The docs index and open issues were searched for tool search, deferred and lazy tools: nothing.
-    checked: 2026-12-14
+    checked: 2026-12-08
   apps:
     value: n
     method: issue
@@ -53,7 +53,7 @@ cells:
 
       - The FastMCP client declares no `io.modelcontextprotocol/ui` extension: the first `initialize` carried `capabilities: {}`.
       - A grep of `src` at the v1.50.0 tag for `ui://` finds no MCP Apps host.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tasks:
     value: n
     method: source

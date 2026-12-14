@@ -6,7 +6,7 @@ logo: icon-visual-studio-code.svg
 website: https://code.visualstudio.com
 docs: https://code.visualstudio.com/docs/agent-customization/mcp-servers
 repo: https://github.com/microsoft/vscode
-version_checked: 1.150.0
+version_checked: 1.149.0
 tracker:
   repo: microsoft/vscode
   mcp_in_title: true
@@ -52,7 +52,7 @@ cells:
       - On for models with `supportsToolSearch` (`agentIntent.ts:277`).
       - `toolSearchTool.ts` calls `searchToolsByQuery`, which embeds the query and each tool's name plus description.
       - Embeddings come from the remote GitHub embeddings service (`metis-1024-I16-Binary` by default), ranked by dot product, top 5 by default (`toolEmbeddingsComputer.ts:136-202`).
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2026-02-04
       version: "1.109"
@@ -66,7 +66,7 @@ cells:
 
       - `mcpServerRequestHandler.ts:130` declares `'io.modelcontextprotocol/ui': {mimeTypes:['text/html;profile=mcp-app']}`.
       - `modelContextProtocolApps.ts:86` LATEST "2026-01-26".
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2026-02-04
       version: "1.109"
@@ -81,7 +81,7 @@ cells:
       - `mcpServerRequestHandler.ts:121` declares it, and handles `tasks/get`, `result`, `cancel`, `list` (331-337).
       - `mcpServer.ts:1403-1411` sends `task: {}` on `tools/call` when the server advertises `tasks.requests.tools.call`.
       - No "io.modelcontextprotocol/tasks" extension key.
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2025-12-10
       version: "1.107"
@@ -98,7 +98,7 @@ cells:
     source: https://github.com/microsoft/vscode-docs/blob/main/release-notes/v1_147.md
     evidence: |-
       Release notes 1.147: Skills over MCP (SEP-2640) is **now enabled by default**, with per-server consent; opt out via `chat.agentHost.mcpSkills.enabled`.
-    checked: 2026-12-14
+    checked: 2026-11-26
     since:
       date: 2026-11-11
       version: 1.146.0
@@ -112,7 +112,7 @@ cells:
 
       - `mainThreadAuthentication.ts:193-194` has `else if (serverMetadata.client_id_metadata_document_supported) { clientId = this.productService.authClientIdMetadataUrl; }`.
       - The URL comes from product config at build time, not in OSS `product.json`.
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2025-11-12
       version: "1.106"
@@ -128,7 +128,7 @@ cells:
       - `mainThreadMcp.ts:306` has the `enterpriseManaged` route.
       - `mcpConfiguration.ts:336` "(Preview) ... using OAuth Identity Assertion Authorization Grant (ID-JAG)".
       - Needs `oauth.enterpriseManaged` + `mcp.enterpriseManagedAuth.idp` (policy-delivered, hidden setting).
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2026-06-03
       version: "1.123"
@@ -142,7 +142,7 @@ cells:
 
       - `mcpServerRequestHandler.ts:120` has `elicitation: ... { form: {}, url: {} }`.
       - Handler for `elicitation/create` at :318.
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2025-07-09
       version: "1.102"
@@ -156,7 +156,7 @@ cells:
 
       - `mcpServerRequestHandler.ts:374` fires `onDidChangeToolList`.
       - `updateTools` calls `listTools` and registers the new tools with the language model tools service.
-    checked: 2026-12-14
+    checked: 2026-11-02
   admin_policy:
     value: y
     method: docs

@@ -8,7 +8,7 @@ logo: gh-postmanlabs.png
 website: https://www.postman.com
 docs: https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/overview/
 repo: https://github.com/postmanlabs/postman-app-support
-version_checked: "12.41.0"
+version_checked: "12.40.2"
 tracker:
   repo: postmanlabs/postman-app-support
   mcp_in_title: true
@@ -35,7 +35,7 @@ cells:
 
       - The Agent Mode overview, get started and enterprise pages never mention code execution or programmatic tool calling.
       - The 12.40.2 package has no `run_program`, `execute_code` or `programmaticToolCalling`.
-    checked: 2026-12-14
+    checked: 2026-12-09
   tool_search:
     value: n
     method: docs
@@ -45,7 +45,7 @@ cells:
 
       - The 12.40.2 package has no `tool_search`, `defer_loading` or `search_tools`.
       - The search box in MCP requests filters the tools, prompts and resources a person sees; it does not load tools for a model.
-    checked: 2026-12-14
+    checked: 2026-12-09
   apps:
     value: p
     method: source
@@ -173,7 +173,7 @@ cells:
       - An empty allowlist blocks every MCP server in Agent Mode.
       - The [Agent Mode enterprise page](https://learning.postman.com/docs/use/agent-mode/enterprise/) describes MCP governance as an Agent Mode Enterprise feature.
       - The [MCP requests docs](https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/overview/) let a user connect to an MCP server of their choice and do not mention the policy.
-    checked: 2026-12-14
+    checked: 2026-12-09
     since:
       date: 2026-03-01
       version: "12.0.1"

@@ -7,7 +7,7 @@ logo: gh-CherryHQ.png
 website: https://cherryai.com
 docs: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
 repo: https://github.com/CherryHQ/cherry-studio
-version_checked: "2.2.8"
+version_checked: "2.2.7"
 tracker:
   repo: CherryHQ/cherry-studio
   mcp_in_title: true

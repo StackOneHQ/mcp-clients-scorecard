@@ -7,7 +7,7 @@ logo: gh-lobehub.png
 website: https://lobehub.com
 docs: https://lobehub.com/docs/usage/agent/connectors
 repo: https://github.com/lobehub/lobehub
-version_checked: "2.3.9"
+version_checked: "2.3.7"
 tracker:
   repo: lobehub/lobehub
   mcp_in_title: true
@@ -154,7 +154,7 @@ cells:
       - `client.ts:270-272` calls `forgetToolListing()`, which clears the cached view URIs and visibility sets and nothing else.
       - Connector tools are stored in the manifest and refreshed by hand (`lh connector refresh`, or refreshing the connector's tools in settings).
       - `packages/device-mcp/src/client.ts:433` has the same handler.
-    checked: 2026-12-14
+    checked: 2026-12-08
   admin_policy:
     value: p
     method: source

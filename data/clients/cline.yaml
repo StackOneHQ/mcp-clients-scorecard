@@ -28,7 +28,7 @@ cells:
     source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
     evidence: |-
       A grep of apps and sdk at the v4.1.28 tag for code mode and `execute_javascript` finds **no MCP code mode**. V4.1.28 (2026-11-26) is still the latest release on 2026-12-08.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tool_search:
     value: n
     method: source
@@ -38,7 +38,7 @@ cells:
 
       - It searched for `tool_search`, `defer_loading` and deferred tools.
       - The hits are only Composio meta tools and BM25 over session history.
-    checked: 2026-12-14
+    checked: 2026-12-08
   apps:
     value: n
     method: source
@@ -49,19 +49,19 @@ cells:
       - The setting is `createDefaultMcpServerClientFactory({ mcpApps: true })`.
       - No shipped app sets `mcpApps`, and the VS Code extension McpHub declares `capabilities: {}`.
       - It stays n until a released app exposes it.
-    checked: 2026-12-14
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
     source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
     evidence: A grep of apps and sdk at the v4.1.28 tag for `tasks/get`, `io.modelcontextprotocol/tasks` and `callToolStream` finds **nothing**.
-    checked: 2026-12-14
+    checked: 2026-12-08
   events:
     value: n
     method: source
     source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
     evidence: A grep of apps and sdk at the v4.1.28 tag for `events/subscribe` and `notifications/events` finds **nothing**.
-    checked: 2026-12-14
+    checked: 2026-12-08
   skills:
     value: n
     method: source
@@ -77,13 +77,13 @@ cells:
     method: source
     source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps/vscode/src/services/mcp
     evidence: A grep of apps and sdk at the v4.1.28 tag for `client_id_metadata`, `clientMetadataUrl` and `cimd` finds **nothing**; OAuth goes through the SDK provider with DCR.
-    checked: 2026-12-14
+    checked: 2026-12-08
   id_jag:
     value: n
     method: source
     source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
     evidence: A grep of apps and sdk at the v4.1.28 tag for `id-jag`, `jwt-bearer` and `token-exchange` finds **nothing**.
-    checked: 2026-12-14
+    checked: 2026-12-08
   elicitation:
     value: n
     method: source
@@ -93,7 +93,7 @@ cells:
 
       - `McpHub.ts:473` declares `capabilities: {}`.
       - A grep of apps and sdk for `elicit` finds no handler.
-    checked: 2026-12-14
+    checked: 2026-12-08
   list_changed:
     value: y
     method: source

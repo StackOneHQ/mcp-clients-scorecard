@@ -1,7 +1,7 @@
 # Codewhale (terminal agent; desktop app and web UI share the same Rust runtime). Field reference: data/README.md. After editing, run npm run build.
 name: Codewhale
 group: cli
-tier: B
+tier: C
 note: Terminal agent with a desktop app and web UI; MCP Apps render in Desktop and web only, and the TUI has no UI view.
 logo: gh-codewhale-hq.png
 website: https://codewhale.net/
@@ -90,7 +90,7 @@ cells:
       - The client declares empty capabilities, so no extension is offered.
     checked: 2026-12-14
   skills:
-    value: p
+    value: n
     method: source
     source: https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/docs/MCP.md#L850-L866
     evidence: |-
@@ -100,10 +100,6 @@ cells:
       - The docs say "MCP skills are not yet merged into the native skill catalog, `/skills` or skill activation", and a read is refused unless size and `sha256` match.
       - The 0.10.3 changelog entry says the same: "MCP skills do not yet join `/skills`".
     checked: 2026-12-14
-    since:
-      date: 2026-11-22
-      version: "0.10.3"
-      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.3
   cimd:
     value: p
     method: source

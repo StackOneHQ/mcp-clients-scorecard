@@ -49,6 +49,10 @@ cells:
       - The search is **BM25** over tool names (counted twice), descriptions, parameter text and server names, and returns up to 8 hits (`createSearch`, `deferred-tools.ts:94-125`).
       - First shipped in [v1.25.0](https://github.com/chatboxai/chatbox/releases/tag/v1.25.0) ("Added on-demand MCP tool loading to reduce context usage when many tools are connected"), published 2026-12-11, after the board's review date, so `since` is left out.
     checked: 2026-12-14
+    since:
+      date: 2026-12-11
+      version: 1.25.0
+      source: https://github.com/chatboxai/chatbox/releases/tag/v1.25.0
   apps:
     value: n
     method: source
@@ -88,7 +92,7 @@ cells:
       - Chatbox has its own Agent Skills, but they come from built-in definitions, local folders and GitHub (`src/main/skills`), not from an MCP server, so they do not count here.
     checked: 2026-12-14
   cimd:
-    value: y
+    value: p
     method: source
     source: https://github.com/chatboxai/chatbox/blob/1120dbe63fce3928f7ec0dd59430cd4269f1b2b9/src/renderer/packages/mcp/oauth-provider.ts#L41-L44
     evidence: |-

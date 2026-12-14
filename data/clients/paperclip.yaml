@@ -89,7 +89,7 @@ cells:
       - Nothing in `mcp-http.ts`, `tool-gateway.ts` or the catalog discovery code subscribes to a connected server's events.
     checked: 2026-12-14
   skills:
-    value: y
+    value: p
     method: docs
     source: https://github.com/paperclipai/paperclip/blob/89c6e38ad182962d6deb99f58580b822131316f2/doc/connections/MCP-SKILLS.md#L41-L43
     evidence: |-

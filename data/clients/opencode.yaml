@@ -1,13 +1,13 @@
 # opencode. Field reference: data/README.md. After editing, run npm run build.
 name: opencode
 group: cli
-tier: S
+tier: A
 note: Rated on V2 2.4.6 (npm `@opencode/cli`), the build the README and docs now install, except MCP Apps, which is read from the 2.5.1 source (2.5.1 is npm latest, published 2026-12-09). The V1 package `opencode-ai` stays on 1.19.6 (2026-11-17), where code mode sits behind an experimental flag and elicitation, CIMD and MCP events are absent.
 logo: icon-opencode.svg
 website: https://opencode.ai
 docs: https://opencode.ai/docs/mcp-servers
 repo: https://github.com/anomalyco/opencode
-version_checked: 2.5.1
+version_checked: 2.4.6
 npm: "@opencode/cli"
 tracker:
   repo: anomalyco/opencode
@@ -57,23 +57,15 @@ cells:
       version: "1.17.14"
       source: https://github.com/anomalyco/opencode/releases/tag/v1.17.14
   apps:
-    value: p
-    method: source
-    source: https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/mcp/client.ts#L453-L459
+    value: na
+    method: probe
+    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L440-L452
     evidence: |-
-      Source at v2.5.1: the **desktop app can show MCP Apps behind the experimental `mcp_apps` flag, which is off in releases**; the terminal UI does not draw them.
+      Terminal CLI, and the live probe of V2 2.4.6 declares **no `io.modelcontextprotocol/ui`** extension.
 
-      - With the flag on, the client declares `io.modelcontextprotocol/ui` with `text/html;profile=mcp-app` (`packages/core/src/mcp/client.ts:456`, set from `Flag.enabled("mcp_apps")` at `mcp/index.ts:444`).
-      - PR #68890 (merged 2026-12-08) draws the app in a sandboxed frame under the tool call, and v2.5.0 (2026-12-09) is the first release containing it; PR #69209 adds an MCP Apps switch under Settings, Experimental in the desktop app.
-      - Nothing in `packages/tui` draws an app, and the earlier live probe of 2.4.6 declared no `io.modelcontextprotocol/ui`.
-      - *Not re-probed with the flag on.*
-    summary: The desktop app can draw MCP Apps once an experimental switch is turned on; the terminal client cannot, and the switch is off in releases.
-    summary_for: p
-    checked: 2026-12-14
-    since:
-      date: 2026-12-09
-      version: "2.5.0"
-      source: https://github.com/anomalyco/opencode/releases/tag/v2.5.0
+      - Code search of the `dev` branch finds no `ui://`, `ext-apps` or `io.modelcontextprotocol/ui`.
+      - V1 1.19.6 declares only `roots`.
+    checked: 2026-12-08
   tasks:
     value: n
     method: source
@@ -177,7 +169,3 @@ cells:
       - A Console workspace policy can also limit members to the workspace's MCP servers; the system file stays the baseline for servers configured on the machine.
       - `mcp.use` needs V2 2.2.3 or later (`integration.use` rules with the old `mcp:` prefix are converted); older clients ignore it. No earlier dated note was found for the first MCP rule, so `since` is left out.
     checked: 2026-12-08
-    since:
-      date: 2026-10-08
-      version: "2.0.25"
-      source: https://www.npmjs.com/package/@opencode/cli/v/2.0.25

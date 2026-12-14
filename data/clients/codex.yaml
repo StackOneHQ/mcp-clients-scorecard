@@ -6,7 +6,7 @@ logo: icon-codex.svg
 website: https://openai.com/codex/
 docs: https://developers.openai.com/codex
 repo: https://github.com/openai/codex
-version_checked: 0.177.4
+version_checked: 0.174.0
 npm: "@openai/codex"
 tracker:
   repo: openai/codex
@@ -23,7 +23,7 @@ cells:
       - Eligible stdio servers then use `McpProtocolMode::DiscoverLocalStdio`, which prefers 2026-07-28 and keeps 2025-06-18 as `legacy_version` ([`protocol_mode.rs`](https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/rmcp-client/src/protocol_mode.rs#L28-L36)). A server that answers method not found or an empty reply gets a legacy `initialize`.
       - **Streamable HTTP servers stay on 2025-06-18**: the `mcp_2026_07_28` feature is still `Stage::UnderDevelopment` and off by default at rust-v0.174.0 ([`features/src/lib.rs`](https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/features/src/lib.rs#L1889-L1894)), and `mcp_protocol_mode()` returns `Legacy` without it.
       - At 0.172.0 the same flag was under development, which is why the earlier probe saw 2025-06-18.
-    checked: 2026-12-14
+    checked: 2026-12-08
     fallback: 2025-06-18
   code_mode:
     value: p
@@ -51,7 +51,7 @@ cells:
 
       - It uses the `bm25` crate, English, fit to the corpus.
       - The indexed text is each tool name, the name with underscores as spaces, description, parameter names and descriptions, plus namespace name and description.
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2026-04-10
       version: "0.119.0"
@@ -72,7 +72,7 @@ cells:
     method: probe
     source: https://github.com/openai/codex/issues/48617
     evidence: "Live probe of 0.174.0 declares no tasks capability, and the feature request (issue 48617) is **still open**"
-    checked: 2026-12-14
+    checked: 2026-12-08
   events:
     value: n
     method: source
@@ -102,7 +102,7 @@ cells:
     method: docs
     source: https://developers.openai.com/codex/mcp
     evidence: Docs say Codex **picks CIMD** when the authorization server advertises `client_id_metadata_document_supported`, otherwise DCR
-    checked: 2026-12-14
+    checked: 2026-10-30
     since:
       date: 2026-08-18
       version: "0.148.0"

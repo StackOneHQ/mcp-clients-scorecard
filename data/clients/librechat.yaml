@@ -110,7 +110,7 @@ cells:
       - `oauth/handler.ts:727-754` builds the registration metadata with `client_name: 'LibreChat MCP Client'` and `redirect_uris`.
       - The MCP docs say to leave the client fields empty when the provider supports dynamic client registration.
       - A grep for `clientMetadataUrl` and `client_id_metadata` finds nothing.
-    checked: 2026-12-14
+    checked: 2026-12-08
   id_jag:
     value: n
     method: source
@@ -120,7 +120,7 @@ cells:
 
       - `OboTokenService.js:100` sends a `jwt-bearer` grant to the identity provider to get a token scoped to the MCP server.
       - It works only when users sign in with OpenID Connect, and it is not the ID-JAG token exchange of the enterprise-managed authorization extension.
-    checked: 2026-12-14
+    checked: 2026-12-08
   elicitation:
     value: n
     method: source
@@ -131,7 +131,7 @@ cells:
       - `connection.ts:1327-1337` builds the `Client` with those capabilities.
       - A grep of `packages`, `api` and `client` for `elicit` finds nothing, and the MCP docs page does not mention elicitation.
       - The inline *Ask User* questions in v0.8.9 are an agent tool, not MCP elicitation.
-    checked: 2026-12-14
+    checked: 2026-12-08
   list_changed:
     value: y
     method: source

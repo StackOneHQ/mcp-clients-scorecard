@@ -46,7 +46,7 @@ cells:
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: "**Not documented**: the custom connector docs list unsupported capabilities (dynamic tool discovery, resources, prompt templates) and do not mention tasks."
-    checked: 2026-12-14
+    checked: 2026-11-22
   events:
     value: n
     method: docs
@@ -59,7 +59,7 @@ cells:
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
     evidence: |-
       Docs: the connectors page lists **Resources among unsupported MCP capabilities** for custom connectors, and never mentions skills served by MCP.
-    checked: 2026-12-14
+    checked: 2026-11-26
   cimd:
     value: n
     method: docs

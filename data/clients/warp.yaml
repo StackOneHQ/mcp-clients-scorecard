@@ -6,7 +6,7 @@ logo: gh-warpdotdev.png
 website: https://www.warp.dev
 docs: https://docs.warp.dev/agents/capabilities/mcp
 repo: https://github.com/warpdotdev/warp
-version_checked: "0.2026.12.09.08.19"
+version_checked: "0.2026.12.02.08.21"
 tracker: { repo: warpdotdev/warp, mcp_in_title: true }
 cells:
   protocol:
@@ -127,4 +127,4 @@ cells:
       - The MCP allowlist and denylist sit in each user's Agent Profile and only decide whether the agent asks before calling a server; the Admin Panel page has no MCP entry.
       - Sharing an MCP server through Warp Drive offers it to teammates and does not restrict anyone.
       - Issue 11801 asks for ADMX, GPO and MDM controls for agent settings (open).
-    checked: 2026-12-14
+    checked: 2026-12-08

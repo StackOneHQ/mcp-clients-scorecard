@@ -6,7 +6,7 @@ logo: icon-cursor.svg
 website: https://cursor.com
 docs: https://cursor.com/docs/mcp
 repo: null
-version_checked: 3.34.14
+version_checked: 3.33.23
 tracker: null
 cells:
   protocol:
