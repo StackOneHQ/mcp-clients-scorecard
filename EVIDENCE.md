@@ -442,7 +442,7 @@ Tier **D** · CLI · version checked `2.0.0` · tracker [continuedev/continue](h
 
 ## Muse Code
 
-Tier **D** · CLI · version checked `1.5.1` · MCP bugs fixed: no public tracker
+Tier **D** · CLI · version checked `1.5.0` · MCP bugs fixed: no public tracker
 
 [website](https://dev.meta.ai/docs/muse-code) · [docs](https://dev.meta.ai/docs/muse-code/extending) · [data file](data/clients/muse-code.yaml)
 
