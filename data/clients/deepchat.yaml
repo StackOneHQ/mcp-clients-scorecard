@@ -1,0 +1,167 @@
+# DeepChat. Field reference: data/README.md. After editing, run npm run build.
+name: DeepChat
+group: app
+tier: A
+note: DeepChat v1.2.0 (2026-12-18), read from source at a pinned commit.
+logo: gh-ThinkInAIXYZ.png
+website: https://deepchat.thinkinai.xyz/
+docs: https://deepchat.thinkinai.xyz/docs/
+repo: https://github.com/ThinkInAIXYZ/deepchat
+version_checked: "1.2.0"
+tracker:
+  repo: ThinkInAIXYZ/deepchat
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2026-07-28
+    fallback: 2025-11-25
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpClient.ts#L707-L736
+    evidence: |-
+      At the v1.2.0 tag the client is the v2 SDK `Client` with `versionNegotiation: { mode: 'auto' }`, which offers **2026-07-28** and falls back to 2025-11-25.
+
+      - `package.json:124` pins `@modelcontextprotocol/client` **2.3.1**, and `pnpm-lock.yaml:1820` resolves it.
+      - In that package `SUPPORTED_MODERN_PROTOCOL_VERSIONS` is `['2026-07-28']`, probed with `server/discover` (`dist/src-WCy6ifGf.mjs:474-481`); its legacy `LATEST_PROTOCOL_VERSION` is 2025-11-25.
+      - `mcpClient.ts:491-492` uses the negotiated mode for stdio and Streamable HTTP servers; SSE servers and servers with `forceLegacyWire` use `mode: 'legacy'`.
+      - The app also depends on `@modelcontextprotocol/sdk` 1.32.2, but the MCP client imports only `@modelcontextprotocol/client`.
+    checked: 2026-12-21
+  code_mode:
+    value: n
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/tool/catalog/toolSurface.ts#L3252
+    evidence: |-
+      Code at v1.2.0: **no code mode is wired into a run**; a `cli-programmatic` tool surface exists in the code but nothing starts it.
+
+      - Searched `src` at v1.2.0 (`902a531`) for `run_program`, `execute_code`, `programmaticToolCalling`, `code_mode` and programmatic tool calling: no script runner over MCP tools.
+      - `createCliProgrammaticToolSurfaceRunControllerDelegate` (`toolSurface.ts:3252`) and `prepareProgrammaticOperation` (`cli/agentTokenAuthority.ts:614`) have **no callers** outside their own files.
+      - Even that path admits one `deepchat tool call` command and rejects shell control syntax (`cli/agentCommandAccess.ts:131-140`), so it is not a script that chains tools.
+    checked: 2026-12-21
+  tool_search:
+    value: n
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/shared/contracts/toolSearch.ts#L34
+    evidence: |-
+      Code at v1.2.0: a `tool_search` tool is defined but **never offered to the model**, so every enabled MCP tool still goes into the request.
+
+      - `buildToolSearchDefinition` (`shared/contracts/toolSearch.ts:34`) is referenced nowhere else in `src` at `902a531`.
+      - The run builders `createPolicySelectedToolSurfaceRun` and `createToolSurfaceExecutionBatch` in `tool/catalog/toolSurface.ts` have no callers outside that file.
+      - The automatic policy (40 tools or 12,000 tokens) is used only by the `p0a-shadow-v2` shadow diagnostics (`toolSurfaceDiagnostics.ts:27-31`), which record a hypothetical surface.
+      - No hits for `defer_loading` or `search_tools`.
+    checked: 2026-12-21
+  apps:
+    value: y
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpClient.ts#L717-L720
+    evidence: |-
+      Code at v1.2.0: the client **always declares `io.modelcontextprotocol/ui`** with `text/html;profile=mcp-app`, and the chat renders the app in a sandboxed view.
+
+      - `MessageBlockToolCall.vue:302-308` mounts `McpAppView` when a tool result carries an app descriptor with a `ui://` resource (`shared/contracts/routes/mcp.routes.ts:650-651`).
+      - Apps load from an `mcp-app://` sandbox scheme (`main/mcp/apps/sandboxRegistry.ts:23`), inline or in the side panel, and tool calls an app asks for go through the permission broker as `mcp-app`.
+      - First present at v1.1.0, whose changelog adds "MCP v2 ecosystem support".
+    checked: 2026-12-21
+    since:
+      date: 2026-08-11
+      version: "1.1.0"
+      source: https://github.com/ThinkInAIXYZ/deepchat/releases/tag/v1.1.0
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpClient.ts#L707-L752
+    evidence: |-
+      Code at v1.2.0: **no MCP Tasks support**; the client capabilities hold sampling, elicitation, roots and extensions, with no tasks entry.
+
+      - Searched `src` and `docs` at v1.2.0 (`902a531`) for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks`: **no hits**.
+      - The declared extensions are only `io.modelcontextprotocol/ui` and the authorization extensions (`mcpClient.ts:1928-1936`).
+    checked: 2026-12-21
+  events:
+    value: n
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpClient.ts#L707-L752
+    evidence: "Code at v1.2.0: **no MCP Events support**. A search of `src` and `docs` at `902a531` for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` finds nothing, and the client declares no events extension."
+    checked: 2026-12-21
+  skills:
+    value: n
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpClient.ts#L707-L752
+    evidence: |-
+      Code at v1.2.0: **no skills are loaded from an MCP server**; DeepChat *Skills* are its own per-agent catalog.
+
+      - Searched `src` and `docs` at `902a531` for `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://`: **no hits**.
+      - The skill module (`src/main/skill`) has no reference to MCP, and the client declares no skills extension.
+    checked: 2026-12-21
+  cimd:
+    value: p
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpOAuthProvider.ts#L36-L53
+    evidence: |-
+      CIMD works only when the user enters a **Client metadata URL** for a server; DeepChat ships no hosted document, so the default is dynamic registration.
+
+      - The OAuth provider validates the URL with `validateClientMetadataUrl` and passes it to the SDK as `clientMetadataUrl` (`mcpOAuthProvider.ts:36-53`, `mcpOAuthManager.ts:949`).
+      - The SDK uses it as `client_id` when the server advertises `client_id_metadata_document_supported`.
+      - The field appears in the server form for interactive OAuth (`McpServerForm.vue:912-920`) and is *unset by default*.
+    checked: 2026-12-21
+    since:
+      date: 2026-08-11
+      version: "1.1.0"
+      source: https://github.com/ThinkInAIXYZ/deepchat/releases/tag/v1.1.0
+  id_jag:
+    value: y
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpOAuthManager.ts#L1056-L1080
+    evidence: |-
+      Code at v1.2.0: a server set to the **Enterprise cross-app access** authorization mode gets its token through an ID-JAG exchange with the company identity provider.
+
+      - `mcpOAuthManager.ts:1056-1080` requires `urn:ietf:params:oauth:grant-profile:id-jag` in the authorization server metadata and builds a cross-app provider.
+      - `enterpriseIdentityManager.ts:447-488` uses the SDK's `CrossAppAccessProvider` and `discoverAndRequestJwtAuthGrant` with the ID token of a saved enterprise identity profile.
+      - The server form offers the `cross_app_access` mode with an identity profile picker (`McpServerForm.vue:101-106`, `269`).
+    checked: 2026-12-21
+    since:
+      date: 2026-08-11
+      version: "1.1.0"
+      source: https://github.com/ThinkInAIXYZ/deepchat/releases/tag/v1.1.0
+  elicitation:
+    value: y
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpClient.ts#L710-L716
+    evidence: |-
+      Code at v1.2.0: the client declares **form and URL elicitation** and answers `elicitation/create` with a dialog.
+
+      - Capabilities are `elicitation: { form: { applyDefaults: true }, url: {} }` (`mcpClient.ts:712-715`).
+      - `mcpClient.ts:774-776` registers the `elicitation/create` handler, which hands the request to `McpElicitationDialog.vue` through `handleElicitationRequest`.
+    checked: 2026-12-21
+    since:
+      date: 2026-08-11
+      version: "1.1.0"
+      source: https://github.com/ThinkInAIXYZ/deepchat/releases/tag/v1.1.0
+  list_changed:
+    value: y
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/blob/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp/mcpClient.ts#L740-L750
+    evidence: |-
+      Code at v1.2.0: the client passes `listChanged.tools` to the SDK, which **lists tools again** on `notifications/tools/list_changed`, and DeepChat then refreshes its tool registry.
+
+      - In `@modelcontextprotocol/client` 2.3.1 `autoRefresh` defaults to true and calls `listTools` with `cacheMode: 'refresh'`.
+      - `handleListChanged('tools')` calls `onRegistryChanged()` (`mcpClient.ts:969-977`).
+    checked: 2026-12-21
+  admin_policy:
+    value: n
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/tree/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp
+    evidence: |-
+      Code at v1.2.0: **no admin policy for MCP servers**; servers are per-user settings, and the per-agent server switches are the user's own.
+
+      - Searched `src/main` and `src/shared` at `902a531` for managed settings, `allowedMcpServers`, `deniedMcpServers`, allowlist, denylist and policy: the hits are per-agent `enabledMcpServerIds`, a built-in server migration and per-user plugin tool policies.
+      - No issue in the tracker asks for an organization MCP policy.
+    checked: 2026-12-21
+  project_trust:
+    value: n
+    method: source
+    source: https://github.com/ThinkInAIXYZ/deepchat/tree/902a53187644ec6d135bd5d6f986cf3d7719cfdf/src/main/mcp
+    evidence: |-
+      Code at v1.2.0 (`902a531`): **no project-scoped MCP config exists**; servers are stored in the app's settings database, so a cloned repository cannot define one.
+
+      - Read `src/main/mcp/settings.ts`, `serverManager.ts`, `index.ts` and `nativeSessionConfiguration.ts` and searched them for `.mcp.json`, `.cursor`, `trust`, `approv` and `workspace`: no repository config is read and no folder trust exists. The one `approv` hit is the ignored legacy `autoApprove` field.
+      - The only `.mcp.json` the code reads sits inside a user-installed plugin package (`src/main/plugin/userPluginPackage.ts`), not in the working folder.
+    checked: 2026-12-21
+    summary: DeepChat keeps MCP servers in its own settings and reads no repository config, so a cloned repository cannot define one.
+    summary_for: n

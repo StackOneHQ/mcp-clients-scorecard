@@ -7,7 +7,7 @@ logo: icon-goose.svg
 website: https://goose-docs.ai
 docs: https://goose-docs.ai/docs
 repo: https://github.com/aaif-goose/goose
-version_checked: 1.62.0
+version_checked: 1.64.0
 tracker:
   repo: aaif-goose/goose
   mcp_in_title: true
@@ -22,7 +22,8 @@ cells:
       - Against a server that answers `server/discover`, the first request carried `protocolVersion` 2026-07-28 and `clientInfo` `goose-cli` 1.62.0, and goose stayed on it.
       - Against a stdio server that answered `server/discover` with method not found, goose sent `initialize` with 2025-11-25.
       - This matches `client.rs:585-591` (`crates/oi-kit-agent/src/mcp/client.rs` at v1.62.0) `ClientLifecycleMode::Auto` with `legacy_version` 2025-11-25.
-    checked: 2026-12-08
+      - `client.rs` is byte for byte the same at v1.64.0 (2026-12-17), the newest release on 2026-12-21.
+    checked: 2026-12-21
     fallback: 2025-11-25
   code_mode:
     value: y
@@ -34,7 +35,7 @@ cells:
       - It is defined in `platform_extensions/mod.rs:158-168` with `default_enabled` false, and the user turns it on in settings or `goose configure`.
       - It exposes `list_functions`, `get_function_details` and `execute_javascript` running in a Boa JavaScript context (`code_execution.rs:277-279` at v1.57.0).
       - Unchanged in 1.62.0, the latest release on 2026-12-08: the release binary still contains all three tool names.
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2025-12-18
       version: "1.17.0"
@@ -52,7 +53,7 @@ cells:
       - There is no query or ranking, so the model picks from the name list.
       - Code Mode also loads schemas by exact name (`list_functions`, then `get_function_details`, `code_execution.rs:277-278` at v1.57.0).
       - The v1.62.0 docs still list `GOOSE_TOOL_DEFERRAL` as "Disabled when unset".
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2025-12-18
       version: "1.17.0"
@@ -67,7 +68,7 @@ cells:
       - `crates/oi-kit-agent/src/mcp/client.rs:52-63` declares the `io.modelcontextprotocol/ui` extension with mimeTypes `text/html;profile=mcp-app`.
       - The mcpui flag defaults to `GoosePlatform::GooseDesktop` unless an ACP client sets its own extensions.
       - The CLI probe of 1.62.0 declared `extensions {}` as expected.
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2026-01-06
       version: "1.19.0"
@@ -81,24 +82,26 @@ cells:
 
       - `get_info` at `client.rs:471-484` builds the capabilities with `enable_roots`, extensions and form elicitation, and enables no tasks.
       - The probe declared no `io.modelcontextprotocol/tasks` extension; the strings in the v1.62.0 release binary come from the MCP SDK.
-    checked: 2026-12-08
+      - A search of the v1.64.0 tree (commit 360f14e) for `io.modelcontextprotocol/tasks`, `tasks/get` and `tasks/result` finds no client code, and `client.rs` is unchanged since 1.62.0.
+    checked: 2026-12-21
   events:
     value: n
     method: source
     source: https://github.com/aaif-goose/goose/releases/tag/v1.62.0
-    evidence: The v1.62.0 release binary contains **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events`; the same grep of `crates` at v1.57.0 found nothing.
-    checked: 2026-12-08
+    evidence: The v1.62.0 release binary contains **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events`; the same grep of `crates` at v1.57.0 found nothing, and a search of the v1.64.0 tree (commit 360f14e) for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` found nothing either.
+    checked: 2026-12-21
   skills:
     value: n
     method: issue
     source: https://github.com/aaif-goose/goose/issues/12068
     evidence: |-
-      Issue: **host support for SEP-2640 is requested in issue #12068 (still open)** and no pull request has merged.
+      Issue: **host support for SEP-2640 is requested in issue #12068 (still open on 2026-12-21)** and no pull request has merged.
 
-      - PR #12724 was closed on 2026-11-17 without merging.
-      - PR #13645, its rebased replacement, is *unmerged* (open on 2026-12-08), and the issue thread was still asking for it on 2026-12-07.
-      - The v1.62.0 release notes list only local skill work (`SkillOperation`, symlinked skill files).
-    checked: 2026-12-08
+      - PR #12724 was closed on 2026-11-17 without merging, and its rebased replacement PR #13645 was closed on 2026-12-10 without merging.
+      - Its author closed #13645 in favour of PR #14179, which reworks it as an opt-in `McpSkillsOperation` in `oi-kit-agent` and was **still open** (updated 2026-12-17).
+      - A search of the v1.64.0 tree (commit 360f14e) for `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` finds no client code.
+      - The v1.64.0 release notes list only local skill work (hidden directories skipped during discovery).
+    checked: 2026-12-21
   cimd:
     value: y
     method: source
@@ -109,7 +112,7 @@ cells:
       - It is overridable with `GOOSE_MCP_OAUTH_CLIENT_METADATA_URL` (`:156`).
       - It is sent with `with_client_metadata_url` (`:262`).
       - Same at v1.62.0 as at v1.57.0.
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2026-04-23
       version: "1.32.0"
@@ -118,8 +121,8 @@ cells:
     value: n
     method: source
     source: https://github.com/aaif-goose/goose/releases/tag/v1.62.0
-    evidence: The v1.62.0 release binary contains **no** `id-jag` string, and the same grep of `crates` at v1.57.0 found nothing. The only `jwt-bearer` use is Google provider auth, not MCP.
-    checked: 2026-12-08
+    evidence: The v1.62.0 release binary contains **no** `id-jag` string, and the same grep of `crates` at v1.57.0 found nothing. The only `jwt-bearer` use is Google provider auth, not MCP. A search of the v1.64.0 tree (commit 360f14e) for `id-jag` and `id_jag` also found nothing.
+    checked: 2026-12-21
   elicitation:
     value: p
     method: probe
@@ -130,7 +133,7 @@ cells:
       - Since v1.60.0 (PR #13428, merged 2026-11-12) goose sends `{"form": {}}` explicitly instead of the bare `{}` it sent in 1.57.0.
       - The PR says URL mode is not declared because the ACP server cancels URL elicitations.
       - The [elicitation guide](https://github.com/aaif-goose/goose/blob/30bba95105e59bc3e7df624cf6b4d433690cfe12/documentation/docs/guides/mcp-elicitation.md#L16) says goose supports form mode requests.
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2025-12-18
       version: "1.17.0"
@@ -145,16 +148,30 @@ cells:
       - Against a server that answered `server/discover`, goose sent only `server/discover` and one `tools/list` over more than 60 seconds and several turns, with no `subscriptions/listen`, so the notice never reached it.
       - Against a stdio server that rejected `server/discover`, goose fell back to `initialize` 2025-11-25, got `notifications/tools/list_changed`, and the next turn called `tools/list` again and offered the new tool to the model.
       - `on_tool_list_changed` bumps `tools_version` (`client.rs:241-243` and `:388-390`), which makes the extension manager list tools again on the next turn.
-    checked: 2026-12-08
+      - `client.rs` is unchanged at v1.64.0, and a search of that tree for `subscriptions/listen` finds nothing.
+    checked: 2026-12-21
   admin_policy:
     value: p
     method: docs
-    source: https://github.com/aaif-goose/goose/blob/12226d47d49606fae384e3e212c68f08ef862454/documentation/docs/guides/allowlist.md
+    source: https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/allowlist.md
     evidence: |-
       Docs: administrators can publish an **extension allowlist** that goose fetches from the `GOOSE_ALLOWLIST` URL, but it only gates *installing* extensions and is *not* set centrally.
 
-      - Each user's environment sets `GOOSE_ALLOWLIST`; with it unset, "no allowlist restrictions are applied".
-      - The allowlist checks the install command against exact command strings, and the guide says it covers Desktop and CLI.
-      - The only implementation found at v1.62.0 is the desktop fetcher `ui/desktop/src/allowlistFetcher.ts`, with no Rust module for it.
+      - Each user's environment sets `GOOSE_ALLOWLIST`; with it unset, no allowlist restrictions apply.
+      - The v1.64.0 guide (narrowed by PR 13576, merged 2026-12-07) says it is **not a general extension allowlist**: it covers Desktop installation links and not recipes, schedules, `config.yaml` extensions or `--with-extension`, and the packaged Desktop app has no built-in way to set it.
+      - The code also reads it in the CLI `plugin import-server` path (`crates/goose/src/config/extension_install.rs`, called from `crates/goose-cli/src/cli.rs`) and in the Desktop fetcher `ui/desktop/src/allowlistFetcher.ts`.
       - No managed settings file or denylist for servers a user already configured is documented.
-    checked: 2026-12-08
+    checked: 2026-12-21
+  project_trust:
+    value: n
+    method: source
+    source: https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/plugins/mcp_servers.rs#L32-L46
+    evidence: |-
+      Source: MCP servers in a project plugin's `.mcp.json` **start with no trust or approval step**.
+
+      - `discover_enabled_plugins` includes `<project>/.agents/plugins/<name>/` (`plugins/discovery.rs:64-72`), and `enabled_plugin_mcp_servers` turns each plugin's `.mcp.json` into extension configs (`plugins/mcp_servers.rs:12,32-46`).
+      - The CLI adds them to a fresh session's extensions at startup (`goose-cli/src/session/builder.rs:591-598`), and the ACP server, gateway and scheduler make the same call; a user can only list the plugin under `disabledPlugins`.
+      - Searched v1.64.0 (`360f14e`) for `trusted_folders`, `trustedFolders`, `workspace trust`, `project trust`, `untrusted` and `.mcp.json`: the plugin and extension code has no trust check.
+    summary: MCP servers shipped in a project plugin start without any approval or folder trust step.
+    summary_for: n
+    checked: 2026-12-21

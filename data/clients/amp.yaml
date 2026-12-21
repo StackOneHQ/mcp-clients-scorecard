@@ -6,7 +6,7 @@ logo: gh-ampcode.png
 website: https://ampcode.com
 docs: https://ampcode.com/docs/customize/mcp
 repo: null
-version_checked: "0.0.1796731248-ga3960d"
+version_checked: 0.0.1797652851-gf8f5ab
 npm: "@ampcode/cli"
 tracker: null
 cells:
@@ -21,8 +21,9 @@ cells:
       - `amp mcp doctor` sent `server/discover` with `protocolVersion` 2026-07-28 first.
       - When the server answered method not found, the previous build 0.0.1795334436-g660843 sent `initialize` with 2025-11-25; the fallback was **not re-run on 0.0.1796731248-ga3960d**.
       - The docs link the 2025-11-25 elicitation spec.
-    checked: 2026-12-08
+      - Re-checked in the 0.0.1797652851-gf8f5ab binary: it still carries `server/discover`, `subscriptions/listen` and `notifications/tools/list_changed`; the probe was not re-run.
     fallback: 2025-11-25
+    checked: 2026-12-21
   code_mode:
     value: p
     method: docs
@@ -33,11 +34,10 @@ cells:
       - Definitions of the saved remote tools are stored on ampcode.com.
       - The code imports the server as a module.
       - Servers in local `amp.mcpServers` use different rules, so this is one of two modes.
-    checked: 2026-11-22
+      - Re-checked 2026-12-21: the MCP docs page still describes `code_exec` for saved remote servers, and the 0.0.1797652851-gf8f5ab binary carries `code_exec`.
+    checked: 2026-12-21
   tool_search:
     value: p
-    label: Modules
-    quality: basic
     method: docs
     source: https://ampcode.com/docs/customize/mcp
     evidence: |-
@@ -47,7 +47,10 @@ cells:
       - The *Efficient MCP Tool Loading* post (2026-01-08) covers skill-bundled MCP servers that load only when a skill is invoked.
       - Local `amp.mcpServers` entries are *not* described as deferred.
       - The docs do not say how `tool_search` ranks results.
-    checked: 2026-11-22
+      - Re-checked 2026-12-21: the MCP docs page still describes `tool_search` modules, and the 0.0.1797652851-gf8f5ab binary carries `tool_search`.
+    label: Modules
+    quality: basic
+    checked: 2026-12-21
   apps:
     value: y
     method: probe
@@ -68,14 +71,14 @@ cells:
     value: n
     method: docs
     source: https://ampcode.com/docs/customize/mcp
-    evidence: Tasks are **not documented**, and the probe of 0.0.1796731248-ga3960d declares no `tasks` capability. The MCP docs page covers tools, elicitation, OAuth and apps and never mentions tasks.
-    checked: 2026-12-08
+    evidence: "Tasks are **not documented**, and the probe of 0.0.1796731248-ga3960d declares no `tasks` capability. The MCP docs page covers tools, elicitation, OAuth and apps and never mentions tasks. Re-checked in the 0.0.1797652851-gf8f5ab binary (npm publish 2026-12-19): `io.modelcontextprotocol/tasks` has **0 hits**, and the only `tasks/get` hit is the bundled SDK's method table."
+    checked: 2026-12-21
   events:
     value: n
     method: docs
     source: https://ampcode.com/docs/customize/mcp
-    evidence: The MCP docs page describes **no server push of events**, only tool list refreshes and elicitation; not documented
-    checked: 2026-11-22
+    evidence: "The MCP docs page describes **no server push of events**, only tool list refreshes and elicitation; not documented Re-checked in the 0.0.1797652851-gf8f5ab binary: `io.modelcontextprotocol/events` and `events/list` have **0 hits**; `events/poll`, `events/stream` and `events/subscribe` appear once, in the bundled SDK's method-name table, and the docs describe no event subscription."
+    checked: 2026-12-21
   skills:
     value: n
     method: docs
@@ -85,7 +88,8 @@ cells:
 
       - The 0.0.1796731248-ga3960d binary has no `io.modelcontextprotocol/skills`, `skills/list` or `skills/get`, and its probe declares only the `io.modelcontextprotocol/ui` extension.
       - One docs sentence on workload identity servers says Amp caches *tool and skill lists* and authenticates each *skill read*, without naming the extension; remote definitions run on ampcode.com, so the binary cannot settle it.
-    checked: 2026-12-08
+      - Re-checked in the 0.0.1797652851-gf8f5ab binary: **0 hits** for `io.modelcontextprotocol/skills`, `skills/list` and `skills/get`; the one `skill://` hit is Amp's own `official-skill://` scheme.
+    checked: 2026-12-21
   cimd:
     value: y
     method: docs
@@ -96,8 +100,8 @@ cells:
     value: n
     method: docs
     source: https://ampcode.com/docs/customize/mcp
-    evidence: "The docs list **no enterprise-managed authorization or ID-JAG**; not documented. Documented auth: OAuth with CIMD or DCR, manual client registration, bearer headers and Amp's own workload ID tokens (`\"${amp:id-token}\"` for orbs)."
-    checked: 2026-11-22
+    evidence: "The docs list **no enterprise-managed authorization or ID-JAG**; not documented. Documented auth: OAuth with CIMD or DCR, manual client registration, bearer headers and Amp's own workload ID tokens (`\"${amp:id-token}\"` for orbs). Re-checked in the 0.0.1797652851-gf8f5ab binary: **0 hits** for `urn:ietf:params:oauth:token-type:id-jag` and `enterpriseManaged`."
+    checked: 2026-12-21
   elicitation:
     value: y
     method: docs
@@ -118,7 +122,8 @@ cells:
       - Refreshes happen when a saved list is over a day old, by Refresh Tools, or by reloading MCP in a thread.
       - On a 2026-07-28 connection the 0.0.1796731248-ga3960d probe opened a `subscriptions/listen` stream for `toolsListChanged` and received the notice, but `amp mcp doctor` exits right after connecting, so a re-list could not be seen.
       - Without a signed-in account the CLI cannot run a thread, so the live behaviour stays unconfirmed.
-    checked: 2026-12-08
+      - Re-checked in the 0.0.1797652851-gf8f5ab binary: it still carries `notifications/tools/list_changed` and `subscriptions/listen`; the docs page of 2026-12-21 still says nothing about acting on the notice.
+    checked: 2026-12-21
   admin_policy:
     value: y
     method: docs
@@ -129,5 +134,24 @@ cells:
       - The admin sets a registry URL (the `v0.1/servers` endpoint) in workspace settings, for all members or for specific users only.
       - Remote servers are checked by ampcode.com; local servers are checked by the CLI or runner that starts them, and the orb checks them in orb threads.
       - A machine that cannot reach the registry blocks every MCP server it would start.
-      - No release note or news post dates it, so `since` is left out.
-    checked: 2026-12-08
+      - The registry allowlist itself is undated, but the news post *Enterprise Managed Settings* (2025-08-25) first lets Enterprise admins allow or block MCP servers organization-wide with `amp.mcpPermissions` in `managed-settings.json`, so `since` uses that date (no version is given).
+    checked: 2026-12-21
+    since:
+      date: 2025-08-25
+      source: https://ampcode.com/news/enterprise-managed-settings
+  project_trust:
+    value: y
+    method: docs
+    source: https://ampcode.com/docs/customize/mcp
+    evidence: |-
+      Docs, "Workspace MCP Server Trust": MCP servers in workspace settings (`.amp/settings.json`) **require explicit approval before they can run**, which keeps untrusted code from executing when you open a project.
+
+      - A server awaiting approval shows `awaiting approval` in `amp mcp doctor`; approve it with `amp mcp approve <name>`, and the CLI prompts the first time it detects one.
+      - Servers in global settings and those passed with `--mcp-config` need no approval.
+      - The package's `amp.mcpTrustedServers` setting stores each decision with a hash of the server config and is read only from user settings, "to prevent malicious repositories from auto-approving MCP servers".
+    summary: Servers a repository defines in its workspace settings must be approved first, from a prompt or the approve command; your own settings need no approval.
+    summary_for: y
+    checked: 2026-12-21
+    since:
+      date: 2025-10-22
+      source: https://www.npmjs.com/package/@sourcegraph/amp/v/0.0.1761144174-geabda4

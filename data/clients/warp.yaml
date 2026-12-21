@@ -6,20 +6,21 @@ logo: gh-warpdotdev.png
 website: https://www.warp.dev
 docs: https://docs.warp.dev/agents/capabilities/mcp
 repo: https://github.com/warpdotdev/warp
-version_checked: "0.2026.12.02.08.21"
+version_checked: "0.2026.12.16.08.18"
 tracker: { repo: warpdotdev/warp, mcp_in_title: true }
 cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://github.com/warpdotdev/warp/blob/6d29ad600b9255e41f6de380cb6f3bd82cc778c6/crates/mcp/src/runtime.rs#L650-L658
+    source: https://github.com/warpdotdev/warp/blob/1250905b1310caea993c354b5a902bcdabbca590/crates/mcp/src/runtime.rs#L665-L673
     evidence: |-
       Source: Warp opens with **2026-07-28**, the latest version in its pinned rmcp, and falls back to 2025-11-25 for servers that do not answer `discover`.
 
       - `negotiate_protocol` starts with `ProtocolVersion::LATEST` and `discover: true`.
       - The rmcp 3.9.0 pinned in `Cargo.lock` defines `LATEST` as `V_2026_07_28` (rust-sdk `model.rs:176`).
       - Warp falls back to `initialize` with 2025-11-25.
-    checked: 2026-12-08
+      - Searched at `warpdotdev/warp` master commit 1250905 (2026-12-21, after the 0.2026.12.16 stable release, which has no git tag); `Cargo.lock` still pins rmcp 3.9.0.
+    checked: 2026-12-21
   code_mode:
     value: n
     method: docs
@@ -28,8 +29,9 @@ cells:
       Docs: the MCP docs page describes tool calls **through the agent only**.
 
       - The page lists an allowlist and denylist, and the agent decides.
-      - No script-calls-tools mode in the docs or in the open-source client at 6d29ad6.
-    checked: 2026-12-08
+      - No script-calls-tools mode in the docs. A search of `crates/mcp` and `app/src/ai` at master commit 1250905 for `run_program`, `execute_code`, `programmaticToolCalling`, `code_mode` and `execute_javascript` finds nothing.
+      - Changelog entries of stable 0.2026.12.02, 0.2026.12.09 and 0.2026.12.16 name no code mode.
+    checked: 2026-12-21
   tool_search:
     value: y
     label: LLM subagent
@@ -49,64 +51,68 @@ cells:
   apps:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L905-L917
+    source: https://github.com/warpdotdev/warp/blob/1250905b1310caea993c354b5a902bcdabbca590/crates/mcp/src/runtime.rs#L923-L933
     evidence: |-
       Source: the client declares **no extensions**, including no `io.modelcontextprotocol/ui`.
 
       - `make_client_info` builds `ClientConfig::new(Default::default(), Implementation)`.
       - The MCP docs page does not mention MCP Apps.
-    checked: 2026-11-22
+      - A search of `crates/mcp` and `app/src/ai` at master commit 1250905 for `io.modelcontextprotocol/ui`, `ui://` and `mcp-app` finds nothing.
+    checked: 2026-12-21
   tasks:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L905-L917
+    source: https://github.com/warpdotdev/warp/blob/1250905b1310caea993c354b5a902bcdabbca590/crates/mcp/src/runtime.rs#L923-L933
     evidence: |-
       Source: client capabilities are the **empty default**, with no `io.modelcontextprotocol/tasks` extension. A user log in warpdotdev/warp issue 11873 shows the `initialize` request sent with `"capabilities":{}`.
-    checked: 2026-11-22
+
+      At master commit 1250905 `make_client_info` (`runtime.rs:923-933`) is unchanged, and a search of `crates/mcp` for `tasks/get`, `tasks/result` and `io.modelcontextprotocol/tasks` finds nothing.
+    checked: 2026-12-21
   events:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L905-L917
+    source: https://github.com/warpdotdev/warp/blob/1250905b1310caea993c354b5a902bcdabbca590/crates/mcp/src/runtime.rs#L923-L933
     evidence: |-
       Source: Warp has **no handler for server-pushed events**.
 
       - Client capabilities are the empty default.
-      - No such handler anywhere in `crates/mcp` or `app/src/ai/mcp`.
+      - No such handler anywhere in `crates/mcp` or `app/src/ai/mcp` (searched `io.modelcontextprotocol/events`, `events/list`, `events/subscribe` and `notifications/events` at master commit 1250905).
       - Not in the MCP docs page.
-    checked: 2026-11-22
+    checked: 2026-12-21
   skills:
     value: n
     method: issue
     source: https://github.com/warpdotdev/warp/issues/16967
-    evidence: "Issue: **support for the MCP Skills extension is requested in issue #16967 (still open, no maintainer reply)**; the MCP docs page does not mention it. The weekly changelog through 2026.12.03 lists only local, Factory and repository skills, none served by an MCP server."
-    checked: 2026-12-08
+    evidence: "Issue: **support for the MCP Skills extension is requested in issue #16967 (still open, no maintainer reply)**; the MCP docs page does not mention it. The weekly changelog through 2026.12.16 lists only local, Factory and repository skills, none served by an MCP server. A search of `crates/mcp` and `app/src/ai` at master commit 1250905 for `skills/list`, `skill://` and `io.modelcontextprotocol/skills` finds nothing, and the issue still has no comments and no linked pull request on 2026-12-21. The stable changelog through 0.2026.12.16 adds only Factory and working-directory skill catalogs for cloud agents."
+    checked: 2026-12-21
   cimd:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/oauth.rs#L346-L398
+    source: https://github.com/warpdotdev/warp/blob/1250905b1310caea993c354b5a902bcdabbca590/crates/mcp/src/oauth.rs#L396
     evidence: |-
       Source: Warp sets **no client metadata URL**.
 
       - OAuth registers either with a pre-registered client for known issuers or with dynamic client registration (`start_authorization` with client name "Warp").
       - The docs list only OAuth login, env vars and custom headers.
-    checked: 2026-11-22
+      - A search of `crates/mcp` and `app/src/ai/mcp` at master commit 1250905 for `client_id_metadata_document`, `clientMetadataUrl`, `metadata_url` and `cimd` finds nothing.
+    checked: 2026-12-21
   id_jag:
     value: n
     method: docs
     source: https://docs.warp.dev/agents/capabilities/mcp
     evidence: |-
-      Docs: the MCP authentication section lists *only* environment variables, browser OAuth login and custom headers. **No** enterprise-managed authorization or ID-JAG token exchange in `crates/mcp/src/oauth.rs`.
-    checked: 2026-11-22
+      Docs: the MCP authentication section lists *only* environment variables, browser OAuth login and custom headers. **No** enterprise-managed authorization or ID-JAG token exchange in `crates/mcp/src/oauth.rs` (searched `id-jag`, `enterpriseManaged`, `jwt-bearer` and `token-exchange` at master commit 1250905).
+    checked: 2026-12-21
   elicitation:
     value: n
     method: source
-    source: https://github.com/warpdotdev/warp/blob/f8223cef2d167a5858bf233df8a1fb6f74537fa5/crates/mcp/src/runtime.rs#L905-L917
+    source: https://github.com/warpdotdev/warp/blob/1250905b1310caea993c354b5a902bcdabbca590/crates/mcp/src/runtime.rs#L923-L933
     evidence: |-
       Source: the client declares **no elicitation capability** (default `ClientCapabilities`).
 
       - The handler is the SDK no-op `ClientConfig` handler, so servers cannot ask the user for input.
-      - The docs page does not mention elicitation.
-    checked: 2026-11-22
+      - The docs page does not mention elicitation, and a search of `crates/mcp` and `app/src/ai/mcp` at master commit 1250905 for `elicitation/create` and `capabilities.elicitation` finds nothing.
+    checked: 2026-12-21
   list_changed:
     value: n
     method: source
@@ -115,8 +121,8 @@ cells:
       Source: Warp has **no re-list on a tool change notice**, so a server reconnect is needed.
 
       - It serves with the default `ClientConfig` handler, whose `on_tool_list_changed` is a no-op in rmcp 3.9.0.
-      - It lists tools once at connect (`list_all_tools`, `runtime.rs:467`).
-    checked: 2026-12-08
+      - It lists tools once at connect (`list_all_tools`, `runtime.rs:478` at master commit 1250905), and no `list_changed` handling exists in `crates/mcp` or `app/src/ai/mcp`.
+    checked: 2026-12-21
   admin_policy:
     value: n
     method: docs
@@ -127,4 +133,22 @@ cells:
       - The MCP allowlist and denylist sit in each user's Agent Profile and only decide whether the agent asks before calling a server; the Admin Panel page has no MCP entry.
       - Sharing an MCP server through Warp Drive offers it to teammates and does not restrict anyone.
       - Issue 11801 asks for ADMX, GPO and MDM controls for agent settings (open).
-    checked: 2026-12-08
+    checked: 2026-12-21
+
+  project_trust:
+    value: y
+    method: source
+    source: https://github.com/warpdotdev/warp/blob/1250905b1310caea993c354b5a902bcdabbca590/app/src/ai/mcp/file_based_manager.rs#L396-L410
+    evidence: |-
+      Source: **a project-scoped MCP server never starts on its own**: servers from `.warp/.mcp.json`, `.mcp.json`, `.codex/config.toml` or `.agents/.mcp.json` in a repo must be started by hand from the MCP settings page.
+
+      - `auto_start_decision` returns `should_autostart: false` for `FileBasedMCPServerType::ProjectScoped` (`file_based_manager.rs:409`); the comment at line 432 says "never auto-spawn; require explicit opt-in", whatever the **File-based MCP servers** toggle says.
+      - [Docs](https://docs.warp.dev/agents/capabilities/mcp/#file-based-mcp-servers): "Project-scoped servers from any provider require explicit approval"; each one is toggled on individually and the choice is **session-scoped**, so it resets when Warp restarts.
+      - The public repository has no tag for the 0.2026.12.16 build checked; the code above is `main` at `1250905` (2026-12-21), and the same logic is in the first public release tag.
+    checked: 2026-12-21
+    since:
+      date: 2026-04-29
+      version: "0.2026.04.29.08.56"
+      source: https://github.com/warpdotdev/warp/releases/tag/v0.2026.04.29.08.56.stable_00
+    summary: Warp detects MCP config files inside a cloned repo but never starts those servers by itself; you switch each one on yourself, and the choice lasts one session.
+    summary_for: y

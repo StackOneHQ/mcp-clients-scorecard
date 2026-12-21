@@ -18,7 +18,8 @@ cells:
 
       - Devin CLI is the agent harness Devin Local shares; Desktop 3.16.16 and CLI 3000.16.16 shipped together on 2026-12-03 (client rmcp 3.2.0).
       - Matches Desktop v3.10.67: "Added support for connecting to MCP servers on protocol revision 2026-07-28".
-    checked: 2026-12-08
+      - Re-read on 2026-12-21: Desktop v3.17.27 and CLI 3000.17.27 (both 2026-12-20) changelogs add no protocol change, and the 3000.17.27 binary still names `2026-07-28` and `2025-11-25`. That build was not probed.
+    checked: 2026-12-21
   code_mode:
     value: n
     method: source
@@ -29,8 +30,9 @@ cells:
       But the same binary describes **a tool that runs a JavaScript script calling the other tools programmatically**, and it contains `McpToolCall` and `mcp_call` symbols. *Whether that script reaches MCP tools is not probed*, so this **n is provisional**.
 
       - The `/code` command in the changelog is a permission mode next to `/plan`, `/ask` and `/smart`.
-      - The Desktop and CLI changelogs through 3.16.16 add no MCP scripting.
-    checked: 2026-12-14
+      - The Desktop and CLI changelogs through 3.17.27 and 3000.17.27 add no MCP scripting.
+      - Re-searched the 3000.17.27 binary (2026-12-20) for `execute_javascript` and `programmaticToolCalling`: neither is present.
+    checked: 2026-12-21
   tool_search:
     value: y
     label: Deferred
@@ -44,7 +46,8 @@ cells:
       - Its description tells the model to search for tools "not in your current tool list" before guessing a name, and a miss suggests different wording or exact `names`.
       - The binary also carries hosted tool search types (`HostedToolSearchEventWire`).
       - Ranking is not documented, and neither is mentioned in the Desktop or CLI docs.
-    checked: 2026-12-08
+      - Re-read on 2026-12-21: the changelogs through Desktop 3.17.27 and CLI 3000.17.27 do not name tool search, so the first release is not dated.
+    checked: 2026-12-21
   apps:
     value: n
     method: probe
@@ -55,7 +58,8 @@ cells:
       - Its `server/discover` capabilities hold only `elicitation: {form: {}}`.
       - The 3000.11.234 probe on 2026-10-30 declared the UI extension; **3000.16.16 no longer does**.
       - No Desktop or CLI doc or changelog says either one renders MCP Apps.
-    checked: 2026-12-08
+      - Re-read on 2026-12-21: the 3000.17.27 binary (2026-12-20) also has no `io.modelcontextprotocol/ui` string, and the changelogs through Desktop 3.17.27 do not mention MCP Apps.
+    checked: 2026-12-21
   tasks:
     value: n
     method: probe
@@ -65,13 +69,14 @@ cells:
 
       - The `tasks/get` strings in the binary are the rmcp SDK schema.
       - No Desktop or CLI changelog mentions tasks.
-    checked: 2026-12-08
+      - Re-read on 2026-12-21: the 3000.17.27 binary has no `io.modelcontextprotocol/tasks` string, and the changelogs through Desktop 3.17.27 do not mention tasks.
+    checked: 2026-12-21
   events:
     value: n
     method: source
-    source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
-    evidence: "Source: the 3000.16.16 binary has no `events/subscribe`, `notifications/events` or `events/list` (searched for all three) and **no changelog entry** through 3.16.16.\n"
-    checked: 2026-12-14
+    source: https://static.devin.ai/cli/3000.17.27/devin-3000.17.27-x86_64-unknown-linux.tar.gz
+    evidence: "Source: the 3000.17.27 binary has no `events/subscribe`, `notifications/events`, `events/list` or `io.modelcontextprotocol/events` (searched for all four) and **no changelog entry** through Desktop 3.17.27 and CLI 3000.17.27 (2026-12-20). The 3000.16.16 binary had none of the first three either.\n"
+    checked: 2026-12-21
   skills:
     value: n
     method: docs
@@ -81,21 +86,26 @@ cells:
 
       - The 3000.16.16 binary has no `io.modelcontextprotocol/skills` or `skill://`.
       - The skills in the changelogs are local `SKILL.md` folders and plugins.
-    checked: 2026-12-08
+      - Re-searched the 3000.17.27 binary (2026-12-20): still no `io.modelcontextprotocol/skills` or `skill://`. `skills/list` and `skills/get` appear there only next to the other rmcp SDK schema strings (as `tasks/get` does), not as client behaviour.
+    checked: 2026-12-21
   cimd:
     value: n
     method: source
     source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
       Source: **no** `client_id_metadata` string in the 3000.16.16 binary. The CLI MCP configuration docs show *only* dynamic registration, a pre-registered `oauthClientId` and an `oauthResource` override.
-    checked: 2026-12-08
+
+      Re-searched on 2026-12-21: the 3000.17.27 binary has no `client_id_metadata` or `clientMetadataUrl`, and its bundled MCP configuration doc is unchanged.
+    checked: 2026-12-21
   id_jag:
     value: n
     method: source
     source: https://static.devin.ai/cli/3000.16.16/devin-3000.16.16-x86_64-unknown-linux.tar.gz
     evidence: |-
       Source: **no** `id-jag` token type, `requested_token_type` or `jwt-bearer` grant in the 3000.16.16 binary. No Desktop or CLI doc or changelog mentions Cross App Access.
-    checked: 2026-12-08
+
+      Re-searched on 2026-12-21: the 3000.17.27 binary has none of `id-jag`, `id_jag`, `requested_token_type` or `jwt-bearer`, and the changelogs through Desktop 3.17.27 do not mention it.
+    checked: 2026-12-21
   elicitation:
     value: p
     method: probe
@@ -105,8 +115,9 @@ cells:
 
       - Its `server/discover` capabilities hold `elicitation: {form: {}}` and no url mode (probe via `devin mcp list`).
       - The 3000.11.234 probe on 2026-10-30 declared none.
-      - Neither changelog through 3.16.16 names the change.
-    checked: 2026-12-08
+      - Neither changelog through Desktop 3.17.27 and CLI 3000.17.27 names the change.
+      - Re-read on 2026-12-21: the only elicitation entry in the shipped CLI changelog is for ACP (v2026.4.9-0, "form-based input support when connected to ACP clients that advertise elicitation capability"), which is not MCP elicitation.
+    checked: 2026-12-21
   list_changed:
     value: n
     method: docs
@@ -115,8 +126,9 @@ cells:
       Docs: the docs and changelog describe *only* a **manual MCP refresh button**. They say nothing about `notifications/tools/list_changed`.
 
       - The Cascade MCP page still says to "press the refresh button after you add a new MCP plugin".
-      - Neither changelog through 3.16.16 mentions live tool lists.
-    checked: 2026-12-08
+      - Neither changelog through Desktop 3.17.27 and CLI 3000.17.27 mentions live tool lists.
+      - The 3000.17.27 binary names `notifications/tools/list_changed` only among the rmcp SDK schema strings, which is not evidence that the client acts on it.
+    checked: 2026-12-21
   admin_policy:
     value: y
     method: docs
@@ -126,4 +138,24 @@ cells:
 
       - Allowlist entries match the server command and arguments with regex patterns, and the argument count must match.
       - The Devin CLI team settings add an MCP registry list with an enforcement toggle; with it on, users can connect only to servers from the admin's registries.
-    checked: 2026-12-08
+      - Re-read on 2026-12-21 (Desktop admin controls reference and the CLI team settings doc): same allowlist, registry and MCP on/off controls. The first release is not dated by a changelog entry (searched the Desktop changelog back to v1.6.1), so this stays undated.
+    checked: 2026-12-21
+  project_trust:
+    value: y
+    method: docs
+    source: https://docs.devin.ai/desktop/devin-local/overview
+    evidence: |-
+      Docs: **a workspace in Restricted Mode has agents disabled**, so nothing loads the repository's `.devin/mcp_config.json` servers until the workspace is trusted.
+
+      - Overview: "agents are unavailable in it: Devin Local and every ACP agent are disabled", and hooks neither load nor run.
+      - [Customizations](https://docs.devin.ai/desktop/devin-local/customizations): project servers live in `.devin/mcp_config.json`, checked into version control.
+      - [Changelog](https://docs.devin.ai/desktop/changelog) v3.6.22 (2026-07-29): "Agents and hooks are disabled while a workspace is open in Restricted Mode, and are re-enabled when you trust the workspace."
+      - Devin CLI: `--respect-workspace-trust` defaults to `true`, and `--print` mode fails in an untrusted directory.
+      - The gate is the standard Workspace Trust dialog, which `security.workspace.trust.enabled` turns off. The docs do not say whether Desktop ships it on.
+    checked: 2026-12-21
+    since:
+      date: 2026-07-29
+      version: "3.6.22"
+      source: https://docs.devin.ai/desktop/changelog
+    summary: Windsurf opens unfamiliar folders in Restricted Mode, which disables its agents, so a repository's MCP servers are not used until you trust the folder.
+    summary_for: y

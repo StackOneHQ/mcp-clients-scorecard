@@ -1,0 +1,162 @@
+# MCP Inspector. Field reference: data/README.md. After editing, run npm run build.
+name: MCP Inspector
+group: app
+tier: S
+note: Official MCP debugging client (web, CLI and TUI in one package), read from source at a pinned commit. It connects on the legacy era (2025-11-25) by default; the 2026-07-28 era is a per-server setting.
+logo: gh-modelcontextprotocol.png
+website: https://modelcontextprotocol.io/docs/tools/inspector
+docs: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/docs/mcp-server-configuration.md
+repo: https://github.com/modelcontextprotocol/inspector
+version_checked: "2.20.0"
+npm: "@modelcontextprotocol/inspector"
+tracker:
+  repo: modelcontextprotocol/inspector
+  mcp_in_title: false
+cells:
+  protocol:
+    value: 2026-07-28
+    fallback: 2025-11-25
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/mcp/types.ts#L868-L879
+    evidence: |-
+      Source: the Inspector negotiates **2026-07-28** when a server's protocol era is set to `auto` or `modern`, and speaks 2025-11-25 by default.
+
+      - `types.ts:879` sets `DEFAULT_PROTOCOL_ERA` to `"legacy"`; `"auto"` probes `server/discover` and falls back to `initialize`, and `"modern"` pins 2026-07-28.
+      - The era is a documented per-server setting in the web form and `mcp.json`, and the CLI maps it through `eraToVersionNegotiation` (`cli.ts:409`).
+      - `package.json:134` pins `@modelcontextprotocol/client` **2.5.0**, whose client supports 2026-07-28 and whose `LATEST_PROTOCOL_VERSION` is 2025-11-25.
+      - Checked at tag 2.20.0 (`635d445`). Not probed live.
+    checked: 2026-12-21
+  code_mode:
+    value: n
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/README.md
+    evidence: "Source: **no code mode**. The Inspector calls tools by hand and runs no model. A search of `core`, `clients` and `docs` at tag 2.20.0 (`635d445`) for `run_program`, `execute_code`, `programmaticToolCalling` and `code mode` finds nothing."
+    checked: 2026-12-21
+  tool_search:
+    value: n
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/README.md
+    evidence: "Source: **no tool search**. Every listed tool is shown to the user and no model sees them. A search of `core`, `clients` and `docs` at tag 2.20.0 (`635d445`) for `tool_search`, `defer_loading`, `search_tools` and `deferred tool` finds nothing."
+    checked: 2026-12-21
+  apps:
+    value: y
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/mcp/extensions.ts#L104-L114
+    evidence: |-
+      Source: the web client **renders MCP Apps** and advertises `io.modelcontextprotocol/ui` by default.
+
+      - `extensions.ts:104-114` declares the extension with the `text/html;profile=mcp-app` MIME type, on by default for a client that renders Apps.
+      - The CLI and TUI cannot render an App, so the CLI advertises it only with `--advertise-apps`.
+      - Release 0.20.0 added "MCP Apps support to Inspector".
+    checked: 2026-12-21
+    since:
+      date: 2026-02-06
+      version: "0.20.0"
+      source: https://github.com/modelcontextprotocol/inspector/releases/tag/0.20.0
+  tasks:
+    value: y
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/mcp/extensions.ts#L95-L103
+    evidence: |-
+      Source: the Inspector advertises `io.modelcontextprotocol/tasks` **by default** and runs tools as tasks.
+
+      - `extensions.ts:95-103` marks it `defaultAdvertised: true` so servers may return a `CreateTaskResult`.
+      - `package.json:137` depends on `@modelcontextprotocol/ext-tasks`, and the web and TUI clients show a Tasks panel with "Run as task".
+      - Release 0.19.0-hotfix notes "Add Tasks support".
+    checked: 2026-12-21
+    since:
+      date: 2026-01-23
+      version: "0.19.0-hotfix"
+      source: https://github.com/modelcontextprotocol/inspector/releases/tag/0.19.0-hotfix
+  events:
+    value: y
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/mcp/extensions.ts#L128-L143
+    evidence: |-
+      Source: the Inspector advertises `io.modelcontextprotocol/events` **by default** and subscribes to a server's events.
+
+      - `extensions.ts:128-143` marks it `defaultAdvertised: true`; `core/extension/events/support.ts` gates `events/*` on the server's own offer.
+      - The web Events tab, the CLI (`--method events/list`) and the TUI poll, push or receive webhook deliveries.
+      - Release 2.17.0 added the Events tab and subscription engine.
+    checked: 2026-12-21
+    since:
+      date: 2026-11-27
+      version: "2.17.0"
+      source: https://github.com/modelcontextprotocol/inspector/releases/tag/2.17.0
+  skills:
+    value: y
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/mcp/extensions.ts#L116-L127
+    evidence: |-
+      Source: the Inspector advertises `io.modelcontextprotocol/skills` **by default** and lists, reads and verifies served skills.
+
+      - `extensions.ts:116-127` marks it `defaultAdvertised: true`.
+      - The CLI runs `--method skills/list` and `skills/get`, with `--verify` for digest and frontmatter checks, and the web client has a Skills screen.
+      - Release 2.6.0 notes "SEP-2640 support added".
+    checked: 2026-12-21
+    since:
+      date: 2026-09-09
+      version: "2.6.0"
+      source: https://github.com/modelcontextprotocol/inspector/releases/tag/2.6.0
+  cimd:
+    value: y
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/clients/web/src/components/groups/ClientSettingsForm/ClientSettingsForm.tsx#L329-L350
+    evidence: |-
+      Source: OAuth client ID metadata documents are a **documented client setting**, *off* until enabled.
+
+      - The web Client Settings form has a CIMD section (`cimdEnabled`, default `false`), and the CLI takes `--client-metadata-url` (`cli.ts:1553`).
+      - Release 2.7.0 added a CIMD showcase test server, and 2.6.0 already fixes CIMD registration provenance.
+    checked: 2026-12-21
+  id_jag:
+    value: y
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/auth/ema/constants.ts#L9-L10
+    evidence: |-
+      Source: **enterprise-managed authorization** signs in through an enterprise IdP and exchanges an ID-JAG, as a documented setting.
+
+      - `core/auth/ema/constants.ts` defines `urn:ietf:params:oauth:token-type:id-jag` with the token-exchange and `jwt-bearer` grants, and `extensions.ts:20` declares `io.modelcontextprotocol/enterprise-managed-authorization`.
+      - The web Client Settings form has an *Enterprise-Managed Authorization* section, and the server config takes `oauth.enterpriseManaged`.
+    checked: 2026-12-21
+  elicitation:
+    value: y
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/mcp/inspectorClient.ts#L1195-L1214
+    evidence: |-
+      Source: the Inspector declares **form and URL elicitation** by default and answers `elicitation/create` in the web client and the TUI.
+
+      - `types.ts:888` sets the default capability mode to `"both"`, and `inspectorClient.ts:1199-1213` builds `elicitation.form` and `elicitation.url` from it.
+      - URL elicitation errors (-32042) are surfaced and retried up to five times.
+      - Release 0.16.2 added elicitation support.
+    checked: 2026-12-21
+    since:
+      date: 2025-07-25
+      version: "0.16.2"
+      source: https://github.com/modelcontextprotocol/inspector/releases/tag/0.16.2
+  list_changed:
+    value: p
+    method: source
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/mcp/serverList.ts#L684
+    evidence: |-
+      Source: a changed tool list is re-fetched *only* when the **Auto Refresh on List Changed Notifications** setting is on, which is **off by default**.
+
+      - `serverList.ts:684` defaults `autoRefreshOnListChanged` to `false`.
+      - With it off, `managedListState.ts` lights a list-changed indicator and the user refreshes by hand.
+    checked: 2026-12-21
+  admin_policy:
+    value: n
+    method: docs
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/docs/mcp-server-configuration.md
+    evidence: "Docs: **no admin policy**. The Inspector is a single-user debugging tool and its server configuration page documents per-user settings only. A search of `docs`, `core` and `README.md` at tag 2.20.0 (`635d445`) for allowlist, managed settings and policy finds only OAuth issuer checks."
+    checked: 2026-12-21
+
+  project_trust:
+    value: n
+    method: docs
+    source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/docs/mcp-server-configuration.md#L25
+    evidence: |-
+      Docs: **the Inspector never picks up a server file from the current repository**, so there is nothing to approve: it opens `~/.mcp-inspector/mcp.json` by default, or a file you name with `--config`.
+
+      - The configuration page lists the default catalog path as `~/.mcp-inspector/mcp.json` (or `MCP_CATALOG_PATH`) and says `--config` has "none, must be passed" as a default; it suggests `--config` for a file "checked into a repo" so the Inspector reads it read-only (line 29).
+      - A search of the repository for `.mcp.json` finds only comments naming that file shape (`core/mcp/types.ts`, `core/mcp/serverList.ts`), and a search for `trusted_folders`, `enableAllProjectMcpServers` and workspace trust finds nothing; the checked tag is 2.20.0 (`635d445`). A server only starts when the user points the tool at it.
+    checked: 2026-12-21

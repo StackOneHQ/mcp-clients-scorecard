@@ -6,7 +6,7 @@ logo: gh-augmentcode.png
 website: https://www.augmentcode.com
 docs: https://docs.augmentcode.com/cli/integrations
 repo: null
-version_checked: "1.2.3"
+version_checked: "1.3.1"
 npm: "@augmentcode/auggie"
 tracker:
   repo: augmentcode/auggie
@@ -15,24 +15,30 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
     evidence: |-
-      The 1.2.3 package bundle sends `initialize` with **2025-11-25** and has no 2026-07-28 handling.
+      The 1.3.1 package bundle sends `initialize` with **2025-11-25** and has no 2026-07-28 handling.
 
       - Source: `auggie-v2.mjs.d/extensions/mcp/index.js`.
       - 2025-11-25 is the bundled MCP SDK's `LATEST_PROTOCOL_VERSION`.
       - It accepts 2025-06-18, 2025-03-26, 2024-11-05 and 2024-10-07.
-    checked: 2026-12-08
+    checked: 2026-12-21
   code_mode:
-    value: n
+    value: y
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
     evidence: |-
-      The 1.2.3 package has **no script-calling code mode**: `codemode`, `code_exec`, `execute_javascript`, `run_program` and `execute_code` appear nowhere in the bundle.
+      The 1.3.1 package ships a **default-on `codemode` tool** in which the model writes JavaScript that calls the session's other tools, MCP tools included.
 
-      - The docs describe only direct tool calls and the `find-tool` and `execute-tool` meta-tools, which run one MCP tool at a time.
-      - *Prerelease only:* 1.3.0-prerelease.202612111513 (2026-12-11) lists a **Codemode** feature in its changelog (JavaScript that batches tool calls), built on `@earendil-works/pi-codemode`; no stable release has it.
-    checked: 2026-12-14
+      - `codemode` is in the default tool list (`read,bash,edit,write,web-fetch,view-session,codemode`) and runs the script in an isolated QuickJS worker (`quickjs.wasm`, `codemode-worker.mjs`).
+      - Scripts call tools as `await tools.<name>(args)` and discover them with `searchTools`, `describeTool` and `describeNamespace`, which group tools by MCP server.
+      - The 1.3.0 changelog lists **Codemode**: "auggie can use JavaScript to batch tool calls and return selected results", under the session's ordinary tool permissions. The docs do not mention it.
+      - 1.3.0 (2026-12-16) is the first stable release with it; a 1.3.0 prerelease build (2026-12-11) listed it first. 1.2.3 had none of `codemode`, `code_exec`, `execute_javascript`, `run_program` or `execute_code`.
+    checked: 2026-12-21
+    since:
+      date: 2026-12-16
+      version: "1.3.0"
+      source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.0.tgz
   tool_search:
     value: p
     label: LLM
@@ -44,73 +50,73 @@ cells:
 
       - Turned on with `--enable-tool-search` or `enableToolSearch` in `settings.json`.
       - `find-tool` asks a lightweight model to pick the best tool on a server.
-      - The 1.2.3 package also reads `AUGGIE_ENABLE_TOOL_SEARCH` and a remote flag `cliMcpToolSearchAutoEnable`, which is **off by default**.
+      - The 1.3.1 package also reads `AUGGIE_ENABLE_TOOL_SEARCH` and a remote flag `cliMcpToolSearchAutoEnable`, which is **off by default**.
       - The changelog lists an Automatic, Always on or Always off choice in `/settings`.
-    checked: 2026-12-08
+    checked: 2026-12-21
   apps:
     value: na
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
     evidence: |-
-      Terminal CLI, and the 1.2.3 MCP client **declares no capabilities**.
+      Terminal CLI, and the 1.3.1 MCP client **declares no capabilities**.
 
       - No `io.modelcontextprotocol/ui` extension is declared.
       - The bundle has no `ui://` resource handling.
-    checked: 2026-12-08
+    checked: 2026-12-21
   tasks:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
-    evidence: The 1.2.3 MCP client is created with an empty capabilities object, so it **declares no `tasks` capability**; `tasks/get` appears only in the bundled MCP SDK's request schemas and `io.modelcontextprotocol/tasks` appears nowhere (1.2.3 and the 1.3.0 prerelease).
-    checked: 2026-12-14
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
+    evidence: The 1.3.1 MCP client is created with an empty capabilities object, so it **declares no `tasks` capability**; `tasks/get` appears only in the bundled MCP SDK's request schemas and `io.modelcontextprotocol/tasks` appears nowhere (1.3.1).
+    checked: 2026-12-21
   events:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
-    evidence: The 1.2.3 MCP client declares no capabilities and registers **no handler for server-pushed events** beyond the list-changed notification; `io.modelcontextprotocol/events`, `events/subscribe` and `subscriptions/listen` appear nowhere in the bundle.
-    checked: 2026-12-14
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
+    evidence: The 1.3.1 MCP client declares no capabilities and registers **no handler for server-pushed events** beyond the list-changed notification; `io.modelcontextprotocol/events`, `events/subscribe` and `subscriptions/listen` appear nowhere in the bundle.
+    checked: 2026-12-21
   skills:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
     evidence: |-
-      Source: the 1.2.3 package and the 1.3.0 prerelease have **no `io.modelcontextprotocol/skills` or `skill://`**, and the docs do not mention skills served by MCP servers.
+      Source: the 1.3.1 package has **no `io.modelcontextprotocol/skills` or `skill://`**, and the docs do not mention skills served by MCP servers.
 
-      - The only `skills/list` string is Auggie's own Cosmos cloud API path `/cloud-agents/skills/list` (1.3.0 prerelease), not MCP.
+      - The only `skills/list` string is Auggie's own Cosmos cloud API path `/cloud-agents/skills/list` (1.3.1), not MCP.
       - The CLI Skills docs page covers local skills only.
-    checked: 2026-12-14
+    checked: 2026-12-21
   cimd:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
     evidence: |-
-      Auggie **never sets `clientMetadataUrl`** in the 1.2.3 bundle.
+      Auggie **never sets `clientMetadataUrl`** in the 1.3.1 bundle.
 
       - The only `clientMetadataUrl` code is the MCP SDK's OAuth helper, and Auggie's own MCP code never sets it.
       - The MCP docs do not mention it.
-    checked: 2026-12-08
+    checked: 2026-12-21
   id_jag:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
-    evidence: The MCP docs list header-based auth for http servers and **do not mention enterprise-managed authorization** (ID-JAG), and the 1.2.3 bundle contains no `id-jag` string (its only `jwt-bearer` use is not MCP).
-    checked: 2026-12-14
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
+    evidence: The MCP docs list header-based auth for http servers and **do not mention enterprise-managed authorization** (ID-JAG), and the 1.3.1 bundle contains no `id-jag` string (its only `jwt-bearer` use is not MCP).
+    checked: 2026-12-21
   elicitation:
     value: n
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
     evidence: |-
-      The 1.2.3 MCP client **never advertises elicitation**.
+      The 1.3.1 MCP client **never advertises elicitation**.
 
       - It is created with an empty capabilities object.
       - It has no `elicitation/create` request handler.
-    checked: 2026-12-08
+    checked: 2026-12-21
   list_changed:
     value: y
     method: source
-    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.2.3.tgz
-    evidence: The 1.2.3 MCP extension registers a `notifications/tools/list_changed` handler that **re-lists the server's tools** and updates the agent's cached tool list
-    checked: 2026-12-08
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
+    evidence: The 1.3.1 MCP extension registers a `notifications/tools/list_changed` handler that **re-lists the server's tools** and updates the agent's cached tool list
+    checked: 2026-12-21
   admin_policy:
     value: p
     method: docs
@@ -122,4 +128,22 @@ cells:
       - Across settings files the most restrictive rule wins, so a user file cannot loosen an admin `deny`.
       - The MCP integrations page and changelog show no org allowlist or registry for the CLI; the MCP Registry page covers Cosmos cloud agents only.
       - No release note dates the managed settings file, so `since` is left out.
-    checked: 2026-12-08
+    checked: 2026-12-21
+  project_trust:
+    value: p
+    method: source
+    source: https://registry.npmjs.org/@augmentcode/auggie/-/auggie-1.3.1.tgz
+    evidence: |-
+      Source (1.3.1 package): the **terminal UI asks "Do you trust this folder?"** before running a project's MCP servers, extensions and hooks, but the check runs only in interactive mode.
+
+      - The prompt reads "MCP servers, extensions, and hooks can run code on your computer" with Cancel or Trust and continue; decisions are saved in `trustedFolders` in the user `settings.json`, and linked Git worktrees inherit trust from the main checkout.
+      - The check looks for project resources such as `mcp.json`, `settings.json`, `extensions`, `skills` and `commands` in the project's config folder.
+      - The `trustedFolders` helper is called only from that startup prompt, so print and JSON modes appear to skip it; this was read from the bundle, not probed.
+      - The 1.3.0 changelog lists "Folder trust: The terminal UI now asks before running MCP servers, extensions, or hooks in a new workspace".
+    summary: The terminal app asks you to trust a new folder before running its MCP servers; headless modes appear not to ask.
+    summary_for: p
+    checked: 2026-12-21
+    since:
+      date: 2026-12-16
+      version: "1.3.0"
+      source: https://www.npmjs.com/package/@augmentcode/auggie/v/1.3.0

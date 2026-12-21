@@ -6,23 +6,25 @@ logo: gh-openclaw.png
 website: https://openclaw.ai
 docs: https://docs.openclaw.ai/cli/mcp
 repo: https://github.com/openclaw/openclaw
-version_checked: "2026.12.5"
+version_checked: "2026.12.16"
 tracker:
   repo: openclaw/openclaw
   mcp_in_title: true
 npm: openclaw
 cells:
   protocol:
-    value: 2025-11-25
+    value: 2026-07-28
     method: source
-    source: https://github.com/openclaw/openclaw/blob/7dea2a3e6a26f18ffb892546843155b42ca26fb5/src/agents/agent-bundle-mcp-runtime.ts#L346
+    source: https://github.com/openclaw/openclaw/blob/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/src/agents/mcp-metadata.ts#L45-L49
     evidence: |-
-      The embedded agent runtime builds its MCP client at **2025-11-25** through the bundled `@modelcontextprotocol/client` 2.4.0 in `legacy` mode.
+      The agent runtime probes **Streamable HTTP** servers with `server/discover` and speaks **2026-07-28** when they offer it, falling back to `initialize` at 2025-11-25.
 
-      - `package.json:2460` bundles the client; `agent-bundle-mcp-runtime.ts:346` sets `versionNegotiation` mode `legacy` unless a native context is present.
-      - That is the SDK's `LATEST_PROTOCOL_VERSION` (`@modelcontextprotocol/core` 2.4.0 `dist/schemas`: `LATEST_PROTOCOL_VERSION = '2025-11-25'`).
-      - Only the native Codex harness bridge (`nativeContext`) uses mode `auto`, which tries 2026-07-28 first.
-    checked: 2026-12-08
+      - `mcp-metadata.ts:45-49` sets `probes = native !== undefined || http` and `versionNegotiation.mode` `auto` unless the connection is flagged legacy; stdio and SSE stay `legacy`, which is the SDK's `LATEST_PROTOCOL_VERSION` 2025-11-25 (`@modelcontextprotocol/client` 2.4.0, `package.json:2495`).
+      - `docs/cli/mcp/transports.md:251` says OpenClaw first sends `server/discover` on each `streamable-http` connection, and uses `initialize` when a server counters with a legacy version, rejects the probe or leaves it unanswered for up to 5 seconds.
+      - Release notes 2026.12.6 add it: 'Agent sessions can now use modern Streamable HTTP MCP servers, including ones that only speak the newest protocol, while older servers still fall back' ([PR #208288](https://github.com/openclaw/openclaw/pull/208288)). Before that only the native Codex bridge used `auto`.
+      - Checked at tag v2026.12.16 (`012a457`); not probed live.
+    checked: 2026-12-21
+    fallback: 2025-11-25
   code_mode:
     value: y
     method: docs
@@ -33,7 +35,8 @@ cells:
       - The model sees `exec` and `wait` and writes JavaScript that searches, describes and calls the hidden tool catalog, MCP tools included (`src/agents/code-mode-mcp-api.ts`, `MCP.<server>.<tool>` namespace in `docs/tools/code-mode/tool-surface.md`).
       - With `tools.codeMode` absent, `auto` engages it for models the provider catalogs flag as preferred (Claude, GPT-5.x, Gemini, DeepSeek and others); `false` or `{ enabled: false }` turns it off.
       - [PR #203096](https://github.com/openclaw/openclaw/pull/203096) moved Code Mode and Tool Search out of Labs into Settings, Agents, Agent defaults, Tools; the docs intro dropped 'experimental' (first in 2026.12.1-beta.1).
-    checked: 2026-12-08
+      - Still `auto` at tag v2026.12.16: `docs/tools/code-mode/configuration.md` says an absent `tools.codeMode` defaults to `auto`, and `src/agents/code-mode-mcp-api.ts` exposes the MCP catalog to the script.
+    checked: 2026-12-21
     since:
       date: 2026-05-14
       version: "2026.5.12"
@@ -43,13 +46,13 @@ cells:
     label: BM25
     quality: strong
     method: source
-    source: https://github.com/openclaw/openclaw/blob/7dea2a3e6a26f18ffb892546843155b42ca26fb5/src/agents/tool-search-ranking.ts#L372
+    source: https://github.com/openclaw/openclaw/blob/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/src/agents/tool-search-ranking.ts#L346
     evidence: |-
       The model gets `tool_search`, `tool_describe` and `dispatch_action` over a catalog that includes MCP tools, ranked by **Okapi BM25**.
 
-      - `tool-search-ranking.ts:372` `scoreLexical` ranks over tool names, descriptions and parameter text (K1 1.2, B 0.75 at :36-38).
-      - `docs/tools/tool-search.md:20-22` says embedded runs use Tool Search automatically when `tools.toolSearch` is unset, and it now sits in Settings, Agents, Agent defaults, Tools instead of Labs.
-    checked: 2026-12-08
+      - `tool-search-ranking.ts:346` `scoreLexical` ranks over tool names, descriptions and parameter text (`BM25_K1` 1.2, `BM25_B` 0.75 at :34-35).
+      - `docs/tools/tool-search.md` says embedded runs use Tool Search automatically when `tools.toolSearch` is unset, and it now sits in Settings, Agents, Agent defaults, Tools instead of Labs.
+    checked: 2026-12-21
     since:
       date: 2026-05-14
       version: "2026.5.12"
@@ -61,9 +64,10 @@ cells:
     evidence: |-
       The MCP Apps page documents rendering apps from the 'stable MCP Apps extension' in the Control UI behind the documented setting `mcp.apps.enabled`.
 
-      - The client advertises `io.modelcontextprotocol/ui` with mimeTypes `text/html;profile=mcp-app` *only* when Apps are enabled (`mcp-metadata.ts:11-20`).
+      - The client advertises `io.modelcontextprotocol/ui` with mimeTypes `text/html;profile=mcp-app` *only* when Apps are enabled (`mcp-metadata.ts:13-35`).
+      - `docs/cli/mcp/apps.md` still shows `openclaw config set mcp.apps.enabled true`, and the bridge starts a sandbox listener for the Control UI at tag v2026.12.16.
       - So a web view exists although the CLI itself is a terminal tool.
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2026-07-15
       version: "2026.7.2-beta.1"
@@ -71,15 +75,14 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/openclaw/openclaw/tree/7dea2a3e6a26f18ffb892546843155b42ca26fb5/src/agents
+    source: https://github.com/openclaw/openclaw/tree/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/src/agents
     evidence: |-
-      **Not found**: no MCP Tasks code at tag v2026.12.5.
+      **Not found**: no MCP Tasks code at tag v2026.12.16.
 
-      - Code search for `io.modelcontextprotocol/tasks` in the repo finds no hit, and `tasks/get` and `tasks/list` appear in no MCP client file under `src/agents`.
-      - The client capabilities at `mcp-metadata.ts:11-21` declare no tasks entry.
-      - docs.openclaw.ai/tools/mcp does not mention Tasks (the only task store hits are the A2A extension, a different protocol).
-      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` at 7dea2a3: `tasks/result` and `capabilities.tasks` have no hit, and `tasks/get` appears only in the A2A protocol mapping.
-    checked: 2026-12-08
+      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` in `src`, `extensions` and `docs` at 012a457: no hit for the first, third and fourth, and `tasks/get` appears only in the A2A protocol mapping (`extensions/a2a/src/protocol.ts:89`), a different protocol.
+      - The client capabilities at `mcp-metadata.ts:17-35` declare `elicitation` and `extensions` only, with no tasks entry.
+      - The MCP docs pages do not mention Tasks.
+    checked: 2026-12-21
   events:
     value: p
     method: docs
@@ -87,11 +90,11 @@ cells:
     evidence: |-
       The opt-in bundled `mcp-events` plugin implements **only the OpenAI webhook profile** on MCP 2026-07-28, so it is one delivery mode of three and off until the plugin is enabled.
 
-      - It covers `server/discover`, `events/list`, `events/subscribe` and `events/unsubscribe` over Streamable HTTP (`mcp-event-request.ts:12-18`).
-      - The page says 'Polling, push streams' and the gap and terminated notifications are *not* part of it.
+      - It covers `server/discover`, `events/list`, `events/subscribe` and `events/unsubscribe` over Streamable HTTP (`mcp-event-request.ts:10-16`).
+      - The page says 'Polling, push streams' and the gap and terminated notifications are *not* part of it (unchanged at tag v2026.12.16).
     summary: Receives events by webhook through an opt-in plugin; polling and push streams are not supported.
     summary_for: p
-    checked: 2026-11-23
+    checked: 2026-12-21
     since:
       date: 2026-10-15
       version: "2026.10.10-beta.1"
@@ -103,21 +106,20 @@ cells:
     evidence: |-
       Docs: the `openclaw mcp` page manages saved servers and lists tools, with **no skills over MCP**.
 
-      - Code search for `skills/list` and `io.modelcontextprotocol/skills` finds hits only in the Codex app-server extension (Codex's own protocol), and `skill://` only in local-skill code and docs.
+      - Searched `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` in `src`, `extensions` and `docs` at tag v2026.12.16 (012a457): the first and third have no hit, `skills/list` is only the Codex app-server request (`extensions/acpx/test/fixtures/codex-app-server.mjs`), and `skill://` appears only as the local `workspace-skill://` read location in `docs/tools/skills.md`.
       - No open issue or PR in the repo mentions SEP-2640 or MCP-served skills.
-      - Searched `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` at 7dea2a3: `skills/get` has no hit, and `skills/list` is the Codex app-server request, not MCP-served skills.
-    checked: 2026-12-08
+    checked: 2026-12-21
   cimd:
     value: p
     method: source
-    source: https://github.com/openclaw/openclaw/blob/7dea2a3e6a26f18ffb892546843155b42ca26fb5/src/agents/mcp-oauth-provider.ts#L168
+    source: https://github.com/openclaw/openclaw/blob/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/src/agents/mcp-oauth-provider.ts#L164
     evidence: |-
       CIMD works only when the user **hosts a metadata document**; there is no default hosted one.
 
-      - `mcp-oauth-provider.ts:168` passes `mcp.servers.*.oauth.clientMetadataUrl` (an https URL with a non-root path, `zod-schema.mcp-server.ts:46`, also the CLI flag `--oauth-client-metadata-url` at `mcp-cli.ts:876`) to the SDK.
+      - `mcp-oauth-provider.ts:164` passes `mcp.servers.*.oauth.clientMetadataUrl` (an https URL with a non-root path, `zod-schema.mcp-server.ts:46`, also the CLI flag `--oauth-client-metadata-url` at `mcp-cli-server-controls.ts:116`) to the SDK.
       - The SDK uses it as the `client_id` when the server advertises `client_id_metadata_document_supported`.
-      - The docs pages do not describe it.
-    checked: 2026-12-08
+      - The docs pages do not describe it (checked at tag v2026.12.16).
+    checked: 2026-12-21
     since:
       date: 2026-05-31
       version: "2026.5.30-beta.1"
@@ -125,24 +127,26 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/openclaw/openclaw/tree/7dea2a3e6a26f18ffb892546843155b42ca26fb5/src/agents
+    source: https://github.com/openclaw/openclaw/tree/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/src/agents
     evidence: |-
-      **Not found**: no MCP enterprise-managed authorization at tag v2026.12.5.
+      **Not found**: no MCP enterprise-managed authorization at tag v2026.12.16, because the one pull request that added it was **reverted the same day** and never reached a release.
 
-      - Code search for `id-jag` finds nothing, and `enterprise-managed` appears only in an unrelated GitHub extension and Codex test files.
+      - [PR #178726](https://github.com/openclaw/openclaw/pull/178726) added opt-in `auth: "enterprise"` (ID-JAG) and merged 2026-10-21; [PR #180007](https://github.com/openclaw/openclaw/pull/180007) reverted it 17 hours later so the maintainer could review first. The replacement [PR #180026](https://github.com/openclaw/openclaw/pull/180026) is **still open**.
+      - `src/agents/mcp-enterprise.ts` is absent at every release tag from v2026.10.6 to v2026.11.5-beta.1 and at v2026.12.16. The 2026.11.5 release notes still list the feature, but that tag has no such file.
+      - Searched `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` at 012a457: no MCP hit. The `enterpriseManaged` hits are the Codex config layer in `extensions/codex`, not MCP authorization.
       - docs.openclaw.ai/cli/mcp/transports lists only auth `oauth` with `login`, `authProfileId` and per-requester identity.
-      - Searched `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` at 7dea2a3: no MCP hit. The `enterpriseManaged` hits are the Codex config layer in `extensions/codex`, not MCP authorization.
-    checked: 2026-12-08
+    checked: 2026-12-21
   elicitation:
     value: p
     method: source
-    source: https://github.com/openclaw/openclaw/blob/7dea2a3e6a26f18ffb892546843155b42ca26fb5/src/agents/mcp-metadata.ts#L14
+    source: https://github.com/openclaw/openclaw/blob/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/src/agents/mcp-metadata.ts#L26-L35
     evidence: |-
-      `mcp-metadata.ts:14` declares `elicitation {form: {}, url: {}}` and `mcp-client-elicitation.ts` handles both modes, but only when the **opt-in MCP Apps host** is enabled, so p.
+      `mcp-metadata.ts:26-35` declares **URL elicitation on every connection** and adds form elicitation only when the **opt-in MCP Apps host** is enabled, so p.
 
-      - The gate is `mcp.apps.enabled === true` at `agent-bundle-mcp-runtime.ts:76` and :372; otherwise the client declares empty capabilities.
-      - The MCP docs pages do not describe elicitation.
-    checked: 2026-12-08
+      - With `mcp.apps.enabled === true` (`agent-bundle-mcp-runtime.ts:83`) the client declares `elicitation {form: {}, url: {}}`; otherwise `{ url: {} }` (before 2026.12.6 it declared nothing).
+      - `docs/tools/mcp.md:237` says OpenClaw 'declares URL mode on every connection' and turns a URL request into a sign-in button for the owner in a direct chat; the request itself is answered `cancel`.
+      - `docs/cli/mcp/transports.md:253` says that on 2026-07-28 connections an embedded request for client input ends the call and form confirmation stays refused even with the Apps host enabled; only the legacy handshake keeps forms.
+    checked: 2026-12-21
     since:
       date: 2026-10-05
       version: "2026.10.1-beta.1"
@@ -150,21 +154,38 @@ cells:
   list_changed:
     value: y
     method: source
-    source: https://github.com/openclaw/openclaw/blob/7dea2a3e6a26f18ffb892546843155b42ca26fb5/src/agents/agent-bundle-mcp-runtime.ts#L352
+    source: https://github.com/openclaw/openclaw/blob/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/src/agents/agent-bundle-mcp-runtime.ts#L398
     evidence: |-
-      The client registers a `tools` listChanged handler (`agent-bundle-mcp-runtime.ts:352-363`), so a change notice **refetches `tools/list`** on the next listing.
+      The client registers a `tools` listChanged handler (`agent-bundle-mcp-runtime.ts:398-412`), so a change notice **refetches `tools/list`** on the next listing.
 
-      - Its `onChanged` calls `invalidateCatalog` (:109-112).
-      - `docs/tools/tool-search.md:334` says a server's `tools/list_changed` update applies on the next turn.
-    checked: 2026-12-08
+      - Its `onChanged` calls `invalidateCatalog` (defined at :124, called at :408).
+      - `docs/tools/tool-search.md` says a server's `tools/list_changed` update applies on the next turn.
+    checked: 2026-12-21
   admin_policy:
     value: p
     method: docs
-    source: https://github.com/openclaw/openclaw/blob/7dea2a3e6a26f18ffb892546843155b42ca26fb5/docs/cli/policy/rules.md#L25-L30
+    source: https://github.com/openclaw/openclaw/blob/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/docs/cli/policy/rules.md#L29-L30
     evidence: |-
       OpenClaw documents an MCP server allowlist and denylist, but the policy plugin only **reports drift**; it does not block a server at runtime.
 
-      - `policy.jsonc` has `mcp.servers.allow` and `mcp.servers.deny`, checked against `mcp.servers.*` ids (`docs/cli/policy/rules.md:25-30`); findings are `policy/mcp-unapproved-server` and `policy/mcp-denied-server` (`docs/cli/policy/findings.md:25-26`).
+      - `policy.jsonc` has `mcp.servers.allow` and `mcp.servers.deny`, checked against `mcp.servers.*` ids (`docs/cli/policy/rules.md:29-30`); findings are `policy/mcp-unapproved-server` and `policy/mcp-denied-server` (`docs/cli/policy/findings.md:25-26`).
       - `docs/cli/policy.md:12-17` says policy is a conformance layer that "does not enforce tool calls or rewrite runtime behavior at request time"; results surface through `doctor --lint`.
       - Separate from policy: per-server `toolFilter` and approval modes in `docs/tools/mcp.md`, and the Add MCP server dialog needs administrator access.
-    checked: 2026-12-08
+    checked: 2026-12-21
+    since:
+      date: 2026-05-21
+      version: "2026.5.20-beta.2"
+      source: https://github.com/openclaw/openclaw/releases/tag/v2026.5.20-beta.2
+  project_trust:
+    value: n
+    method: docs
+    source: https://github.com/openclaw/openclaw/blob/012a4574c4f1eb233ebdcdf75fc0b4fcd9786c76/docs/cli/mcp/registry.md#L19
+    evidence: |-
+      Docs: **no repository-level MCP config**; OpenClaw keeps its MCP servers under `mcp.servers` in its own config, so a cloned repo has nothing to start.
+
+      - `docs/cli/mcp/registry.md:19` says `openclaw mcp` manages definitions "under `mcp.servers` in OpenClaw config".
+      - A repo's `.mcp.json` is read only by a one-time `migrate` import you run yourself (`docs/install/migrating-claude.md:54,84`) and by plugin bundles you install (`docs/plugins/bundles.md`), not by project discovery.
+      - Searched the docs at v2026.12.16 (`012a457`) and the repo's code search for `enableAllProjectMcpServers`, `trusted_folders` and `isWorkspaceTrusted`: no match.
+    summary: "No repository-level MCP config exists: servers live in OpenClaw's own config, so a cloned repo cannot start one."
+    summary_for: n
+    checked: 2026-12-21

@@ -6,7 +6,7 @@ logo: icon-claude.svg
 website: https://claude.com/product/claude-code
 docs: https://code.claude.com/docs/en/overview
 repo: https://github.com/anthropics/claude-code
-version_checked: 2.1.339
+version_checked: 2.1.353
 npm: "@anthropic-ai/claude-code"
 tracker:
   repo: anthropics/claude-code
@@ -15,9 +15,9 @@ cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/2.1.337
-    evidence: "Live probe of 2.1.337 on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted"
-    checked: 2026-12-08
+    source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/2.1.353
+    evidence: "Live probe of 2.1.353 on 2026-12-21: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted"
+    checked: 2026-12-21
   code_mode:
     value: p
     method: docs
@@ -29,8 +29,9 @@ cells:
       - Changelog 2.1.323 adds Code Mode, an experimental opt-in in which Claude writes JavaScript to call its tools.
       - The 2.1.325 bundle still refuses it when the server-side gate "isn't open to your account yet".
       - A 2.1.319 bundle already carried the code behind the same flag, but the docs and the changelog first name Code Mode in **2.1.323**.
-      - Docs on 2026-12-08 still say it is "experimental and off by default" and "may change or be removed in any release". The 2.1.339 changelog only adds Remote Control, `/background` and `/fork` to it.
-    checked: 2026-12-08
+      - Docs on 2026-12-21 still say it is "experimental and off by default" and "may change or be removed in any release". Changelog 2.1.339 adds Remote Control, `/background` and `/fork` to it and 2.1.340 only fixes it.
+      - The 2.1.353 bundle still carries `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` and no `run_program` identifier.
+    checked: 2026-12-21
     since:
       date: 2026-11-12
       version: "2.1.323"
@@ -81,28 +82,35 @@ cells:
       version: "2.1.304"
       source: https://code.claude.com/docs/en/mcp
   events:
-    value: n
-    method: issue
-    source: https://github.com/anthropics/claude-code/issues/101434
+    value: p
+    method: source
+    source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/2.1.345
     evidence: |-
-      The request to start routines from MCP Events was **closed as not planned** by the stale bot on 2026-12-07, and carries on in an open follow-up, issue 115001.
+      Docs and bundle: MCP events are a **public beta, off unless `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`**, so partial.
 
-      - Docs and the changelog through 2.1.339 never name `io.modelcontextprotocol/events`.
-      - Channels (`claude/channel`) are a Claude-specific push path, not the working group design.
-      - The 2026-12-08 probe of 2.1.337 declares no events extension.
-    summary: Not supported as of 2.1.337; a request to start routines from MCP Events carries on in an open issue.
-    summary_for: n
-    checked: 2026-12-08
+      - The [docs](https://code.claude.com/docs/en/mcp#mcp-events) need **v2.1.345** or later, a claude.ai sign-in on Pro, Max or Ultra, a local interactive terminal with Code Mode off, no LLM gateway, and an HTTP or stdio server on revision 2026-07-28. claude.ai connectors are not supported yet.
+      - The 2.1.345 and 2.1.353 bundles carry the env var, `io.modelcontextprotocol/events`, `events/list`, `events/poll` and `events/stream`. The 2.1.341 bundle has neither the env var, `io.modelcontextprotocol/events` nor `events/poll`.
+      - Changelog 2.1.349 announces *subscribing to events from MCP servers (opt-in beta on Pro, Max and Ultra)*; 2.1.352 stops subscriptions ending after 30 minutes in Remote Control, VS Code and Claude Desktop.
+      - The 2026-12-21 probe of 2.1.353 declares no events extension, as the flag was off and the run was unauthenticated.
+    summary: Can subscribe to events from MCP servers in an opt-in beta for Pro, Max and Ultra plans; off unless an environment variable is set.
+    summary_for: p
+    checked: 2026-12-21
+    since:
+      date: 2026-12-10
+      version: "2.1.345"
+      source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/2.1.345
   skills:
     value: y
     method: changelog
     source: https://github.com/anthropics/claude-code/blob/eb8e6d253d0dbee6e52fb0d5fdcb72c9396fe3e8/CHANGELOG.md#L5
     evidence: |-
-      Changelog 2.1.332: **added skills from MCP servers (beta)**, shown as `server:skill` in the `/` menu.
+      Changelog 2.1.353: **skills from MCP servers are now generally available**, shown as `server:skill` in the `/` menu; 2.1.332 added them as a beta.
 
-      - The docs add that each new skill version needs approval before it runs.
-      - Docs on 2026-12-08: [Use skills from MCP servers](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers) is still marked **public beta**, and 2.1.337 fixes these skills disappearing when a server rate-limits the startup request.
-    checked: 2026-12-08
+      - The 2.1.353 bundle carries `io.modelcontextprotocol/skills`, `skills/list` and the managed setting `disableDirectMcpSkills`.
+      - The [docs](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers) say each new skill version needs approval before it runs and that skills from claude.ai connectors need v2.1.347 or later.
+      - Changelog 2.1.347 adds them on Bedrock, Vertex and Foundry (not in `claude -p`) when an admin sets `disableDirectMcpSkills` to `false`.
+      - The 2026-12-21 probe of 2.1.353 (an unauthenticated `claude -p` run) declares no skills extension, so this cell rests on the changelog, docs and bundle, not the probe.
+    checked: 2026-12-21
     since:
       date: 2026-11-24
       version: "2.1.332"
@@ -165,3 +173,20 @@ cells:
       date: 2025-10-17
       version: "2.0.22"
       source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/2.0.22
+  project_trust:
+    value: y
+    method: docs
+    source: https://code.claude.com/docs/en/mcp
+    evidence: |-
+      Docs: Claude Code **prompts for approval before using a project-scoped server from `.mcp.json`**, and a cloned repository cannot approve its own servers.
+
+      - `claude mcp reset-project-choices` clears the choices, which are stored as `enabledMcpjsonServers` and `disabledMcpjsonServers`; `enableAllProjectMcpServers` approves them all.
+      - Those settings committed to the project's `.claude/settings.json` are ignored in an untrusted folder, and the server stays at `Pending approval` until the workspace trust dialog is accepted.
+      - The 0.2.54 bundle already shows a "New MCP server found in .mcp.json" dialog with Use or Continue without; changelog 2.1.69 fixed the trust dialog silently enabling every `.mcp.json` server.
+    summary: Asks you to approve each server a repository defines in its project config file before using it, and a cloned repository cannot approve its own servers.
+    summary_for: y
+    checked: 2026-12-21
+    since:
+      date: 2025-03-25
+      version: "0.2.54"
+      source: https://www.npmjs.com/package/@anthropic-ai/claude-code/v/0.2.54

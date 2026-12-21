@@ -6,7 +6,7 @@ logo: icon-antigravity.svg
 website: https://antigravity.google
 docs: https://antigravity.google/docs/mcp
 repo: null
-version_checked: "2.39.0"
+version_checked: "2.42.0"
 tracker: null
 cells:
   protocol:
@@ -21,8 +21,9 @@ cells:
       - When the server answered method not found, it sent `initialize` with 2025-11-25.
       - When the server answered `server/discover`, it stayed on 2026-07-28 for `tools/list` and `subscriptions/listen`.
       - The [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) still carries `server/discover` and 2026-07-28 (strings only, not re-run).
+      - The [2.42.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-x64/Antigravity.tar.gz) (2026-12-17) still carries `server/discover`, `subscriptions/listen`, 2026-07-28 and 2025-11-25 (strings only, not re-run).
       - Docs and changelog name no revision.
-    checked: 2026-12-08
+    checked: 2026-12-21
     fallback: 2025-11-25
   code_mode:
     value: n
@@ -33,7 +34,9 @@ cells:
 
       - The script API is `phase`, `log`, `agent`, `parallel`, `pipeline` and `trajectory`; each agent then makes its own tool calls.
       - No `execute_code` or script runner over MCP tools in the 2.35.2 or [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) strings.
-    checked: 2026-12-08
+      - Searched the [2.42.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-x64/Antigravity.tar.gz) on 2026-12-21 for `programmaticToolCalling`, `execute_code`, `run_program` and `execute_javascript`: only `execute_javascript` is there, as a bare tool-name string with no description. The docs describe no such tool; the browser subagent's `evaluate_script` (Chrome DevTools MCP) is the documented page script runner. Nothing shows it calls MCP tools, so **n stays**, but that string is a lead.
+      - The changelog through 2.42.0 adds no MCP scripting.
+    checked: 2026-12-21
   tool_search:
     value: y
     label: Files
@@ -47,7 +50,8 @@ cells:
       - The system prompt lists tool names per server under Eager and Lazy.
       - The agent reads the file, then calls the tool through the built-in `call_mcp_tool`.
       - `"eager": true` in `mcp_config.json` registers a tool up front; the probe of 2.35.2 wrote `~/.gemini/antigravity/mcp/probe/ping.json`.
-    checked: 2026-11-27
+      - Re-read on 2026-12-21: the MCP docs still describe lazy loading by default, and the 2.42.0 `language_server` still has `call_mcp_tool`. The app changelog has no entry naming the first release, so this stays undated.
+    checked: 2026-12-21
   apps:
     value: y
     method: docs
@@ -59,7 +63,8 @@ cells:
       - The 2.35.2 `language_server` carries both ids and a `McpAppsEnabled` switch that the App turns on; the standalone probe did not declare them.
       - Antigravity IDE and CLI *only* run the same tools as plain text.
       - Release 2.39.0 (2026-12-08) extends MCP Apps to all Gemini Enterprise and Pay As You Go plans, subject to organization MCP controls.
-    checked: 2026-12-08
+      - Release 2.41.1 (2026-12-15) fixes WebAssembly-based MCP Apps failing to load and plugin MCP servers starting without MCP Apps support; the 2.42.0 `language_server` still carries `io.modelcontextprotocol/ui` and `McpAppsEnabled`.
+    checked: 2026-12-21
     since:
       date: 2026-11-20
       version: "2.34.0"
@@ -75,19 +80,20 @@ cells:
       - No `tasks/get` or `io.modelcontextprotocol/tasks` in the `language_server` strings.
       - The `tools.<name>.background` setting in the MCP docs runs a call as an Antigravity background task, not an MCP task.
       - The [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) has no `tasks/get` or `io.modelcontextprotocol/tasks` either (strings only, not re-run).
-    checked: 2026-12-08
+      - The [2.42.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-x64/Antigravity.tar.gz) (searched 2026-12-21) has neither string, and the changelog through 2.42.0 does not mention MCP tasks.
+    checked: 2026-12-21
   events:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz
-    evidence: "Source: **no** `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 2.39.0 `language_server`. The docs and changelog do not mention MCP events."
-    checked: 2026-12-08
+    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-x64/Antigravity.tar.gz
+    evidence: "Source: **no** `events/subscribe`, `notifications/events`, `events/list` or `io.modelcontextprotocol/events` in the 2.42.0 `language_server` (searched 2026-12-21; the 2.39.0 one had none of the first three either). The docs and the changelog through 2.42.0 do not mention MCP events."
+    checked: 2026-12-21
   skills:
     value: n
     method: docs
     source: https://antigravity.google/docs/skills
-    evidence: "Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) strings."
-    checked: 2026-12-08
+    evidence: "Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skill://` or `io.modelcontextprotocol/skills` in the [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) strings. The [2.42.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-x64/Antigravity.tar.gz) (searched 2026-12-21) has none of them either, and the changelog through 2.42.0 does not mention MCP skills."
+    checked: 2026-12-21
   cimd:
     value: y
     method: docs
@@ -98,19 +104,24 @@ cells:
       - The URL is `https://antigravity.google/oauth/client-metadata.json` (returns 200), with redirect `https://antigravity.google/oauth-callback`.
       - Client resolution order is manual `oauth.clientId`, then CIMD, then DCR.
       - In the Antigravity IDE, CIMD needs **2.6.0** or later.
-      - The 2.39.0 `language_server` contains the metadata URL and `client_id_metadata_document_supported`.
-    checked: 2026-12-08
+      - The 2.42.0 `language_server` contains the metadata URL and `client_id_metadata_document_supported` (searched 2026-12-21; the 2.39.0 one did too).
+      - The "Build MCP servers" docs name **Antigravity IDE 2.6.0 or later** for CIMD, and release 2.6.0 is dated 2026-08-07 in the changelog. The docs name no App version, so an earlier App release is not excluded.
+    checked: 2026-12-21
+    since:
+      date: 2026-08-07
+      version: "2.6.0"
+      source: https://antigravity.google/docs/build-mcp-servers
   id_jag:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz
+    source: https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-x64/Antigravity.tar.gz
     evidence: |-
-      Source: **no** `id-jag` token type in the 2.39.0 `language_server`, and no doc or changelog entry for Cross App Access.
+      Source: **no** `id-jag` token type in the 2.42.0 `language_server` (searched 2026-12-21; the 2.39.0 one had none either), and no doc or changelog entry for Cross App Access.
 
-      - `jwt-bearer` and `token-exchange` appear only in Google auth libraries (STS, Workforce Identity Federation).
+      - `jwt-bearer`, `token-exchange` and `requested_token_type` appear only in Google auth libraries (STS, Workforce Identity Federation).
       - The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers.
       - The enterprise docs' identity provider support (BYOID) is for signing in to Antigravity.
-    checked: 2026-12-08
+    checked: 2026-12-21
   elicitation:
     value: y
     method: probe
@@ -121,8 +132,9 @@ cells:
       - Declares `elicitation: {form: {}, url: {}}` in both `server/discover` and `initialize`.
       - `McpManager.handleElicitation` passes the request to a user interaction whose spec carries mode, message, requested schema and URL.
       - No doc or changelog entry mentions MCP elicitation; the ACP docs cover the CLI's own question forms.
-      - The [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) still handles `elicitation/create` (strings only, not re-run).
-    checked: 2026-12-08
+      - The [2.39.0 `language_server`](https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz) still handles `elicitation/create` (strings only, not re-run), as does the 2.42.0 one.
+      - Release 2.42.0 (2026-12-17) lets you expand **Show tool arguments** when an MCP tool pauses to ask for confirmation or input. The app changelog names no first release for MCP elicitation, so this stays undated.
+    checked: 2026-12-21
   list_changed:
     value: y
     method: probe
@@ -134,7 +146,8 @@ cells:
       - On 2026-07-28 it opened `subscriptions/listen` with `toolsListChanged: true` and re-listed when the notice arrived on that stream.
       - Both runs wrote the new tool's schema file next to the old one.
       - The [MCP docs](https://antigravity.google/docs/mcp) describe the same re-fetch of `tools/list` on `notifications/tools/list_changed`.
-    checked: 2026-12-08
+      - The 2.42.0 `language_server` still carries `subscriptions/listen` (strings only, not re-run).
+    checked: 2026-12-21
   admin_policy:
     value: y
     method: changelog
@@ -144,9 +157,24 @@ cells:
 
       - 2.6.0 fixed administrator policies for connected tool servers being skipped at startup.
       - 2.39.0 makes the MCP Store hide unapproved public servers and list custom organization servers under enterprise admin allowlists.
+      - 2.41.1 (2026-12-15) adds allowlist status badges to the MCP Store, so enterprise users see which servers their administrator approved or blocked.
       - The MCP docs page does not describe the admin policy; only the changelog does.
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2026-07-31
       version: "2.5.0"
       source: https://antigravity.google/docs/changelog#rel-hub-2.5.0
+  project_trust:
+    value: y
+    method: docs
+    source: https://antigravity.google/docs/workspace-trust
+    evidence: |-
+      Docs: in the App, **repository or workspace `mcp_config.json` files are blocked in Restricted Mode** until every folder of the project is trusted.
+
+      - The [MCP page](https://antigravity.google/docs/mcp) says repository-level `mcp_config.json` files "stay blocked in Restricted Mode until you trust the workspace"; the workspace file is `.agents/mcp_config.json`.
+      - Your own global servers, organization-managed ones and inert repository instructions keep working in Restricted Mode.
+      - The page covers the Antigravity App only. The CLI has its own startup trust prompt and is a separate client, where [issue 2076](https://github.com/google-antigravity/antigravity-cli/issues/2076) (open) reports `agy -p` starting an untrusted workspace's servers.
+      - The changelog searched for a trust entry shows none, so the first release is undated.
+    checked: 2026-12-21
+    summary: The Antigravity App opens unfamiliar projects in Restricted Mode, which blocks a repository's MCP config until you trust every folder.
+    summary_for: y

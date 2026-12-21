@@ -4,7 +4,7 @@ Tiers come from three numbers. The rules below are the same ones in `rubricTier`
 
 ## Feature score
 
-Each of the eleven feature columns (everything except the spec version) scores 1 for yes, 0.5 for partial and 0 for no or not applicable. The maximum is 11.
+Each of the twelve feature columns (everything except the spec version) scores 1 for yes, 0.5 for partial and 0 for no or not applicable. The maximum is 12.
 
 ## Overdue features
 
@@ -19,7 +19,7 @@ A spec feature becomes **due** two months after it entered the MCP spec or becam
 | No, feature due | -0.5 |
 
 - **The date is `spec_date`** in [data/features.yaml](../data/features.yaml): when the feature entered the spec, or when its extension became official. A `spec_date` whose `spec_event` names a draft dates a draft, so that feature is not due until the date moves to the official release. A spec column with no `spec_date` (Live tool lists) has been in the spec since its first release, so it is always due.
-- **Only spec features are due.** Code mode, Tool search and Admin policy are client designs outside the spec (`kind: harness`), so lacking them costs nothing beyond the point.
+- **Only spec features are due.** Code mode, Tool search, Admin policy and Project trust are client designs outside the spec (`kind: harness`), so lacking them costs nothing beyond the point.
 - **Partial support is never penalised.** Shipping a feature behind a flag counts as starting.
 - **Each client page says what it lost.** The tier explanation lists the due features the client lacks and the points they cost, and the changelog names the features that became due in a week a client moved.
 
@@ -51,7 +51,7 @@ The rate is coloured green at 40% or more, amber from 15%, and red below 15%. It
 Applied in order. The first rule that matches sets the tier.
 
 1. **D** if the client is no longer maintained, or scores 1 or less on an older spec.
-2. **S** if it scores at least 60% of the feature columns on the current spec or one behind: 7 or more with today's eleven columns. The bar rises when a column is added.
+2. **S** if it scores at least 60% of the feature columns on the current spec or one behind: 7.5 or more with today's twelve columns. The bar rises when a column is added.
 3. **C** if it scores 3 or more on an older spec and fixes under 15% of its MCP issues.
 4. **B** if it scores 3 or more but publishes neither a spec version nor a tracker.
 5. **A** if it scores 3 or more.

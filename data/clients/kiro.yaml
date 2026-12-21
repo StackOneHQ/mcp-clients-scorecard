@@ -1,12 +1,12 @@
 # Kiro. Field reference: data/README.md. After editing, run npm run build.
 name: Kiro
 group: app
-tier: A
+tier: S
 logo: gh-kirodotdev.png
 website: https://kiro.dev
 docs: https://kiro.dev/docs/mcp/
 repo: https://github.com/kirodotdev/Kiro
-version_checked: 3.9.0
+version_checked: 3.13.0
 tracker:
   repo: kirodotdev/Kiro
   mcp_in_title: true
@@ -14,21 +14,26 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://desktop-release.q.us-east-1.amazonaws.com/3.9.0/kirocli-x86_64-linux.zip
+    source: https://desktop-release.q.us-east-1.amazonaws.com/3.13.0/kirocli-x86_64-linux.zip
     evidence: |-
-      Binary: the Kiro CLI 3.9.0 MCP SDK carries a `server/discover` lifecycle with **2026-07-28** and legacy fallback strings.
+      Binary: the Kiro CLI 3.13.0 MCP SDK carries a `server/discover` lifecycle with **2026-07-28** and legacy fallback strings.
 
-      - Binary is `kirocli/bin/kiro-cli` (BUILD_DATE 2026-12-07, sha256 checked against the release manifest).
+      - Binary is `kirocli/bin/kiro-cli` (BUILD_DATE 2026-12-18, sha256 checked against the release manifest).
       - Strings include "server/discover rejected with HTTP", `NoCompatibleProtocolVersion` and `LegacyFallbackFailed`.
+      - The protocol list in the SDK runs `2024-11-05` to `2026-07-28`.
       - Docs name no revision.
       - The live handshake could not be run: `kiro-cli mcp add` and `mcp status` answer "You are not logged in" before they start a server. The IDE build was not inspected.
-    checked: 2026-12-08
+    checked: 2026-12-21
   code_mode:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs and tool pages describe one tool call per step, with **no code mode**; not documented."
-    checked: 2026-11-22
+    evidence: |-
+      Docs: the MCP docs and tool pages describe one tool call per step, with **no code mode**; not documented.
+
+      - Searched the 3.13.0 binary for `run_program`, `execute_code` and `programmaticToolCalling`: none present.
+      - The CLI 3.9.0 to 3.13.0 changelogs name no code mode or programmatic tool calling.
+    checked: 2026-12-21
   tool_search:
     value: y
     label: Catalog
@@ -47,35 +52,46 @@ cells:
       version: "1.3.0"
       source: https://kiro.dev/changelog/ide/1-3/
   apps:
-    value: n
-    method: issue
-    source: https://github.com/kirodotdev/Kiro/issues/11048
-    evidence: Open feature request for native MCP Apps (`ui://` resources) in chat; the MCP docs list **no Apps support**. A maintainer logged it as a feature request on 2026-09-21.
-    checked: 2026-11-22
+    value: p
+    method: source
+    source: https://desktop-release.q.us-east-1.amazonaws.com/3.13.0/kirocli-x86_64-linux.zip
+    evidence: |-
+      Partial: **Kiro CLI 3.11.1** opens an MCP tool's view in your browser, but the IDE still has no native MCP Apps support.
+
+      - The 3.13.0 binary's feature list has `mcp_apps`: in V3 sessions where a browser can open, the TUI declares `mcpApps` to the KAS engine on initialize and serves a tool's `ui://` view from a loopback page.
+      - The [MCP docs](https://kiro.dev/docs/mcp/usage/) say views appear in **interactive V3 sessions** only, opened with `Alt+O` in the default browser; V2, Lite mode and `--no-interactive` runs show text.
+      - The IDE has no change entry for it, and the [feature request for native MCP Apps in chat](https://github.com/kirodotdev/Kiro/issues/11048) is still open.
+    summary: Kiro CLI opens a tool's MCP App view in your browser in interactive V3 sessions; the IDE has no native support yet.
+    summary_for: p
+    checked: 2026-12-21
+    since:
+      date: 2026-12-16
+      version: "3.11.1"
+      source: https://kiro.dev/changelog/cli/3-11-1/
   tasks:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented. The 3.9.0 binary's MCP SDK carries task message types, but no doc or changelog says Kiro uses them."
-    checked: 2026-12-08
+    evidence: "Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented. The 3.13.0 binary's MCP SDK carries a `tasks/get` request type, but no doc or changelog says Kiro uses it, and `io.modelcontextprotocol/tasks` and `tasks/result` are not in the binary."
+    checked: 2026-12-21
   events:
     value: n
     method: docs
     source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs describe **no server-pushed events**; not documented. The 3.9.0 binary has no `events/subscribe` or `io.modelcontextprotocol/events`."
-    checked: 2026-12-08
+    evidence: "Docs: the MCP docs describe **no server-pushed events**; not documented. The 3.13.0 binary has no `events/subscribe`, `events/list` or `io.modelcontextprotocol/events`."
+    checked: 2026-12-21
   skills:
-    value: p
+    value: y
     method: changelog
     source: https://kiro.dev/changelog/cli/3-7/
     evidence: |-
-      Changelog 3.7.0: **only in Kiro CLI**, an MCP server that serves skills through the MCP Skills extension **adds them to the catalog** next to local skills.
+      Changelog: an MCP server that serves skills through the MCP Skills extension **adds them to the catalog** next to local skills, in the CLI since 3.7.0 and in the IDE since 1.7.2.
 
-      - A server skill loads by a namespaced handle such as `mcp/docs::pdf-forms`, and Kiro asks before it loads one.
-      - A local skill with the same handle wins, so a server cannot replace one you wrote.
-      - Only the CLI is named; the IDE changelog and the MCP docs do not mention it.
-      - The 3.9.0 binary's MCP SDK carries a `skills/list` request.
-    checked: 2026-12-08
+      - CLI 3.7.0: a server skill loads by a namespaced handle such as `mcp/docs::pdf-forms`, Kiro asks before it loads one, and a local skill with the same handle wins.
+      - [IDE 1.7.2](https://kiro.dev/changelog/ide/1-7-2/) (2026-12-09): skills that an MCP server serves **show in Agent Steering & Skills**, labeled with the server or Power; the [Skills docs](https://kiro.dev/docs/skills/) say an MCP skill has no local file.
+      - [CLI 3.12.0](https://kiro.dev/changelog/cli/3-12/) (2026-12-17): when Kiro loads a skill from an MCP server, it can read the files that skill includes.
+      - The 3.13.0 binary's MCP SDK carries `skills/list` and `skills/get` requests.
+    checked: 2026-12-21
     since:
       date: 2026-11-27
       version: "3.7.0"
@@ -103,8 +119,8 @@ cells:
 
       - Config uses `identityProvider` issuer and `clientId`, with `oauth.mode` set to `enterprise` or `auto`.
       - Access is the organization's grant.
-      - The docs never use the name ID-JAG, but the binary's bundled docs index (3.9.0 too) tags `kiro-cli mcp idp` with enterprise-managed authorization and `id-jag`.
-    checked: 2026-12-08
+      - The docs never use the name ID-JAG, but the binary's bundled docs index (3.13.0 too) tags `kiro-cli mcp idp` with enterprise-managed authorization and `id-jag`.
+    checked: 2026-12-21
     since:
       date: 2026-11-17
       version: "3.5.0"
@@ -133,8 +149,8 @@ cells:
 
       - The maintainer closed it on 2026-07-23; Kiro re-queries `tools/list` (the V3 regression is fixed too).
       - The reporter's question about which IDE version has the fix is unanswered.
-      - The 3.9.0 CLI binary handles `notifications/tools/list_changed`.
-    checked: 2026-12-08
+      - The 3.13.0 CLI binary handles `notifications/tools/list_changed`; no CLI 3.9.0 to 3.13.0 changelog entry changes how Kiro re-queries tools.
+    checked: 2026-12-21
   admin_policy:
     value: y
     method: docs
@@ -151,3 +167,21 @@ cells:
       date: 2026-03-11
       version: "0.11"
       source: https://kiro.dev/changelog/ide/0-11/
+  project_trust:
+    value: y
+    method: docs
+    source: https://kiro.dev/docs/permissions
+    evidence: |-
+      Docs: **until a workspace is trusted, Kiro does not load its MCP server configuration** (nor its custom agents, Steering files or Skills), and the decision is stored outside the repository.
+
+      - Kiro CLI 2.33.0 shows a "Trust this workspace?" screen before it loads a folder's hooks, agents, MCP servers, steering, workflows or language server configuration ([changelog](https://kiro.dev/changelog/cli/2-33)).
+      - In an untrusted workspace every MCP tool call asks, including tools in `autoApprove`.
+      - *Gap*: the screen gates **interactive V3 sessions only**. `--no-interactive` runs and V1 and V2 sessions load workspace configuration without asking ([CLI trust docs](https://kiro.dev/docs/chat/permissions)); CLI 3.11.0 adds `--workspace-trust=untrusted` for headless runs.
+      - The IDE changelog lists "Workspace Trust Security Fixes" in 1.6.32 (2026-12-02); the first IDE release with Workspace Trust is not dated here.
+    checked: 2026-12-21
+    since:
+      date: 2026-10-20
+      version: "2.33.0"
+      source: https://kiro.dev/changelog/cli/2-33
+    summary: Kiro does not load a repository's MCP server config until the user trusts the workspace, though headless and older sessions skip the prompt.
+    summary_for: y
