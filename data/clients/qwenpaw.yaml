@@ -162,9 +162,9 @@ cells:
   project_trust:
     value: n
     method: source
-    source: https://qwenpaw.agentscope.io/docs/mcp.en.md
+    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/src/qwenpaw/portability/providers/external_state.py#L567-L598
     evidence: |-
-      Docs and code: **no project-scoped MCP config**. QwenPaw sets MCP clients per agent in the Console, in that agent's own workspace, not in a cloned repository.
+      Source at v2.3.1 (`48ed7eb`): **no project-scoped MCP config**. QwenPaw sets MCP clients per agent in the Console, in that agent's own workspace, not in a cloned repository ([docs](https://qwenpaw.agentscope.io/docs/mcp.en.md)).
 
       - Searched v2.3.1 (commit `48ed7eb7d51e`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `Workspace Trust` and `isWorkspaceTrusted`: no trust or approval step. The only `.mcp.json` code is the portability importer in `src/qwenpaw/portability/providers/external_state.py`, which reads the MCP manifests of installed Qoder and Codex plugins when migrating.
     checked: 2026-12-21

@@ -6,7 +6,7 @@ logo: si-meta.svg
 website: https://dev.meta.ai/docs/muse-code
 docs: https://dev.meta.ai/docs/muse-code/extending
 repo: null
-version_checked: "1.5.0"
+version_checked: "1.5.1"
 tracker: null
 cells:
   protocol:
@@ -17,7 +17,7 @@ cells:
       Changelog 1.2.1: the MCP handshake advertises protocol **2025-06-18** on both transports.
 
       - No later entry through **1.5.0** (2026-12-16) changes it.
-      - The vendor's [`muse-stable` channel](https://api.meta.ai/muse-code/channels/muse-stable) serves **1.5.1** on 2026-12-21, which the changelog does not list yet.
+      - The vendor's [`muse-stable` channel](https://api.meta.ai/muse-code/channels/muse-stable) serves **1.5.1** on 2026-12-21, but the changelog has no entry or release note for it, so no documented change moves a cell; the 1.5.1 build itself was not inspected.
       - Not probed: the CLI is not on npm.
     checked: 2026-12-21
   code_mode:

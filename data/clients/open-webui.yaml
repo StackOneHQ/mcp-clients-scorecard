@@ -63,8 +63,8 @@ cells:
     method: source
     source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/mcp/client.py#L169
     evidence: |-
-      `client.py:169` advertises the `io.modelcontextprotocol/ui` extension with mimeTypes `text/html;profile=mcp-app`, so **MCP Apps render inline**. A tool whose `_meta.ui.resourceUri` points to a `ui://` resource has its HTML shown in the chat in a sandboxed iframe (`apps.py`, MCP docs page section MCP Apps).
-    checked: 2026-12-08
+      At v0.14.3, `client.py:169` advertises the `io.modelcontextprotocol/ui` extension with mimeTypes `text/html;profile=mcp-app`, so **MCP Apps render inline**. A tool whose `_meta.ui.resourceUri` points to a `ui://` resource has its HTML shown in the chat in a sandboxed iframe (`apps.py:43-44` reads the `ui://` resource URI, MCP docs page section MCP Apps).
+    checked: 2026-12-21
     since:
       date: 2026-11-03
       version: "0.13.0"
@@ -102,15 +102,15 @@ cells:
   cimd:
     value: y
     method: source
-    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/oauth.py#L770
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/oauth.py#L773
     evidence: |-
-      Source: v0.14.0 registers with a **Client ID Metadata Document** URL as the `client_id`, served by Open WebUI itself, and detects CIMD servers on its own.
+      Source: v0.14.3 registers with a **Client ID Metadata Document** URL as the `client_id`, served by Open WebUI itself, and detects CIMD servers on its own.
 
-      - `oauth.py:770-818` builds client info whose `client_id` is `{WEBUI_URL}/oauth/clients/{id}/metadata`, with no client secret; `main.py:3039` serves that document.
-      - `routers/configs.py:229-247` picks `oauth_2.1_cimd` first when the server advertises `client_id_metadata_document_supported` and Open WebUI is served over HTTPS, then DCR, then static credentials.
+      - `oauth.py:773-822` builds client info whose `client_id` is `{WEBUI_URL}/oauth/clients/{id}/metadata`, with no client secret; `main.py:3064` serves that document.
+      - `routers/configs.py:233-249` picks `oauth_2.1_cimd` first when the server advertises `client_id_metadata_document_supported` and Open WebUI is served over HTTPS, then DCR, then static credentials.
       - The MCP docs page lists **OAuth 2.1 (CIMD)** as an auth type; it needs a public HTTPS WebUI URL that the authorization server can reach.
       - Release notes 0.14.0 add "OAuth 2.1 (CIMD)" for MCP connectors; `oauth.py` at v0.13.5 has no CIMD code.
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2026-12-07
       version: "0.14.0"
@@ -173,7 +173,7 @@ cells:
     evidence: |-
       Docs and code: **no project-scoped MCP config**. Open WebUI is a web app that takes MCP servers from its own admin and user settings, not from a cloned repository.
 
-      - Searched v0.14.3 (commit `dd63cdd5ee1d`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `trusted_folders`, `Workspace Trust`, `isWorkspaceTrusted`, `.vscode/mcp` and `.cursor/mcp`: no hits.
+      - Searched v0.14.3 (commit `dd63cdd5ee11`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `trusted_folders`, `Workspace Trust`, `isWorkspaceTrusted`, `.vscode/mcp` and `.cursor/mcp`: no hits.
     checked: 2026-12-21
     summary: Open WebUI takes MCP servers from its own settings and reads no repository MCP file, so there is no project approval step.
     summary_for: n

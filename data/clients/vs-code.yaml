@@ -35,7 +35,7 @@ cells:
       - The agent host schema (`copilotCliConfig.ts:495-500`) says Copilot SDK sessions then offer a `run_program` tool that "runs a sandboxed JavaScript program to call other tools", with normal tool permissions.
       - The 1.151 release notes list it as "Programmatic tool calling (Preview)", off by default.
       - It covers MCP tools only to the extent the runtime's `run_program` does: the same runtime in Copilot CLI 1.0.123 was probed making `tools/call` requests to an MCP server, but this was not probed inside VS Code.
-      - No `execute_javascript` or other code mode identifier in `contrib/mcp`, `contrib/chat`, `platform/agentHost` or `extensions/copilot/src` at 1.151.1.
+      - `run_program` is the only code mode identifier found in `contrib/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` at 1.151.1; `execute_javascript` and other aliases were absent.
     checked: 2026-12-21
     since:
       date: 2026-12-02
@@ -184,11 +184,11 @@ cells:
       - `McpRegistry._checkTrust` (`mcpRegistry.ts:232`) checks `isWorkspaceTrusted()` for every collection with `StorageScope.WORKSPACE`, asks `requestWorkspaceTrust`, and returns false when the user declines. It throws `UserInteractionRequiredError('workspaceTrust')` for background starts.
       - `.vscode/mcp.json` and the root `.mcp.json` get `StorageScope.WORKSPACE` (`mcpWorkbenchService.ts:1033,1046`); a code comment says root `.mcp.json` files "inherit workspace trust" (`workspaceDotMcpDiscovery.ts:23`). `.cursor/mcp.json` uses `TrustedOnNonce`, so it also asks for approval per server and again after a change.
       - [Docs](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers#mcp-server-trust): in a trusted workspace these servers start **without a separate MCP prompt**, including after the file changes; **MCP: Reset Trust** resets only the editor-managed decisions.
-      - Checked at tag 1.151.1 (`5333c1d`).
+      - Checked at tag 1.151.1 (`5333c1d`). The workspace-trust check is absent from `contrib/mcp` at tag 1.109.0 and present in `mcpRegistry.ts` at tag 1.109.1 (released 2026-02-10), the first release that contains it.
     checked: 2026-12-21
     since:
-      date: 2026-03-07
-      version: "1.110.1"
-      source: https://github.com/microsoft/vscode/commit/3c7c3102080666d91e2db20344e64b084d4d7221
+      date: 2026-02-10
+      version: "1.109.1"
+      source: https://github.com/microsoft/vscode/releases/tag/1.109.1
     summary: VS Code will not start an MCP server from a repository's config file until you trust the workspace, so an untrusted folder cannot run one.
     summary_for: y

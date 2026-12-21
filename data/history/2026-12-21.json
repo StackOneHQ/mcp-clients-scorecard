@@ -527,7 +527,7 @@
       "list_changed": "y",
       "code_mode": "p",
       "tool_search": "p",
-      "admin_policy": "y",
+      "admin_policy": "p",
       "project_trust": "n"
     },
     "kiro": {
@@ -623,12 +623,12 @@
     "mcp-inspector": {
       "name": "MCP Inspector",
       "group": "app",
-      "tier": "S",
+      "tier": "A",
       "protocol": "2026-07-28",
       "apps": "y",
       "tasks": "y",
       "events": "y",
-      "skills": "y",
+      "skills": "p",
       "cimd": "y",
       "id_jag": "y",
       "elicitation": "y",

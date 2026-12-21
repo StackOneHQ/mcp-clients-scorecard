@@ -137,11 +137,11 @@ cells:
     checked: 2026-12-21
 
   admin_policy:
-    value: y
+    value: p
     method: source
     source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/kilo-gateway/src/permission-policy.ts#L66
     evidence: |-
-      Source: Enterprise organization admins set **managed permission policies with an `mcp_tools` block** (allow, ask or deny rules, optionally scoped to a server URL, plus a fallback), and the client enforces them on MCP tool and resource calls.
+      Source: partly, because the policy governs calls after a server connects and **no server allowlist ships**. Enterprise organization admins set **managed permission policies with an `mcp_tools` block** (allow, ask or deny rules, optionally scoped to a server URL, plus a fallback), and the client enforces them on MCP tool and resource calls.
 
       - `permission-policy.ts:66` defines `mcp_tools` with `fallback` and `rules` (each rule can name a `server: { url }`); `kilocode/permission/managed-tools.ts` builds the `mcp` policy tool for each connected server.
       - Docs: the [Groups / Policies page](https://github.com/Kilo-Org/kilocode/blob/98fbb1b4f/packages/kilo-docs/pages/collaborate/enterprise/groups.md) lists `mcp_tools` under managed permission policies, which are **Enterprise-only**, compose strictest-wins and are enforced fail-closed.

@@ -102,7 +102,7 @@ cells:
   skills:
     value: y
     method: changelog
-    source: https://github.com/anthropics/claude-code/blob/eb8e6d253d0dbee6e52fb0d5fdcb72c9396fe3e8/CHANGELOG.md#L5
+    source: https://github.com/anthropics/claude-code/blob/fbe9d926ef1009f0e584ff97c4c9126771349f2c/CHANGELOG.md#L5
     evidence: |-
       Changelog 2.1.353: **skills from MCP servers are now generally available**, shown as `server:skill` in the `/` menu; 2.1.332 added them as a beta.
 

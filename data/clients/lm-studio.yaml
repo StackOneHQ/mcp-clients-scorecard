@@ -31,7 +31,7 @@ cells:
     evidence: |-
       Docs: the MCP docs page describes `mcp.json` servers and tool calls only; **no code mode** is documented.
 
-      - A search of the 0.4.32 (build 3) installer bundle (`main/index.js` and `lib/mcpbridgeworker.js`, strings decoded) for `run_program`, `execute_code`, `execute_javascript`, `programmaticToolCalling` and `code_mode` finds nothing.
+      - A search of the 0.4.32 (build 3) installer bundle (`main/index.js` and `lib/mcpbridgeworker.js`, strings decoded) for `run_program`, `execute_code`, `execute_javascript`, `programmaticToolCalling`, `code_mode`, `code execution` and `programmatic tool calling` finds nothing about MCP; the only hit is the phrase *custom code execution* in an unrelated warning about engine configuration files.
     checked: 2026-12-21
   tool_search:
     value: n
@@ -116,7 +116,7 @@ cells:
     method: docs
     source: https://lmstudio.ai/docs/app/mcp
     evidence: |-
-      Docs: the MCP page covers adding servers in `mcp.json` only, with **no allowlist, denylist or admin control**. Lead to re-check: the 0.4.32 (build 3) installer carries an enterprise policy with `allowMcp` and `bionic.preconfiguredMcps` (managed servers with `allowUserDisable`), but only the Bionic `NGMCP` session code reads it and nothing documents it. Searched the MCP and MCP integrations docs, the docs sitemap, the Enterprise page (about Bionic, SSO and zero data retention), the 0.4.21 to 0.4.30 changelog and the bug tracker for allowlist, managed, policy, admin and enterprise: nothing about MCP server policy.
+      Docs: the MCP page covers adding servers in `mcp.json` only, with **no allowlist, denylist or admin control**. Lead to re-check: the 0.4.32 (build 3) installer carries an enterprise policy with `allowMcp` and `bionic.preconfiguredMcps` (managed servers with `allowUserDisable`), but only the Bionic `NGMCP` session code reads it and nothing documents it. Searched the MCP and MCP integrations docs, the docs sitemap, the Enterprise page (about Bionic, SSO and zero data retention), the 0.4.21 to 0.4.32 changelog and the bug tracker for allowlist, managed, policy, admin and enterprise: nothing about MCP server policy.
     checked: 2026-12-21
 
   project_trust:

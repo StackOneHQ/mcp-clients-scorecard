@@ -36,7 +36,12 @@ cells:
       - `docs/tools/eval.md:166` gives every cell `tool.<name>(args)` for any session tool, and `:191-197` shows an MCP call as `await tool.mcp__example_page({})`.
       - `eval` is an essential built-in that is always top-level (`tools/essential-tools.ts:14`), and the JS backend defaults on (`eval.js=true`).
       - A server with more than `mcp.namespaceThreshold` tools (**default 12**) becomes one eval global such as `github.create_issue(...)` (`mcp/settings.ts:93-104`); `mcp.evalNamespaces` (off by default) does this for every server.
+      - The `eval` tool and its `tool.<name>(args)` bridge to session tools first ship in **14.5.13**: the `eval/js` runtime and `getToolByName` over the session tool registry (which holds MCP tools) are in that tag and absent from 14.5.12.
     checked: 2026-12-21
+    since:
+      date: 2026-05-01
+      version: "14.5.13"
+      source: https://github.com/can1357/oh-my-pi/releases/tag/v14.5.13
   tool_search:
     value: y
     label: Catalog
@@ -50,7 +55,12 @@ cells:
       - `tools.commandDocs` defaults to `catalog`: "List every command; run `--help` on demand."
       - The system prompt lists each MCP command with a one-line summary (`prompts/system/mcp-tool-command-guidance.md:4-10`); large servers become one `mcp-<server>` command with grouped subcommands.
       - There is no ranked search query; searched `tool_search`, `defer_loading`, `search_tools` and deferred tools, which appear only for provider-native tool search.
+      - Earlier releases already loaded MCP tools on demand: **13.12.7** added the opt-in `mcp.discoveryMode` ("Hide MCP tools by default and expose them through a tool discovery tool") with a `search_tool_bm25` tool, which dates `since`.
     checked: 2026-12-21
+    since:
+      date: 2026-03-16
+      version: "13.12.7"
+      source: https://github.com/can1357/oh-my-pi/releases/tag/v13.12.7
   apps:
     value: na
     method: source

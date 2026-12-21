@@ -1,7 +1,7 @@
 # MCP Inspector. Field reference: data/README.md. After editing, run npm run build.
 name: MCP Inspector
 group: app
-tier: S
+tier: A
 note: Official MCP debugging client (web, CLI and TUI in one package), read from source at a pinned commit. It connects on the legacy era (2025-11-25) by default; the 2026-07-28 era is a per-server setting.
 logo: gh-modelcontextprotocol.png
 website: https://modelcontextprotocol.io/docs/tools/inspector
@@ -84,11 +84,11 @@ cells:
       version: "2.17.0"
       source: https://github.com/modelcontextprotocol/inspector/releases/tag/2.17.0
   skills:
-    value: y
+    value: p
     method: source
     source: https://github.com/modelcontextprotocol/inspector/blob/635d44578c626287ecc31344199f28aaa1372c36/core/mcp/extensions.ts#L116-L127
     evidence: |-
-      Source: the Inspector advertises `io.modelcontextprotocol/skills` **by default** and lists, reads and verifies served skills.
+      Source: partly, because the Inspector runs no model and so cannot offer skills to one. It advertises `io.modelcontextprotocol/skills` **by default** and lists, reads and verifies served skills.
 
       - `extensions.ts:116-127` marks it `defaultAdvertised: true`.
       - The CLI runs `--method skills/list` and `skills/get`, with `--verify` for digest and frontmatter checks, and the web client has a Skills screen.

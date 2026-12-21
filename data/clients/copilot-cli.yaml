@@ -15,9 +15,9 @@ cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
+    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.129
     evidence: |-
-      Live probe of 1.0.123 on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support. The 1.0.129 `runtime.node` still carries `server/discover` and `subscriptions/listen`; the 2026-12-21 probe could not connect, so the live handshake was not re-run.
+      Live probe of [1.0.123](https://www.npmjs.com/package/@github/copilot/v/1.0.123) on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support. The `copilot-linux-x64` 1.0.129 package (the cited source) holds a `runtime.node` that still carries `server/discover` and `subscriptions/listen`; the 2026-12-21 probe could not connect, so the live handshake was not re-run.
     checked: 2026-12-21
   code_mode:
     value: y
@@ -91,15 +91,15 @@ cells:
   skills:
     value: p
     method: probe
-    source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
+    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.129
     evidence: |-
-      Live probe of 1.0.123 on 2026-12-08: skills served by an MCP server load **only in experimental mode (off by default)**, and each skill needs the user's consent.
+      Live probe of [1.0.123](https://www.npmjs.com/package/@github/copilot/v/1.0.123) on 2026-12-08: skills served by an MCP server load **only in experimental mode (off by default)**, and each skill needs the user's consent.
 
       - With `--experimental`, the client declares `io.modelcontextprotocol/skills`, calls `skills/list` and `skills/get`, and lists the served skill as `mcp:<server>:<skill>`.
       - Loading it then asks the user to approve the skill; a headless `-p` run stops at that prompt.
       - In default mode it declares no extension and never calls `skills/list`, even when the server declares the extension.
       - The same experimental probe calls `skills/list` from 1.0.106 on, and not on 1.0.103 to 1.0.105. Nothing in the changelog through 1.0.129 mentions it.
-      - The 1.0.129 `runtime.node` still carries `io.modelcontextprotocol/skills` and `skills/list`, and a feature flag described as "Enable verified, origin-scoped MCP Skills (SEP-2640) with explicit skill consent". The 2026-12-21 probe could not connect (no token), so the flag state was not re-run.
+      - The `runtime.node` in the `copilot-linux-x64` 1.0.129 package (the cited source) still carries `io.modelcontextprotocol/skills` and `skills/list`, and a feature flag described as "Enable verified, origin-scoped MCP Skills (SEP-2640) with explicit skill consent". The 2026-12-21 probe could not connect (no token), so the flag state was not re-run.
     checked: 2026-12-21
     since:
       date: 2026-11-05

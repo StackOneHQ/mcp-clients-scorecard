@@ -144,7 +144,7 @@ cells:
 
       - `auto_start_decision` returns `should_autostart: false` for `FileBasedMCPServerType::ProjectScoped` (`file_based_manager.rs:409`); the comment at line 432 says "never auto-spawn; require explicit opt-in", whatever the **File-based MCP servers** toggle says.
       - [Docs](https://docs.warp.dev/agents/capabilities/mcp/#file-based-mcp-servers): "Project-scoped servers from any provider require explicit approval"; each one is toggled on individually and the choice is **session-scoped**, so it resets when Warp restarts.
-      - The public repository has no tag for the 0.2026.12.16 build checked; the code above is `main` at `1250905` (2026-12-21), and the same logic is in the first public release tag.
+      - The public repository has no tag for the 0.2026.12.16 build checked (its newest tag is from 2026-06-09). The code above was read at `main` (`1250905`) on 2026-12-21 and *not matched to a released build*; the same logic is in the first public release tag.
     checked: 2026-12-21
     since:
       date: 2026-04-29

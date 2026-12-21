@@ -107,10 +107,6 @@ cells:
       - The 2.42.0 `language_server` contains the metadata URL and `client_id_metadata_document_supported` (searched 2026-12-21; the 2.39.0 one did too).
       - The "Build MCP servers" docs name **Antigravity IDE 2.6.0 or later** for CIMD, and release 2.6.0 is dated 2026-08-07 in the changelog. The docs name no App version, so an earlier App release is not excluded.
     checked: 2026-12-21
-    since:
-      date: 2026-08-07
-      version: "2.6.0"
-      source: https://antigravity.google/docs/build-mcp-servers
   id_jag:
     value: n
     method: source

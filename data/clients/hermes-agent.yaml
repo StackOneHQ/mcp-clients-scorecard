@@ -2,7 +2,7 @@
 name: Hermes Agent
 group: cli
 tier: B
-note: At v1.0.8 the default tries 2026-07-28 server/discover first and falls back to the 2025-11-25 handshake; the config reference still says the reverse.
+note: At v1.0.8 the default tries 2026-07-28 server/discover first and falls back to the 2025-11-25 handshake, and the config reference says the same.
 logo: gh-NousResearch.png
 website: https://hermes-agent.nousresearch.com
 docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
@@ -15,20 +15,20 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp/connection.py#L1019-L1043
+    source: https://github.com/NousResearch/hermes-agent/blob/a6a705983d77be85fa50121eb5f7768f4f6c321d/tools/mcp/connection.py#L1038-L1060
     evidence: |-
       Source at v1.0.8: `_negotiate_session` tries `server/discover` at **2026-07-28** first and falls back to the 2025-11-25 `initialize` handshake; not probed live.
 
       - `pyproject.toml` pins `mcp==2.3.0` (lines 452, 467 and 587 at v1.0.8), whose `LATEST_PROTOCOL_VERSION` is 2026-07-28.
-      - Default protocol `auto` (any value but `legacy` or `handshake`) calls `discover` first and retries `initialize` when it is rejected (`connection.py:1031` and `:1037` at v1.0.0, now `:1050` and `:1054` at v1.0.8).
-      - Protocol `legacy` is handshake only (`:1043` at v1.0.8).
-      - The config reference ([mcp-config-reference.md:59](https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/reference/mcp-config-reference.md?plain=1#L59)) still says `auto` tries the legacy handshake first, so code and docs disagree.
+      - Default protocol `auto` (any value but `legacy` or `handshake`) calls `discover` first and retries `initialize` when it is rejected (`connection.py:1050` and `:1056` at v1.0.8; `:1031` and `:1037` at v1.0.0).
+      - Protocol `legacy` is handshake only (`:1043-1044` at v1.0.8).
+      - The config reference ([mcp-config-reference.md:59](https://github.com/NousResearch/hermes-agent/blob/a6a705983d77be85fa50121eb5f7768f4f6c321d/apps/docs/content/en/reference/mcp-config-reference.md?plain=1#L59)) now says `auto` probes the `server/discover` endpoint first and falls back to the legacy `initialize` handshake, so code and docs agree at v1.0.8.
     checked: 2026-12-21
     fallback: 2025-11-25
   code_mode:
     value: n
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/website/docs/user-guide/features/code-execution.md#L153
+    source: https://github.com/NousResearch/hermes-agent/blob/a6a705983d77be85fa50121eb5f7768f4f6c321d/apps/docs/content/en/user-guide/features/code-execution.md#L153
     evidence: The `execute_code` tool runs Python scripts that call Hermes tools over RPC, but the v1.0.8 docs still state scripts **cannot call MCP tools** (`code-execution.md:153`). `SANDBOX_ALLOWED_TOOLS` (`tools/code_execution_tool.py:42` at v1.0.8) lists only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `patch` and `terminal`.
     checked: 2026-12-21
   tool_search:
@@ -50,18 +50,18 @@ cells:
   apps:
     value: na
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/a6a705983d77be85fa50121eb5f7768f4f6c321d/tools/mcp
     evidence: |-
       Terminal agent: **no MCP Apps support** found at tags v1.0.0 and v1.0.8.
 
       - Grep for `ui://`, `mcp-app` and `io.modelcontextprotocol/ui` across `tools/mcp/*.py` finds nothing, and the same search of the whole v1.0.8 tree (commit a6a7059) finds nothing.
-      - The session kwargs built in `connection.py:1005-1017` pass sampling, elicitation, message and logging callbacks but no UI extension.
+      - The session kwargs built in `connection.py:1023-1036` (v1.0.8) pass sampling, elicitation, message and logging callbacks but no UI extension.
       - Issue #61095 'Support MCP apps' is still open.
     checked: 2026-12-21
   tasks:
     value: n
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/a6a705983d77be85fa50121eb5f7768f4f6c321d/tools/mcp
     evidence: |-
       **No MCP Tasks support** found at tags v1.0.0 and v1.0.8.
 
@@ -114,7 +114,7 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/NousResearch/hermes-agent/tree/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp
+    source: https://github.com/NousResearch/hermes-agent/tree/a6a705983d77be85fa50121eb5f7768f4f6c321d/tools/mcp
     evidence: |-
       **No enterprise-managed authorization** found at tags v1.0.0 and v1.0.8.
 
@@ -135,13 +135,12 @@ cells:
   list_changed:
     value: y
     method: source
-    source: https://github.com/NousResearch/hermes-agent/blob/2e0157dd930767521e3f9ed1a7f61a7b59a0576d/tools/mcp/connection.py#L255-L258
+    source: https://github.com/NousResearch/hermes-agent/blob/a6a705983d77be85fa50121eb5f7768f4f6c321d/tools/mcp/connection.py#L265-L267
     evidence: |-
-      The `message_handler` schedules a tools refresh on `ToolListChangedNotification` (`tools/mcp/connection.py:255-258`), so tools refresh **without a restart**.
+      The `message_handler` schedules a tools refresh on `ToolListChangedNotification` (`tools/mcp/connection.py:265-267` at v1.0.8), so tools refresh **without a restart**.
 
-      - It re-lists tools and updates the registry, as documented at `mcp.md:683`.
-      - Prompts and resources list_changed are ignored (`connection.py:260-262`).
-      - The handler is still there at v1.0.8 (`connection.py:265`).
+      - It re-lists tools and updates the registry, as documented in the Dynamic Tool Discovery section (`mcp.md:716-722` at v1.0.8).
+      - Prompts and resources list_changed are ignored (`connection.py:269-272` at v1.0.8).
     checked: 2026-12-21
   admin_policy:
     value: n

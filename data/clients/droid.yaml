@@ -25,14 +25,14 @@ cells:
   code_mode:
     value: p
     method: source
-    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.29.0
+    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.38.0
     evidence: |-
-      Source: the `Script` tool calls MCP tools from JavaScript, but in the 1.29.0 binary it is **off unless the model is listed** server-side or a hidden exec flag forces it.
+      Source: the `Script` tool calls MCP tools from JavaScript, but as traced in the [1.29.0 binary](https://registry.npmjs.org/@factory/cli-linux-x64/1.29.0) it is **off unless the model is listed** server-side or a hidden exec flag forces it.
 
       - `Script` calls tools as `tools.<server>.<tool>`.
       - The execution mode is `direct_only` unless the model is in the `script_tool_models` remote config (default empty list); `--tool-execution-mode script-only` overrides it.
       - The logic is the same as in the 1.12.1 and 1.6.0 binaries.
-      - The 1.38.0 binary still has `script_tool_models`, the `direct_only` and `script_only` modes and the `--tool-execution-mode` flag, with no `programmaticToolCalling` or `run_program` identifier.
+      - The 1.38.0 binary (the cited source) still has `script_tool_models`, the `direct_only` and `script_only` modes and the `--tool-execution-mode` flag, with no `programmaticToolCalling` or `run_program` identifier.
       - Release notes mention Script from CLI v0.233.0 (October 3, 2026, Script output trimming), but the MCP docs do not.
     checked: 2026-12-21
   tool_search:

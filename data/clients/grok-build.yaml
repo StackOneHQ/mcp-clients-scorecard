@@ -147,7 +147,11 @@ cells:
       - The public source filters project-scoped servers from the merged list when the workspace is untrusted and logs "folder untrusted: skipping repo-local (project-scoped) MCP server" (`xai-grok-shell/src/agent/folder_trust.rs:371-401`).
       - The gate resolves to **on by default** (`.default(true)`, `xai-grok-permission-rules/src/folder_trust.rs:149`), with `GROK_FOLDER_TRUST`, `[folder_trust] enabled` and a remote setting as switches (`xai-grok-config/src/remote_settings.rs:391-396`).
       - The 2.0.25 binary carries the same string, and its user guide says folder trust, kept in `~/.grok/trusted_folders.toml` and granted with `--trust` or `/hooks-trust`, is "the same gate that governs repo-local MCP/LSP servers".
-      - [Changelog 0.2.66](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/changelogs/0.2.66.md) (2026-06-25) already lists the folder trust prompt "when the feature is enabled"; no entry dates the first release or the switch to on by default, so `since` is left out.
+      - [Changelog 0.2.66](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/changelogs/0.2.66.md) (2026-06-25) is the earliest of the 166 changelog files that names folder trust ("Folder trust prompt now appears before starting a session when the feature is enabled"), so it dates `since`. The entry does not mention MCP servers, and no entry dates the switch to on by default.
     summary: Project-scoped MCP servers are skipped in an untrusted folder; Grok asks to trust the folder first and the gate is on by default.
     summary_for: y
     checked: 2026-12-21
+    since:
+      date: 2026-06-25
+      version: "0.2.66"
+      source: https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/changelogs/0.2.66.md

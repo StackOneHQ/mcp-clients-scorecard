@@ -59,11 +59,11 @@ cells:
   apps:
     value: na
     method: probe
-    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L440-L452
+    source: https://github.com/anomalyco/opencode/blob/224ee6e2b793f63aec5e52a31f3a96ae7349a738/packages/core/src/mcp/client.ts#L446-L460
     evidence: |-
       Terminal CLI, and the live probe of V2 2.6.5 declares **no `io.modelcontextprotocol/ui`** extension.
 
-      - A search of `packages/core/src` at v2.6.5 finds `io.modelcontextprotocol/ui` only behind the `mcp_apps` flag, which shows MCP Apps in the *desktop app*; the probe of the terminal client does not declare it.
+      - At v2.6.5 (commit 224ee6e) `client.ts:457` adds the extension (`APP_EXTENSION` in `packages/schema/src/mcp.ts:182`) only when `options.apps` is set, which comes from the `mcp_apps` flag (`mcp/index.ts:449`); the flag text says it shows MCP Apps in the *desktop app*, and the probe of the terminal client does not declare it.
       - V1 1.19.6 declares only `roots`.
     checked: 2026-12-21
   tasks:
@@ -96,7 +96,7 @@ cells:
   skills:
     value: y
     method: source
-    source: https://github.com/anomalyco/opencode/blob/a1f13aede49c5cc32fa964b786668c10a235469f/packages/core/src/mcp/index.ts#L1047
+    source: https://github.com/anomalyco/opencode/blob/224ee6e2b793f63aec5e52a31f3a96ae7349a738/packages/core/src/mcp/index.ts#L1055
     evidence: |-
       V2 loads skills that MCP servers list **by default since 2.6.0**: PR #69563 removed the `mcp_skills` flag and hard-wires `skills: true` when connecting.
 
@@ -138,7 +138,7 @@ cells:
   elicitation:
     value: y
     method: probe
-    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L441
+    source: https://github.com/anomalyco/opencode/blob/224ee6e2b793f63aec5e52a31f3a96ae7349a738/packages/core/src/mcp/client.ts#L448
     evidence: |-
       Live probe of V2 2.6.5 declares **`elicitation` with `form` and `url`** modes, and the docs say the request shows as a form or a link to open.
 
@@ -152,7 +152,7 @@ cells:
   list_changed:
     value: y
     method: probe
-    source: https://github.com/anomalyco/opencode/blob/9f37636147b5426080bb14cac524cca7ca71f116/packages/core/src/mcp/client.ts#L1020-L1040
+    source: https://github.com/anomalyco/opencode/blob/224ee6e2b793f63aec5e52a31f3a96ae7349a738/packages/core/src/mcp/client.ts#L1032-L1073
     evidence: Live probe of V2 2.6.5 opened a **`subscriptions/listen` stream** asking for `toolsListChanged`, then sent a fresh `tools/list` after the notice. V1 1.19.6 also re-lists on `notifications/tools/list_changed`.
     checked: 2026-12-21
   admin_policy:
