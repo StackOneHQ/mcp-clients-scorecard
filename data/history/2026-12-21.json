@@ -402,7 +402,7 @@
       "code_mode": "p",
       "tool_search": "y",
       "admin_policy": "y",
-      "project_trust": "y"
+      "project_trust": "p"
     },
     "goose": {
       "name": "goose",
@@ -533,7 +533,7 @@
     "kiro": {
       "name": "Kiro",
       "group": "app",
-      "tier": "S",
+      "tier": "A",
       "protocol": "2026-07-28",
       "apps": "p",
       "tasks": "n",
@@ -546,7 +546,7 @@
       "code_mode": "n",
       "tool_search": "y",
       "admin_policy": "y",
-      "project_trust": "y"
+      "project_trust": "p"
     },
     "kiro-crew": {
       "name": "Kiro Crew",

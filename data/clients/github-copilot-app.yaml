@@ -175,15 +175,15 @@ cells:
       date: 2026-08-06
       source: https://github.blog/changelog/2026-08-06-mcp-allowlists-in-enterprise-managed-settings
   project_trust:
-    value: y
+    value: p
     method: changelog
     source: https://github.com/github/copilot-cli/releases/tag/v1.0.10
     evidence: |-
-      Changelog: the Copilot CLI runtime that the app bundles loads **workspace MCP servers only after folder trust is confirmed**, and app 1.8.0 pins runtime 1.0.126-4.
+      Changelog: the Copilot CLI runtime that the app bundles loads **workspace MCP servers only after folder trust is confirmed**, which is not confirmed for the app itself, and app 1.8.0 pins runtime 1.0.126-4.
 
       - Copilot CLI 1.0.10 (2026-03-20): "Workspace MCP servers from .mcp.json, .vscode/mcp.json, and devcontainer.json are now loaded only after folder trust is confirmed"; 1.0.64 does the same for trusted server-mode sessions, which is how a host app drives the runtime.
       - Docs: "Trusting a directory lets Copilot CLI load project configuration, such as project MCP server settings" ([Copilot CLI docs](https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli)).
       - Carried over from the CLI, not tested in the app: the app has its own repository trust prompt (for `.github/github-app.yml`) and its docs only say that MCP servers configured for a repository "are automatically available", without naming a trust step.
     checked: 2026-12-21
-    summary: The Copilot app bundles the Copilot CLI runtime, which loads a repository's MCP servers only after the folder is trusted.
-    summary_for: y
+    summary: The Copilot app bundles the Copilot CLI runtime, which gates repository MCP servers on folder trust, but the app itself was not tested.
+    summary_for: p

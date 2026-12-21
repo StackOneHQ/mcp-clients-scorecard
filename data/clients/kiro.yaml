@@ -1,7 +1,7 @@
 # Kiro. Field reference: data/README.md. After editing, run npm run build.
 name: Kiro
 group: app
-tier: S
+tier: A
 logo: gh-kirodotdev.png
 website: https://kiro.dev
 docs: https://kiro.dev/docs/mcp/
@@ -168,11 +168,11 @@ cells:
       version: "0.11"
       source: https://kiro.dev/changelog/ide/0-11/
   project_trust:
-    value: y
+    value: p
     method: docs
     source: https://kiro.dev/docs/permissions
     evidence: |-
-      Docs: **until a workspace is trusted, Kiro does not load its MCP server configuration** (nor its custom agents, Steering files or Skills), and the decision is stored outside the repository.
+      Docs: **until a workspace is trusted, interactive Kiro sessions do not load its MCP server configuration** (nor its custom agents, Steering files or Skills), and the decision is stored outside the repository.
 
       - Kiro CLI 2.33.0 shows a "Trust this workspace?" screen before it loads a folder's hooks, agents, MCP servers, steering, workflows or language server configuration ([changelog](https://kiro.dev/changelog/cli/2-33)).
       - In an untrusted workspace every MCP tool call asks, including tools in `autoApprove`.
@@ -183,5 +183,5 @@ cells:
       date: 2026-10-20
       version: "2.33.0"
       source: https://kiro.dev/changelog/cli/2-33
-    summary: Kiro does not load a repository's MCP server config until the user trusts the workspace, though headless and older sessions skip the prompt.
-    summary_for: y
+    summary: Kiro does not load a repository's MCP server config until the user trusts the workspace, but headless and older sessions skip that prompt.
+    summary_for: p

@@ -158,10 +158,9 @@ cells:
     evidence: |-
       Docs: **"All MCP connections need your approval"**, and each tool call is approved again after that, so a server from a project `.cursor/mcp.json` is not used unreviewed.
 
-      - [MCP docs](https://cursor.com/docs/mcp): project config is `.cursor/mcp.json`, and the Terminal UI reads the same file.
-      - [Terminal UI hooks docs](https://docs.grok.com/build/features/hooks): folder trust, stored in `~/.grok/trusted_folders.toml`, "covers project MCP and LSP servers too".
-      - Editor Workspace Trust is **off by default** (`security.workspace.trust.enabled`), so the per-connection approval is the gate there.
+      - [MCP docs](https://cursor.com/docs/mcp): project config is `.cursor/mcp.json`.
+            - Editor Workspace Trust is **off by default** (`security.workspace.trust.enabled`), so the per-connection approval is the gate there.
       - [Check Point, 2025-08-05](https://blog.checkpoint.com/research/cursor-ide-persistent-code-execution-via-mcp-trust-bypass) (CVE-2025-54136) describes the one-time approval prompt shown when a project with MCP config is opened. The first release with it is not dated.
     checked: 2026-12-21
-    summary: Cursor asks you to approve every MCP connection, and the terminal app also needs a trusted folder before it starts a project's MCP servers.
+    summary: Cursor asks you to approve every MCP connection, so a project's MCP servers are not used unreviewed.
     summary_for: y
