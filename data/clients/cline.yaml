@@ -6,7 +6,7 @@ logo: si-cline.svg
 website: https://cline.bot
 docs: https://docs.cline.bot
 repo: https://github.com/cline/cline
-version_checked: 4.1.28
+version_checked: 4.1.30
 tracker:
   repo: cline/cline
   mcp_in_title: true
@@ -14,95 +14,95 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/cline/cline/blob/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps/vscode/src/services/mcp/McpHub.ts#L467
+    source: https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/services/mcp/McpHub.ts#L467
     evidence: |-
-      At the v4.1.28 tag the VS Code extension uses an SDK `Client` whose latest protocol is **2025-11-25**.
+      At the v4.1.30 tag the VS Code extension uses an SDK `Client` whose latest protocol is **2025-11-25**.
 
       - `McpHub.ts:467-474` builds the SDK `Client` with `capabilities: {}`.
-      - `bun.lock:1679` resolves `@modelcontextprotocol/sdk` 1.30.0.
+      - `bun.lock:1683` resolves `@modelcontextprotocol/sdk` 1.30.0.
       - The separate SDK-core stdio client in `sdk/packages/core/src/extensions/mcp/client.ts:57` hand-sends 2024-11-05, but the extension does not use it.
-    checked: 2026-12-08
+    checked: 2026-12-21
   code_mode:
     value: n
     method: source
-    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
+    source: https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129/apps
     evidence: |-
-      A grep of apps and sdk at the v4.1.28 tag for code mode and `execute_javascript` finds **no MCP code mode**. V4.1.28 (2026-11-26) is still the latest release on 2026-12-08.
-    checked: 2026-12-08
+      A grep of `apps` and `sdk` at the v4.1.30 tag (commit 9989d14, the newest release on 2026-12-21) for `run_program`, `execute_code`, `programmaticToolCalling`, `code_mode` and `execute_javascript` finds **no MCP code mode**. The one `execute_code` hit is a test fixture tool name.
+    checked: 2026-12-21
   tool_search:
     value: n
     method: source
-    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/sdk/packages/core/src
+    source: https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src
     evidence: |-
-      A grep at the v4.1.28 tag finds **nothing that searches MCP tools**.
+      A grep at the v4.1.30 tag finds **nothing that searches MCP tools**.
 
-      - It searched for `tool_search`, `defer_loading` and deferred tools.
+      - It searched `apps` and `sdk` at v4.1.30 (commit 9989d14) for `tool_search`, `defer_loading`, `search_tools` and deferred tools.
       - The hits are only Composio meta tools and BM25 over session history.
-    checked: 2026-12-08
+    checked: 2026-12-21
   apps:
     value: n
     method: source
-    source: https://github.com/cline/cline/blob/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/sdk/DOC.md#L692
+    source: https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/DOC.md#L708
     evidence: |-
-      `sdk/DOC.md:692-695` says **"MCP Apps support is off by default"**, and no shipped app turns it on.
+      `sdk/DOC.md:708-711` says **"MCP Apps support is off by default"**, and no shipped app turns it on.
 
       - The setting is `createDefaultMcpServerClientFactory({ mcpApps: true })`.
-      - No shipped app sets `mcpApps`, and the VS Code extension McpHub declares `capabilities: {}`.
+      - No shipped app sets `mcpApps` (a search of `apps` at commit 9989d14 for `mcpApps`, `io.modelcontextprotocol/ui` and `mcp-app` finds only tests), and the VS Code extension McpHub declares `capabilities: {}`.
       - It stays n until a released app exposes it.
-    checked: 2026-12-08
+    checked: 2026-12-21
   tasks:
     value: n
     method: source
-    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
-    evidence: A grep of apps and sdk at the v4.1.28 tag for `tasks/get`, `io.modelcontextprotocol/tasks` and `callToolStream` finds **nothing**.
-    checked: 2026-12-08
+    source: https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129/apps
+    evidence: A grep of `apps` and `sdk` at the v4.1.30 tag (commit 9989d14) for `tasks/get`, `tasks/result`, `capabilities.tasks`, `io.modelcontextprotocol/tasks` and `callToolStream` finds **nothing**.
+    checked: 2026-12-21
   events:
     value: n
     method: source
-    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
-    evidence: A grep of apps and sdk at the v4.1.28 tag for `events/subscribe` and `notifications/events` finds **nothing**.
-    checked: 2026-12-08
+    source: https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129/apps
+    evidence: A grep of `apps` and `sdk` at the v4.1.30 tag (commit 9989d14) for `io.modelcontextprotocol/events`, `events/list`, `events/subscribe` and `notifications/events` finds **nothing**.
+    checked: 2026-12-21
   skills:
     value: n
     method: source
-    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2
+    source: https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129
     evidence: |
-      Source at v4.1.28: a search of `apps` and `sdk` finds **no** `skills/list`, `skill://`, `io.modelcontextprotocol/skills` or `SEP-2640`.
+      Source at v4.1.30 (commit 9989d14): a search of `apps` and `sdk` finds **no** `skills/list`, `skill://`, `io.modelcontextprotocol/skills` or `SEP-2640`.
 
       Docs: the [MCP overview](https://docs.cline.bot/mcp/mcp-overview) does not mention skills served by MCP servers.
-    checked: 2026-12-14
+    checked: 2026-12-21
   cimd:
     value: n
     method: source
-    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps/vscode/src/services/mcp
-    evidence: A grep of apps and sdk at the v4.1.28 tag for `client_id_metadata`, `clientMetadataUrl` and `cimd` finds **nothing**; OAuth goes through the SDK provider with DCR.
-    checked: 2026-12-08
+    source: https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/services/mcp
+    evidence: A grep of `apps` and `sdk` at the v4.1.30 tag (commit 9989d14) for `client_id_metadata_document`, `clientMetadataUrl` and `cimd` finds **nothing**; OAuth goes through the SDK provider with DCR.
+    checked: 2026-12-21
   id_jag:
     value: n
     method: source
-    source: https://github.com/cline/cline/tree/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps
-    evidence: A grep of apps and sdk at the v4.1.28 tag for `id-jag`, `jwt-bearer` and `token-exchange` finds **nothing**.
-    checked: 2026-12-08
+    source: https://github.com/cline/cline/tree/9989d14323e87ca176c90916100e9437751b9129/apps
+    evidence: A grep of `apps` and `sdk` at the v4.1.30 tag (commit 9989d14) for `id-jag`, `enterpriseManaged`, `jwt-bearer` and `token-exchange` finds **nothing**.
+    checked: 2026-12-21
   elicitation:
     value: n
     method: source
-    source: https://github.com/cline/cline/blob/cbc7d1419a74464c622117a740fdfe87a5e0a7b2/apps/vscode/src/services/mcp/McpHub.ts#L473
+    source: https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/services/mcp/McpHub.ts#L473
     evidence: |-
-      At the v4.1.28 tag, Cline declares `capabilities: {}` and has **no elicitation handler**.
+      At the v4.1.30 tag, Cline declares `capabilities: {}` and has **no elicitation handler**.
 
       - `McpHub.ts:473` declares `capabilities: {}`.
-      - A grep of apps and sdk for `elicit` finds no handler.
-    checked: 2026-12-08
+      - A grep of `apps` and `sdk` at commit 9989d14 for `elicit`, `elicitation/create` and `capabilities.elicitation` finds no handler.
+    checked: 2026-12-21
   list_changed:
     value: y
     method: source
-    source: https://github.com/cline/cline/blob/v4.1.28/apps/vscode/src/services/mcp/McpHub.ts#L770
+    source: https://github.com/cline/cline/blob/v4.1.30/apps/vscode/src/services/mcp/McpHub.ts#L770
     evidence: |-
-      At tag v4.1.28, McpHub registers a `ToolListChangedNotificationSchema` handler that **lists tools again**.
+      At tag v4.1.30, McpHub registers a `ToolListChangedNotificationSchema` handler that **lists tools again**.
 
       - `sdk-mcp-coordinator` restarts the session with the new tools, keeping its messages.
       - This covers the VS Code extension; the Cline CLI has *no* handler.
-    checked: 2026-12-08
+    checked: 2026-12-21
   admin_policy:
     value: y
     method: docs
@@ -119,3 +119,16 @@ cells:
       date: 2026-01-10
       version: "3.49.0"
       source: https://github.com/cline/cline/releases/tag/v3.49.0
+
+  project_trust:
+    value: n
+    method: source
+    source: https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/shared/src/storage/paths.ts#L628-L641
+    evidence: |-
+      Source: **Cline has no repository-level MCP config**, so there is no project server to approve: it reads servers from one user-level file, `cline_mcp_settings.json`, and auto-discovers MCP-carrying plugins only under the user's home.
+
+      - The [MCP overview](https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/docs/mcp/mcp-overview.mdx#L28) names only `~/.cline/data/settings/cline_mcp_settings.json` (CLI) and the extension's settings JSON.
+      - `resolveAgentPluginSearchPaths` (`paths.ts:638`) returns only `~/.agents/plugins`, "so opening a repository cannot activate repository-controlled MCP servers"; the SDK changelog (line 218) says workspace `.agents/plugins` is **deliberately not scanned**.
+      - Cline does keep a folder allow list (`isWorkspaceTrusted`, `trustWorkspace`, `trusted-workspaces.json`), but it covers rules, skills, hooks and plugins, not MCP servers.
+      - A search of `cline/cline` at v4.1.30 (`9989d14`) for `.mcp.json`, `enableAllProjectMcpServers` and `trusted_folders` finds nothing; `.cline/mcp-servers.json` appears only in an SDK skill reference page, and no code reads it.
+    checked: 2026-12-21

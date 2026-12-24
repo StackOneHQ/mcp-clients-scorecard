@@ -6,7 +6,7 @@ logo: icon-visual-studio-code.svg
 website: https://code.visualstudio.com
 docs: https://code.visualstudio.com/docs/agent-customization/mcp-servers
 repo: https://github.com/microsoft/vscode
-version_checked: 1.149.0
+version_checked: 1.151.1
 tracker:
   repo: microsoft/vscode
   mcp_in_title: true
@@ -14,25 +14,33 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/microsoft/vscode/blob/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/platform/mcp/common/modelContextProtocol.ts#L43
+    source: https://github.com/microsoft/vscode/blob/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/src/vs/platform/mcp/common/modelContextProtocol.ts#L43
     evidence: |-
-      Source: at tag 1.149.0 the client sends `MCP.LATEST_PROTOCOL_VERSION`, which is **2025-11-25**.
+      Source: at tag 1.151.1 the client sends `MCP.LATEST_PROTOCOL_VERSION`, which is **2025-11-25**.
 
-      - `mcpServerRequestHandler.ts:116` sends `protocolVersion: MCP.LATEST_PROTOCOL_VERSION`.
+      - `mcpServerRequestHandler.ts` sends `protocolVersion: MCP.LATEST_PROTOCOL_VERSION`.
       - `platform/mcp/common/modelContextProtocol.ts:43` sets it to "2025-11-25".
-      - The same line on [main](https://github.com/microsoft/vscode/blob/9ca29b1d1720d691168d1c55e5206f4b8241a9eb/src/vs/platform/mcp/common/modelContextProtocol.ts#L43) still reads "2025-11-25" on 2026-12-08.
-      - A search of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` at 1.149.0 finds no "2026-07-28".
-    checked: 2026-12-08
+      - The same line on [main](https://github.com/microsoft/vscode/blob/7c72ad73f2ddda8ff3036e6e7ec7d6e1e5e7295e/src/vs/platform/mcp/common/modelContextProtocol.ts#L43) still reads "2025-11-25" on 2026-12-20.
+      - A search of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` at 1.151.1 finds no "2026-07-28". The only `server/discover` hit is a test fixture that answers it with "Use initialize".
+      - The 1.150 and 1.151 release notes mention no MCP spec version.
+    checked: 2026-12-21
   code_mode:
-    value: n
+    value: p
     method: source
-    source: https://github.com/microsoft/vscode/tree/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/workbench/contrib/mcp
+    source: https://github.com/microsoft/vscode/blob/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts#L1843-L1850
     evidence: |-
-      Source: at tag 1.149.0, **no** "execute_javascript" or code mode in `contrib/mcp`, `contrib/chat`, `platform/agentHost` or `extensions/copilot/src`.
+      Source: Copilot sessions can write a sandboxed JavaScript program that calls other tools through `run_program`, but only behind an **experimental setting that is off by default**.
 
-      - The only "code_mode" hit is a generated type for the separate Codex agent host (`agentHost/node/codex/protocol/generated/ToolExposureSurface.ts`).
-      - The 1.149 release notes list no code mode feature either.
-    checked: 2026-12-08
+      - Added by [PR 350437](https://github.com/microsoft/vscode/pull/350437), first in tag **1.149.0** (not in 1.148.0). `chat.copilot.programmaticToolCalling.enabled` has `default: false` and tags `experimental` and `advanced` (`chat.shared.contribution.ts:1843-1850` at tag 1.151.1).
+      - The agent host schema (`copilotCliConfig.ts:495-500`) says Copilot SDK sessions then offer a `run_program` tool that "runs a sandboxed JavaScript program to call other tools", with normal tool permissions.
+      - The 1.151 release notes list it as "Programmatic tool calling (Preview)", off by default.
+      - It covers MCP tools only to the extent the runtime's `run_program` does: the same runtime in Copilot CLI 1.0.123 was probed making `tools/call` requests to an MCP server, but this was not probed inside VS Code.
+      - `run_program` is the only code mode identifier found in `contrib/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` at 1.151.1; `execute_javascript` and other aliases were absent.
+    checked: 2026-12-21
+    since:
+      date: 2026-12-02
+      version: "1.149.0"
+      source: https://github.com/microsoft/vscode/releases/tag/1.149.0
   tool_search:
     value: y
     label: Embeddings
@@ -82,9 +90,9 @@ cells:
   events:
     value: n
     method: source
-    source: https://github.com/microsoft/vscode/tree/fd90a6deb021003d28f232fd2199a70348aa3d28/src/vs/workbench/contrib/mcp
-    evidence: At tag 1.149.0, a grep of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` for "events/subscribe", "notifications/events" and "io.modelcontextprotocol/events" gives **no hits**.
-    checked: 2026-12-08
+    source: https://github.com/microsoft/vscode/tree/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/src/vs/workbench/contrib/mcp
+    evidence: At tag 1.151.1, a grep of `contrib/mcp`, `platform/mcp`, `contrib/chat`, `platform/agentHost` and `extensions/copilot/src` for "events/subscribe", "events/list", "events/poll", "notifications/events" and "io.modelcontextprotocol/events" gives **no hits**.
+    checked: 2026-12-21
   skills:
     value: y
     method: changelog
@@ -165,3 +173,22 @@ cells:
       date: 2025-11-12
       version: "1.106"
       source: https://code.visualstudio.com/updates/v1_106#_mcp-server-access-for-your-organization
+
+  project_trust:
+    value: y
+    method: source
+    source: https://github.com/microsoft/vscode/blob/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/src/vs/workbench/contrib/mcp/common/mcpRegistry.ts#L232-L238
+    evidence: |-
+      Source: **a server from a workspace config file does not start until the workspace is trusted**, and Restricted Mode (an untrusted folder) blocks it.
+
+      - `McpRegistry._checkTrust` (`mcpRegistry.ts:232`) checks `isWorkspaceTrusted()` for every collection with `StorageScope.WORKSPACE`, asks `requestWorkspaceTrust`, and returns false when the user declines. It throws `UserInteractionRequiredError('workspaceTrust')` for background starts.
+      - `.vscode/mcp.json` and the root `.mcp.json` get `StorageScope.WORKSPACE` (`mcpWorkbenchService.ts:1033,1046`); a code comment says root `.mcp.json` files "inherit workspace trust" (`workspaceDotMcpDiscovery.ts:23`). `.cursor/mcp.json` uses `TrustedOnNonce`, so it also asks for approval per server and again after a change.
+      - [Docs](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers#mcp-server-trust): in a trusted workspace these servers start **without a separate MCP prompt**, including after the file changes; **MCP: Reset Trust** resets only the editor-managed decisions.
+      - Checked at tag 1.151.1 (`5333c1d`). The workspace-trust check is absent from `contrib/mcp` at tag 1.109.0 and present in `mcpRegistry.ts` at tag 1.109.1 (released 2026-02-10), the first release that contains it.
+    checked: 2026-12-21
+    since:
+      date: 2026-02-10
+      version: "1.109.1"
+      source: https://github.com/microsoft/vscode/releases/tag/1.109.1
+    summary: VS Code will not start an MCP server from a repository's config file until you trust the workspace, so an untrusted folder cannot run one.
+    summary_for: y

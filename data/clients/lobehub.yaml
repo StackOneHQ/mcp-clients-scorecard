@@ -7,7 +7,7 @@ logo: gh-lobehub.png
 website: https://lobehub.com
 docs: https://lobehub.com/docs/usage/agent/connectors
 repo: https://github.com/lobehub/lobehub
-version_checked: "2.3.7"
+version_checked: "2.3.11"
 tracker:
   repo: lobehub/lobehub
   mcp_in_title: true
@@ -15,15 +15,16 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://github.com/lobehub/lobehub/blob/a75ad3d15cb848a7153b838821a66bf209163da4/src/libs/mcp/client.ts#L263
+    source: https://github.com/lobehub/lobehub/blob/68e251a273367b66c8de6479949b3c544a7a7c5e/src/libs/mcp/client.ts#L263
     evidence: |-
-      At the v2.3.7 tag the HTTP client negotiates **2026-07-28** first and falls back to 2025-11-25, and stdio stays on 2025-11-25.
+      At the v2.3.11 tag the HTTP client negotiates **2026-07-28** first and falls back to 2025-11-25, and stdio stays on 2025-11-25.
 
       - `client.ts:263` sets `versionNegotiation: { mode: params.type === 'http' ? 'auto' : 'legacy' }` on the SDK `Client`.
       - `package.json` depends on `@modelcontextprotocol/client` `~2.4.0` (SDK v2, published 2026-10-23), whose `auto` mode sends `server/discover` first and runs `initialize` only when the server gives no 2026-07-28 answer.
       - The negotiation test (`src/libs/mcp/__tests__/client.negotiation.test.ts`) expects one `server/discover` on both a modern and a legacy server, and `initialize` only on the legacy one.
       - Release v2.2.21 (2026-10-29) lists "MCP negotiates modern HTTP protocol versions" (PR 21743).
-    checked: 2026-12-08
+      - Re-read at v2.3.11 (`68e251a2`): `client.ts:263` and the `@modelcontextprotocol/client` `~2.4.0` dependency are unchanged, and releases v2.3.8 to v2.3.11 list no protocol change.
+    checked: 2026-12-21
     fallback: 2025-11-25
   code_mode:
     value: n
@@ -33,9 +34,9 @@ cells:
       Docs: the Connectors guide describes MCP tools as direct tool calls and has **no code mode**.
 
       - The Cloud Sandbox runs model-written code and shell commands, but it has no bridge that calls MCP tools from a script.
-      - A grep of `src/libs/mcp`, `packages/device-mcp` and `packages/builtin-tool-cloud-sandbox` at v2.3.7 for `code mode` and `execute_javascript` finds **nothing**, and `lh connector` has only `list`, `add`, `request`, `refresh` and `remove`.
-      - Also searched `run_program`, `execute_code`, `programmaticToolCalling` and code execution at a75ad3d1: no MCP script bridge. `execute_code` appears only as a skill permission name in a test fixture.
-    checked: 2026-12-08
+      - A grep of `src/libs/mcp`, `packages/device-mcp` and `packages/builtin-tool-cloud-sandbox` at v2.3.11 for `code mode` and `execute_javascript` finds **nothing**, and `lh connector` has only `list`, `add`, `request`, `refresh` and `remove`.
+      - Also searched `run_program`, `execute_code`, `programmaticToolCalling`, `programmatic_tools` and code execution across `src`, `packages` and `apps` at v2.3.11 (`68e251a2`): no MCP script bridge, and `packages/builtin-tool-cloud-sandbox` has no `mcp` reference. `connector/exec.ts` runs one connector tool call, not a script.
+    checked: 2026-12-21
   tool_search:
     value: y
     label: LLM picks
@@ -71,14 +72,14 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/lobehub/lobehub/tree/a75ad3d15cb848a7153b838821a66bf209163da4/src/libs/mcp
+    source: https://github.com/lobehub/lobehub/tree/68e251a273367b66c8de6479949b3c544a7a7c5e/src/libs/mcp
     evidence: |-
-      A grep at the v2.3.7 tag finds **no MCP Tasks support**.
+      A grep at the v2.3.11 tag finds **no MCP Tasks support**.
 
-      - It searched `src/libs/mcp`, `packages/device-mcp`, `packages/mcp-elicitation` and `apps/server/src/services/mcp` for `tasks/get`, `io.modelcontextprotocol/tasks` and `callToolStream`.
+      - It searched `src`, `packages` and `apps` for `tasks/get`, `tasks/result`, `io.modelcontextprotocol/tasks`, `capabilities.tasks`, `experimental.tasks` and `callToolStream`; the only hit is an unrelated comment about chunking tasks in `packages/openapi`.
       - The MCP client declares only `extensions` (`ui`, `events`) and `elicitation`.
       - The [Connectors guide](https://lobehub.com/docs/usage/agent/connectors) and the repo issues (search `MCP tasks`) show no request for it.
-    checked: 2026-12-08
+    checked: 2026-12-21
   events:
     value: y
     method: docs
@@ -103,9 +104,10 @@ cells:
     evidence: |-
       Docs: skills come from the Skill Store or are imported from GitHub, a URL or a ZIP, and **none is loaded from an MCP server**.
 
-      - A grep of `src/libs/mcp`, `packages/device-mcp` and `apps/server/src/services/mcp` at v2.3.7 for `skills/list`, `skill://` and `io.modelcontextprotocol/skills` finds nothing.
+      - A grep of `src`, `packages` and `apps` at v2.3.11 (`68e251a2`) for `skills/list`, `skills/get`, `skill://` and `io.modelcontextprotocol/skills` finds nothing in the MCP client code.
       - The repo issues (search `SEP-2640`, `MCP skills`) hold no request for it.
-    checked: 2026-12-08
+      - Release v2.3.8 (2026-12-10) renames its skills tool to `builtin-skills` and adds authoring of skills in the runtime, which is LobeHub's own registry and not skills served by an MCP server.
+    checked: 2026-12-21
   cimd:
     value: y
     method: source
@@ -124,14 +126,14 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/lobehub/lobehub/tree/a75ad3d15cb848a7153b838821a66bf209163da4/apps/server/src/services/connector
+    source: https://github.com/lobehub/lobehub/tree/68e251a273367b66c8de6479949b3c544a7a7c5e/apps/server/src/services/connector
     evidence: |-
-      A grep at the v2.3.7 tag finds **no enterprise-managed authorization**.
+      A grep at the v2.3.11 tag finds **no enterprise-managed authorization**.
 
-      - It searched `src/libs/mcp`, `packages/device-mcp` and `apps/server/src/services/connector` for `id-jag`, `id_jag`, `jwt-bearer`, `token-exchange` and `CrossAppAccess`.
+      - It searched `src`, `packages` and `apps` for `id-jag`, `id_jag`, `jwt-bearer`, `token-exchange`, `enterprise-managed` and `CrossAppAccess`.
       - Connector OAuth supports only pre-registered clients, CIMD and dynamic registration.
       - The repo issues (search `ID-JAG`, `Enterprise-Managed Authorization`) hold no request for it.
-    checked: 2026-12-08
+    checked: 2026-12-21
   elicitation:
     value: y
     method: source
@@ -150,27 +152,40 @@ cells:
   list_changed:
     value: n
     method: source
-    source: https://github.com/lobehub/lobehub/blob/a75ad3d15cb848a7153b838821a66bf209163da4/src/libs/mcp/client.ts#L270
+    source: https://github.com/lobehub/lobehub/blob/68e251a273367b66c8de6479949b3c544a7a7c5e/src/libs/mcp/client.ts#L270
     evidence: |-
       The `notifications/tools/list_changed` handler only drops cached `ui://` metadata, so a tool added mid-session does **not** reach the model.
 
       - `client.ts:270-272` calls `forgetToolListing()`, which clears the cached view URIs and visibility sets and nothing else.
       - Connector tools are stored in the manifest and refreshed by hand (`lh connector refresh`, or refreshing the connector's tools in settings).
       - `packages/device-mcp/src/client.ts:433` has the same handler.
-    checked: 2026-12-08
+      - Re-read at v2.3.11 (`68e251a2`): the handler is unchanged, and a search for `subscriptions/listen` finds nothing.
+    checked: 2026-12-21
   admin_policy:
     value: p
     method: source
-    source: https://github.com/lobehub/lobehub/blob/a75ad3d15cb848a7153b838821a66bf209163da4/apps/server/src/routers/lambda/_helpers/connectorManagePolicy.ts#L43
+    source: https://github.com/lobehub/lobehub/blob/68e251a273367b66c8de6479949b3c544a7a7c5e/apps/server/src/routers/lambda/_helpers/connectorManagePolicy.ts#L43
     evidence: |-
       A workspace owner or admin can limit who maintains the shared MCP connectors (`admins_only`), but there is **no allowlist or denylist** and members can still add private connectors.
 
-      - `connectorManagePolicy.ts:43-48` lets members maintain shared connectors only when the workspace policy is `all_members`, and `:64-` refuses the write otherwise.
+      - `connectorManagePolicy.ts:43-48` (v2.3.11) lets members maintain shared connectors only when the workspace policy is `all_members`, and `assertConnectorMaintainable` refuses the write otherwise.
       - `connector/index.ts:346` stores the `memberManage` choice (`all_members` or `admins_only`) per workspace and audits it as `connector.member_manage`.
       - Release v2.2.21 (2026-10-29) lists "a workspace setting for who manages them" (PR 21653).
-      - The user docs and the self-hosting guides do not mention it, and no server allowlist, denylist or managed server list was found in docs, changelog or the repo (searched for allowlist, denylist, managed, policy, enterprise, registry).
-    checked: 2026-12-08
+      - The user docs and the self-hosting guides do not mention it, and no server allowlist, denylist or managed server list was found in docs, changelog or the repo (searched for allowlist, denylist, managed, policy, enterprise, registry). A code search of `apps/server/src/services/connector`, `apps/server/src/routers/lambda/connector` and `src/libs/mcp` at v2.3.11 for `allowedMcpServers`, `deniedMcpServers`, allowlist, whitelist, denylist and `allowedServers` finds no server list policy; releases v2.3.8 to v2.3.11 add device and MCP REST API controls but no MCP server policy.
+    checked: 2026-12-21
     since:
       date: 2026-10-29
       version: "2.2.21"
       source: https://github.com/lobehub/lobehub/releases/tag/v2.2.21
+  project_trust:
+    value: n
+    method: source
+    source: https://lobehub.com/docs/usage/agent/connectors
+    evidence: |-
+      Docs and code: **no project-scoped MCP config**. LobeHub configures MCP servers in the app, so a cloned repository cannot define one.
+
+      - Searched v2.3.11 (commit `68e251a27336`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `Workspace Trust`, `isWorkspaceTrusted` and `.vscode/mcp`: no reader of a repository MCP file. The `.cursor/mcp.json` hits are docs that show how to add LobeHub's own MCP server to Cursor.
+      - The desktop app can drive Claude Code or Codex as an agent; it writes only a temporary `mcp.json` for `--mcp-config` (`HeterogeneousAgentImpl.ts`), and those CLIs apply their own project approval, which was not tested here.
+    checked: 2026-12-21
+    summary: LobeHub configures MCP servers inside the app and reads no repository MCP file, so there is no project approval step.
+    summary_for: n

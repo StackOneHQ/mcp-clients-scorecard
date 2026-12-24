@@ -22,21 +22,22 @@ cells:
 
       - The probe used the last npm release, an empty HOME and a local stdio server, and declared `capabilities: {}`.
       - This matches `MCPService.ts:405-408` and the IDE core `MCPConnection.ts:88-96` on SDK 1.29.0.
-    checked: 2026-10-30
+      - Re-read at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`): both still build the `Client` with `capabilities: {}` and no `protocolVersion` override. No `cn` newer than 1.5.47 is on npm.
+    checked: 2026-12-21
   code_mode:
     value: n
     method: source
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/context/mcp
     evidence: |-
-      A grep of `core` and `extensions/cli` at the final commit for code mode and `execute_javascript` finds **nothing**. The repository is read-only after the final 2.0.0 release.
-    checked: 2026-11-06
+      A grep of `core` and `extensions/cli` at the final commit for code mode and `execute_javascript` finds **nothing**. The repository is read-only after the final 2.0.0 release. Re-searched at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`) for `run_program`, `execute_code`, `programmaticToolCalling`, `execute_javascript` and code mode, also with no match.
+    checked: 2026-12-21
   tool_search:
     value: n
     method: source
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/context/mcp
     evidence: |-
-      A grep of `core` and `extensions/cli` at the final commit for `tool_search`, `defer_loading` and deferred tools finds **nothing**. The only BM25 is the codebase index, not MCP tools.
-    checked: 2026-10-30
+      A grep of `core` and `extensions/cli` at the final commit for `tool_search`, `defer_loading` and deferred tools finds **nothing**. The only BM25 is the codebase index, not MCP tools. Re-searched at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`) for `tool_search`, `search_tools`, `defer_loading` and deferred tools, with no match.
+    checked: 2026-12-21
   apps:
     value: p
     method: source
@@ -46,7 +47,8 @@ cells:
 
       - `AppBridge` in `MCPAppRenderer.tsx` renders it when a tool carries `_meta.ui.resourceUri` (`core/tools/callTool.ts:115-118`).
       - The client declares `capabilities: {}`.
-    checked: 2026-10-30
+      - Re-read at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`): `callTool.ts:116-121` and `MCPAppRenderer.tsx` are unchanged, and `io.modelcontextprotocol/ui` is still not declared.
+    checked: 2026-12-21
     since:
       date: 2026-02-17
       version: "1.2.16"
@@ -56,14 +58,14 @@ cells:
     method: probe
     source: https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/services/MCPService.ts#L405
     evidence: |-
-      The `cn` 1.5.47 probe declared `capabilities: {}` with **no tasks extension**. A grep of `core` and `extensions/cli` for `tasks/get` and `io.modelcontextprotocol/tasks` finds nothing.
-    checked: 2026-10-30
+      The `cn` 1.5.47 probe declared `capabilities: {}` with **no tasks extension**. A grep of `core` and `extensions/cli` for `tasks/get`, `tasks/result`, `capabilities.tasks` and `io.modelcontextprotocol/tasks` finds nothing, also at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`).
+    checked: 2026-12-21
   events:
     value: n
     method: source
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core
-    evidence: A grep of `core` and `extensions/cli` at the final commit for `events/subscribe` and `notifications/events` finds **nothing**.
-    checked: 2026-10-30
+    evidence: A grep of `core` and `extensions/cli` at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`) for `events/list`, `events/subscribe`, `notifications/events` and `io.modelcontextprotocol/events` finds **nothing**.
+    checked: 2026-12-21
   skills:
     value: n
     method: source
@@ -73,20 +75,21 @@ cells:
 
       - The MCP docs page does not mention skills served by MCP servers.
       - The repository is read-only and no longer maintained, so none is coming.
-    checked: 2026-12-14
+      - Re-searched at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`), with the same result.
+    checked: 2026-12-21
   cimd:
     value: n
     method: source
     source: https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/context/mcp/MCPOauth.ts#L119
     evidence: |-
-      `MCPOauth.ts:119-133` registers with DCR `clientMetadata` (`redirect_uris`, `client_name`) and has **no** `clientMetadataUrl`.
-    checked: 2026-10-30
+      `MCPOauth.ts:119-133` registers with DCR `clientMetadata` (`redirect_uris`, `client_name`) and has **no** `clientMetadataUrl`. A search of `core`, `extensions/cli` and `packages` at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`) for `client_id_metadata_document_supported`, `clientMetadataUrl` and `metadata_document` finds nothing else.
+    checked: 2026-12-21
   id_jag:
     value: n
     method: source
     source: https://github.com/continuedev/continue/tree/5522c6f44ca0ac3528b37244818fbfa39b5af470/core
-    evidence: A grep of `core` and `extensions/cli` at the final commit for `id-jag`, `jwt-bearer` and `token-exchange` finds **nothing**.
-    checked: 2026-10-30
+    evidence: A grep of `core` and `extensions/cli` at the final commit for `id-jag`, `jwt-bearer`, `token-exchange` and `enterpriseManaged` finds **nothing**, also at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`).
+    checked: 2026-12-21
   elicitation:
     value: n
     method: probe
@@ -95,15 +98,15 @@ cells:
       The `cn` 1.5.47 probe declared `capabilities: {}` with **no elicitation**.
 
       - `MCPConnection.ts:88-96` in the IDE core declares the same.
-      - A grep for `elicit` finds no handler.
-    checked: 2026-10-30
+      - A grep for `elicit` finds no handler, also at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`).
+    checked: 2026-12-21
   list_changed:
     value: n
     method: source
     source: https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/services/MCPService.ts#L299-L310
     evidence: |-
-      `MCPService` lists tools only on connect and registers **no** `list_changed` handler. `core/context/mcp/MCPConnection.ts:284` reads "TODO register server notification handlers".
-    checked: 2026-11-02
+      `MCPService` lists tools only on connect and registers **no** `list_changed` handler. `core/context/mcp/MCPConnection.ts:284` reads "TODO register server notification handlers". Re-searched at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`) for `list_changed`, `ListChanged` and `listChanged`, with no handler.
+    checked: 2026-12-21
 
   admin_policy:
     value: n
@@ -114,4 +117,18 @@ cells:
 
       - Searched the MCP docs pages and repo issues for allowlist, admin policy, enterprise and managed servers: nothing found.
       - The repository is read-only and unmaintained, so no control is coming.
-    checked: 2026-12-08
+      - Searched the docs and code at `v2.1.0-vscode` (`b238c1f`) and `main` (`5522c6f`) for `allowedMcpServers`, `deniedMcpServers`, allowlist and managed policy; the only policy is the per-user `~/.continue/permissions.yaml` tool permission file.
+    checked: 2026-12-21
+  project_trust:
+    value: n
+    method: source
+    source: https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/context/mcp/json/loadJsonMcpConfigs.ts#L38-L43
+    evidence: |-
+      Source: MCP servers in a workspace `.continue/mcpServers/*.json` file are **loaded and started with no approval or folder-trust step**.
+
+      - `loadJsonMcpConfigs` joins each workspace folder with `.continue/mcpServers` and reads every JSON file there (`loadJsonMcpConfigs.ts:38-41`); `loadYaml.ts:373-379` adds the result to the servers it connects.
+      - `extensions/vscode/package.json` declares no `capabilities.untrustedWorkspaces`, and no Continue code reads VS Code's workspace trust.
+      - Searched `5522c6f` (main, last commit 2026-07-21) and the same file at `v2.1.0-vscode` (`b238c1f`) for `trusted_folders`, `trustedFolders`, `workspace trust`, `isWorkspaceTrusted`, `enabledMcpjsonServers`, `.mcp.json`, `approve` and `untrusted` in `core`, `extensions/cli` and `extensions/vscode`: no MCP approval or trust gate.
+    summary: MCP servers defined in a workspace folder start without any approval or folder trust step.
+    summary_for: n
+    checked: 2026-12-21

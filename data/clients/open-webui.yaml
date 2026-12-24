@@ -6,7 +6,7 @@ logo: gh-open-webui.png
 website: https://openwebui.com
 docs: https://docs.openwebui.com/features/extensibility/mcp/
 repo: https://github.com/open-webui/open-webui
-version_checked: "0.14.0"
+version_checked: "0.14.3"
 tracker:
   repo: open-webui/open-webui
   mcp_in_title: true
@@ -14,29 +14,29 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/mcp/client.py#L167
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/mcp/client.py#L167
     evidence: |-
-      Source: v0.14.0 negotiates **2026-07-28** first and falls back to 2025-11-25 on legacy servers.
+      Source: v0.14.3 negotiates **2026-07-28** first and falls back to 2025-11-25 on legacy servers.
 
-      - It pins `mcp==2.3.0` (`pyproject.toml:60`) and opens the session with `mcp.Client` at `client.py:167` in the SDK default mode `auto` (mcp 2.3.0 `client.py:335`).
+      - It pins `mcp==2.3.0` (`pyproject.toml:56`) and opens the session with `mcp.Client` at `client.py:167` in the SDK default mode `auto` (mcp 2.3.0 `client.py:335`); the comment at `client.py:163-166` says it probes `server/discover` and falls back to the `initialize` handshake.
       - It sends a `server/discover` probe at `LATEST_MODERN_VERSION` 2026-07-28 and falls back to the `initialize` handshake at 2025-11-25 (mcp 2.3.0 `_probe.py:67`, `version.py`).
       - The MCP docs page says Open WebUI connects on the stateless 2026-07-28 revision and on older revisions.
-    checked: 2026-12-08
+    checked: 2026-12-21
     fallback: 2025-11-25
   code_mode:
     value: p
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/tools/builtin.py#L801
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/tools/builtin.py#L828
     evidence: |-
-      Code at v0.14.0: **Programmatic Tool Calling** gives the model a `run_program` tool that scripts calls to its tools, MCP tools included. It is **off by default** and marked *experimental*.
+      Code at v0.14.3: **Programmatic Tool Calling** gives the model a `run_program` tool that scripts calls to its tools, MCP tools included. It is **off by default** and marked *experimental*.
 
-      - `config.py:2380` sets `ENABLE_PROGRAMMATIC_TOOL_CALLING` to False; an admin turns it on in Settings > Features, Tools section, next to an `ExperimentalBadge` (`Features.svelte:681`).
-      - `tools/builtin.py:801` defines `run_program`: the model writes a short Python program that calls `await tools["name"](...)`, and only what it prints or returns comes back to the chat.
-      - `builtin.py:838` lets a program call every chat tool except `ask_user` and `run_program`; MCP tools are in that set, since `utils/middleware.py:3069-3075` registers each as a `callable` of type `mcp` and `:3108` merges them into the tool dict.
+      - `config.py:2422` sets `ENABLE_PROGRAMMATIC_TOOL_CALLING` to False; an admin turns it on in Settings > Features, Tools section, next to an `ExperimentalBadge` (`Features.svelte:706`).
+      - `tools/builtin.py:828` defines `run_program`: the model writes a short Python program that calls `await tools["name"](...)`, and only what it prints or returns comes back to the chat.
+      - `builtin.py:865` lets a program call every chat tool except `ask_user` and `run_program`; MCP tools are in that set, since `utils/middleware.py:3160-3167` registers each as a `callable` of type `mcp` and `:3199` merges them into the tool dict.
       - The [Tools docs](https://docs.openwebui.com/features/tools/#programmatic-tool-calling) call it experimental, off by default and limited to Native mode; the [0.14.0 release notes](https://github.com/open-webui/open-webui/releases/tag/v0.14.0) add it (PR 35547).
     summary: The model can write a short Python program that calls its tools, MCP tools included; an admin must turn it on and it is experimental.
     summary_for: p
-    checked: 2026-12-14
+    checked: 2026-12-21
     since:
       date: 2026-12-07
       version: "0.14.0"
@@ -46,14 +46,14 @@ cells:
     label: BM25 or embeddings
     quality: strong
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/tool_search.py#L273
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/tool_search.py#L285
     evidence: |-
       Tool Search defers tools with long definitions and gives the model `search_tools` and `call_tool`, but it is **off by default** and carries an *Experimental* badge.
 
-      - Ranking is BM25 by default (`tool_search.py:273-289`, engine switch at :566-577, with embeddings and an LLM-based engine as options).
-      - `config.py:2357` `ENABLE_TOOL_SEARCH` is False; an admin switches it on in Admin Settings > Features, where the switch carries the `ExperimentalBadge` (`Features.svelte:837-845`).
-      - The MCP docs page tells admins to turn it on for large MCP tool sets.
-    checked: 2026-12-08
+      - Checked at v0.14.3: ranking is BM25 by default (`tool_search.py:285-300`, engine switch at :572-581, with embeddings and an LLM-based engine as options).
+      - `config.py:2399` `ENABLE_TOOL_SEARCH` is False; an admin switches it on in Admin Settings > Features, where the switch carries the `ExperimentalBadge` (`Features.svelte:868`).
+      - The [Tools docs](https://docs.openwebui.com/features/tools/) call Tool Search experimental and off by default, and the MCP docs page tells admins to turn it on for large MCP tool sets.
+    checked: 2026-12-21
     since:
       date: 2026-10-10
       version: "0.12.0"
@@ -61,10 +61,10 @@ cells:
   apps:
     value: y
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/mcp/client.py#L169
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/mcp/client.py#L169
     evidence: |-
-      `client.py:169` advertises the `io.modelcontextprotocol/ui` extension with mimeTypes `text/html;profile=mcp-app`, so **MCP Apps render inline**. A tool whose `_meta.ui.resourceUri` points to a `ui://` resource has its HTML shown in the chat in a sandboxed iframe (`apps.py`, MCP docs page section MCP Apps).
-    checked: 2026-12-08
+      At v0.14.3, `client.py:169` advertises the `io.modelcontextprotocol/ui` extension with mimeTypes `text/html;profile=mcp-app`, so **MCP Apps render inline**. A tool whose `_meta.ui.resourceUri` points to a `ui://` resource has its HTML shown in the chat in a sandboxed iframe (`apps.py:43-44` reads the `ui://` resource URI, MCP docs page section MCP Apps).
+    checked: 2026-12-21
     since:
       date: 2026-11-03
       version: "0.13.0"
@@ -72,45 +72,45 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/open-webui/open-webui/tree/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui
+    source: https://github.com/open-webui/open-webui/tree/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui
     evidence: |-
-      Code at v0.14.0: **no MCP Tasks support**. The only extension the client advertises is `io.modelcontextprotocol/ui` (`backend/open_webui/utils/mcp/client.py:169`).
+      Code at v0.14.3: **no MCP Tasks support**. The only extension the client advertises is `io.modelcontextprotocol/ui` (`backend/open_webui/utils/mcp/client.py:169`).
 
-      - Searched the whole repo at v0.14.0 (`f8e9e6c`) for `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`, `io.modelcontextprotocol/tasks`, `callToolStream`, `capabilities.tasks` and `experimental.tasks`: **no hits**. `ENABLE_TASKS` is Open WebUI's own project task board, *not* MCP Tasks.
+      - Searched `backend/` and `src/` at v0.14.3 (`dd63cdd`) for `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`, `io.modelcontextprotocol/tasks`, `callToolStream`, `capabilities.tasks` and `experimental.tasks`: **no hits**. `ENABLE_TASKS` is Open WebUI's own project task board, *not* MCP Tasks.
       - The [MCP docs page](https://docs.openwebui.com/features/extensibility/mcp/) does not mention tasks.
-    checked: 2026-12-14
+    checked: 2026-12-21
   events:
     value: n
     method: source
-    source: https://github.com/open-webui/open-webui/tree/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui
+    source: https://github.com/open-webui/open-webui/tree/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui
     evidence: |-
-      **No MCP Events support**: grep across backend at v0.14.0 finds 0 hits.
+      **No MCP Events support**: grep across `backend/` and `src/` at v0.14.3 (`dd63cdd`) finds no MCP hits.
 
-      - The patterns were `events/list`, `events/poll`, `events/subscribe`, `subscriptions/listen`, `notifications/events` and `io.modelcontextprotocol/events`.
+      - The patterns were `events/list`, `events/poll`, `events/subscribe`, `subscriptions/listen`, `notifications/events` and `io.modelcontextprotocol/events`; the only match is Open WebUI's own REST route `/notifications/events` (`src/lib/apis/notifications/index.ts:54`), which is not MCP.
       - The MCP docs page says the Open WebUI event system is only available for native Python tools, *not* MCP servers.
-    checked: 2026-12-08
+    checked: 2026-12-21
   skills:
     value: n
     method: source
-    source: https://github.com/open-webui/open-webui/tree/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui
+    source: https://github.com/open-webui/open-webui/tree/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui
     evidence: |-
-      Code at v0.14.0: **no skills are loaded from an MCP server**. Open WebUI's own workspace skills are local to the instance.
+      Code at v0.14.3: **no skills are loaded from an MCP server**. Open WebUI's own workspace skills are local to the instance.
 
-      - Searched the whole repo at v0.14.0 (`f8e9e6c`, tests and locales left out) for `skills/list`, `skills/get`, `skill://` and `io.modelcontextprotocol/skills`: the only hits are Open WebUI's own REST route `/skills/list` in `src/lib/apis/skills/index.ts:71`, which lists workspace skills.
+      - Searched `backend/` and `src/` at v0.14.3 (`dd63cdd`, tests and locales left out) for `skills/list`, `skills/get`, `skill://` and `io.modelcontextprotocol/skills`: the only hits are Open WebUI's own REST route `/skills/list` in `src/lib/apis/skills/index.ts:71`, which lists workspace skills.
       - The [MCP docs page](https://docs.openwebui.com/features/extensibility/mcp/) covers tools and MCP Apps only.
-    checked: 2026-12-14
+    checked: 2026-12-21
   cimd:
     value: y
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/oauth.py#L770
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/oauth.py#L773
     evidence: |-
-      Source: v0.14.0 registers with a **Client ID Metadata Document** URL as the `client_id`, served by Open WebUI itself, and detects CIMD servers on its own.
+      Source: v0.14.3 registers with a **Client ID Metadata Document** URL as the `client_id`, served by Open WebUI itself, and detects CIMD servers on its own.
 
-      - `oauth.py:770-818` builds client info whose `client_id` is `{WEBUI_URL}/oauth/clients/{id}/metadata`, with no client secret; `main.py:3039` serves that document.
-      - `routers/configs.py:229-247` picks `oauth_2.1_cimd` first when the server advertises `client_id_metadata_document_supported` and Open WebUI is served over HTTPS, then DCR, then static credentials.
+      - `oauth.py:773-822` builds client info whose `client_id` is `{WEBUI_URL}/oauth/clients/{id}/metadata`, with no client secret; `main.py:3064` serves that document.
+      - `routers/configs.py:233-249` picks `oauth_2.1_cimd` first when the server advertises `client_id_metadata_document_supported` and Open WebUI is served over HTTPS, then DCR, then static credentials.
       - The MCP docs page lists **OAuth 2.1 (CIMD)** as an auth type; it needs a public HTTPS WebUI URL that the authorization server can reach.
       - Release notes 0.14.0 add "OAuth 2.1 (CIMD)" for MCP connectors; `oauth.py` at v0.13.5 has no CIMD code.
-    checked: 2026-12-08
+    checked: 2026-12-21
     since:
       date: 2026-12-07
       version: "0.14.0"
@@ -118,17 +118,17 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/oauth.py#L589
+    source: https://github.com/open-webui/open-webui/tree/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui
     evidence: |-
-      **No enterprise-managed authorization** found: grep across backend at v0.14.0 finds 0 hits.
+      **No enterprise-managed authorization** found: grep across `backend/` and `src/` at v0.14.3 (`dd63cdd`) finds 0 hits.
 
-      - The patterns were `id-jag`, `id_jag`, `jwt-bearer`, `token-exchange` and `enterprise-managed`.
+      - The patterns were `id-jag`, `id_jag`, `jwt-bearer`, `token-exchange`, `enterprise-managed` and `enterpriseManaged`.
       - The MCP docs page lists None, Bearer, Session, OAuth, OAuth 2.1, OAuth 2.1 (Static) and OAuth 2.1 (CIMD) as the auth types.
-    checked: 2026-12-08
+    checked: 2026-12-21
   elicitation:
     value: y
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/mcp/client.py#L87
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/mcp/client.py#L87
     evidence: |-
       `MCPClient.elicit` (`client.py:93-126`) handles **form and URL** requests, so the SDK declares both capabilities.
 
@@ -143,14 +143,14 @@ cells:
   list_changed:
     value: n
     method: source
-    source: https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/mcp/client.py#L167
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/mcp/client.py#L167
     evidence: |-
       The client passes **no notification handler** to `mcp.Client` (`client.py:167-172`), so there is no list refresh on a change notice.
 
-      - Grep for `list_changed`, `ListChanged` and `listChanged` across backend at v0.14.0 finds 0 hits.
-      - Tools are listed once when the server is connected for a chat request (`utils/tools.py:271-286`), so a new tool shows up on the next request.
+      - Grep for `list_changed`, `ListChanged`, `listChanged`, `ToolListChanged` and `subscriptions/listen` across `backend/` and `src/` at v0.14.3 (`dd63cdd`) finds 0 hits.
+      - Tools are listed once when the server is connected for a chat request (`utils/tools.py:277-292`), so a new tool shows up on the next request.
       - The MCP docs page does not mention list refresh.
-    checked: 2026-12-08
+    checked: 2026-12-21
   admin_policy:
     value: y
     method: docs
@@ -166,3 +166,14 @@ cells:
       date: 2025-09-25
       version: "0.6.31"
       source: https://github.com/open-webui/open-webui/releases/tag/v0.6.31
+  project_trust:
+    value: n
+    method: source
+    source: https://docs.openwebui.com/features/extensibility/mcp/
+    evidence: |-
+      Docs and code: **no project-scoped MCP config**. Open WebUI is a web app that takes MCP servers from its own admin and user settings, not from a cloned repository.
+
+      - Searched v0.14.3 (commit `dd63cdd5ee11`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `trusted_folders`, `Workspace Trust`, `isWorkspaceTrusted`, `.vscode/mcp` and `.cursor/mcp`: no hits.
+    checked: 2026-12-21
+    summary: Open WebUI takes MCP servers from its own settings and reads no repository MCP file, so there is no project approval step.
+    summary_for: n

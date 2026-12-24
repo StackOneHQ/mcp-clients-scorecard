@@ -1,0 +1,156 @@
+# oh-my-pi. Field reference: data/README.md. After editing, run npm run build.
+name: oh-my-pi
+group: cli
+tier: C
+note: oh-my-pi (`omp`) v19.8.6 (2026-12-20), a Stencil Labs fork of Pi, read from source at a pinned commit and not probed live.
+logo: gh-stencil-hq.png
+website: https://omp.sh
+docs: https://omp.sh/docs/mcp
+repo: https://github.com/can1357/oh-my-pi
+version_checked: "19.8.6"
+npm: "@oh-my-pi/pi-coding-agent"
+tracker:
+  repo: can1357/oh-my-pi
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2026-07-28
+    fallback: 2025-11-25
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/protocol.ts#L15-L22
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): omp's own MCP client sends **2026-07-28** on every request and falls back to 2025-11-25 for servers that still require `initialize`.
+
+      - `mcp/protocol.ts:16` sets `MCP_PROTOCOL_VERSION = "2026-07-28"` and `:22` sets `MCP_LEGACY_PROTOCOL_VERSION = "2025-11-25"` for the host's legacy adapter.
+      - The client is hand-rolled, not the `@modelcontextprotocol/sdk`: `mcp/client.ts:416-421` asks each server `server/discover`.
+      - `docs/mcp-server-tool-authoring.md:330` says a server that answers `server/discover` is treated as 2026-07-28, anything else as handshake-era.
+      - Not probed live.
+    checked: 2026-12-21
+  code_mode:
+    value: y
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/docs/tools/eval.md#L162-L166
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): the model writes Python or JavaScript `eval` cells that call MCP tools, **on by default**.
+
+      - `docs/tools/eval.md:166` gives every cell `tool.<name>(args)` for any session tool, and `:191-197` shows an MCP call as `await tool.mcp__example_page({})`.
+      - `eval` is an essential built-in that is always top-level (`tools/essential-tools.ts:14`), and the JS backend defaults on (`eval.js=true`).
+      - A server with more than `mcp.namespaceThreshold` tools (**default 12**) becomes one eval global such as `github.create_issue(...)` (`mcp/settings.ts:93-104`); `mcp.evalNamespaces` (off by default) does this for every server.
+      - The `eval` tool and its `tool.<name>(args)` bridge to session tools first ship in **14.5.13**: the `eval/js` runtime and `getToolByName` over the session tool registry (which holds MCP tools) are in that tag and absent from 14.5.12.
+    checked: 2026-12-21
+    since:
+      date: 2026-05-01
+      version: "14.5.13"
+      source: https://github.com/can1357/oh-my-pi/releases/tag/v14.5.13
+  tool_search:
+    value: y
+    label: Catalog
+    quality: basic
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/tools/settings.ts#L1439-L1472
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): MCP tools are **mounted as bash commands listed in a catalog**, and the model loads a schema with `--help` only when it needs one.
+
+      - `tools.commands` (**on by default**) mounts discoverable tools as commands "instead of shipping their schemas on every request".
+      - `tools.commandDocs` defaults to `catalog`: "List every command; run `--help` on demand."
+      - The system prompt lists each MCP command with a one-line summary (`prompts/system/mcp-tool-command-guidance.md:4-10`); large servers become one `mcp-<server>` command with grouped subcommands.
+      - There is no ranked search query; searched `tool_search`, `defer_loading`, `search_tools` and deferred tools, which appear only for provider-native tool search.
+      - Earlier releases already loaded MCP tools on demand: **13.12.7** added the opt-in `mcp.discoveryMode` ("Hide MCP tools by default and expose them through a tool discovery tool") with a `search_tool_bm25` tool, which dates `since`.
+    checked: 2026-12-21
+    since:
+      date: 2026-03-16
+      version: "13.12.7"
+      source: https://github.com/can1357/oh-my-pi/releases/tag/v13.12.7
+  apps:
+    value: na
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/protocol.ts#L62-L71
+    evidence: "Source at v19.8.6 (`d2bc257`): omp is a terminal client with no web view, and its MCP client declares only `roots` and form `elicitation`. A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/ui`, `ui://` and `text/html;profile=mcp-app` finds nothing."
+    checked: 2026-12-21
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/protocol.ts#L62-L71
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): **no MCP tasks support**; `MCP_ASK_CAPABILITIES` declares only `roots` and `elicitation.form`.
+
+      - A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` finds nothing.
+      - The only hit is the `taskSupport` field in the tool type (`mcp/types.ts:240`), which nothing acts on.
+    checked: 2026-12-21
+  events:
+    value: n
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/protocol.ts#L62-L71
+    evidence: "Source at v19.8.6 (`d2bc257`): **no MCP events support**. A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` finds nothing; `subscriptions/listen` is used only for list changes and resource updates."
+    checked: 2026-12-21
+  skills:
+    value: n
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/docs/skills.md#L236-L242
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): omp **does not discover skills an MCP server serves**; it only reads a `skill://` URI the model already names.
+
+      - `docs/skills.md:238` says a `skill://` read that no loaded skill owns is served from the MCP resource advertised under exactly that URI.
+      - A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/skills`, `skills/list` and `skills/get` finds nothing, so served skills never join the skill list.
+    checked: 2026-12-21
+  cimd:
+    value: n
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/oauth-flow.ts#L666-L686
+    evidence: "Source at v19.8.6 (`d2bc257`): MCP OAuth uses a configured `oauth.clientId` or **dynamic client registration** (`#tryRegisterClient`). A search of `docs` and `packages/coding-agent` for `client_id_metadata_document_supported`, `clientMetadataUrl` and client ID metadata document finds nothing."
+    checked: 2026-12-21
+  id_jag:
+    value: n
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/oauth-flow.ts#L666-L686
+    evidence: "Source at v19.8.6 (`d2bc257`): **no enterprise-managed authorization**. A search of `docs` and `packages/coding-agent` for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag`, `jwt-bearer` and `enterpriseManaged` finds nothing."
+    checked: 2026-12-21
+  elicitation:
+    value: p
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/protocol.ts#L62-L65
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): **form elicitation only**; URL mode is never declared.
+
+      - `MCP_ASK_CAPABILITIES` maps `elicitation/create` to `{ elicitation: { form: {} } }` (`mcp/protocol.ts:64`).
+      - `elicitRequestOf` rejects a URL-mode ask as "never declared" (`mcp/client.ts:616-619`).
+      - Forms show only in sessions with a UI; print, JSON and plain RPC modes declare no elicitation (`mcp/elicitation.ts:48-60`).
+    checked: 2026-12-21
+    since:
+      date: 2026-12-01
+      version: "19.4.1"
+      source: https://github.com/can1357/oh-my-pi/releases/tag/v19.4.1
+  list_changed:
+    value: y
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/manager.ts#L1493-L1500
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): the MCP manager **re-lists tools** when a server sends `notifications/tools/list_changed`.
+
+      - `manager.ts:1495-1499` calls `#triggerNotificationRefresh(serverName, "tools")`, which runs `refreshServerTools` and a new `tools/list` (`:2478`).
+      - `docs/mcp-runtime-lifecycle.md:66` documents the refresh on list-change notifications.
+    checked: 2026-12-21
+  admin_policy:
+    value: n
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/docs/config-usage.md#L160-L169
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): omp has **no admin or managed settings layer**; MCP controls are user, project or per-run only.
+
+      - Settings precedence is environment, runtime, `--config` overlays, project and `~/.omp/agent/config.yml`, with no system or managed file.
+      - `mcp.allowedServers` and `--only-mcp` scope one session, and `disabledServers` and `enabledServers` are user lists (`docs/mcp-config.md:84-93`, `:511-519`).
+      - A search of `docs` and `packages/coding-agent` for managed settings, `allowedMcpServers`, `deniedMcpServers`, `/etc/omp` and admin finds no enforced policy.
+    checked: 2026-12-21
+  project_trust:
+    value: n
+    method: source
+    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/extensibility/extensions/types.ts#L1111-L1116
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): the code says omp **performs no project-trust gating**, so project settings and extensions load unconditionally.
+
+      - The `isProjectTrusted()` doc comment in `extensions/types.ts` says "project-level settings and extensions load unconditionally", and the runner and agent session return `true`.
+      - Project MCP files are read as discovered: `.omp/mcp.json`, a root `mcp.json` or `.mcp.json` (`discovery/mcp-json.ts:178-180`), and other tools' project configs (`.claude/`, `.codex/`, `opencode.json`).
+      - A search of the MCP manager, config, loader and discovery code for `trust`, `approv`, `untrusted` and `consent` finds no step before a project server starts; the approval mode in the docs covers tool calls only.
+    summary: Starts MCP servers from a repository's config without asking; the code states there is no project trust step.
+    summary_for: n
+    checked: 2026-12-21

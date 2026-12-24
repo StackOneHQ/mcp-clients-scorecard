@@ -1,0 +1,128 @@
+# Gemini CLI. Field reference: data/README.md. After editing, run npm run build.
+name: Gemini CLI
+group: cli
+tier: C
+note: Gemini CLI v0.74.1 (2026-12-17), read from source at a pinned commit and not probed live. Google keeps it for Gemini Code Assist enterprise users; free and Google AI plan users moved to Antigravity CLI.
+logo: gh-google-gemini.png
+website: https://geminicli.com/
+docs: https://geminicli.com/docs/tools/mcp-server/
+repo: https://github.com/google-gemini/gemini-cli
+version_checked: "0.74.1"
+npm: "@google/gemini-cli"
+tracker:
+  repo: google-gemini/gemini-cli
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2025-11-25
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/package-lock.json#L2038-L2040
+    evidence: |-
+      Source: the MCP client is the SDK `Client` pinned at **1.32.2**, which tops out at protocol **2025-11-25**.
+
+      - `package-lock.json:2038-2040` resolves `@modelcontextprotocol/sdk` 1.32.2 (`packages/core/package.json` pins `1.32.2`).
+      - That package's `LATEST_PROTOCOL_VERSION` is 2025-11-25 (`dist/esm/types.js:2`).
+      - `mcp-client.ts:2013-2022` builds the `Client` with no `protocolVersion` override, and a search of `packages` for `server/discover` finds nothing.
+      - Checked at v0.74.1 (`b562fd5`). Not probed live, so no fallback is recorded.
+    checked: 2026-12-21
+  code_mode:
+    value: n
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/tools/mcp-client.ts#L2013-L2028
+    evidence: "Source: **no code mode**. A search of `packages` and `docs` at v0.74.1 (`b562fd5`) for `run_program`, `execute_code`, `programmaticTool` and `code mode` finds no script runner over MCP tools."
+    checked: 2026-12-21
+  tool_search:
+    value: n
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/tools/tool-registry.ts#L368
+    evidence: "Source: **no tool search**; every discovered MCP tool is registered with the model. A search of `packages` and `docs` at v0.74.1 (`b562fd5`) for `tool_search`, `defer_loading`, `search_tools` and `deferred tool` finds nothing."
+    checked: 2026-12-21
+  apps:
+    value: na
+    method: docs
+    source: https://geminicli.com/docs/tools/mcp-server/
+    evidence: "Docs: Gemini CLI is a terminal client with no web view, and its *MCP servers* page lists tools, resources and prompts only. A search at v0.74.1 for `io.modelcontextprotocol/ui` and `ui://` finds nothing."
+    checked: 2026-12-21
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/tools/mcp-client.ts#L2024-L2028
+    evidence: "Source: **no MCP tasks support**. The client registers only the `roots` capability, and a search at v0.74.1 (`b562fd5`) for `tasks/get`, `tasks/result`, `capabilities.tasks` and `io.modelcontextprotocol/tasks` finds nothing. The `tasks` hits are its own background shell tasks."
+    checked: 2026-12-21
+  events:
+    value: n
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/tools/mcp-client.ts#L2024-L2028
+    evidence: "Source: **no MCP events support**. A search of `packages` and `docs` at v0.74.1 (`b562fd5`) for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` finds nothing."
+    checked: 2026-12-21
+  skills:
+    value: n
+    method: docs
+    source: https://geminicli.com/docs/tools/mcp-server/
+    evidence: "Docs: Gemini CLI's Agent Skills are **local `SKILL.md` folders** run through `activate_skill`, not skills served by an MCP server, so they do not count. A search at v0.74.1 (`b562fd5`) for `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` finds nothing in the MCP client."
+    checked: 2026-12-21
+  cimd:
+    value: n
+    method: issue
+    source: https://github.com/google-gemini/gemini-cli/issues/25724
+    evidence: |-
+      Issue: **no CIMD**; MCP OAuth uses dynamic client registration only.
+
+      - Request [#25724](https://github.com/google-gemini/gemini-cli/issues/25724) was closed on 2026-05-08 after a maintainer said the team has "no immediate plans" for it.
+      - `oauth-provider.ts` registers through RFC 7591 (`registrationUrl`), and a search at v0.74.1 (`b562fd5`) for `client_id_metadata_document_supported` and `clientMetadataUrl` finds nothing.
+    checked: 2026-12-21
+  id_jag:
+    value: n
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/mcp/oauth-provider.ts#L102
+    evidence: "Source: **no enterprise-managed authorization**. A search of `packages` and `docs` at v0.74.1 (`b562fd5`) for `id-jag`, `enterpriseManaged` and `urn:ietf:params:oauth:token-type:id-jag` finds nothing in the MCP OAuth code."
+    checked: 2026-12-21
+  elicitation:
+    value: n
+    method: issue
+    source: https://github.com/google-gemini/gemini-cli/issues/28074
+    evidence: |-
+      Source: **no elicitation**; the client declares only `roots` at `initialize`.
+
+      - `mcp-client.ts:2024-2028` calls `registerCapabilities` with `roots` and no `elicitation`, and no `elicitation/create` handler exists in `packages/core/src/tools`.
+      - Request [#28074](https://github.com/google-gemini/gemini-cli/issues/28074) for form and URL elicitation was closed as *not planned* on 2026-09-06.
+    checked: 2026-12-21
+  list_changed:
+    value: y
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/tools/mcp-client.ts#L415-L434
+    evidence: "Source: a `ToolListChangedNotificationSchema` handler calls `refreshTools()`, so a changed tool list is **fetched again** even when the server did not declare `listChanged`."
+    checked: 2026-12-21
+  admin_policy:
+    value: y
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/config.ts#L958-L975
+    evidence: |-
+      Source: an administrator can **switch MCP off or allowlist servers** through system and admin settings, and the CLI enforces it at startup.
+
+      - `config.ts:958-975` reads `admin.mcp.enabled` and applies `admin.mcp.config` as an allowlist, warning about blocked servers.
+      - A system `settings.json` with `mcp.allowed` locks users to approved servers ([Enterprise docs](https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/enterprise.md#L379)).
+      - `admin.mcp.requiredConfig` always injects admin-required servers, and the enterprise controls doc marks the allowlist *preview*.
+    checked: 2026-12-21
+    since:
+      date: 2026-02-17
+      version: "0.29.0"
+      source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/changelogs/index.md#L643
+  project_trust:
+    value: y
+    method: source
+    source: https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/tools/mcp-client-manager.ts#L461
+    evidence: |-
+      Source at v0.74.1 (`b562fd5`): the MCP client manager **returns without connecting any server when the folder is not trusted**, and folder trust is on by default.
+
+      - `mcp-client-manager.ts:461` and `:576` stop on `!isTrustedFolder()`; the trust dialog lists the folder's MCP servers before you choose.
+      - `security.folderTrust.enabled` defaults to `true` (`settingsSchema.ts:1938`); it was `false` through v0.27.0 and flipped in v0.28.0.
+      - Untrusted folders also ignore the workspace `.gemini/settings.json`; headless runs in an untrusted folder exit with `FatalUntrustedWorkspaceError` unless `--skip-trust` or `GEMINI_CLI_TRUST_WORKSPACE=true` is set.
+      - The Trusted Folders doc still says the feature is disabled by default, which the code no longer matches.
+    summary: Connects to no MCP servers in a folder you have not trusted, and asks about the folder on first run; folder trust is on by default.
+    summary_for: y
+    checked: 2026-12-21
+    since:
+      date: 2025-09-09
+      version: "0.4.0"
+      source: https://github.com/google-gemini/gemini-cli/releases/tag/v0.4.0

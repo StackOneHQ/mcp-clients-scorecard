@@ -25,6 +25,9 @@
   spec_source: https://modelcontextprotocol.io/specification/2025-11-25/changelog
   spec_event: Tasks enter the spec as experimental
   milestones:
+    - date: 2026-05-15
+      event: SEP-2663, the Tasks extension, is merged
+      source: https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2663
     - date: 2026-07-28
       event: Tasks move out of the core spec into the official Tasks extension
       source: https://modelcontextprotocol.io/specification/2026-07-28/changelog
@@ -55,6 +58,10 @@
   spec_date: 2025-11-25
   spec_source: https://modelcontextprotocol.io/specification/2025-11-25/changelog
   spec_event: CIMD enters the spec
+  milestones:
+    - date: 2026-07-28
+      event: The 2026-07-28 spec deprecates dynamic client registration in favour of Client ID Metadata Documents
+      source: https://modelcontextprotocol.io/specification/2026-07-28/changelog
 - id: id_jag
   label: ID-JAG
   icon: key-round
@@ -64,6 +71,10 @@
   spec_date: 2025-10-21
   spec_source: https://github.com/modelcontextprotocol/ext-auth/pull/4
   spec_event: Enterprise-Managed Authorization merged into ext-auth
+  milestones:
+    - date: 2026-06-17
+      event: Enterprise-Managed Authorization is promoted to stable in ext-auth
+      source: https://github.com/modelcontextprotocol/ext-auth/commit/877b4fdfac6da002305a33086fccd887ce69ee98
 - id: elicitation
   label: Elicitation
   icon: message-circle-question-mark
@@ -73,6 +84,13 @@
   spec_date: 2025-06-18
   spec_source: https://modelcontextprotocol.io/specification/2025-06-18/changelog
   spec_event: Elicitation enters the spec
+  milestones:
+    - date: 2025-11-25
+      event: URL mode elicitation is added to the spec (SEP-1036)
+      source: https://modelcontextprotocol.io/specification/2025-11-25/changelog
+    - date: 2026-07-28
+      event: Elicitation moves onto multi round-trip requests, and the elicitation complete notification is removed (SEP-2322)
+      source: https://modelcontextprotocol.io/specification/2026-07-28/changelog
 - id: list_changed
   label: Live tool lists
   icon: refresh-cw
@@ -100,3 +118,10 @@
   definition: An organization admin can allow, block or pre-approve MCP servers for every user of the client, and the client enforces it (an allowlist, a denylist or a managed server list).
   ref: Client feature (documented by Claude Code, Cursor, Copilot CLI, VS Code and Kiro)
   url: https://code.claude.com/docs/en/managed-mcp
+- id: project_trust
+  kind: harness
+  label: Project trust
+  icon: folder-lock
+  definition: The client does not start an MCP server that a repository's own config file defines until the user approves that server or trusts the folder.
+  ref: Client feature (documented by Claude Code, Qwen Code, Amp, Copilot CLI, VS Code and Zed)
+  url: https://code.claude.com/docs/en/mcp

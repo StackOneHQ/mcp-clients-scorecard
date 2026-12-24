@@ -1,12 +1,12 @@
 # Copilot CLI. Field reference: data/README.md. After editing, run npm run build.
 name: Copilot CLI
 group: cli
-tier: A
+tier: S
 logo: si-githubcopilot.svg
 website: https://github.com/features/copilot
 docs: https://docs.github.com/en/copilot/how-tos/copilot-cli
 repo: https://github.com/github/copilot-cli
-version_checked: 1.0.123
+version_checked: 1.0.129
 npm: "@github/copilot"
 tracker:
   repo: github/copilot-cli
@@ -15,10 +15,10 @@ cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
+    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.129
     evidence: |-
-      Live probe of 1.0.123 on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support.
-    checked: 2026-12-08
+      Live probe of [1.0.123](https://www.npmjs.com/package/@github/copilot/v/1.0.123) on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support. The `copilot-linux-x64` 1.0.129 package (the cited source) holds a `runtime.node` that still carries `server/discover` and `subscriptions/listen`; the 2026-12-21 probe could not connect, so the live handshake was not re-run.
+    checked: 2026-12-21
   code_mode:
     value: y
     method: probe
@@ -71,8 +71,9 @@ cells:
 
       - Turn it on with `--experimental` or `/settings experimental on`.
       - Live probe of 1.0.123: the `--experimental` run declares `io.modelcontextprotocol/tasks` and the default run does not.
-      - Nothing in the changelog through 1.0.122 moves it out of experimental mode.
-    checked: 2026-12-08
+      - Nothing in the changelog through 1.0.129 moves it out of experimental mode.
+      - The 1.0.129 `runtime.node` still registers the flags `MCP_TASKS`, `MCP_TASKS_SEP2669` and `MCP_TASKS_SEP2694` ("Enable MCP Tasks support") and carries `io.modelcontextprotocol/tasks` and `tasks/get`.
+    checked: 2026-12-21
     since:
       date: 2026-05-05
       version: "1.0.41"
@@ -80,22 +81,26 @@ cells:
   events:
     value: n
     method: source
-    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.112
+    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.129
     evidence: |-
-      **No** `events/list` or `events/subscribe` in the 1.0.112 bundle and nothing in the changelog through 1.0.122.
-    checked: 2026-12-08
+      **No** MCP events support in the 1.0.129 bundle, and nothing in the changelog through 1.0.129.
+
+      - The `copilot-linux-x64` package keeps its code in an embedded archive: `cli-main.js` and the native `runtime.node`, which holds the MCP client. A search of both for `io.modelcontextprotocol/events`, `events/list`, `events/subscribe`, `events/poll` and `MCP_EVENTS` finds **nothing**; the only `events/stream` hit is an unrelated session route.
+      - The same search finds the MCP client's other methods (`skills/list`, `tasks/get`, `subscriptions/listen`, `server/discover`), so the miss is not an unreadable bundle.
+    checked: 2026-12-21
   skills:
     value: p
     method: probe
-    source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
+    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.129
     evidence: |-
-      Live probe of 1.0.123 on 2026-12-08: skills served by an MCP server load **only in experimental mode (off by default)**, and each skill needs the user's consent.
+      Live probe of [1.0.123](https://www.npmjs.com/package/@github/copilot/v/1.0.123) on 2026-12-08: skills served by an MCP server load **only in experimental mode (off by default)**, and each skill needs the user's consent.
 
       - With `--experimental`, the client declares `io.modelcontextprotocol/skills`, calls `skills/list` and `skills/get`, and lists the served skill as `mcp:<server>:<skill>`.
       - Loading it then asks the user to approve the skill; a headless `-p` run stops at that prompt.
       - In default mode it declares no extension and never calls `skills/list`, even when the server declares the extension.
-      - The same experimental probe calls `skills/list` from 1.0.106 on, and not on 1.0.103 to 1.0.105. Nothing in the changelog through 1.0.123 mentions it.
-    checked: 2026-12-08
+      - The same experimental probe calls `skills/list` from 1.0.106 on, and not on 1.0.103 to 1.0.105. Nothing in the changelog through 1.0.129 mentions it.
+      - The `runtime.node` in the `copilot-linux-x64` 1.0.129 package (the cited source) still carries `io.modelcontextprotocol/skills` and `skills/list`, and a feature flag described as "Enable verified, origin-scoped MCP Skills (SEP-2640) with explicit skill consent". The 2026-12-21 probe could not connect (no token), so the flag state was not re-run.
+    checked: 2026-12-21
     since:
       date: 2026-11-05
       version: "1.0.106"
@@ -114,10 +119,12 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.112
+    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.129
     evidence: |-
-      **No** ID-JAG token type or enterprise-managed authorization extension in the 1.0.112 bundle, and nothing in the changelog through 1.0.122.
-    checked: 2026-12-08
+      **No** ID-JAG token type or enterprise-managed authorization extension in the 1.0.129 bundle, and nothing in the changelog through 1.0.129.
+
+      - A search of `cli-main.js` and `runtime.node` for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` finds **nothing**. The `jwt-bearer` and `token-exchange` hits belong to Azure sign-in and GitHub token exchange.
+    checked: 2026-12-21
   elicitation:
     value: y
     method: probe
@@ -158,3 +165,19 @@ cells:
       date: 2026-03-23
       version: "1.0.11"
       source: https://github.com/github/copilot-cli/releases/tag/v1.0.11
+  project_trust:
+    value: y
+    method: changelog
+    source: https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/changelog.md#L5467
+    evidence: |-
+      Changelog 1.0.10: workspace MCP servers from `.mcp.json`, `.vscode/mcp.json` and `devcontainer.json` **are loaded only after folder trust is confirmed**.
+
+      - Changelog 1.0.112: MCP inspection commands warn when workspace MCP configuration is skipped because the folder is not trusted, and say how to trust it.
+      - Prompt mode (`copilot -p`) gated workspace MCP behind `GITHUB_COPILOT_PROMPT_MODE_WORKSPACE_MCP` in 1.0.40, then loads it only when the folder is already trusted (1.0.49) and warns when an untrusted folder skips it (1.0.107).
+    summary: Starts MCP servers defined in a repository only after you trust the folder, and warns when an untrusted folder's servers are skipped.
+    summary_for: y
+    checked: 2026-12-21
+    since:
+      date: 2026-03-20
+      version: "1.0.10"
+      source: https://github.com/github/copilot-cli/releases/tag/v1.0.10

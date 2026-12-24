@@ -1,0 +1,162 @@
+# Docker Agent. Field reference: data/README.md. After editing, run npm run build.
+name: Docker Agent
+group: cli
+tier: A
+note: Docker Agent v1.172.0 (2026-12-18), read from source at a pinned commit and not probed live. MCP Apps, Events, Skills and Tasks sit behind `settings.experimental` flags.
+logo: gh-docker.png
+website: https://docs.docker.com/ai/docker-agent/
+docs: https://docs.docker.com/ai/docker-agent/tools/mcp/
+repo: https://github.com/docker/docker-agent
+version_checked: "1.172.0"
+tracker:
+  repo: docker/docker-agent
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2026-07-28
+    fallback: 2025-11-25
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/go.mod#L62
+    evidence: |-
+      Source: Docker Agent pins the official Go SDK **v1.8.0**, which supports 2026-07-28, and sets no protocol override.
+
+      - `go.mod` requires `github.com/modelcontextprotocol/go-sdk v1.8.0`.
+      - In that SDK, [`mcp/shared.go`](https://github.com/modelcontextprotocol/go-sdk/blob/3f3b699b2b67e1ed033a63d6651671dab53c2d32/mcp/shared.go#L45-L60) sets `latestProtocolVersion` to 2026-07-28 and lists 2025-11-25 next.
+      - `pkg/tools/mcp/mcp.go:686-699` builds the `InitializeParams` with client info and capabilities only, and no `ProtocolVersion` appears under `pkg/tools/mcp`.
+      - Not probed live, so the fallback revision is the SDK's.
+    checked: 2026-12-21
+  code_mode:
+    value: y
+    method: docs
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/docs/features/code-mode/index.md#L17-L38
+    evidence: |-
+      Docs: **Code Mode** replaces an agent's tools, MCP tools included, with one `run_tools_with_javascript` tool, and it turns on with a documented setting.
+
+      - Set `code_mode_tools: true` on an agent, or pass `--code-mode-tools` to force it for every agent in a run (`cmd/root/flags.go:35`).
+      - Wrapped tools are exposed to the script as JavaScript functions that return Promises, with `Promise.all` for parallel calls.
+      - The implementation is `pkg/tools/codemode`, and it is **off by default**.
+    checked: 2026-12-21
+  tool_search:
+    value: y
+    label: Fuzzy
+    quality: strong
+    method: docs
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/docs/configuration/tools/index.md#L426-L475
+    evidence: |-
+      Docs: setting `defer: true` on an MCP toolset hides its tools and gives the model a documented **`search_tool`** and **`add_tool`** pair to find and activate them.
+
+      - `search_tool` matches a query against tool names and descriptions with fuzzy subsequence matching, so `crfil` finds `create_file`.
+      - `defer` also takes a list of tool names to defer only those tools.
+      - On supported OpenAI models, `provider_opts.native_tool_search: true` declares deferred tools with `defer_loading` next to OpenAI's hosted `tool_search`.
+      - Deferral is **opt-in per toolset**, not on by default.
+    checked: 2026-12-21
+  apps:
+    value: p
+    method: docs
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/docs/features/api-server/index.md#L224-L260
+    evidence: |-
+      Docs: **experimental MCP Apps** reach an external UI over the API server, and the terminal UI itself renders none.
+
+      - Turn on `settings.experimental.mcp_apps: true` in the user config (`userconfig.go:181`) and send `X-MCP-Apps: 1` on the first request.
+      - `mcp.go:701-702` then declares `io.modelcontextprotocol/ui` with the `text/html;profile=mcp-app` MIME type, and the API streams an `mcp_app` event with the `ui://` resource for the host to render.
+      - Sessions without the header stay text-only.
+    checked: 2026-12-21
+    since:
+      date: 2026-12-18
+      version: "1.172.0"
+      source: https://github.com/docker/docker-agent/releases/tag/v1.172.0
+  tasks:
+    value: p
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/pkg/tools/mcp/tasks.go#L22-L28
+    evidence: |-
+      Source: **experimental** MCP Tasks for stdio and Streamable HTTP servers, **off by default**.
+
+      - `settings.experimental.mcp_tasks: true` in the user config turns it on (`userconfig.go:190`), and `stdio.go` and `remote.go` then declare `io.modelcontextprotocol/tasks`.
+      - `tasks.go` requires a server on protocol 2026-07-28 or later (`tasksMinProtocolVersion`) and polls the task for its result.
+      - Changelog v1.166.0 adds it as "experimental MCP Tasks extension support".
+    checked: 2026-12-21
+    since:
+      date: 2026-11-26
+      version: "1.166.0"
+      source: https://github.com/docker/docker-agent/releases/tag/v1.166.0
+  events:
+    value: p
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/pkg/tools/mcp/events.go#L20-L30
+    evidence: |-
+      Source: **experimental** MCP Events push subscriptions, **off by default**.
+
+      - `settings.experimental.mcp_events: true` in the user config turns it on (`userconfig.go:184`), and the stdio and remote transports then declare `io.modelcontextprotocol/events`.
+      - `events.go` discovers events from servers that advertise the extension and subscribes with a `subscriptionId`.
+      - Changelog v1.165.0 adds it as "experimental MCP Events push subscriptions (SEP-3415 event discovery over stdio and Streamable HTTP)".
+    checked: 2026-12-21
+    since:
+      date: 2026-11-24
+      version: "1.165.0"
+      source: https://github.com/docker/docker-agent/releases/tag/v1.165.0
+  skills:
+    value: p
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/pkg/tools/mcp/skills_protocol.go#L10-L20
+    evidence: |-
+      Source: **experimental** MCP Skills for servers that declare `io.modelcontextprotocol/skills`, **off by default**.
+
+      - `settings.experimental.mcp_skills: true` in the user config turns it on (`userconfig.go:187`), and `teamloader.go:939` loads server skills only then.
+      - `skills.go` discovers and verifies served skills, which join the agent's skill tools.
+      - Changelog v1.166.0 adds it as "experimental MCP Skills extension support (`io.modelcontextprotocol/skills`)".
+    checked: 2026-12-21
+    since:
+      date: 2026-11-26
+      version: "1.166.0"
+      source: https://github.com/docker/docker-agent/releases/tag/v1.166.0
+  cimd:
+    value: n
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/pkg/tools/mcp/oauth.go#L1387-L1393
+    evidence: "Source: **no CIMD**. MCP OAuth takes explicit `remote.oauth` credentials or falls back to **dynamic client registration**. A search of `pkg` and `docs` at v1.172.0 (`34f2de1`) for `client_id_metadata_document_supported`, `clientMetadataUrl` and `CIMD` finds nothing."
+    checked: 2026-12-21
+  id_jag:
+    value: n
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/pkg/tools/mcp/oauth.go#L1387-L1393
+    evidence: "Source: **no enterprise-managed authorization**. A search of `pkg`, `cmd` and `docs` at v1.172.0 (`34f2de1`) for `id-jag`, `enterpriseManaged`, `jwt-bearer` and `token-exchange` finds nothing in the MCP OAuth code."
+    checked: 2026-12-21
+  elicitation:
+    value: y
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/pkg/tools/mcp/mcp.go#L686-L699
+    evidence: |-
+      Source: the client declares **form and URL elicitation** at `initialize` and answers `elicitation/create` through its UI.
+
+      - `mcp.go:692-696` sets `Elicitation` with `Form` and `URL` capabilities.
+      - `session_client.go:368` handles the request and hands it to the TUI, the ACP bridge or `serve ag-ui` (changelog v1.170.0 adds `--elicitation` for AG-UI, which declines them by default).
+    checked: 2026-12-21
+  list_changed:
+    value: y
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/pkg/tools/mcp/mcp.go#L656-L674
+    evidence: "Source: `SetToolListChangedHandler` clears the tool cache and calls `refreshToolCache`, so a changed tool list is **fetched again**."
+    checked: 2026-12-21
+  admin_policy:
+    value: n
+    method: docs
+    source: https://docs.docker.com/ai/docker-agent/tools/mcp/
+    evidence: |-
+      Docs: **no admin policy for MCP servers**; the only controls are per-agent `tools` filters and user-level `permissions`.
+
+      - The MCP page offers a per-toolset `tools` whitelist and nothing set by an organization.
+      - A search of `docs`, `pkg/userconfig` and `pkg/config` at v1.172.0 (`34f2de1`) for allowlist, managed, policy and enterprise finds only sandbox network allowlists and model pricing.
+    checked: 2026-12-21
+  project_trust:
+    value: n
+    method: source
+    source: https://github.com/docker/docker-agent/blob/34f2de1e7fbb3e4454d5bb0903ef709c102d897d/cmd/root/run.go#L58
+    evidence: |-
+      Code at v1.172.0 (`34f2de1`): **`run` with no argument loads a `docker-agent.yaml` from the working directory with no trust prompt**, so any MCP toolset it defines is used.
+
+      - `projectDefaultAgentFiles` (line 58) lists `docker-agent.yaml`, `docker-agent.yml` and `docker-agent.hcl`; `run` with no argument takes the first one found (line 702) and prints only `Using project config: <file>` (lines 399 and 401).
+      - Searched `cmd/root/run.go` and the file tree for `trust`, `untrusted` and `confirm`: the only trust code is `pkg/ahphost/trust` (a `workspaceTrust` setting for the VS Code agent host, off by default).
+    checked: 2026-12-21
+    summary: Docker Agent loads a project's agent YAML, including its MCP servers, from the working directory with only a notice and no approval or trust prompt.
+    summary_for: n

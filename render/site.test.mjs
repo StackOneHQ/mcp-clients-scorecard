@@ -527,7 +527,7 @@ test('a feature card leads with a plain sentence and keeps the evidence and sour
   }
   assert.ok(card('chatgpt').includes('<span class="pill v-p">Partial</span>'));
   assert.ok(card('opencode').includes('<span class="pill v-y">Full</span>'));
-  assert.ok(card('claude-code').includes('<span class="pill v-n">No support</span>'));
+  assert.ok(card('codex').includes('<span class="pill v-n">No support</span>'));
   const chatgpt = data.clients.find(c => c.slug === 'chatgpt').cells.events.summary;
   assert.equal(JSON.parse(read('data.json')).clients.find(c => c.slug === 'chatgpt').cells.events.summary, chatgpt);
   assert.match(read('clients/chatgpt/index.html'), new RegExp(`<p class="ck-lead">${chatgpt}</p>`), 'client page cards lead with the summary too');
@@ -651,7 +651,9 @@ test('S tier needs S_SHARE of the feature columns on the current spec or one beh
   const [current, behind, older] = data.spec_versions;
   assert.equal(rubricTier(client(bar, current), data.spec_versions), 'S');
   assert.equal(rubricTier(client(bar, behind), data.spec_versions), 'S');
-  assert.equal(rubricTier(client(bar - 1, current, true), data.spec_versions), 'A');
+  assert.equal(rubricTier(client(bar - 1, current), data.spec_versions), 'A');
+  // a half point can carry a client over the line when the share is not a whole number of columns
+  assert.equal(rubricTier(client(bar - 1, current, true), data.spec_versions), bar - 0.5 >= S_SHARE * SCORED.length ? 'S' : 'A');
   assert.equal(rubricTier(client(bar, older), data.spec_versions), 'A');
 });
 
