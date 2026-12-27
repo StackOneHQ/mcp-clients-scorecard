@@ -85,7 +85,9 @@
       const k = t.dataset.ask, by = { y: [], p: [], n: [], na: [] };
       for (const a of links) { a.className = valueOf(a, k); by[a.className].push(a.parentElement); }
       const y = by.y.length, p = by.p.length;
-      $('.ask-who', ask).replaceChildren(...by.y, ...by.p);
+      const who = $('.ask-who', ask);
+      who.replaceChildren(...by.y, ...by.p);
+      who.scrollTop = 0;
       for (const ul of $$('.ask-not ul', ask)) {
         const rest = by[ul.dataset.v];
         ul.replaceChildren(...rest);
