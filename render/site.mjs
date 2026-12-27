@@ -205,22 +205,13 @@ function home(data, events, faq) {
   const perTier = Object.fromEntries(TIERS.map(t => [t, data.clients.filter(c => c.tier === t).length]));
   const shareText = `${data.clients.length} MCP clients ranked S to D, with a source behind every cell`;
   const supporters = k => data.clients.filter(c => c.cells[k].value === 'y');
-  const asks = ['apps', 'skills', 'tasks', 'events', 'cimd', 'code_mode'].filter(k => Object.hasOwn(LABEL, k));
-  const askPanel = (k, i) => {
-    const yes = supporters(k), part = data.clients.filter(c => c.cells[k].value === 'p');
-    const who = (list, cls) => list.map(c => `<a class="${cls}" href="${clientUrl(c)}">${logoImg(c, 20)}<span>${esc(c.name)}</span><span class="tb t-${c.tier}">${c.tier}</span></a>`).join('');
-    return `<div class="ask-panel${i === 0 ? ' on' : ''}" id="ask-${k}" role="tabpanel" aria-labelledby="tab-${k}"><p class="ask-q">${fi(k)}Who supports ${esc(LABEL[k])}?</p>
-<p class="ask-n"><b>${yes.length}</b> of ${data.clients.length} clients${part.length ? `, ${part.length} partly` : ''}</p>
-<div class="ask-who">${who(yes, 'y') || `<span class="muted">${part.length ? 'No full support yet' : 'Nobody yet'}</span>`}${who(part, 'p')}</div>
-<p class="ask-more"><a href="${featureUrl(k)}">See every ${esc(LABEL[k])} cell</a><a href="${FEATURES_URL}">All ${FEATURES.length} features</a><button type="button" class="link" data-apply="${k}">Filter the tier list by ${esc(LABEL[k])}</button></p></div>`;
-  };
   return `<main>
-<section class="wrap hero"><div class="hero-copy"><p class="meta-line"><i class="bdot"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday</p>
+<section class="hero"><div class="wrap hero-in"><div class="hero-copy"><p class="meta-line"><i class="bdot y"></i>Updated ${formatDate(data.as_of)}, rechecked every Monday</p>
 <h1>Which MCP clients actually support MCP?</h1>
-<p class="lede">We put ${data.clients.length} MCP clients through the same ${COLUMNS.length} checks every week and rank them S to D. Every cell links to what we checked and when: a live probe, the source code, the docs or a changelog.</p>
+<p class="lede">We put ${data.clients.length} MCP clients through the same ${COLUMNS.length} checks every week and rank them S to D. Every cell links to what we checked and when.</p>
 <div class="ctas"><a class="btn primary" href="#board">Explore the tier list</a><a class="btn" href="${REPO}">${GITHUB}View on GitHub</a></div>
 <p class="share-line">Share ${share(shareText, SITE + '/')}</p></div>
-${asks.length ? `<div class="ask" aria-label="Ask the board"><div class="ask-tabs" role="tablist">${asks.map((k, i) => `<button type="button" role="tab" id="tab-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-controls="ask-${k}" data-ask="${k}">${fi(k)}${esc(LABEL[k])}</button>`).join('')}</div>${asks.map(askPanel).join('')}</div>` : ''}</section>
+${featureExplorer(data)}</div></section>
 
 ${changesSection(data, events)}
 
@@ -251,6 +242,24 @@ ${faqSection(faq, 'wrap sec', ['Top questions', `Who supports what, of ${data.cl
 <dialog class="dlg cmp-dlg" id="compare" aria-labelledby="cmp-title"><div class="dlg-hd"><h3 id="cmp-title">Compare</h3><button type="button" class="xbtn" data-close aria-label="Close">×</button></div>
 ${cmpTools('dcmp', `${SITE}/`)}<div class="cmp-out"><p class="cmp-sum" aria-live="polite"></p><div class="cmp-wrap"></div></div></dialog>`;
 }
+
+// The hero's product view: who supports the first feature. Each feature is a link to its own page, and app.js turns
+// the links into tabs that regroup the same client links, so the page carries every client once
+function featureExplorer(data) {
+  const [[first, firstLabel]] = FEATURES;
+  const ranked = byRank(data);
+  const tally = k => ({ y: withValue(data, k, 'y').length, p: withValue(data, k, 'p').length });
+  const { y, p } = tally(first);
+  const link = (c, r) => `<li><a class="${c.cells[first].value}" href="${clientUrl(c)}" data-c="${attr(c.slug)}" data-r="${r}">${logoImg(c, 24)}<span class="nm">${esc(c.name)}</span><span class="tb t-${c.tier}">${c.tier}</span></a></li>`;
+  const links = values => values.flatMap(v => ranked.map((c, r) => (v.includes(c.cells[first].value) ? link(c, r) : ''))).join('');
+  return `<div class="ask"><nav class="ask-rail" aria-label="Who supports each feature">${FEATURES.map(([k, l]) => `<a href="${featureUrl(k)}" data-ask="${k}"${k === first ? ' class="on"' : ''}>${fi(k)}<span>${esc(l)}</span><b>${tally(k).y}</b></a>`).join('')}</nav>
+<div class="ask-main${y + p <= ASK_FEW ? ' few' : ''}" data-few="${ASK_FEW}"><div class="ask-hd"><p class="ask-n"><b>${y}</b><span>of ${ranked.length} clients support<br><strong>${esc(firstLabel)}</strong><span class="ask-p">${p ? `, ${p} partly` : ''}</span></span></p><p class="ask-more"><a href="${featureUrl(first)}">See the proof</a><button type="button" class="link" data-apply="${first}">Filter the tier list</button></p></div>
+<div class="ask-meter" aria-hidden="true">${ranked.map((c, i) => `<i class="${i < y ? 'y' : i < y + p ? 'p' : ''}"></i>`).join('')}</div>
+<ul class="ask-who">${links(['y', 'p'])}</ul>
+<div class="ask-not"><p>Not yet</p><ul>${links([['n', 'na']])}</ul></div></div></div>`;
+}
+// Up to this many supporters, the hero lists them larger in two columns
+const ASK_FEW = 12;
 
 const card = (data, c) => `<div class="card t-${c.tier}" ${filterAttrs(data, c)}><a class="card-link" href="${clientUrl(c)}">${logoImg(c, 40)}<span class="nm">${esc(c.name)}</span>${strip(c)}<span class="sr">${supportLine(c)} features</span></a><button type="button" class="cmp-btn" data-cmp="${attr(c.slug)}" aria-pressed="false" aria-label="Compare ${attr(c.name)}">+</button></div>`;
 
