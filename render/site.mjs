@@ -181,10 +181,9 @@ ${body}
 }
 
 function filterAttrs(data, c) {
-  const y = FEATURES.filter(([k]) => c.cells[k].value === 'y').map(([k]) => k);
-  const p = FEATURES.filter(([k]) => c.cells[k].value === 'p').map(([k]) => k);
+  const [y, p, na] = ['y', 'p', 'na'].map(v => FEATURES.filter(([k]) => c.cells[k].value === v).map(([k]) => k));
   const hay = [c.name, c.slug, groupLabel(c.group), c.group, `${c.tier}-tier`, ...y.concat(p).map(k => LABEL[k])].join(' ').toLowerCase();
-  return `data-client="${attr(c.slug)}" data-group="${c.group}" data-tier="${c.tier}" data-y="${y.join(' ')}" data-p="${p.join(' ')}" data-hay="${attr(hay)}"`;
+  return `data-client="${attr(c.slug)}" data-group="${c.group}" data-tier="${c.tier}" data-y="${y.join(' ')}" data-p="${p.join(' ')}" data-na="${na.join(' ')}" data-hay="${attr(hay)}"`;
 }
 
 const strip = c => `<span class="strip" aria-hidden="true">${FEATURES.map(([k]) => `<i class="bdot ${c.cells[k].value}"></i>`).join('')}</span>`;
@@ -251,12 +250,13 @@ function featureExplorer(data) {
   const tally = k => ({ y: withValue(data, k, 'y').length, p: withValue(data, k, 'p').length });
   const { y, p } = tally(first);
   const link = (c, r) => `<li><a class="${c.cells[first].value}" href="${clientUrl(c)}" data-c="${attr(c.slug)}" data-r="${r}">${logoImg(c, 24)}<span class="nm">${esc(c.name)}</span><span class="tb t-${c.tier}">${c.tier}</span></a></li>`;
-  const links = values => values.flatMap(v => ranked.map((c, r) => (v.includes(c.cells[first].value) ? link(c, r) : ''))).join('');
+  const links = (...values) => values.flatMap(v => ranked.map((c, r) => (c.cells[first].value === v ? link(c, r) : ''))).join('');
+  const rest = (v, label) => `<div${withValue(data, first, v).length ? '' : ' hidden'}><p>${label}</p><ul data-v="${v}">${links(v)}</ul></div>`;
   return `<div class="ask"><nav class="ask-rail" aria-label="Who supports each feature">${FEATURES.map(([k, l]) => `<a href="${featureUrl(k)}" data-ask="${k}"${k === first ? ' class="on"' : ''}>${fi(k)}<span>${esc(l)}</span><b>${tally(k).y}</b></a>`).join('')}</nav>
 <div class="ask-main${y + p <= ASK_FEW ? ' few' : ''}" data-few="${ASK_FEW}"><div class="ask-hd"><p class="ask-n"><b>${y}</b><span>of ${ranked.length} clients support<br><strong>${esc(firstLabel)}</strong><span class="ask-p">${p ? `, ${p} partly` : ''}</span></span></p><p class="ask-more"><a href="${featureUrl(first)}">See the proof</a><button type="button" class="link" data-apply="${first}">Filter the tier list</button></p></div>
 <div class="ask-meter" aria-hidden="true">${ranked.map((c, i) => `<i class="${i < y ? 'y' : i < y + p ? 'p' : ''}"></i>`).join('')}</div>
-<ul class="ask-who">${links(['y', 'p'])}</ul>
-<div class="ask-not"><p>Not yet</p><ul>${links([['n', 'na']])}</ul></div></div></div>`;
+<ul class="ask-who">${links('y', 'p')}</ul>
+<div class="ask-not">${rest('n', 'Not yet')}${rest('na', 'Does not apply')}</div></div></div>`;
 }
 // Up to this many supporters, the hero lists them larger in two columns
 const ASK_FEW = 12;

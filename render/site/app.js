@@ -77,16 +77,20 @@
     const tabs = $$('[data-ask]', ask), main = $('.ask-main', ask);
     const links = $$('[data-c]', ask).sort((a, b) => a.dataset.r - b.dataset.r);
     // Every client's values are already on its card in the tier list
-    const support = new Map($$('.card').map(c => [c.dataset.client, { y: c.dataset.y.split(' '), p: c.dataset.p.split(' ') }]));
-    const valueOf = (a, k) => ['y', 'p'].find(v => support.get(a.dataset.c)[v].includes(k)) || 'n';
+    const support = new Map($$('.card').map(c => [c.dataset.client, c.dataset]));
+    const valueOf = (a, k) => ['y', 'p', 'na'].find(v => support.get(a.dataset.c)[v].split(' ').includes(k)) || 'n';
     const label = t => $('span', t).textContent;
     const stagger = () => $$('.ask-who li', ask).forEach((li, i) => { li.style.animationDelay = `${i * 9}ms`; });
     const pickAsk = t => {
-      const k = t.dataset.ask, by = { y: [], p: [], n: [] };
+      const k = t.dataset.ask, by = { y: [], p: [], n: [], na: [] };
       for (const a of links) { a.className = valueOf(a, k); by[a.className].push(a.parentElement); }
       const y = by.y.length, p = by.p.length;
       $('.ask-who', ask).replaceChildren(...by.y, ...by.p);
-      $('.ask-not ul', ask).replaceChildren(...by.n);
+      for (const ul of $$('.ask-not ul', ask)) {
+        const rest = by[ul.dataset.v];
+        ul.replaceChildren(...rest);
+        ul.parentElement.hidden = !rest.length;
+      }
       $('.ask-n b', ask).textContent = y;
       $('.ask-n strong', ask).textContent = label(t);
       $('.ask-p', ask).textContent = p ? `, ${p} partly` : '';

@@ -86,8 +86,8 @@ h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;margin:
 
 /* ask the board: the hero's product view. A fixed height, so switching features never moves the page */
 .ask{display:grid;grid-template-columns:184px minmax(0,1fr);height:632px;overflow:hidden;border-radius:20px;border:1px solid rgba(244,242,240,.1);background:linear-gradient(180deg,#313030,#292929);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 4px rgba(0,0,0,.2),0 32px 64px -24px rgba(0,0,0,.6)}
-.ask-rail{display:flex;flex-direction:column;gap:2px;padding:12px;background:rgba(0,0,0,.16);border-right:1px solid var(--line)}
-.ask-rail a{flex:1;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:9px;color:var(--muted);font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap;transition:color .15s var(--ease),background-color .15s var(--ease)}
+.ask-rail{display:flex;flex-direction:column;gap:2px;padding:12px;overflow-y:auto;scrollbar-width:none;background:rgba(0,0,0,.16);border-right:1px solid var(--line)}
+.ask-rail a{flex:1 0 28px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:9px;color:var(--muted);font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap;transition:color .15s var(--ease),background-color .15s var(--ease)}
 .ask-rail a span{flex:1}.ask-rail b{font:400 12px var(--mono)}
 .ask-rail a:hover{color:var(--text);background:rgba(244,242,240,.04)}
 .ask-rail a.on{color:var(--text);background:#434241;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 3px rgba(0,0,0,.3)}
@@ -109,7 +109,7 @@ html:not(.js) .ask-more .link{display:none}
 .ask-who .tb{width:18px;height:18px;border-radius:5px;font-size:11px}
 .ask-who a.p{color:var(--muted)}.ask-who a.p .lg{box-shadow:0 0 0 2px #2D2D2C,0 0 0 3.5px var(--orange)}
 .few ul.ask-who{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.few .ask-who a{height:46px;gap:12px;font-size:15px}.few .ask-who .lg{width:34px;height:34px}.few .ask-who .tb{width:22px;height:22px;font-size:12px}
-.ask-not{margin:0 -16px 0 -20px;padding:12px 16px 16px 20px;border-top:1px solid var(--line);background:rgba(0,0,0,.1)}
+.ask-not{display:flex;gap:28px;margin:0 -16px 0 -20px;padding:12px 16px 16px 20px;border-top:1px solid var(--line);background:rgba(0,0,0,.1)}
 .ask-not p{margin:0 0 8px;font-size:12px;color:var(--muted)}.ask-not ul{display:flex;flex-wrap:wrap;gap:6px}
 .ask-not a{display:block}.ask-not .lg{opacity:.34;filter:grayscale(1);transition:opacity .15s var(--ease),filter .15s var(--ease)}.ask-not a:is(:hover,:focus-visible) .lg{opacity:1;filter:none}
 .ask-not .nm,.ask-not .tb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -624,7 +624,7 @@ html:not(.js) .code .btn{display:none}
   .ask{grid-template-columns:minmax(0,1fr);height:auto}
   .ask-rail{flex-direction:row;flex-wrap:wrap;gap:6px;border-right:0;border-bottom:1px solid var(--line)}
   .ask-rail a{flex:none;gap:7px;height:36px;font-size:13px;background:rgba(244,242,240,.04)}
-  .ask-main{padding:20px 14px 0}.ask-not{margin:0 -14px;padding:12px 14px 16px}
+  .ask-main{padding:20px 14px 0}.ask-not{flex-direction:column;gap:14px;margin:0 -14px;padding:12px 14px 16px}
   .ask-main ul.ask-who{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.ask-main.few ul.ask-who{grid-template-columns:minmax(0,1fr)}.ask-who a,.few .ask-who a{height:44px}
   .ask-not .lg{width:32px;height:32px}
   .cmdbar{position:relative;top:0}.feats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.feats::-webkit-scrollbar{display:none}.fchip{flex:none}

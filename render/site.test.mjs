@@ -376,9 +376,10 @@ test('the hero links every feature with its count and lists every client once, a
     assert.match(hero, new RegExp(`<a href="/features/${k}/" data-ask="${k}"[^>]*>.*?<b>${yes}</b></a>`), k);
   }
   const listed = part => [...part.matchAll(/<a class="(\w+)" href="\/clients\/([^/]+)\/" data-c="\2"/g)];
-  const [supports, notYet] = hero.split('<div class="ask-not">');
+  const [supports, notYet, notApplicable] = hero.split(/<ul data-v="(?:n|na)">/);
   for (const v of ['y', 'p']) assert.deepEqual(listed(supports).filter(m => m[1] === v).map(m => m[2]).sort(), slugs(v), v);
-  assert.deepEqual(listed(notYet).map(m => m[2]).sort(), [...slugs('n'), ...slugs('na')].sort());
+  assert.deepEqual(listed(notYet).map(m => m[2]).sort(), slugs('n'));
+  assert.deepEqual(listed(notApplicable).map(m => m[2]).sort(), slugs('na'), 'MCP Apps does not apply to a terminal CLI, so it is not Not yet');
   assert.equal(listed(hero).length, data.clients.length);
   assert.match(hero, new RegExp(`<p class="ask-n"><b>${slugs('y').length}</b>`));
 });
