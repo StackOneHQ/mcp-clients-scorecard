@@ -21,30 +21,30 @@ cells:
       - `server/utils/MCP/hypervisor/index.js:540` builds `new Client({ name, version: "1.0.0" })` with no options and no hard-coded `protocolVersion`.
       - `server/yarn.lock:872-873` resolves the SDK to 1.24.3, and `LATEST_PROTOCOL_VERSION` in that SDK is 2025-11-25.
       - No newer version is tried first, so there is no `fallback`.
-    checked: 2026-12-21
+    checked: 2026-12-28
   code_mode:
     value: n
-    method: docs
-    source: https://docs.anythingllm.com/mcp-compatibility/overview
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/tree/05e3446c45084a31ae9dbcde3d7aab8cfea667c6/server/utils/MCP
     evidence: |-
-      Docs: MCP tools are exposed to the agent as individual functions (`${server}-${tool}`), with **no code mode**.
+      Source: MCP tools are exposed to the agent as individual functions (`${server}-${tool}`), with **no code mode**.
 
-      - The MCP overview, desktop and Docker pages describe only config, start and stop, and per-server `anythingllm` options.
+      - The MCP [overview](https://docs.anythingllm.com/mcp-compatibility/overview), desktop and Docker docs pages describe only config, start and stop, and per-server `anythingllm` options.
       - Searched `server` and `frontend/src` at v1.21.0 (commit `05e3446`) for `run_program`, `execute_javascript`, `programmaticToolCalling`, code execution and code mode, and found nothing for MCP.
-    checked: 2026-12-21
+    checked: 2026-12-28
   tool_search:
     value: y
     label: Reranker
     quality: strong
-    method: docs
-    source: https://docs.anythingllm.com/agent/intelligent-tool-selection
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/blob/05e3446c45084a31ae9dbcde3d7aab8cfea667c6/server/utils/agents/aibitat/utils/toolReranker.js#L32-L36
     evidence: |-
-      Docs: **Intelligent Tool Selection** is documented and **on by default**. It reranks every agent tool, MCP tools included, against the user prompt and keeps only the best few.
+      Source: [Intelligent Tool Selection](https://docs.anythingllm.com/agent/intelligent-tool-selection) is documented and **on by default**. It reranks every agent tool, MCP tools included, against the user prompt and keeps only the best few.
 
-      - `toolReranker.js:32-35` returns enabled unless `AGENT_SKILL_RERANKER_ENABLED` is `false`, and `aibitat/index.js:931` runs `rerank` on each turn.
+      - `toolReranker.js:32-36` returns enabled unless `AGENT_SKILL_RERANKER_ENABLED` is `false`, and `aibitat/index.js:928-932` runs `rerank` on each turn.
       - It scores tool name, description and parameters with a local cross encoder (`Xenova/ms-marco-MiniLM-L-6-v2`), default top 15 (`AGENT_SKILL_RERANKER_TOP_N`).
       - It only kicks in when the tool count is above the Max Tools value, and a user can switch it off in Settings, Agent Skills.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-04-02
       version: "1.12.0"
@@ -58,7 +58,7 @@ cells:
 
       - `hypervisor/index.js:540` creates the SDK `Client` with no capabilities, so no `io.modelcontextprotocol/ui` extension is sent.
       - Searched `server` and `frontend/src` at v1.21.0 (commit `05e3446`) for `io.modelcontextprotocol`, `mcp-ui` and `profile=mcp-app`: nothing.
-    checked: 2026-12-21
+    checked: 2026-12-28
   tasks:
     value: n
     method: source
@@ -68,7 +68,7 @@ cells:
 
       - Searched `server` and `frontend/src` at v1.21.0 (commit `05e3446`) for `tasks/get`, `callToolStream` and `io.modelcontextprotocol/tasks`: nothing.
       - The [MCP docs](https://docs.anythingllm.com/mcp-compatibility/overview) do not mention tasks.
-    checked: 2026-12-21
+    checked: 2026-12-28
   events:
     value: n
     method: source
@@ -77,17 +77,17 @@ cells:
       Searched `server/utils/MCP` and `server/utils/agents` at v1.21.0 (commit `05e3446`) for `events/subscribe`, `notifications/events` and `setNotificationHandler`: **nothing**.
 
       The [MCP docs](https://docs.anythingllm.com/mcp-compatibility/overview) and the GitHub issue tracker (search "mcp events") have no events entry either.
-    checked: 2026-12-21
+    checked: 2026-12-28
   skills:
     value: n
-    method: docs
-    source: https://docs.anythingllm.com/mcp-compatibility/overview
+    method: source
+    source: https://github.com/Mintplex-Labs/anything-llm/tree/05e3446c45084a31ae9dbcde3d7aab8cfea667c6/server/utils/MCP
     evidence: |-
-      Docs: the MCP page lists only tools, with **no `skill://` resources or `skills/list`**.
+      Source: the MCP client uses only tools, with **no `skill://` resources or `skills/list`**.
 
       - Searched `server` and `frontend/src` at v1.21.0 (commit `05e3446`) for `skill://`, `skills/list` and `io.modelcontextprotocol/skills`: nothing. The AnythingLLM "Agent Skills" are its own built-in and custom plugins, not server-served skills.
       - Searched open issues for "mcp skills": no request for SEP-2640.
-    checked: 2026-12-21
+    checked: 2026-12-28
   cimd:
     value: n
     method: issue
@@ -97,7 +97,7 @@ cells:
 
       - `hypervisor/index.js:494-502` passes only static `headers` to the HTTP transports, with no `authProvider`.
       - Searched `server` at v1.21.0 (commit `05e3446`) for `authProvider`, `client_id_metadata` and `client-metadata`: nothing.
-    checked: 2026-12-21
+    checked: 2026-12-28
   id_jag:
     value: n
     method: issue
@@ -106,7 +106,7 @@ cells:
       Without any MCP OAuth (issue 6396, open), **there is no enterprise-managed authorization**. Remote servers get only static `headers` from `anythingllm_mcp_servers.json`.
 
       Searched `server` at v1.21.0 (commit `05e3446`) for `id-jag`, `id_jag` and `jwt-bearer`: nothing.
-    checked: 2026-12-21
+    checked: 2026-12-28
   elicitation:
     value: n
     method: source
@@ -116,7 +116,7 @@ cells:
 
       - Searched `server` and `frontend/src` at v1.21.0 (commit `05e3446`) for `elicit` and `ElicitRequest`: nothing.
       - The [MCP docs](https://docs.anythingllm.com/mcp-compatibility/overview) and open issues ("mcp elicitation") have no entry.
-    checked: 2026-12-21
+    checked: 2026-12-28
   list_changed:
     value: n
     method: source
@@ -126,7 +126,7 @@ cells:
 
       - Searched `server` at v1.21.0 (commit `05e3446`) for `ToolListChanged`, `listChanged` and `setNotificationHandler`: nothing.
       - A tool added mid-session therefore waits for the next agent session or a manual Refresh on the Agent Skills page.
-    checked: 2026-12-21
+    checked: 2026-12-28
   admin_policy:
     value: p
     method: source
@@ -139,7 +139,7 @@ cells:
       - [Forwarding identity](https://docs.anythingllm.com/mcp-compatibility/forward-identity) says each server is one shared connection for the whole instance.
       - [Security and access](https://docs.anythingllm.com/features/security-and-access) puts roles in **Docker only** and documents custom roles; the Desktop app has no admin.
       - Workspace scoped MCP access was requested in issue 7192 and closed in favour of open issue 6638.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2025-04-18
       version: "1.8.0"
@@ -154,4 +154,4 @@ cells:
 
       - The `MCPHypervisor` class doc (`hypervisor/index.js:18`) says it manages "MCP servers found in the storage/plugins/anythingllm_mcp_servers.json file", and the path is built from `STORAGE_DIR`, not from a workspace or repository.
       - A search of `Mintplex-Labs/anything-llm` for `.mcp.json` finds nothing. Workspaces hold documents and chats, not server definitions, and workspace-scoped MCP access is an open request (issue 6638).
-    checked: 2026-12-21
+    checked: 2026-12-28

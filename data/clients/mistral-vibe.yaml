@@ -15,20 +15,20 @@ cells:
     evidence: |-
       Docs: the MCP Connectors docs name **no protocol revision** (hosted, closed source). Troubleshooting only says the server must answer the `initialize` call. Its sample `curl` sends `protocolVersion` `2025-06-18`, a test request and not a statement of what Work negotiates.
 
-      Re-read on 2026-12-21: the docs and the release notes through 2026-12-17 still name no revision.
-    checked: 2026-12-21
+      Re-read on 2026-12-28: the docs and the release notes through 2026-12-21 still name no revision.
+    checked: 2026-12-28
   code_mode:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
-    evidence: "Docs: the MCP Connectors docs describe per-function tool calls with approvals; **no code mode** over connector tools is documented. Re-read on 2026-12-21, with the release notes through 2026-12-17: still none."
-    checked: 2026-12-21
+    evidence: "Docs: the MCP Connectors docs describe per-function tool calls with approvals; **no code mode** over connector tools is documented. Re-read on 2026-12-28, with the release notes through 2026-12-21: still none."
+    checked: 2026-12-28
   tool_search:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
-    evidence: "**Not documented**: connector docs describe per-function Always allow toggles and a Functions tab, with no on-demand tool search. Re-read on 2026-12-21, with the release notes through 2026-12-17: still none."
-    checked: 2026-12-21
+    evidence: "**Not documented**: connector docs describe per-function Always allow toggles and a Functions tab, with no on-demand tool search. Re-read on 2026-12-28, with the release notes through 2026-12-21: still none."
+    checked: 2026-12-28
   apps:
     value: p
     method: docs
@@ -39,8 +39,8 @@ cells:
       - The Workflow Visualizer renders as an MCP App inside Vibe (2026-10-14).
       - Studio apps surface in Vibe Code Web through an MCP apps server (2026-11-05).
       - For custom connectors, Studio workflows surface a connector tool `ui://` MCP App *only* with `allow_mcp_ui=True` (default False), and only for direct `call_tool` calls.
-      - Re-read on 2026-12-21: the MCP Connectors docs still do not list MCP Apps, and no release note through 2026-12-17 extends them to custom connectors.
-    checked: 2026-12-21
+      - Re-read on 2026-12-28: the MCP Connectors docs still do not list MCP Apps, and no release note through 2026-12-17 extends them to custom connectors.
+    checked: 2026-12-28
     since:
       date: 2026-10-14
       source: https://docs.mistral.ai/resources/release-notes/2026-10-14-workflow-visualizer
@@ -48,14 +48,14 @@ cells:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
-    evidence: "**Not documented**: the custom connector docs list unsupported capabilities (dynamic tool discovery, resources, prompt templates) and do not mention tasks. Re-read on 2026-12-21, with the release notes through 2026-12-17: still none."
-    checked: 2026-12-21
+    evidence: "**Not documented**: the custom connector docs list unsupported capabilities (dynamic tool discovery, resources, prompt templates) and do not mention tasks. Re-read on 2026-12-28, with the release notes through 2026-12-21: still none."
+    checked: 2026-12-28
   events:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
-    evidence: "**Not documented**: no events or trigger support appears in the MCP Connectors docs. The Studio triggers and webhooks release notes (2026-11-05, 2026-12-16) are about starting Studio workflows from tool events, not MCP events. Re-read on 2026-12-21."
-    checked: 2026-12-21
+    evidence: "**Not documented**: no events or trigger support appears in the MCP Connectors docs. The Studio triggers and webhooks release notes (2026-11-05, 2026-12-16) are about starting Studio workflows from tool events, not MCP events. Re-read on 2026-12-28."
+    checked: 2026-12-28
   skills:
     value: n
     method: docs
@@ -63,20 +63,20 @@ cells:
     evidence: |-
       Docs: the connectors page lists **Resources among unsupported MCP capabilities** for custom connectors, and never mentions skills served by MCP.
 
-      Re-read on 2026-12-21: unchanged, and the release notes through 2026-12-17 name no skills over MCP.
-    checked: 2026-12-21
+      Re-read on 2026-12-28: unchanged, and the release notes through 2026-12-21 name no skills over MCP.
+    checked: 2026-12-28
   cimd:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
-    evidence: "Docs list OAuth 2.1 with dynamic client registration as the **only OAuth option** for custom connectors; CIMD is not mentioned. Re-read on 2026-12-21, with the release notes through 2026-12-17: still the same."
-    checked: 2026-12-21
+    evidence: "Docs list OAuth 2.1 with dynamic client registration as the **only OAuth option** for custom connectors; CIMD is not mentioned. Re-read on 2026-12-28, with the release notes through 2026-12-21: still the same."
+    checked: 2026-12-28
   id_jag:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
-    evidence: "Docs list no auth, bearer or basic, and OAuth 2.1 with dynamic client registration; **enterprise-managed authorization (ID-JAG) is not mentioned**. Re-read on 2026-12-21, with the release notes through 2026-12-17: still the same."
-    checked: 2026-12-21
+    evidence: "Docs list no auth, bearer or basic, and OAuth 2.1 with dynamic client registration; **enterprise-managed authorization (ID-JAG) is not mentioned**. Re-read on 2026-12-28, with the release notes through 2026-12-21: still the same."
+    checked: 2026-12-28
   elicitation:
     value: n
     method: docs
@@ -84,14 +84,14 @@ cells:
     evidence: |-
       **Not documented**: the docs do not mention elicitation. The Work follow-up questions in the Get started docs are the product asking, not an MCP server.
 
-      Re-read on 2026-12-21, with the release notes through 2026-12-17: still none.
-    checked: 2026-12-21
+      Re-read on 2026-12-28, with the release notes through 2026-12-21: still none.
+    checked: 2026-12-28
   list_changed:
     value: n
     method: docs
     source: https://docs.mistral.ai/vibe/work/connectors/mcp-connectors
-    evidence: "Docs: current limitations list 'Dynamic tool discovery' as **unsupported** for custom MCP connectors. Re-read on 2026-12-21: the limitations list is unchanged."
-    checked: 2026-12-21
+    evidence: "Docs: current limitations list 'Dynamic tool discovery' as **unsupported** for custom MCP connectors. Re-read on 2026-12-28: the limitations list is unchanged."
+    checked: 2026-12-28
 
   admin_policy:
     value: y
@@ -103,8 +103,8 @@ cells:
       - "Both require an administrator", and it is an administrator-only feature.
       - On Free, Pro and Student plans the account owner is the administrator.
       - The 2025-09-02 launch post for custom MCP connectors says "Admin users can confidently control which connectors are available to whom in their organization", which dates the control. No release note names a version.
-      - Re-read on 2026-12-21: the docs are unchanged. The 2026-12-14 release note adds Marketplace submissions and workspace scoping for connectors, not a new admin control for MCP servers.
-    checked: 2026-12-21
+      - Re-read on 2026-12-28: the docs are unchanged. The 2026-12-14 release note adds Marketplace submissions and workspace scoping for connectors, not a new admin control for MCP servers.
+    checked: 2026-12-28
     since:
       date: 2025-09-02
       source: https://mistral.ai/news/le-chat-mcp-connectors-memories

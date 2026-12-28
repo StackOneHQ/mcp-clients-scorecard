@@ -87,7 +87,8 @@ cells:
 
       - The `copilot-linux-x64` package keeps its code in an embedded archive: `cli-main.js` and the native `runtime.node`, which holds the MCP client. A search of both for `io.modelcontextprotocol/events`, `events/list`, `events/subscribe`, `events/poll` and `MCP_EVENTS` finds **nothing**; the only `events/stream` hit is an unrelated session route.
       - The same search finds the MCP client's other methods (`skills/list`, `tasks/get`, `subscriptions/listen`, `server/discover`), so the miss is not an unreadable bundle.
-    checked: 2026-12-21
+      - The 1.0.130-12 prerelease, read on 2026-12-28, has no MCP events methods either.
+    checked: 2026-12-28
   skills:
     value: p
     method: probe
@@ -124,7 +125,8 @@ cells:
       **No** ID-JAG token type or enterprise-managed authorization extension in the 1.0.129 bundle, and nothing in the changelog through 1.0.129.
 
       - A search of `cli-main.js` and `runtime.node` for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` finds **nothing**. The `jwt-bearer` and `token-exchange` hits belong to Azure sign-in and GitHub token exchange.
-    checked: 2026-12-21
+      - The 1.0.130-12 prerelease, read on 2026-12-28, has no `id-jag` string either.
+    checked: 2026-12-28
   elicitation:
     value: y
     method: probe

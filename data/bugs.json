@@ -1,9 +1,9 @@
 {
-  "as_of": "2026-12-21",
+  "as_of": "2026-12-28",
   "window_start": "2026-07-28",
   "repos": {
     "Mintplex-Labs/anything-llm": {
-      "issues": 23,
+      "issues": 24,
       "completed": 15,
       "duplicates": 0
     },
@@ -18,33 +18,33 @@
       "duplicates": 0
     },
     "CherryHQ/cherry-studio": {
-      "issues": 209,
-      "completed": 88,
-      "duplicates": 11
+      "issues": 219,
+      "completed": 109,
+      "duplicates": 14
     },
     "anthropics/claude-ai-mcp": {
-      "issues": 721,
-      "completed": 133,
-      "duplicates": 52
+      "issues": 752,
+      "completed": 253,
+      "duplicates": 82
     },
     "anthropics/claude-code": {
-      "issues": 1189,
-      "completed": 121,
-      "duplicates": 85
+      "issues": 1220,
+      "completed": 178,
+      "duplicates": 107
     },
     "cline/cline": {
-      "issues": 64,
+      "issues": 65,
       "completed": 8,
       "duplicates": 0
     },
     "codewhale-hq/Codewhale": {
-      "issues": 43,
-      "completed": 36,
+      "issues": 47,
+      "completed": 38,
       "duplicates": 0
     },
     "openai/codex": {
-      "issues": 718,
-      "completed": 55,
+      "issues": 743,
+      "completed": 56,
       "duplicates": 15
     },
     "continuedev/continue": {
@@ -53,13 +53,13 @@
       "duplicates": 0
     },
     "github/copilot-cli": {
-      "issues": 192,
+      "issues": 199,
       "completed": 93,
       "duplicates": 10
     },
     "charmbracelet/crush": {
-      "issues": 22,
-      "completed": 10,
+      "issues": 23,
+      "completed": 11,
       "duplicates": 0
     },
     "ThinkInAIXYZ/deepchat": {
@@ -68,8 +68,8 @@
       "duplicates": 0
     },
     "docker/docker-agent": {
-      "issues": 12,
-      "completed": 9,
+      "issues": 13,
+      "completed": 10,
       "duplicates": 0
     },
     "Factory-AI/factory": {
@@ -78,24 +78,24 @@
       "duplicates": 0
     },
     "google-gemini/gemini-cli": {
-      "issues": 63,
+      "issues": 64,
       "completed": 7,
       "duplicates": 1
     },
     "github/app": {
-      "issues": 168,
-      "completed": 41,
-      "duplicates": 15
+      "issues": 175,
+      "completed": 42,
+      "duplicates": 16
     },
     "aaif-goose/goose": {
-      "issues": 121,
-      "completed": 59,
+      "issues": 127,
+      "completed": 61,
       "duplicates": 2
     },
     "NousResearch/hermes-agent": {
-      "issues": 788,
-      "completed": 237,
-      "duplicates": 21
+      "issues": 813,
+      "completed": 244,
+      "duplicates": 25
     },
     "janhq/jan": {
       "issues": 29,
@@ -103,72 +103,82 @@
       "duplicates": 0
     },
     "Kilo-Org/kilocode": {
-      "issues": 43,
+      "issues": 45,
       "completed": 9,
       "duplicates": 0
     },
+    "MoonshotAI/kimi-code": {
+      "issues": 76,
+      "completed": 20,
+      "duplicates": 0
+    },
     "kirodotdev/KiroCrew": {
-      "issues": 1162,
-      "completed": 957,
-      "duplicates": 22
+      "issues": 1333,
+      "completed": 1021,
+      "duplicates": 24
     },
     "kirodotdev/Kiro": {
-      "issues": 136,
+      "issues": 140,
       "completed": 65,
       "duplicates": 2
     },
     "LibreChat-AI/LibreChat": {
-      "issues": 136,
-      "completed": 78,
+      "issues": 145,
+      "completed": 98,
       "duplicates": 0
     },
     "lmstudio-ai/lmstudio-bug-tracker": {
-      "issues": 28,
+      "issues": 30,
       "completed": 0,
       "duplicates": 0
     },
     "lobehub/lobehub": {
-      "issues": 146,
-      "completed": 15,
-      "duplicates": 2
+      "issues": 154,
+      "completed": 23,
+      "duplicates": 3
     },
     "modelcontextprotocol/inspector": {
-      "issues": 820,
-      "completed": 742,
+      "issues": 854,
+      "completed": 771,
       "duplicates": 17
     },
     "can1357/oh-my-pi": {
-      "issues": 209,
-      "completed": 125,
-      "duplicates": 5
+      "issues": 219,
+      "completed": 134,
+      "duplicates": 6
+    },
+    "openinterpreter/openinterpreter": {
+      "issues": 1,
+      "completed": 0,
+      "duplicates": 0
     },
     "open-webui/open-webui": {
-      "issues": 85,
-      "completed": 59,
+      "issues": 90,
+      "completed": 61,
       "duplicates": 4
     },
     "openclaw/openclaw": {
-      "issues": 454,
-      "completed": 207,
+      "issues": 483,
+      "completed": 223,
       "duplicates": 1
     },
     "anomalyco/opencode": {
-      "issues": 559,
-      "completed": 129,
-      "duplicates": 80
+      "issues": 583,
+      "completed": 152,
+      "duplicates": 82
     },
     "OpenHands/OpenHands": {
-      "issues": 53,
+      "issues": 54,
       "completed": 28,
       "duplicates": 0
     },
     "paperclipai/paperclip": {
-      "issues": 131,
-      "completed": 14,
+      "issues": 134,
+      "completed": 16,
       "duplicates": 1
     },
     "earendil-works/pi": {
-      "issues": 138,
+      "issues": 151,
       "completed": 38,
       "duplicates": 0
     },
@@ -178,23 +188,23 @@
       "duplicates": 0
     },
     "QwenLM/qwen-code": {
-      "issues": 132,
-      "completed": 71,
+      "issues": 144,
+      "completed": 85,
       "duplicates": 0
     },
     "agentscope-ai/QwenPaw": {
-      "issues": 48,
-      "completed": 19,
+      "issues": 52,
+      "completed": 22,
       "duplicates": 2
     },
     "microsoft/vscode": {
-      "issues": 455,
-      "completed": 209,
-      "duplicates": 22
+      "issues": 463,
+      "completed": 210,
+      "duplicates": 23
     },
     "warpdotdev/warp": {
-      "issues": 23,
-      "completed": 3,
+      "issues": 33,
+      "completed": 4,
       "duplicates": 1
     },
     "zed-industries/zed": {

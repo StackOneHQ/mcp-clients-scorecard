@@ -1,12 +1,12 @@
 # Kiro. Field reference: data/README.md. After editing, run npm run build.
 name: Kiro
 group: app
-tier: A
+tier: S
 logo: gh-kirodotdev.png
 website: https://kiro.dev
 docs: https://kiro.dev/docs/mcp/
 repo: https://github.com/kirodotdev/Kiro
-version_checked: 3.13.0
+version_checked: 3.14.0
 tracker:
   repo: kirodotdev/Kiro
   mcp_in_title: true
@@ -31,9 +31,9 @@ cells:
     evidence: |-
       Docs: the MCP docs and tool pages describe one tool call per step, with **no code mode**; not documented.
 
-      - Searched the 3.13.0 binary for `run_program`, `execute_code` and `programmaticToolCalling`: none present.
+      - Searched the engine packed inside the [3.14.0 CLI](https://desktop-release.q.us-east-1.amazonaws.com/3.14.0/kirocli-x86_64-linux.zip) (`@kiro/agent` 0.66.182, unpacked 2026-12-28) for `run_program`, `execute_code` and `programmaticToolCalling`: none present.
       - The CLI 3.9.0 to 3.13.0 changelogs name no code mode or programmatic tool calling.
-    checked: 2026-12-21
+    checked: 2026-12-28
   tool_search:
     value: y
     label: Catalog
@@ -69,17 +69,36 @@ cells:
       version: "3.11.1"
       source: https://kiro.dev/changelog/cli/3-11-1/
   tasks:
-    value: n
-    method: docs
-    source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs list tools, prompts, resources and elicitation and **no tasks support**; not documented. The 3.13.0 binary's MCP SDK carries a `tasks/get` request type, but no doc or changelog says Kiro uses it, and `io.modelcontextprotocol/tasks` and `tasks/result` are not in the binary."
-    checked: 2026-12-21
+    value: y
+    method: source
+    source: https://desktop-release.q.us-east-1.amazonaws.com/3.14.0/kirocli-x86_64-linux.zip
+    evidence: |-
+      The engine packed inside Kiro CLI 3.14.0 **runs MCP tool calls as tasks** when a server offers it, with no flag found.
+
+      - `@kiro/agent` 0.66.182, a zstd archive inside the `kiro-cli` binary, has `io.modelcontextprotocol/tasks` and 2025-11-25 tasks; model tool calls go through `callToolWithTasks`.
+      - CLI [3.6.0](https://desktop-release.q.us-east-1.amazonaws.com/3.6.0/kirocli-x86_64-linux.zip) is the first with it (3.5.0 has none); V3, which runs this engine, is the default since 3.0.0.
+      - The MCP docs and changelog do not mention tasks, and no live run was made.
+    checked: 2026-12-28
+    since:
+      date: 2026-11-23
+      version: "3.6.0"
+      source: https://desktop-release.q.us-east-1.amazonaws.com/3.6.0/kirocli-x86_64-linux.zip
   events:
-    value: n
-    method: docs
-    source: https://kiro.dev/docs/mcp/
-    evidence: "Docs: the MCP docs describe **no server-pushed events**; not documented. The 3.13.0 binary has no `events/subscribe`, `events/list` or `io.modelcontextprotocol/events`."
-    checked: 2026-12-21
+    value: y
+    method: source
+    source: https://desktop-release.q.us-east-1.amazonaws.com/3.14.0/kirocli-x86_64-linux.zip
+    evidence: |-
+      The engine packed inside Kiro CLI 3.14.0 **is an MCP Events client** with a built-in `Events` tool, with no flag found.
+
+      - `@kiro/agent` 0.66.182, a zstd archive inside the `kiro-cli` binary, declares `io.modelcontextprotocol/events` and uses `events/list`, `events/poll` and `events/stream`.
+      - The model subscribes to a server's events with the `Events` tool, offered when a server has some; sessions can also configure `eventSubscriptions`.
+      - CLI [3.12.0](https://desktop-release.q.us-east-1.amazonaws.com/3.12.0/kirocli-x86_64-linux.zip) is the first with it (3.11.0 has none, and 3.11.1 bundles the same engine version).
+      - The MCP docs do not mention events, and no live run was made.
+    checked: 2026-12-28
+    since:
+      date: 2026-12-17
+      version: "3.12.0"
+      source: https://desktop-release.q.us-east-1.amazonaws.com/3.12.0/kirocli-x86_64-linux.zip
   skills:
     value: y
     method: changelog
@@ -178,7 +197,8 @@ cells:
       - In an untrusted workspace every MCP tool call asks, including tools in `autoApprove`.
       - *Gap*: the screen gates **interactive V3 sessions only**. `--no-interactive` runs and V1 and V2 sessions load workspace configuration without asking ([CLI trust docs](https://kiro.dev/docs/chat/permissions)); CLI 3.11.0 adds `--workspace-trust=untrusted` for headless runs.
       - The IDE changelog lists "Workspace Trust Security Fixes" in 1.6.32 (2026-12-02); the first IDE release with Workspace Trust is not dated here.
-    checked: 2026-12-21
+      - IDE [1.7.76](https://kiro.dev/changelog/ide/1-7-76) (2026-12-22) "keeps your own MCP servers stopped in untrusted workspaces".
+    checked: 2026-12-28
     since:
       date: 2026-10-20
       version: "2.33.0"

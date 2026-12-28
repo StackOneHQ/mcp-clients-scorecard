@@ -8,7 +8,7 @@ logo: icon-kiro-crew.png
 website: https://kiro.dev/crew/
 docs: https://kiro.dev/docs/crew/capabilities/mcp-tools/
 repo: https://github.com/kirodotdev/KiroCrew
-version_checked: "0.16.1"
+version_checked: "0.17.0"
 tracker:
   repo: kirodotdev/KiroCrew
   mcp_in_title: true
@@ -24,8 +24,9 @@ cells:
       - The client for script crons (`ctx.call_tool`) sends `2024-11-05` (`cron_script_mcp.py` line 281).
       - **In a chat the MCP client is the selected harness** (Kiro CLI by default, or Claude Code, Codex and others), with Crew as its ACP client. For a shared stdio server the gateway forwards the harness's own `initialize`, adding only extensions (`backend_handshake.py` line 262), so the harness picks the version.
       - The gateway answers every `server/discover` with `-32601` (`daemon/connection.py` lines 919-932), so a shared server is never reached on 2026-07-28. Unshared and URL servers are the harness's alone.
+      - The preview events client added in 0.17.0 offers 2026-07-28 through `server/discover` to the servers it polls; the constant above is unchanged.
       - No live handshake was run, and the pinned KAS engine bundle was not unpacked.
-    checked: 2026-12-21
+    checked: 2026-12-28
   code_mode:
     value: n
     method: docs
@@ -34,8 +35,9 @@ cells:
       **No** code mode: the agent calls MCP tools one at a time, and no code at v0.16.1 lets the model write a program that calls them.
 
       - Searched `run_program`, `execute_code`, `programmaticToolCalling`, programmatic tool calling and code execution in commit bc4211a: the only code execution hits are security comments.
+      - The same search of v0.17.0 (2026-12-28) found no MCP code mode either.
       - Script crons call MCP tools with `ctx.call_tool`, but they **bypass the model** and run as scheduled jobs, so they are not code mode.
-    checked: 2026-12-21
+    checked: 2026-12-28
   tool_search:
     value: y
     label: Catalog
@@ -75,19 +77,26 @@ cells:
     evidence: |-
       **No** MCP Tasks: the MCP docs never mention it, and none of its identifiers appear in Crew's code at v0.16.1.
 
-      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result`, `tasks/cancel` and `capabilities.tasks` in commit bc4211a.
+      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result`, `tasks/cancel` and `capabilities.tasks` in commit bc4211a, and `tasks/get` and the extension id again in v0.17.0 (2026-12-28).
+      - The [pinned KAS engine](https://kas.crew.kiro.dev/kas/0.66.179-node22.23.4/manifest.json) (0.66.179) does carry MCP tasks; whether it works through Crew is *not* established, so it is not counted.
       - Crew's own Task Runner (agent runs from a spec file) is a separate feature, not the MCP extension.
-    checked: 2026-12-21
+    checked: 2026-12-28
   events:
-    value: n
-    method: docs
-    source: https://kiro.dev/docs/crew/capabilities/mcp-tools/
+    value: p
+    method: source
+    source: https://github.com/kirodotdev/KiroCrew/blob/2cb0d6c6f8d4fd2a7778c3c68889987ccbc02137/src/kiro_crew/channel_host/shim.py#L424-L492
     evidence: |-
-      **No** MCP Events: the MCP docs never mention it, and none of its identifiers appear in Crew's code at v0.16.1.
+      Partial: 0.17.0 polls MCP events and wakes a Bot, **behind the `mcp_events` Feature Preview, off by default**.
 
-      - Searched `io.modelcontextprotocol/events`, `events/list`, `events/subscribe`, `events/poll` and `events/stream` in commit bc4211a.
-      - Crew's webhooks, schedules and monitors are its own triggers, not MCP events.
-    checked: 2026-12-21
+      - `SpecEventsShim` calls `events/poll` on any kit server with `io.modelcontextprotocol/events`, after probing it with `events/list` ([`auto_detect.py`](https://github.com/kirodotdev/KiroCrew/blob/2cb0d6c6f8d4fd2a7778c3c68889987ccbc02137/src/kiro_crew/channel_host/auto_detect.py#L249)).
+      - Only subscriptions listed in `channel_servers.auto_event_subscriptions` run, and **only by polling**: push-only events are left out.
+      - A harness that speaks events itself gets no shim. The [pinned KAS engine](https://kas.crew.kiro.dev/kas/0.66.179-node22.23.4/manifest.json) (0.66.179), default for Bot sessions, carries its own events client; it was *not* run through Crew, so it does not set the grade.
+      - v0.16.1 has none of the identifiers.
+    checked: 2026-12-28
+    since:
+      date: 2026-12-24
+      version: "0.17.0"
+      source: https://github.com/kirodotdev/KiroCrew/releases/tag/v0.17.0
   skills:
     value: n
     method: docs
@@ -96,8 +105,9 @@ cells:
       **No** MCP skills: the Skills docs cover local markdown skills only, and Crew's code has no `skills/list` request.
 
       - Searched `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` in commit bc4211a: the `skill://` hits are Kiro agent `resources` for local skills, not server skills.
+      - v0.17.0 (searched 2026-12-28) still has no `skills/list` or `io.modelcontextprotocol/skills`.
       - The [capabilities docs](https://kiro.dev/docs/crew/capabilities/) say the skills and MCP servers of installed Kiro Powers *do not* reach sessions yet.
-    checked: 2026-12-21
+    checked: 2026-12-28
   cimd:
     value: n
     method: source

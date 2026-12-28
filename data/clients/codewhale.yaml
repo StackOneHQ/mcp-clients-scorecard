@@ -53,7 +53,12 @@ cells:
       - The [tool surface doc](https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/docs/TOOL_SURFACE.md#L164) says "MCP and plugin tools are normally deferred".
       - With code mode on, `tool_search` leaves the wire and the same search runs as `tools.search` inside `execute_tools`; `code_mode = false` brings `tool_search` back.
       - The `bm25` matcher (`discover_tools_with_bm25_like_in`, `tool_catalog.rs:1500`) is an integer-weighted term scorer with synonym expansion, not the textbook BM25 formula.
-    checked: 2026-12-21
+      - MCP tools have been deferred behind `tool_search_tool_bm25` and `tool_search_tool_regex` since v0.3.21 (`src/core/engine.rs` at that tag).
+    checked: 2026-12-28
+    since:
+      date: 2026-02-19
+      version: "0.3.21"
+      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.3.21
   apps:
     value: p
     method: docs

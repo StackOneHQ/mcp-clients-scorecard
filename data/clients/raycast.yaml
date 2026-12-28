@@ -1,0 +1,167 @@
+# Raycast. Field reference: data/README.md. After editing, run npm run build.
+name: Raycast
+group: app
+tier: B
+note: Covers Raycast AI in the launcher and Raycast Agents, the separate Mac coding app; a cell counts when either one does it.
+logo: gh-raycast.png
+website: https://www.raycast.com
+docs: https://manual.raycast.com/ai/model-context-protocol
+repo: null
+version_checked: "2.18.1"
+tracker: null
+cells:
+  protocol:
+    value: 2026-07-28
+    fallback: 2025-11-25
+    method: source
+    source: https://x-r2.raycast-releases.com/Raycast.Package_2.18.1.0_cb8091f1e1_x64.msix
+    evidence: |-
+      Source: Raycast AI 2.18.1 negotiates the version automatically and speaks **2026-07-28**, falling back to 2025-11-25 for older servers.
+
+      - `Raycast/backend/mcp-client-sdk.cjs` in the Windows package lists `2026-07-28` as its newer protocol revision, with `2025-11-25` as the latest older one.
+      - `backend/index.mjs` creates the client with `versionNegotiation` in mode `auto` and retries with `legacy` initialization when the version probe fails.
+      - Raycast Agents 0.13.0 ([download](https://www.raycast.com/agents/download)) is built on `rmcp` 3.11.0 and its binary carries `2026-07-28` and `server/discover`.
+      - The manual names no revision, and the bundles were read, not probed live.
+    checked: 2026-12-28
+  code_mode:
+    value: n
+    method: docs
+    source: https://manual.raycast.com/agents/connectors
+    evidence: |-
+      **Not documented** and no way to turn it on was found, although Raycast Agents 0.13.0 contains code mode strings.
+
+      - `libagents_core.dylib` in the [Agents download](https://www.raycast.com/agents/download) describes a thread option `code_mode`: "Give the thread execute_code and reach every extension from it".
+      - Neither the manual nor the changelog mentions it, and no control for it was found in the app's interface code.
+      - The Raycast AI 2.18.1 backend defines no `execute_code` tool and removes the `code_mode` option from the thread configuration it exposes.
+    checked: 2026-12-28
+  tool_search:
+    value: y
+    label: BM25 search
+    quality: strong
+    method: source
+    source: https://x-r2.raycast-releases.com/Raycast.Package_2.18.1.0_cb8091f1e1_x64.msix
+    evidence: |-
+      Source: Raycast AI defers tool schemas by default and gives the model a `search_tools` tool that **ranks them with BM25**.
+
+      - In `Raycast/backend/index.mjs` 2.18.1, the thread setting `toolSearchEnabled` defaults to true and tools of extensions not already loaded or mentioned are marked deferred.
+      - The `search_tools` ranking uses BM25 term weighting (k1 1.2, b 0.75) with an exact name boost.
+      - Raycast Agents 0.13.0 carries `tool_host/search_tools.rs` in `libagents_core.dylib` too.
+      - The manual does not describe the search tool, and it was read from the bundle, not run.
+    checked: 2026-12-28
+    summary: Raycast does not send every tool to the model up front; the model searches for the tools it needs.
+    summary_for: y
+  apps:
+    value: n
+    method: docs
+    source: https://manual.raycast.com/ai/model-context-protocol
+    evidence: |-
+      Docs: the MCP pages describe tools, permissions and sign-in, with **no MCP Apps** support.
+
+      - The Raycast Agents [MCP Connectors page](https://manual.raycast.com/agents/connectors) does not mention it either.
+      - A search of the Raycast AI 2.18.1 backend and the Raycast Agents 0.13.0 binaries for `io.modelcontextprotocol/ui`, `ui://` and `mcp-app` finds nothing.
+    checked: 2026-12-28
+  tasks:
+    value: n
+    method: docs
+    source: https://manual.raycast.com/ai/model-context-protocol
+    evidence: |-
+      **Not documented**: neither MCP page names tasks, and no Raycast client code declaring the extension was found.
+
+      - In Raycast AI 2.18.1 the client declares only form elicitation; `tasks/get` and `tasks/result` appear only in bundled SDK code.
+      - Raycast Agents 0.13.0 carries `io.modelcontextprotocol/tasks` and `tasks/get` next to `rmcp` protocol types; the compiled binary shows no Raycast task handling, but this could *not* be ruled out from strings.
+    checked: 2026-12-28
+  events:
+    value: n
+    method: docs
+    source: https://manual.raycast.com/ai/model-context-protocol
+    evidence: |-
+      **Not documented**: neither MCP page nor the changelog names MCP events or server triggers.
+
+      - A search of the Raycast AI 2.18.1 backend and the Raycast Agents 0.13.0 binary for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` finds nothing.
+    checked: 2026-12-28
+  skills:
+    value: n
+    method: docs
+    source: https://manual.raycast.com/ai/skills
+    evidence: |-
+      Docs: skills come from **folders on disk only**, not from MCP servers.
+
+      - Raycast AI scans folders such as `~/.claude/skills` and `~/.agents/skills`, and [Raycast Agents](https://manual.raycast.com/agents/skills) adds repository folders.
+      - The Raycast AI 2.18.1 client bundle has no `io.modelcontextprotocol/skills` or `skill://`.
+      - Raycast Agents 0.13.0 carries `skills/list` and `io.modelcontextprotocol/skills` among protocol types, but its skill sources are `local`, `organization` and `repository`, and no server skill loading was found.
+    checked: 2026-12-28
+  cimd:
+    value: y
+    method: source
+    source: https://x-r2.raycast-releases.com/Raycast.Package_2.18.1.0_cb8091f1e1_x64.msix
+    evidence: |-
+      Source: Raycast offers its own **client ID metadata document** to authorization servers that support it.
+
+      - In Raycast AI 2.18.1 the default `clientMetadataUrl` is `https://www.raycast.com/.well-known/oauth-client-metadata/raycast-mcp.json`, used except with the HTTPS web redirect.
+      - Raycast Agents 0.13.0 carries its own `oauth-client-metadata/raycast.json` URL.
+      - [Changelog 0.66](https://www.raycast.com/changelog/macos/0-66) reads "MCP: Add support for CIMD".
+      - The manual only mentions Dynamic Client Registration and static credentials.
+    checked: 2026-12-28
+    since:
+      date: 2026-06-24
+      version: "0.66"
+      source: https://www.raycast.com/changelog/macos/0-66
+  id_jag:
+    value: n
+    method: docs
+    source: https://manual.raycast.com/ai/model-context-protocol
+    evidence: |-
+      Docs: HTTP sign-in lists dynamic OAuth, static OAuth credentials and headers, with **no enterprise-managed authorization**.
+
+      - A search of the Raycast AI 2.18.1 backend and the Raycast Agents 0.13.0 binary for `id-jag`, `jwt-bearer` and `enterpriseManaged` finds only an ID-JAG token type in the bundled MCP SDK and an `enterpriseManaged` field in an unrelated bundled status schema.
+    checked: 2026-12-28
+  elicitation:
+    value: p
+    method: source
+    source: https://x-r2.raycast-releases.com/Raycast.Package_2.18.1.0_cb8091f1e1_x64.msix
+    evidence: |-
+      Source: Raycast AI declares **form elicitation only**, with no URL mode.
+
+      - `Raycast/backend/index.mjs` 2.18.1 creates the client with `capabilities: {elicitation: {form: {}}}` and handles `elicitation/create`.
+      - [Changelog 2.14](https://www.raycast.com/changelog/macos/2-14): servers can ask for missing details or a confirmation with a form in the chat composer.
+      - Raycast Agents 0.13.0 carries URL elicitation protocol types, but no URL prompt was found in its interface code, so URL mode there is *not* established.
+    checked: 2026-12-28
+    since:
+      date: 2026-11-27
+      version: "2.14"
+      source: https://www.raycast.com/changelog/macos/2-14
+    summary: A server can ask you to fill in a form while a tool runs; asking you to open a web page is not supported in Raycast AI.
+    summary_for: p
+  list_changed:
+    value: y
+    method: source
+    source: https://x-r2.raycast-releases.com/Raycast.Package_2.18.1.0_cb8091f1e1_x64.msix
+    evidence: |-
+      Source: Raycast AI **replaces its tool list** when a server sends a tool change notice.
+
+      - `Raycast/backend/index.mjs` 2.18.1 passes `listChanged.tools.onChanged` to the client, which stores the new tools and saves them.
+      - Raycast Agents 0.13.0 carries `notifications/tools/list_changed`; its handling was not read.
+    checked: 2026-12-28
+  admin_policy:
+    value: y
+    method: docs
+    source: https://manual.raycast.com/enterprise/mcp-servers
+    evidence: |-
+      Docs: Enterprise managers push MCP servers to every member of Raycast AI and can **allow only those servers**.
+
+      - With **Only Allow These Servers** on, members cannot add their own, and servers they added stop working.
+      - Available on Mac and Windows; the page says to contact Raycast if the feature is not yet enabled for an organization.
+      - Raycast currently connects members only to remote servers from this list.
+      - The page covers Raycast AI and does *not* say the policy applies to Raycast Agents.
+    checked: 2026-12-28
+  project_trust:
+    value: n
+    method: docs
+    source: https://manual.raycast.com/agents/connectors
+    evidence: |-
+      Docs: **no repository-level MCP config is documented**: connectors are added in the app's settings.
+
+      - Raycast AI servers are added with the **Install MCP Server** command or imported from a JSON file.
+      - Raycast Agents reads instruction files and [repository skills](https://manual.raycast.com/agents/skills) from the working folder, but no page says it reads a project MCP file.
+      - The 0.13.0 binary names `.mcp.json` beside `.claude.json` and `config.toml`; whether that is only for import was not established, and nothing was run.
+    checked: 2026-12-28

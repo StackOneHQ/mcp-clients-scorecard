@@ -95,13 +95,13 @@ cells:
     method: issue
     source: https://github.com/aaif-goose/goose/issues/12068
     evidence: |-
-      Issue: **host support for SEP-2640 is requested in issue #12068 (still open on 2026-12-21)** and no pull request has merged.
+      Issue: **host support for SEP-2640 is requested in issue #12068 (still open on 2026-12-28)** and no pull request has merged.
 
       - PR #12724 was closed on 2026-11-17 without merging, and its rebased replacement PR #13645 was closed on 2026-12-10 without merging.
-      - Its author closed #13645 in favour of PR #14179, which reworks it as an opt-in `McpSkillsOperation` in `oi-kit-agent` and was **still open** (updated 2026-12-17).
+      - Its author closed #13645 in favour of PR #14179, which reworks it as an opt-in `McpSkillsOperation` in `oi-kit-agent` and was **still open** on 2026-12-28 (updated 2026-12-23).
       - A search of the v1.64.0 tree (commit 360f14e) for `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` finds no client code.
       - The v1.64.0 release notes list only local skill work (hidden directories skipped during discovery).
-    checked: 2026-12-21
+    checked: 2026-12-28
   cimd:
     value: y
     method: source
@@ -152,16 +152,21 @@ cells:
     checked: 2026-12-21
   admin_policy:
     value: p
-    method: docs
-    source: https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/allowlist.md
+    method: source
+    source: https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/config/extension_install.rs#L16-L23
     evidence: |-
-      Docs: administrators can publish an **extension allowlist** that goose fetches from the `GOOSE_ALLOWLIST` URL, but it only gates *installing* extensions and is *not* set centrally.
+      Administrators can publish an **extension allowlist** that goose fetches from the `GOOSE_ALLOWLIST` URL, but it only gates *installing* extensions and is *not* set centrally.
 
       - Each user's environment sets `GOOSE_ALLOWLIST`; with it unset, no allowlist restrictions apply.
-      - The v1.64.0 guide (narrowed by PR 13576, merged 2026-12-07) says it is **not a general extension allowlist**: it covers Desktop installation links and not recipes, schedules, `config.yaml` extensions or `--with-extension`, and the packaged Desktop app has no built-in way to set it.
+      - The v1.64.0 [guide](https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/allowlist.md) (narrowed by PR 13576, merged 2026-12-07) says it is **not a general extension allowlist**: it covers Desktop installation links and not recipes, schedules, `config.yaml` extensions or `--with-extension`, and the packaged Desktop app has no built-in way to set it.
       - The code also reads it in the CLI `plugin import-server` path (`crates/goose/src/config/extension_install.rs`, called from `crates/goose-cli/src/cli.rs`) and in the Desktop fetcher `ui/desktop/src/allowlistFetcher.ts`.
+      - `GOOSE_ALLOWLIST` first shipped in **v1.0.17** (PR #1848).
       - No managed settings file or denylist for servers a user already configured is documented.
-    checked: 2026-12-21
+    checked: 2026-12-28
+    since:
+      date: 2025-04-01
+      version: "1.0.17"
+      source: https://github.com/aaif-goose/goose/releases/tag/v1.0.17
   project_trust:
     value: n
     method: source

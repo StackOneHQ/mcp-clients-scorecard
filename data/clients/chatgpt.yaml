@@ -15,11 +15,10 @@ cells:
     evidence: |-
       Docs: ChatGPT supports **MCP 2.0 HTTP (protocol version `2026-07-28`)**, with `server/discover` carrying the server's `events` capability.
 
-      - The MCP Events page now says ChatGPT supports events "over Streamable HTTP using `initialize`, or over MCP 2.0 HTTP (protocol version `2026-07-28`)".
-      - Its earlier wording, "requires MCP 2.0", is gone, so ChatGPT also speaks an `initialize` version; the docs do not name it.
+      - The MCP Events page says ChatGPT supports events "over Streamable HTTP using `initialize`, or over MCP 2.0 HTTP (protocol version `2026-07-28`)".
+      - ChatGPT also speaks an `initialize` version; the docs do not name it.
       - The auth page applies the 2026-07-28 authorization response validation rules to ChatGPT and Codex.
-      - Re-read on 2026-12-21: the page still says the same.
-    checked: 2026-12-21
+    checked: 2026-12-28
   code_mode:
     value: n
     method: docs
@@ -28,8 +27,8 @@ cells:
       Programmatic Tool Calling is documented **only for the OpenAI API**.
 
       - The doc describes it as "Let models compose and run JavaScript that orchestrates tool calls".
-      - No ChatGPT plugin doc or release note through 2026-12-18 offers it for MCP tools.
-    checked: 2026-12-21
+      - No ChatGPT plugin doc or release note through 2026-12-23 offers it for MCP tools.
+    checked: 2026-12-28
   tool_search:
     value: n
     method: docs
@@ -40,7 +39,7 @@ cells:
       - Deferred tools use `defer_loading: true`.
       - The ChatGPT custom MCP server guide says all tools an app exposes are available, with no tool search.
       - Re-read on 2026-12-21: the plugin and help pages still describe no tool search in ChatGPT.
-    checked: 2026-12-21
+    checked: 2026-12-28
   apps:
     value: y
     method: docs
@@ -59,8 +58,8 @@ cells:
 
       - The plugin MCP server, auth and custom MCP server docs never mention `io.modelcontextprotocol/tasks`.
       - OpenAI replied to the community request on 2026-09-07 with no timeline.
-      - Re-read on 2026-12-21: the same pages and the release notes through 2026-12-18 still never mention it.
-    checked: 2026-12-21
+      - The release notes through 2026-12-23 do not mention MCP tasks.
+    checked: 2026-12-28
   events:
     value: p
     method: docs
@@ -69,11 +68,10 @@ cells:
       The page says ChatGPT supports **"webhook delivery and callback verification"** from the draft MCP Events spec.
 
       - Polling, streaming and the `gap` and `terminated` notifications are *not* supported.
-      - This applies in Work chats only.
-      - Re-read on 2026-12-21: the page says the same, and now lists the web and desktop apps when the task runs in the cloud, plus dots.
-    summary: Receives events by webhook in Work chats; polling and streaming are not supported.
+      - It works in eligible conversations on the web or desktop app when the task runs in the cloud, and with dots.
+    summary: Receives events by webhook for tasks that run in the cloud and with dots; polling and streaming are not supported.
     summary_for: p
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-09-29
       source: https://help.openai.com/en/articles/6825453-chatgpt-release-notes
@@ -82,14 +80,16 @@ cells:
     method: docs
     source: https://developers.openai.com/plugins/build/skills.md
     evidence: |-
-      Docs: skills reach ChatGPT **packaged inside a plugin**, not served by an MCP server; no page in the Plugins docs mentions `skills/list`, `skill://` or SEP-2640. Re-read on 2026-12-21 with no change; the 2026-07-09 skills release note covers skills inside plugins.
-    checked: 2026-12-21
+      Docs: skills reach ChatGPT **packaged inside a plugin**, not served by an MCP server.
+
+      No page in the Plugins docs read on 2026-12-28 mentions `skills/list`, `skill://` or SEP-2640, and the 2026-07-09 skills release note covers skills inside plugins.
+    checked: 2026-12-28
   cimd:
     value: y
     method: docs
     source: https://developers.openai.com/plugins/build/auth
     evidence: The plugin auth page says "ChatGPT prioritizes CIMD when it is available", with DCR as the builder's alternative.
-    checked: 2026-10-30
+    checked: 2026-12-28
   id_jag:
     value: p
     method: docs
@@ -102,7 +102,7 @@ cells:
       - The beta *excludes* custom plugins a workspace owns, and Microsoft Entra Agent ID is "coming soon".
     summary: Admins of Business and Enterprise workspaces can turn on ID-JAG automatic sign-in for 21 supported plugins in beta; custom plugins are excluded.
     summary_for: p
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-12-17
       source: https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes
@@ -111,8 +111,10 @@ cells:
     method: docs
     source: https://developers.openai.com/plugins/build/mcp-server
     evidence: |-
-      The plugin MCP server page says "Use MCP elicitation when the server needs structured information that was not provided in the original tool call", but **not whether form or URL mode** is meant. This stays `p` until both modes are confirmed. Re-read on 2026-12-21 with no change.
-    checked: 2026-12-21
+      The plugin MCP server page says "Use MCP elicitation when the server needs structured information that was not provided in the original tool call", but **not whether form or URL mode** is meant.
+
+      This stays `p` until both modes are confirmed.
+    checked: 2026-12-28
   list_changed:
     value: n
     method: docs
@@ -124,7 +126,7 @@ cells:
       - With it on, each connection discovers its own tools, but the article never mentions `notifications/tools/list_changed`.
       - An admin pulls changes with the Refresh button in workspace settings.
       - Re-read on 2026-12-21: the article is unchanged on this point.
-    checked: 2026-12-21
+    checked: 2026-12-28
   admin_policy:
     value: y
     method: docs
@@ -136,7 +138,7 @@ cells:
       - After publishing, an admin chooses which of the server's tools the app can use.
       - This governs ChatGPT on the web; it is a workspace allow list rather than a per-server URL pattern.
       - The [release note of 2025-06-04](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) already says that on Team, Enterprise and Edu plans only admins can build and deploy custom MCP connectors, which dates `since`.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2025-06-04
       source: https://help.openai.com/en/articles/6825453-chatgpt-release-notes
@@ -149,6 +151,6 @@ cells:
 
       - Setup is entering the server's public HTTPS endpoint under `Connection`, then an admin publishes it for the workspace.
       - The page names no project file and no folder-trust step.
-    checked: 2026-12-21
+    checked: 2026-12-28
     summary: ChatGPT adds MCP servers in its own settings and has no repository-level config file, so a cloned repository cannot define one.
     summary_for: n

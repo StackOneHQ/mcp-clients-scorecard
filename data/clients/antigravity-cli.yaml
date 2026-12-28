@@ -6,17 +6,17 @@ logo: icon-antigravity.svg
 website: https://antigravity.google/product/antigravity-cli
 docs: https://antigravity.google/docs/cli/mcp
 repo: null
-version_checked: "1.6.1"
+version_checked: "1.6.4"
 tracker: null
 cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/linux-x64/cli_linux_x64.tar.gz
+    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz
     evidence: |-
-      Own probe of `agy` 1.6.1 on 2026-12-21: it **opened with `server/discover` on 2026-07-28** and stayed on it.
+      Own probe of `agy` 1.6.4 on 2026-12-28: it **opened with `server/discover` on 2026-07-28** and stayed on it.
 
-      - Ran the linux-x64 1.6.1 build with a local stdio server in `~/.gemini/config/mcp_config.json`.
+      - Ran the linux-x64 1.6.4 build with a local stdio server in `~/.gemini/config/mcp_config.json`.
       - The request carried `io.modelcontextprotocol/protocolVersion` 2026-07-28 and `clientInfo` `antigravity-client`.
       - It then sent `tools/list` and `subscriptions/listen` on 2026-07-28.
       - Docs and changelog name no revision.
@@ -43,8 +43,9 @@ cells:
       - The CLI writes each tool's schema to `~/.gemini/antigravity-cli/mcp/<serverName>/<toolName>.json`.
       - The agent then calls the tool through the built-in `call_mcp_tool`.
       - The probe of 1.6.1 wrote `~/.gemini/antigravity-cli/mcp/probe/ping.json`.
+      - CLI [1.3.3](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.3.3) (2026-10-10) already speaks of discovering MCP tools on demand, and the oldest downloadable build, 1.0.4, has `call_mcp_tool`; the first release is *not* established.
       - Docs also let a server mark single tools `eager` so they load up front as `mcp_<serverName>_<toolName>`.
-    checked: 2026-12-21
+    checked: 2026-12-28
   apps:
     value: na
     method: docs
@@ -61,19 +62,20 @@ cells:
 
       - Capabilities were only `elicitation` and `roots`.
       - No `tasks/get`, `tasks/result` or `io.modelcontextprotocol/tasks` in the binary.
-    checked: 2026-12-21
+      - The [1.6.4 binary](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz) (searched 2026-12-28) has none of them either.
+    checked: 2026-12-28
   events:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/linux-x64/cli_linux_x64.tar.gz
-    evidence: "Source: **no** `events/list`, `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 1.6.1 binary. The docs and changelog through 1.6.1 do not mention MCP events."
-    checked: 2026-12-21
+    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz
+    evidence: "Source: **no** `events/list`, `events/subscribe`, `notifications/events` or `io.modelcontextprotocol/events` in the 1.6.4 binary. The docs and changelog through 1.6.4 do not mention MCP events."
+    checked: 2026-12-28
   skills:
     value: n
     method: docs
     source: https://antigravity.google/docs/skills
-    evidence: "Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skills/get`, `skill://` or `io.modelcontextprotocol/skills` in the 1.6.1 binary."
-    checked: 2026-12-21
+    evidence: "Docs: skills load from `.agents/skills` folders and plugins, and the docs **do not mention skills served by MCP servers**. No `skills/list`, `skills/get`, `skill://` or `io.modelcontextprotocol/skills` in the 1.6.1 binary, or in the [1.6.4 binary](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz) (searched 2026-12-28)."
+    checked: 2026-12-28
   cimd:
     value: y
     method: docs
@@ -92,9 +94,9 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/linux-x64/cli_linux_x64.tar.gz
-    evidence: "Source: **no** `id-jag`, `urn:ietf:params:oauth:token-type:id-jag` or `enterpriseManaged` in the 1.6.1 binary, and no doc or changelog entry for Cross App Access. The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers."
-    checked: 2026-12-21
+    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz
+    evidence: "Source: **no** `id-jag`, `urn:ietf:params:oauth:token-type:id-jag` or `enterpriseManaged` in the 1.6.4 binary, and no doc or changelog entry for Cross App Access. The MCP auth docs list Google ADC, OAuth (manual client, CIMD, DCR) and custom headers."
+    checked: 2026-12-28
   elicitation:
     value: y
     method: probe
@@ -103,20 +105,20 @@ cells:
       Own probe of 1.6.1: the handshake declares **form and url elicitation**.
 
       - `server/discover` carried `elicitation: {form: {}, url: {}}` in `io.modelcontextprotocol/clientCapabilities`.
-      - The binary handles `elicitation/create`.
-    checked: 2026-12-21
+      - The binary handles `elicitation/create`, as does 1.6.4.
+      - The oldest downloadable build, 1.0.4, already has a `handleElicitation` handler, and the first release is *not* established.
+    checked: 2026-12-28
   list_changed:
-    value: y
+    value: p
     method: probe
-    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/linux-x64/cli_linux_x64.tar.gz
+    source: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/linux-x64/cli_linux_x64.tar.gz
     evidence: |-
-      Own probe of 1.6.1: the CLI **re-listed after the notice in 28 of 29 runs**: 27 of 27 in a repeated hand probe, then 1 of 2 in the full probe run on 2026-12-21.
+      Own probe of 1.6.4 on 2026-12-28: the CLI subscribes to tool changes, but it **re-listed after the notice in only 20 of 24 runs**.
 
-      - It opened `subscriptions/listen` with `toolsListChanged: true` every time, and sent a second `tools/list` after each `notifications/tools/list_changed`.
-      - It wrote the new tool's schema file, `ping_1.json`, next to `ping.json`.
-      - Version 1.5.26 re-listed in only 10 of 12 runs and 1.5.18 in 5 of 11, so the earlier partial grade came from an intermittent miss that 1.6.1 showed once in 29 runs.
+      - It opened `subscriptions/listen` with `toolsListChanged: true` in those runs, and every run received `notifications/tools/list_changed`; 4 runs sent no second `tools/list`. The full probe run the same day also missed it.
+      - Version 1.6.1 re-listed in 28 of 29 runs, 1.5.26 in 10 of 12 and 1.5.18 in 5 of 11, so the miss is intermittent. The binary is closed source, so the cause is not known.
       - The [MCP docs](https://antigravity.google/docs/cli/mcp) describe re-fetching `tools/list` on `notifications/tools/list_changed` without a restart.
-    checked: 2026-12-21
+    checked: 2026-12-28
   admin_policy:
     value: y
     method: changelog
@@ -144,7 +146,8 @@ cells:
 
       - The only trust sentence on the MCP page sits under the App tab: "Repository-level `mcp_config.json` files stay blocked in Restricted Mode until you trust the workspace"; the CLI tab has none.
       - The CLI does ask for workspace trust (the 1.6.1 binary has a workspace trust store and its changelog names the trust dialog and workspace-local hooks loading "after trusting a folder"), but nothing found ties it to MCP servers.
+      - The [workspace trust page](https://antigravity.google/docs/workspace-trust) is about the App and says the CLI "uses its own separate startup trust prompt"; no CLI [release note](https://github.com/google-antigravity/antigravity-cli/releases) through 1.6.4 ties that prompt to MCP servers.
       - Own run of the 1.6.1 binary with no sign-in: a server in the global `~/.gemini/config/mcp_config.json` started, a server in a project `.agents/mcp_config.json` did not, even with the folder listed in `trustedWorkspaces`. That cannot tell a trust block from sign-in order, so an authenticated probe should settle it.
     summary: The CLI reads a workspace MCP file and no approval or trust step for it is documented; only the desktop app is documented as blocking it until trust.
     summary_for: n
-    checked: 2026-12-21
+    checked: 2026-12-28

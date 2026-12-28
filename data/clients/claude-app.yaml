@@ -13,18 +13,17 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.35363.2_amd64.deb
+    source: https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.3155.2_amd64.deb
     evidence: |-
-      Source: Claude Desktop 18.35363.2 **tries 2026-07-28 first** for remote connectors and for extensions on its built-in Node, and falls back to 2025-11-25.
+      Source: Claude Desktop 20.3155.2 **tries 2026-07-28 first** for remote connectors and for extensions on its built-in Node, and falls back to 2025-11-25.
 
-      - Read in `app.asar` of the official Linux package (sha256 checked against the apt index), `.vite/build/index.chunk-2msQmYUI.js`. The same logic was in 6.28899.6.
+      - Read in `app.asar` of the official Linux package (sha256 checked against the apt index); the same logic was in 6.28899.6, 18.35363.2 and 19.39161.4.
       - Remote connectors connect with `versionNegotiation: { mode: "auto" }`: `server/discover` on 2026-07-28, then `initialize` on "2025-11-25" if the server does not answer it.
       - Desktop extensions on the built-in Node get the same check from a separate era probe. Other local stdio servers start on 2025-11-25 (*"exec lane pinned"*).
       - A remote feature flag (`1942337209`, `rule:"remote"`) turns all of this back to 2025-11-25. It is off by default.
       - *Not* probed live: the app starts MCP servers only after sign-in.
-      - Re-read on 2026-12-21 in `app.asar` of [Claude Desktop 19.39161.4](https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.4_amd64.deb): `versionNegotiation` is still `mode: "auto"` for remote connectors, the *"exec lane pinned"* legacy path is still there, and flag `1942337209` is still `rule:"remote"` (strings only, not run).
       - This is the Desktop app, as in the Code mode cell. Claude in the browser connects to remote connectors from Anthropic's servers. The [connector docs](https://claude.com/docs/connectors/building/elicitation.md) say Claude asks each server for 2026-07-28 with `server/discover`, and that some connections still use the older `initialize` handshake.
-    checked: 2026-12-21
+    checked: 2026-12-28
     fallback: 2025-11-25
   code_mode:
     value: p
@@ -40,7 +39,7 @@ cells:
       - Nothing announces it for connectors in Chat or Cowork. The desktop changelog through 19.39161.4 (2026-12-18) adds none.
     summary: Code Mode is an experimental, opt-in feature in the desktop app's Code tab; it is not announced for chat connectors.
     summary_for: p
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-12-08
       version: "18.57950.1"
@@ -53,7 +52,7 @@ cells:
     source: https://support.claude.com/en/articles/13730515-manage-claude-s-tool-access
     evidence: |-
       The default Auto mode lets Claude decide "dynamically which connectors to load", and **ranking is not documented**. On demand mode loads no connector "until Claude searches for the right one based on your request".
-    checked: 2026-10-30
+    checked: 2026-12-28
   apps:
     value: y
     method: docs
@@ -85,8 +84,9 @@ cells:
 
       - The [2026-12-15 beta announcement](https://claude.com/changelog/mcp-event-subscriptions-in-claude-code) covers **Claude Code in a local terminal** (v2.1.345 or later, `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`, Pro, Max and Ultra).
       - The [Claude Code MCP docs](https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server) require a local interactive terminal session and say claude.ai connectors "aren't supported yet".
-      - The Desktop changelog through v19.39161.4 (2026-12-18) and the Claude Code desktop docs never mention it.
-    checked: 2026-12-21
+      - Claude Desktop 20.3155.2 has no `events/list`, `events/subscribe`, `events/poll` or `io.modelcontextprotocol/events` in `app.asar`.
+      - The Desktop changelog through v19.56994.1 (2026-12-22) never mentions it.
+    checked: 2026-12-28
   skills:
     value: y
     method: changelog
@@ -95,8 +95,8 @@ cells:
       Changelog 2026-12-18: skills over MCP are **generally available, on by default for Pro, Max and Ultra**, after the 2026-11-24 public beta.
 
       - Team and Enterprise are off by default until an organization turns it on; it turns on by default for eligible Team and Enterprise members on 2027-01-21.
-      - Open issue [claude-ai-mcp#1160](https://github.com/anthropics/claude-ai-mcp/issues/1160) reports that *Cowork* does not run served skills yet.
-    checked: 2026-12-21
+      - Anthropic closed [claude-ai-mcp#1160](https://github.com/anthropics/claude-ai-mcp/issues/1160) on 2026-12-24: skills load in chats on web, desktop and mobile, in the *combined chat and Cowork experience* that is still rolling out.
+    checked: 2026-12-28
     since:
       date: 2026-11-24
       source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
@@ -109,7 +109,7 @@ cells:
 
       - It is used when the authorization server advertises `client_id_metadata_document_supported` and `none` auth.
       - Otherwise Claude falls back to DCR.
-    checked: 2026-10-30
+    checked: 2026-12-28
   id_jag:
     value: y
     method: docs
@@ -136,7 +136,7 @@ cells:
       - Caveats: the docs say "Don't expect these requests in Cowork where it's separate from chat", and servers on 2025-11-25 or earlier get no forms or links. Open issues 153 and 1085 report requests that never appear (leads, not sources).
     summary: Claude shows form and link requests from connectors in chat on the web, desktop and mobile; Cowork and older protocol versions are excluded.
     summary_for: p
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-11-24
       source: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
@@ -149,8 +149,8 @@ cells:
 
       - Desktop v18.35363.2 only changes that after a connector renames its tools, "your next message usually picks up the new names". That is not a live refresh.
       - Desktop v18.19841.1 refuses a call to a tool the server did not list when it last connected.
-      - Re-read on 2026-12-21: the issue is still open (last activity 2026-11-02), and the desktop changelog through 19.39161.4 only fixes tools lost after a short network loss.
-    checked: 2026-12-21
+      - Re-read on 2026-12-28: the issue is still open, with a new claude.ai report on 2026-12-23, and the desktop changelog through v19.56994.1 announces no live refresh.
+    checked: 2026-12-28
   admin_policy:
     value: y
     method: docs
@@ -162,8 +162,8 @@ cells:
       - Desktop v5.1231.0 (2026-11-10) makes servers added in the app, extensions included, follow the MCP allow list, deny list and plugins-only setting in an admin's Claude Code managed settings for local Code sessions.
       - Connectors in Chat and Cowork are governed from claude.ai organization settings, not those managed settings.
       - The 2025-06-26 Desktop Extensions announcement already lists enterprise controls: Group Policy and MDM support, blocking extensions or publishers, and private extension directories. That dates `since`.
-      - The desktop changelog through 19.39161.4 (2026-12-18) keeps adding managed MCP keys (`managedMcpServers` tool policy, `mcpWriteToolsAlwaysAllowEnabled`).
-    checked: 2026-12-21
+      - Later Desktop releases keep adding managed MCP keys (`managedMcpServers` tool policy, and `strictPluginOnlyCustomization` in v19.56994.1).
+    checked: 2026-12-28
     since:
       date: 2025-06-26
       source: https://www.anthropic.com/engineering/desktop-extensions
@@ -179,6 +179,6 @@ cells:
       - [Desktop docs](https://code.claude.com/docs/en/desktop): Desktop and the CLI read the same configuration, and the Code tab loads servers from `~/.claude.json` and `.mcp.json`.
       - Chat and Cowork connectors are set in the app or on claude.ai, with no repository-level file.
       - Not run in the app, and the approval dialog in the Code tab is not described, so this stays partial.
-    checked: 2026-12-21
+    checked: 2026-12-28
     summary: The Code tab reads a project's MCP file and the Claude Code engine asks for approval, but the app docs do not show that prompt and chat has no project config.
     summary_for: p

@@ -1,5 +1,5 @@
 # QwenPaw (personal AI assistant from the AgentScope team: web console, desktop app, TUI). Field reference: data/README.md. After editing, run npm run build.
-# Checked against the v2.3.1 tag (commit 48ed7eb7d51e12642b46d2e293d85363af9b828b), the newest non-prerelease. Since 2.3.1 MCP is the optional official plugin qwenpaw-mcp (plugins/protocol/mcp) and runs through the Driver layer in src/qwenpaw/drivers.
+# Checked against the v2.3.1.post1 tag (commit 4f833b729b179b76714ddff5bd1fcb6385bdf652), the newest non-prerelease. Since 2.3.1 MCP is the optional official plugin qwenpaw-mcp (plugins/protocol/mcp) and runs through the Driver layer in src/qwenpaw/drivers.
 name: QwenPaw
 group: app
 tier: C
@@ -8,7 +8,7 @@ logo: gh-agentscope-ai.png
 website: https://qwenpaw.agentscope.io/
 docs: https://qwenpaw.agentscope.io/docs/mcp.en.md
 repo: https://github.com/agentscope-ai/QwenPaw
-version_checked: "2.3.1"
+version_checked: "2.3.1.post1"
 tracker:
   repo: agentscope-ai/QwenPaw
   mcp_in_title: true
@@ -16,7 +16,7 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/plugins/protocol/mcp/mcp_streamable_http.py#L750-L808
+    source: https://github.com/agentscope-ai/QwenPaw/blob/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp/mcp_streamable_http.py#L750-L808
     evidence: |-
       Source: Streamable HTTP servers get a **`server/discover` probe for 2026-07-28** first, then one fallback to the `initialize` handshake of the MCP SDK (2025-11-25).
 
@@ -25,20 +25,20 @@ cells:
       - The legacy path and every stdio or SSE server use `mcp.ClientSession` (`mcp_stateful_client.py:234`), which sends `LATEST_PROTOCOL_VERSION` **2025-11-25** in both mcp 1.28.0 and 1.30.0.
       - The plugin requires `mcp>=1.28,<2.0` (`requirements.txt:1`, `pyproject.toml:62`) and the repo ships no lockfile at the tag.
       - The plugin is installed from the MCP page, or automatically when MCP servers are already configured (`plugins/protocol/mcp/README.md`).
-    checked: 2026-12-21
+    checked: 2026-12-28
     fallback: 2025-11-25
   code_mode:
     value: p
     method: source
-    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/src/qwenpaw/runtime/builder.py#L203-L212
+    source: https://github.com/agentscope-ai/QwenPaw/blob/4f833b729b179b76714ddff5bd1fcb6385bdf652/src/qwenpaw/runtime/builder.py#L203-L212
     evidence: |-
-      Source at v2.3.1: *experimental* **Code Mode** gives the model one `run_code` tool that runs a Python script calling every enabled tool, MCP tools included, and it is **off by default**.
+      Source at v2.3.1.post1: *experimental* **Code Mode** gives the model one `run_code` tool that runs a Python script calling every enabled tool, MCP tools included, and it is **off by default**.
 
       - `CodingModeConfig.enabled` defaults to `False` (`config/config.py:2169-2177`); the Console's Agent Config page has a Code Mode switch (`ReactAgentCard.tsx:141-195`).
       - With it on, `builder.py:203-212` wraps the toolkit in `build_code_mode_toolkit`; the Driver tools built from MCP servers are added to the tool list first (`builder.py:480-493`, `:567`), so a script calls them as `tools.<name>(...)`.
       - [Release notes 2.3.0](https://github.com/agentscope-ai/QwenPaw/releases/tag/v2.3.0) call it "experimental Python Code Mode" that combines enabled tools "including concurrent calls".
       - The [ACP docs](https://qwenpaw.agentscope.io/docs/acp-integration.en.md) add `qwenpaw acp --agent-mode code`, and say Code Mode does not enable the sandbox.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-11-11
       version: "2.3.0"
@@ -48,113 +48,113 @@ cells:
     label: Substring search inside Code Mode
     quality: basic
     method: source
-    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/src/qwenpaw/modes/coding/code_mode.py#L342-L350
+    source: https://github.com/agentscope-ai/QwenPaw/blob/4f833b729b179b76714ddff5bd1fcb6385bdf652/src/qwenpaw/modes/coding/code_mode.py#L342-L350
     evidence: |-
-      Source at v2.3.1: only the *experimental* Code Mode (off by default) has tool lookup, a `search_tools(query)` helper that matches words in tool names and descriptions.
+      Source at v2.3.1.post1: only the *experimental* Code Mode (off by default) has tool lookup, a `search_tools(query)` helper that matches words in tool names and descriptions.
 
       - `search_tools` (`code_mode.py:342-350`) keeps tools whose name and description contain every query word and returns 8 at most; the prompt calls it "a literal search, not semantic intent routing" (`prompt.py:32`).
       - Schemas beyond a 12,000 character budget are left out of the `run_code` description and read with `describe_tool` (`code_mode.py:84-92`, `:352-366`).
       - Outside Code Mode every enabled MCP tool is sent to the model with its schema; a search of `src/`, `plugins/protocol/mcp` and `console/src` for `tool_search` and `defer_loading` finds nothing.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-11-11
       version: "2.3.0"
       source: https://github.com/agentscope-ai/QwenPaw/releases/tag/v2.3.0
   apps:
     value: n
-    method: docs
-    source: https://qwenpaw.agentscope.io/docs/mcp.en.md
+    method: source
+    source: https://github.com/agentscope-ai/QwenPaw/tree/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp
     evidence: |-
       **No** MCP Apps: the client reads server tools only, and the MCP docs never mention interactive server UI.
 
-      - Searched `io.modelcontextprotocol/ui`, `ui://` and `text/html;profile=mcp-app` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1 (`48ed7eb`); no match.
+      - Searched `io.modelcontextprotocol/ui`, `ui://` and `text/html;profile=mcp-app` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1.post1 (`4f833b7`); no match.
       - The Streamable HTTP client sends empty `io.modelcontextprotocol/clientCapabilities` (`mcp_streamable_http.py:824-825`), and the plugin's `ClientSession` (`session.py:12`) is a thin subclass of the SDK session that passes no extension.
-    checked: 2026-12-21
+    checked: 2026-12-28
   tasks:
     value: n
-    method: docs
-    source: https://qwenpaw.agentscope.io/docs/mcp.en.md
+    method: source
+    source: https://github.com/agentscope-ai/QwenPaw/tree/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp
     evidence: |-
       **No** tasks support: neither MCP client declares a `tasks` capability, and the docs never mention MCP Tasks.
 
-      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1 (`48ed7eb`); no match.
+      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1.post1 (`4f833b7`); no match.
       - The Streamable HTTP client sends empty `io.modelcontextprotocol/clientCapabilities` (`mcp_streamable_http.py:824-825`), and the legacy `ClientSession(read_stream, write_stream, logger=...)` (`mcp_stateful_client.py:234-238`) passes no task handlers.
       - *Task* in QwenPaw's docs means background shell commands (`list_background_tasks`, `get_task_output`), not MCP Tasks.
-    checked: 2026-12-21
+    checked: 2026-12-28
   events:
     value: n
-    method: docs
-    source: https://qwenpaw.agentscope.io/docs/mcp.en.md
+    method: source
+    source: https://github.com/agentscope-ai/QwenPaw/tree/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp
     evidence: |-
       **No** events support: no code or doc handles server event notifications over MCP.
 
-      - Searched `io.modelcontextprotocol/events`, `events/list`, `events/subscribe` and `events/poll` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1 (`48ed7eb`); no match.
+      - Searched `io.modelcontextprotocol/events`, `events/list`, `events/subscribe` and `events/poll` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1.post1 (`4f833b7`); no match.
       - The MCP docs page covers adding servers, transports and fields; it names no event feature.
-    checked: 2026-12-21
+    checked: 2026-12-28
   skills:
     value: n
-    method: docs
-    source: https://qwenpaw.agentscope.io/docs/mcp.en.md
+    method: source
+    source: https://github.com/agentscope-ai/QwenPaw/tree/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp
     evidence: |-
       **No** server-served skills: QwenPaw loads skills from local folders and its Hub only, never from an MCP server.
 
-      - Searched `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1 (`48ed7eb`); no match.
+      - Searched `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1.post1 (`4f833b7`); no match.
       - The Driver capability kind is `Literal["tool"]` (`drivers/capabilities.py:14`), and its comment says MCP currently exposes tools only.
-    checked: 2026-12-21
+    checked: 2026-12-28
   cimd:
     value: n
     method: source
-    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/plugins/protocol/mcp/oauth_helpers.py#L196-L223
+    source: https://github.com/agentscope-ai/QwenPaw/blob/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp/oauth_helpers.py#L196-L223
     evidence: |-
       **No** Client ID Metadata Document: OAuth sign-in for MCP servers uses **dynamic client registration** (RFC 7591) or a pre-registered `client_id`.
 
       - `_dynamic_register` (`oauth_helpers.py:196-223`) posts a `client_name` of "QwenPaw MCP Client" to the server's `registration_endpoint`; `oauth.py:126-135` falls back to it only when no `client_id` is given.
-      - Searched `client_id_metadata_document_supported`, client ID metadata document and `client_metadata_url` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1 (`48ed7eb`); no match.
-    checked: 2026-12-21
+      - Searched `client_id_metadata_document_supported`, client ID metadata document and `client_metadata_url` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1.post1 (`4f833b7`); no match.
+    checked: 2026-12-28
   id_jag:
     value: n
-    method: docs
-    source: https://qwenpaw.agentscope.io/docs/mcp.en.md
+    method: source
+    source: https://github.com/agentscope-ai/QwenPaw/tree/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp
     evidence: |-
       **No** enterprise-managed authorization: nothing in the code or the MCP docs requests an ID-JAG.
 
-      - Searched `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1 (`48ed7eb`); no match.
+      - Searched `urn:ietf:params:oauth:token-type:id-jag`, `id-jag` and `enterpriseManaged` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1.post1 (`4f833b7`); no match.
       - MCP servers take static `headers`, stored credentials, or the OAuth flow in `plugins/protocol/mcp/oauth.py`.
-    checked: 2026-12-21
+    checked: 2026-12-28
   elicitation:
     value: n
     method: source
-    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/plugins/protocol/mcp/mcp_streamable_http.py#L822-L826
+    source: https://github.com/agentscope-ai/QwenPaw/blob/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp/mcp_streamable_http.py#L822-L826
     evidence: |-
       **No** elicitation: neither MCP client advertises it, and the Streamable HTTP client says so in a comment.
 
       - `mcp_streamable_http.py:824-825` sends empty client capabilities ("do not advertise MRTR/elicitation").
       - The legacy `ClientSession(read_stream, write_stream, logger=...)` (`mcp_stateful_client.py:234-238`) sets no `elicitation_callback`, so the SDK sends `elicitation` as null.
-      - Searched `elicitation/create`, `capabilities.elicitation` and URL mode in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1 (`48ed7eb`); the only match is that comment.
-    checked: 2026-12-21
+      - Searched `elicitation/create`, `capabilities.elicitation` and URL mode in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1.post1 (`4f833b7`); the only match is that comment.
+    checked: 2026-12-28
   list_changed:
     value: n
     method: source
-    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/plugins/protocol/mcp/connection.py#L210-L254
+    source: https://github.com/agentscope-ai/QwenPaw/blob/4f833b729b179b76714ddff5bd1fcb6385bdf652/plugins/protocol/mcp/connection.py#L210-L254
     evidence: |-
       **No** list change handling: no client code reacts to a server's `notifications/tools/list_changed`, but the tool list is read again at most every 10 seconds.
 
       - `connection.py:25` sets `_CAPABILITY_CACHE_TTL_SECONDS = 10.0`, and `discover` (`:210-254`) calls `list_tools` once the cache is older, which is polling, not a response to a notice.
       - Neither client passes a `message_handler` or opens `subscriptions/listen`.
-      - Searched `notifications/tools/list_changed`, `listChanged`, `message_handler` and `subscriptions/listen` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1 (`48ed7eb`); no match.
-    checked: 2026-12-21
+      - Searched `notifications/tools/list_changed`, `listChanged`, `message_handler` and `subscriptions/listen` in `src/`, `plugins/protocol/mcp` and `console/src/` at v2.3.1.post1 (`4f833b7`); no match.
+    checked: 2026-12-28
   admin_policy:
     value: p
     method: docs
-    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/website/public/docs/security.en.md#L789-L830
+    source: https://github.com/agentscope-ai/QwenPaw/blob/4f833b729b179b76714ddff5bd1fcb6385bdf652/website/public/docs/security.en.md#L789-L830
     evidence: |-
       Partial: each MCP server has a documented **allow, deny or ask policy** per tool, channel and user, but it is a per-instance setting and nothing blocks users adding servers.
 
       - The Access Policy docs (`security.en.md:789-830`, `:882`) give each MCP client a `default_effect` plus rules by tool name, source channel and user, and "changes take effect immediately".
       - `drivers/handler.py:192` runs `evaluate_policy` on every call and raises a permission error on `deny`; `ask` waits for approval in the Console.
       - The [MCP docs](https://qwenpaw.agentscope.io/docs/mcp.en.md) say clients are added by pasting JSON under **Settings > MCP > JSON Import**, and its Built-in Mail MCP section says new driver cards use `ask` as their default access policy.
-      - No managed server list or organization-level lock; searched `allowedMcpServers`, `deniedMcpServers` and managed settings in `src/` and `plugins/protocol/mcp` at v2.3.1 (`48ed7eb`).
-    checked: 2026-12-21
+      - No managed server list or organization-level lock; searched `allowedMcpServers`, `deniedMcpServers` and managed settings in `src/` and `plugins/protocol/mcp` at v2.3.1.post1 (`4f833b7`).
+    checked: 2026-12-28
     since:
       date: 2026-06-26
       version: "2.0.0-beta.1"
@@ -162,11 +162,11 @@ cells:
   project_trust:
     value: n
     method: source
-    source: https://github.com/agentscope-ai/QwenPaw/blob/48ed7eb7d51e12642b46d2e293d85363af9b828b/src/qwenpaw/portability/providers/external_state.py#L567-L598
+    source: https://github.com/agentscope-ai/QwenPaw/blob/4f833b729b179b76714ddff5bd1fcb6385bdf652/src/qwenpaw/portability/providers/external_state.py#L567-L598
     evidence: |-
-      Source at v2.3.1 (`48ed7eb`): **no project-scoped MCP config**. QwenPaw sets MCP clients per agent in the Console, in that agent's own workspace, not in a cloned repository ([docs](https://qwenpaw.agentscope.io/docs/mcp.en.md)).
+      Source at v2.3.1.post1 (`4f833b7`): **no project-scoped MCP config**. QwenPaw sets MCP clients per agent in the Console, in that agent's own workspace, not in a cloned repository ([docs](https://qwenpaw.agentscope.io/docs/mcp.en.md)).
 
-      - Searched v2.3.1 (commit `48ed7eb7d51e`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `Workspace Trust` and `isWorkspaceTrusted`: no trust or approval step. The only `.mcp.json` code is the portability importer in `src/qwenpaw/portability/providers/external_state.py`, which reads the MCP manifests of installed Qoder and Codex plugins when migrating.
-    checked: 2026-12-21
+      - Searched v2.3.1.post1 (commit `4f833b729b17`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `Workspace Trust` and `isWorkspaceTrusted`: no trust or approval step. The only `.mcp.json` code is the portability importer in `src/qwenpaw/portability/providers/external_state.py`, which reads the MCP manifests of installed Qoder and Codex plugins when migrating.
+    checked: 2026-12-28
     summary: QwenPaw sets MCP servers per agent in its own Console and reads no repository MCP file, so there is no project approval step.
     summary_for: n

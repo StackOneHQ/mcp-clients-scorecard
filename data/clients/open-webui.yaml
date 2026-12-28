@@ -4,7 +4,7 @@ group: app
 tier: A
 logo: gh-open-webui.png
 website: https://openwebui.com
-docs: https://docs.openwebui.com/features/extensibility/mcp/
+docs: https://docs.openwebui.com/features/tools/mcp
 repo: https://github.com/open-webui/open-webui
 version_checked: "0.14.3"
 tracker:
@@ -21,7 +21,7 @@ cells:
       - It pins `mcp==2.3.0` (`pyproject.toml:56`) and opens the session with `mcp.Client` at `client.py:167` in the SDK default mode `auto` (mcp 2.3.0 `client.py:335`); the comment at `client.py:163-166` says it probes `server/discover` and falls back to the `initialize` handshake.
       - It sends a `server/discover` probe at `LATEST_MODERN_VERSION` 2026-07-28 and falls back to the `initialize` handshake at 2025-11-25 (mcp 2.3.0 `_probe.py:67`, `version.py`).
       - The MCP docs page says Open WebUI connects on the stateless 2026-07-28 revision and on older revisions.
-    checked: 2026-12-21
+    checked: 2026-12-28
     fallback: 2025-11-25
   code_mode:
     value: p
@@ -36,7 +36,7 @@ cells:
       - The [Tools docs](https://docs.openwebui.com/features/tools/#programmatic-tool-calling) call it experimental, off by default and limited to Native mode; the [0.14.0 release notes](https://github.com/open-webui/open-webui/releases/tag/v0.14.0) add it (PR 35547).
     summary: The model can write a short Python program that calls its tools, MCP tools included; an admin must turn it on and it is experimental.
     summary_for: p
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-12-07
       version: "0.14.0"
@@ -53,7 +53,7 @@ cells:
       - Checked at v0.14.3: ranking is BM25 by default (`tool_search.py:285-300`, engine switch at :572-581, with embeddings and an LLM-based engine as options).
       - `config.py:2399` `ENABLE_TOOL_SEARCH` is False; an admin switches it on in Admin Settings > Features, where the switch carries the `ExperimentalBadge` (`Features.svelte:868`).
       - The [Tools docs](https://docs.openwebui.com/features/tools/) call Tool Search experimental and off by default, and the MCP docs page tells admins to turn it on for large MCP tool sets.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-10-10
       version: "0.12.0"
@@ -64,7 +64,7 @@ cells:
     source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/mcp/client.py#L169
     evidence: |-
       At v0.14.3, `client.py:169` advertises the `io.modelcontextprotocol/ui` extension with mimeTypes `text/html;profile=mcp-app`, so **MCP Apps render inline**. A tool whose `_meta.ui.resourceUri` points to a `ui://` resource has its HTML shown in the chat in a sandboxed iframe (`apps.py:43-44` reads the `ui://` resource URI, MCP docs page section MCP Apps).
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-11-03
       version: "0.13.0"
@@ -77,8 +77,8 @@ cells:
       Code at v0.14.3: **no MCP Tasks support**. The only extension the client advertises is `io.modelcontextprotocol/ui` (`backend/open_webui/utils/mcp/client.py:169`).
 
       - Searched `backend/` and `src/` at v0.14.3 (`dd63cdd`) for `tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`, `io.modelcontextprotocol/tasks`, `callToolStream`, `capabilities.tasks` and `experimental.tasks`: **no hits**. `ENABLE_TASKS` is Open WebUI's own project task board, *not* MCP Tasks.
-      - The [MCP docs page](https://docs.openwebui.com/features/extensibility/mcp/) does not mention tasks.
-    checked: 2026-12-21
+      - The [MCP docs page](https://docs.openwebui.com/features/tools/mcp) does not mention tasks.
+    checked: 2026-12-28
   events:
     value: n
     method: source
@@ -88,7 +88,7 @@ cells:
 
       - The patterns were `events/list`, `events/poll`, `events/subscribe`, `subscriptions/listen`, `notifications/events` and `io.modelcontextprotocol/events`; the only match is Open WebUI's own REST route `/notifications/events` (`src/lib/apis/notifications/index.ts:54`), which is not MCP.
       - The MCP docs page says the Open WebUI event system is only available for native Python tools, *not* MCP servers.
-    checked: 2026-12-21
+    checked: 2026-12-28
   skills:
     value: n
     method: source
@@ -97,8 +97,8 @@ cells:
       Code at v0.14.3: **no skills are loaded from an MCP server**. Open WebUI's own workspace skills are local to the instance.
 
       - Searched `backend/` and `src/` at v0.14.3 (`dd63cdd`, tests and locales left out) for `skills/list`, `skills/get`, `skill://` and `io.modelcontextprotocol/skills`: the only hits are Open WebUI's own REST route `/skills/list` in `src/lib/apis/skills/index.ts:71`, which lists workspace skills.
-      - The [MCP docs page](https://docs.openwebui.com/features/extensibility/mcp/) covers tools and MCP Apps only.
-    checked: 2026-12-21
+      - The [MCP docs page](https://docs.openwebui.com/features/tools/mcp) does not mention skills.
+    checked: 2026-12-28
   cimd:
     value: y
     method: source
@@ -110,7 +110,7 @@ cells:
       - `routers/configs.py:233-249` picks `oauth_2.1_cimd` first when the server advertises `client_id_metadata_document_supported` and Open WebUI is served over HTTPS, then DCR, then static credentials.
       - The MCP docs page lists **OAuth 2.1 (CIMD)** as an auth type; it needs a public HTTPS WebUI URL that the authorization server can reach.
       - Release notes 0.14.0 add "OAuth 2.1 (CIMD)" for MCP connectors; `oauth.py` at v0.13.5 has no CIMD code.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-12-07
       version: "0.14.0"
@@ -124,18 +124,18 @@ cells:
 
       - The patterns were `id-jag`, `id_jag`, `jwt-bearer`, `token-exchange`, `enterprise-managed` and `enterpriseManaged`.
       - The MCP docs page lists None, Bearer, Session, OAuth, OAuth 2.1, OAuth 2.1 (Static) and OAuth 2.1 (CIMD) as the auth types.
-    checked: 2026-12-21
+    checked: 2026-12-28
   elicitation:
     value: y
     method: source
-    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/mcp/client.py#L87
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/utils/mcp/client.py#L93-L126
     evidence: |-
       `MCPClient.elicit` (`client.py:93-126`) handles **form and URL** requests, so the SDK declares both capabilities.
 
       - Form answers are validated against the server's JSON schema; URL requests pass http and https links to the chat.
       - It is passed as `elicitation_callback` (`client.py:171`); mcp 2.3.0 `session.py:634-636` declares both.
       - It runs in chat sessions *only*, and the MCP docs page documents form and link requests.
-    checked: 2026-12-08
+    checked: 2026-12-28
     since:
       date: 2026-10-10
       version: "0.12.0"
@@ -150,18 +150,18 @@ cells:
       - Grep for `list_changed`, `ListChanged`, `listChanged`, `ToolListChanged` and `subscriptions/listen` across `backend/` and `src/` at v0.14.3 (`dd63cdd`) finds 0 hits.
       - Tools are listed once when the server is connected for a chat request (`utils/tools.py:277-292`), so a new tool shows up on the next request.
       - The MCP docs page does not mention list refresh.
-    checked: 2026-12-21
+    checked: 2026-12-28
   admin_policy:
     value: y
-    method: docs
-    source: https://docs.openwebui.com/features/extensibility/mcp/
+    method: source
+    source: https://github.com/open-webui/open-webui/blob/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui/routers/configs.py#L350-L356
     evidence: |-
-      Docs: MCP servers can **only be added by administrators**, who scope each server to users or groups with *Access*, so the instance holds an admin-managed server list.
+      Source: MCP servers can **only be added by administrators**, who scope each server to users or groups with *Access*, so the instance holds an admin-managed server list.
 
-      - The MCP docs page says adding MCP servers to the instance is admin-only, "by design" (Settings > Integrations, admin section).
-      - `routers/configs.py:348-350` at v0.14.0 saves the connector list (`/connectors`, formerly `/tool_servers`) only for `get_admin_user`; v0.6.31 already limited `/tool_servers` to admins.
+      - The [MCP docs page](https://docs.openwebui.com/features/tools/mcp) explains why only administrators can add MCP servers to the instance (Settings > Integrations, admin section).
+      - `routers/configs.py:350-356` at v0.14.3 saves the connector list (`/connectors`, formerly `/tool_servers`) only for `get_admin_user`; v0.6.31 already limited `/tool_servers` to admins.
       - *Caveat*: a user can add MCP servers for themselves only in the Tether desktop app, not on the instance.
-    checked: 2026-12-08
+    checked: 2026-12-28
     since:
       date: 2025-09-25
       version: "0.6.31"
@@ -169,11 +169,11 @@ cells:
   project_trust:
     value: n
     method: source
-    source: https://docs.openwebui.com/features/extensibility/mcp/
+    source: https://github.com/open-webui/open-webui/tree/dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5/backend/open_webui
     evidence: |-
-      Docs and code: **no project-scoped MCP config**. Open WebUI is a web app that takes MCP servers from its own admin and user settings, not from a cloned repository.
+      Source: **no project-scoped MCP config**. Open WebUI is a web app that takes MCP servers from its own admin and user settings, not from a cloned repository.
 
       - Searched v0.14.3 (commit `dd63cdd5ee11`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `trusted_folders`, `Workspace Trust`, `isWorkspaceTrusted`, `.vscode/mcp` and `.cursor/mcp`: no hits.
-    checked: 2026-12-21
+    checked: 2026-12-28
     summary: Open WebUI takes MCP servers from its own settings and reads no repository MCP file, so there is no project approval step.
     summary_for: n

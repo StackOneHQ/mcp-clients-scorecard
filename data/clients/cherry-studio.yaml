@@ -2,12 +2,12 @@
 name: Cherry Studio
 group: app
 tier: A
-note: Cherry Studio v2.2.9 (2026-12-20). Skills work in its Claude Code and Pi agent sessions and code mode in the Pi runtime only, not in plain chat.
+note: Cherry Studio v2.2.12 (2026-12-25). Skills and events work in agent sessions and code mode in the Pi runtime only, not in plain chat.
 logo: gh-CherryHQ.png
 website: https://cherryai.com
 docs: https://cherryai.com.cn/docs/zh-cn/advanced-basic/extensions/mcp/
 repo: https://github.com/CherryHQ/cherry-studio
-version_checked: "2.2.9"
+version_checked: "2.2.12"
 tracker:
   repo: CherryHQ/cherry-studio
   mcp_in_title: true
@@ -16,27 +16,26 @@ cells:
     value: 2026-07-28
     fallback: 2025-11-25
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/7ad25442d33eb358284edb2edba012f1143ef86c/src/main/ai/mcp/connections/ExternalMcpConnection.ts#L81-L93
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/connections/ExternalMcpConnection.ts#L96-L107
     evidence: |-
       Source: Cherry Studio asks for **2026-07-28 first** and falls back to the older handshake.
 
-      - `versionMode` defaults to `'auto'`, which sets `versionNegotiation: { mode: 'auto' }` on the `@modelcontextprotocol/client` 2.4.0 connection.
-      - Release 2.2.5: "servers whose probe gets no response fall back to the legacy handshake". Release 2.2.6 (2026-11-30): "MCP OAuth recovery connects OAuth-protected legacy and fallback-transport servers". Releases 2.2.7 (2026-12-08), 2.2.8 (2026-12-10) and 2.2.9 (2026-12-20) list no handshake change.
-      - Re-read at the v2.2.9 tag: `ExternalMcpConnection.ts:91-92` is unchanged and `package.json` still pins `@modelcontextprotocol/client` 2.4.0.
+      - `versionMode` defaults to `'auto'`, which sets `versionNegotiation: { mode: 'auto' }` on the `@modelcontextprotocol/client` 2.6.0 connection.
+      - Read at the v2.2.12 tag (`947ccd13`).
       - Not probed live, so the fallback revision is the SDK's.
-    checked: 2026-12-21
+    checked: 2026-12-28
   code_mode:
     value: p
-    method: changelog
-    source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.0.8
+    method: source
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/runtime/piDurable/durableDesktop.ts#L196
     evidence: |-
-      Changelog 2.0.8: code mode ships only in the **Pi agent runtime**, not in plain chat.
+      Source: code mode ships only in the **Pi agent runtime**, not in plain chat.
 
-      - 2.0.8 adds "TypeScript-guided code mode tools" for the Pi runtime, and 2.1.5 moves it to Pi 1.0's native sandboxed Code Mode.
-      - The code is in `src/main/ai/tools/codeMode/`.
-      - Pull request [#26304](https://github.com/CherryHQ/cherry-studio/pull/26304), an opt-in Code Mode for assistants, was still **open** on 2026-12-21.
-      - At the v2.2.9 tag (`7ad25442`) the `tool_exec` meta-tool exists (`src/main/ai/tools/adapters/aiSdk/meta/toolExec.ts`) but `applyDeferExposition.ts` says it is **intentionally not injected by default**, so plain chat has no code mode. Searched `run_program`, `execute_code`, `programmaticToolCalling`, `tool_exec` and `codemode`.
-    checked: 2026-12-21
+      - 2.0.8 added "TypeScript-guided code mode tools" for the Pi runtime, and `durableDesktop.ts` installs `createCodemodeExtension` with a `CodemodeSandbox`.
+      - Plain chat defers tools behind `tool_search`, `tool_inspect` and `tool_invoke`; `applyDeferExposition.ts` does not add `tool_exec`.
+      - Pull request [#26304](https://github.com/CherryHQ/cherry-studio/pull/26304), an opt-in Code Mode for assistants, was still **open** on 2026-12-28.
+      - Searched `run_program`, `execute_code`, `programmaticToolCalling`, `tool_exec` and `codemode` at v2.2.12 (`947ccd13`).
+    checked: 2026-12-28
     since:
       date: 2026-08-19
       version: "2.0.8"
@@ -46,78 +45,105 @@ cells:
     label: Namespace
     quality: basic
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/ab73c86981276c6c65a9bd24f3fa93247caa893f/src/main/ai/tools/adapters/aiSdk/meta/toolSearch.ts
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/tools/adapters/aiSdk/meta/toolSearch.ts#L38-L62
     evidence: |-
       Source: a `tool_search` meta-tool searches the **deferred tool catalog by namespace**, built for each request.
 
       - It lists only deferred tools, so tools already in the request are left out.
-      - Matching is by namespace, not a ranked index.
-    checked: 2026-12-08
+      - The `query` is a case-insensitive substring over names, descriptions and namespaces, not a ranked index.
+    checked: 2026-12-28
     since:
       date: 2026-08-05
       version: "2.0.0"
       source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.0.0
   apps:
     value: y
-    method: changelog
-    source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.5
+    method: source
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/McpAppViewService.ts#L242
     evidence: |-
-      Changelog 2.2.5: **MCP Apps open from tool results**, with each app's connection origins shown.
+      Source: **MCP Apps open from tool results** through an `AppBridge` from `@modelcontextprotocol/ext-apps`.
 
-      - `McpAppViewService` builds an `AppBridge` from `@modelcontextprotocol/ext-apps` for `ui://` results.
-      - App-only MCP tools are hidden from the model.
-    checked: 2026-12-08
+      - Added in 2.2.5, with each app's connection origins shown.
+      - Only `ui://` resource URIs are accepted, and app-only tools are hidden from the model.
+    checked: 2026-12-28
     since:
       date: 2026-11-28
       version: "2.2.5"
       source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.5
   tasks:
-    value: n
+    value: y
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/tree/7ad25442d33eb358284edb2edba012f1143ef86c/src/main/ai/mcp
-    evidence: "Source: **no MCP tasks support** at v2.2.9. Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result`, `capabilities.tasks`, `experimental.tasks` and `callToolStream` across `src` and `packages` at `7ad25442`: **no hits**. The MCP docs page does not mention Tasks either."
-    checked: 2026-12-21
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/connections/ClientMcpConnection.ts#L486-L492
+    evidence: |-
+      Source: Cherry Studio declares **`io.modelcontextprotocol/tasks`** on `2026-07-28` servers and follows task results, since **2.2.10**.
+
+      - Plain chat waits for the task to finish (`awaitTaskToCompletion`).
+      - Agent sessions detach a long task after 15 seconds (`McpTaskService`) and are woken when it ends.
+      - The [2.2.10 release notes](https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.10): "Agents can track long-running MCP tasks and receive server events".
+    checked: 2026-12-28
+    since:
+      date: 2026-12-21
+      version: "2.2.10"
+      source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.10
   events:
-    value: n
+    value: p
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/tree/7ad25442d33eb358284edb2edba012f1143ef86c/src/main/ai/mcp
-    evidence: "Source: **no MCP events support** at v2.2.9. Searched `io.modelcontextprotocol/events`, `events/list`, `events/subscribe` and `events/poll` across `src` and `packages` at `7ad25442`: **no hits**. The MCP docs page does not mention Events either."
-    checked: 2026-12-21
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/servers/mcpEvents.ts#L133-L170
+    evidence: |-
+      Source: **agent sessions only** can subscribe to server events, since **2.2.10**; plain chat cannot.
+
+      - The built-in `mcp_events_list`, `mcp_events_watch` and `mcp_events_unwatch` tools sit in a server mounted for agents.
+      - Matching events wake the session or run a standing trigger, over push or poll. Webhook delivery is not implemented.
+      - The client declares `io.modelcontextprotocol/events` on `2026-07-28` connections.
+      - The [2.2.10 release notes](https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.10): "Agents can track long-running MCP tasks and receive server events".
+    checked: 2026-12-28
+    since:
+      date: 2026-12-21
+      version: "2.2.10"
+      source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.10
   skills:
     value: p
-    method: changelog
-    source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.5
+    method: source
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/servers/extensionsServer.ts#L49-L51
     evidence: |-
-      Changelog 2.2.5: **partial**, because MCP-served skills work only in the **Claude Code and Pi agents**.
+      Source: **partial**, because MCP-served skills work only in **agent sessions**, such as Claude Code and Pi.
 
-      - "Claude Code and Pi can discover remote skills and load verified instructions and current attachments on demand".
-      - `ClientMcpConnection` uses `SkillsClient` and `skills/list` from the skills extension.
+      - `registerRemoteMcpSkills` sits in the built-in agent server, which plain chat does not mount.
+      - `ClientMcpConnection` uses `SkillsClient` and `skills/list` from the skills extension (2.2.5 release).
       - Each skill's reading permission is set in MCP Server settings.
-      - Re-read at the v2.2.9 tag: the `list_mcp_skills`, `load_mcp_skill` and `read_mcp_skill_file` tools sit in a built-in skills server that `agentMcpServers.ts:151` mounts for agent sessions only, so plain chat still has none.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-11-28
       version: "2.2.5"
       source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.5
   cimd:
-    value: n
+    value: y
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/7ad25442d33eb358284edb2edba012f1143ef86c/src/main/ai/mcp/oauth/provider.ts
-    evidence: "Source: OAuth uses **dynamic client registration** and the v2.2.9 source never sets `clientMetadataUrl` (also searched `client_id_metadata` and `CIMD` in `src/main/ai/mcp`: no hits; `provider.ts:47-56` builds only `redirect_uris`, `client_name` and `client_uri`). Issue [#21723](https://github.com/CherryHQ/cherry-studio/issues/21723), *open*, reports that dynamic registration fails against GitHub's hosted MCP server."
-    checked: 2026-12-21
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/oauth/provider.ts#L27-L57
+    evidence: |-
+      Source: MCP OAuth sends a **Client ID Metadata Document** URL by default, since **2.2.10**, with dynamic registration as the fallback.
+
+      - The default is `https://cherryai.com/oauth/client-metadata.json`, which was live on 2026-12-28.
+      - `CHERRY_MCP_OAUTH_CLIENT_METADATA_URL` overrides or turns it off.
+      - Added by pull request [#28423](https://github.com/CherryHQ/cherry-studio/pull/28423), merged 2026-12-17; the v2.2.9 tag does not have it.
+    checked: 2026-12-28
+    since:
+      date: 2026-12-21
+      version: "2.2.10"
+      source: https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.10
   id_jag:
     value: n
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/7ad25442d33eb358284edb2edba012f1143ef86c/src/main/ai/mcp/oauth/provider.ts
-    evidence: "Source: **no enterprise-managed authorization** in the MCP OAuth code. No `id-jag`, `id_jag`, `jwt-bearer`, `token-exchange` or `enterprise-managed` anywhere in `src` and `packages` at the v2.2.9 commit `7ad25442`."
-    checked: 2026-12-21
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/oauth/provider.ts
+    evidence: "Source: **no enterprise-managed authorization** in the MCP OAuth code. No `id-jag`, `id_jag`, `jwt-bearer`, `token-exchange` or `enterprise-managed` anywhere in `src` and `packages` at the v2.2.12 commit `947ccd13`."
+    checked: 2026-12-28
   elicitation:
     value: y
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/ab73c86981276c6c65a9bd24f3fa93247caa893f/src/main/ai/mcp/connections/ExternalMcpConnection.ts#L86-L90
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/connections/ExternalMcpConnection.ts#L100-L105
     evidence: |-
       Source: the client declares **form and URL elicitation** and shows a dialog for the request. Capabilities sent: `elicitation: { form: {}, url: {} }`, `sampling` and `roots`.
-    checked: 2026-12-08
+    checked: 2026-12-28
     since:
       date: 2026-10-10
       version: "2.1.5"
@@ -125,25 +151,25 @@ cells:
   list_changed:
     value: y
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/5889cb03204440131fce6b5b915603be4bb02a7e/src/main/ai/mcp/connections/ClientMcpConnection.ts#L219-L221
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/mcp/connections/ClientMcpConnection.ts#L299
     evidence: "Source: the connection subscribes with `toolsListChanged: true` when the server declares `tools.listChanged`, so a new tool shows up without a restart."
-    checked: 2026-11-30
+    checked: 2026-12-28
 
   admin_policy:
     value: n
     method: issue
     source: https://github.com/CherryHQ/cherry-studio/issues/19315
-    evidence: Issue [#19315](https://github.com/CherryHQ/cherry-studio/issues/19315), *open* since 2026-08-24, asks for a managed mode that restricts providers, tools and network destinations, so **no admin control over MCP servers exists yet**. The MCP docs page, the 2.2.6 to 2.2.9 release notes and a code search of `src` and `packages` at the v2.2.9 tag (`7ad25442`) for `allowedMcpServers`, `deniedMcpServers`, allowlist, whitelist, denylist, blocklist, managed and enterprise next to MCP found nothing. Issue #19315 was still open on 2026-12-21.
-    checked: 2026-12-21
+    evidence: Issue [#19315](https://github.com/CherryHQ/cherry-studio/issues/19315), *open* since 2026-08-24, asks for a managed mode that restricts providers, tools and network destinations, so **no admin control over MCP servers exists yet**. The MCP docs page, the 2.2.10 to 2.2.12 release notes and a code search of `src` and `packages` at the v2.2.12 tag (`947ccd13`) for `allowedMcpServers`, `deniedMcpServers`, allowlist, whitelist, denylist, blocklist, managed and enterprise next to MCP found nothing. Issue #19315 was still open on 2026-12-28.
+    checked: 2026-12-28
   project_trust:
     value: n
     method: source
-    source: https://github.com/CherryHQ/cherry-studio/blob/7ad25442d33eb358284edb2edba012f1143ef86c/src/main/ai/runtime/claudeCode/LocalClaudeConnection.ts#L237
+    source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/runtime/claudeCode/LocalClaudeConnection.ts#L266
     evidence: |-
       Code: **no project-scoped MCP config**. Cherry Studio keeps its MCP servers in the app's own settings, so no repository file starts one and no approval step exists.
 
-      - Searched v2.2.9 (commit `7ad25442d33e`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `Workspace Trust`, `isWorkspaceTrusted` and `trust this folder`: none in the MCP runtime under `src/main/ai/mcp`; the `.mcp.json` hits are in the Code CLI config editor targets, tests and notes.
-      - *Caveat*: its local Claude Code agent sessions start the Claude Agent SDK with **`settingSources: ['user', 'project', 'local']`** and `allowDangerouslySkipPermissions`, so that SDK may read a project `.mcp.json`. How it approves those servers was not tested.
-    checked: 2026-12-21
+      - Searched v2.2.12 (commit `947ccd131c09`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `Workspace Trust`, `isWorkspaceTrusted` and `trust this folder`: none in the MCP runtime under `src/main/ai/mcp`; the `.mcp.json` hits are in installed plugin packages (`features/plugins`), the Code CLI config editor targets, tests and notes.
+      - *Caveat*: agent sessions that run the *user's own* Claude Code install start it with **`settingSources: ['user', 'project', 'local']`** and `allowDangerouslySkipPermissions`, so that CLI may read a project `.mcp.json`. How it approves those servers was not tested; the other Claude agent path passes `strictMcpConfig: true` (`settingsBuilder.ts:412`).
+    checked: 2026-12-28
     summary: Cherry Studio keeps MCP servers in its own settings and reads no repository MCP file, so there is nothing to approve.
     summary_for: n

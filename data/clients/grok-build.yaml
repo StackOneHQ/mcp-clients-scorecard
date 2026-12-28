@@ -46,9 +46,10 @@ cells:
     evidence: |-
       The 2.0.25 binary **defers MCP tools** behind `GetMcpTools` (a `pattern` search) and calls them with `CallMcpTool`.
 
-      - The legacy 1.0 line did the same with `search_tools` and `use_tool`, and changelog 1.0.46 folds tool searches as Ran N tool searches.
+      - The legacy 1.0 line did the same with `search_tool` and `use_tool`, and changelog 1.0.46 folds tool searches as Ran N tool searches.
+      - The oldest published npm build, [0.1.202](https://registry.npmjs.org/@xai-official/grok/-/grok-0.1.202.tgz) (2026-05-07), already has both tools; earlier builds are unpublished, so the first release is *not* established.
       - Ranking is not documented.
-    checked: 2026-12-21
+    checked: 2026-12-28
   apps:
     value: na
     method: probe
@@ -136,7 +137,8 @@ cells:
       - The 2.0.25 binary carries `allowedMcpServers`, `deniedMcpServers` and `requirements.toml`, and [changelog 2.0.13](https://grok.com/product/build/changelog) lists "MCP servers blocked by team policy show as failed in `/mcps`".
       - The public source of the legacy line enforces `allowedMcpServers` from `managed-settings.json` in its first public commit ([`managed_mcp.rs:158`](https://github.com/xai-org/grok-build/blob/c68e39f60462f28d9be5e683d9cbe2c57b1a5027/crates/codegen/xai-grok-shell/src/session/managed_mcp.rs#L158)), and its changelog 1.0.18 (2026-09-02) says managed policy blocks disallowed MCP servers.
       - The public history starts at 0.2.101 and the unified 2.0 line is closed, so no entry shows the first release and `since` is left out.
-    checked: 2026-12-21
+      - The oldest published npm build, [0.1.202](https://registry.npmjs.org/@xai-official/grok/-/grok-0.1.202.tgz) (2026-05-07), already loads an MCP server allowlist from `managed-settings.json`.
+    checked: 2026-12-28
   project_trust:
     value: y
     method: source

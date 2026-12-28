@@ -6,7 +6,7 @@ logo: gh-Factory-AI.png
 website: https://factory.com
 docs: https://docs.factory.com
 repo: https://github.com/Factory-AI/factory
-version_checked: 1.38.0
+version_checked: 1.42.0
 npm: "@factory/cli"
 tracker:
   repo: Factory-AI/factory
@@ -15,26 +15,31 @@ cells:
   protocol:
     value: 2025-11-25
     method: probe
-    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.38.0
+    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.42.0
     evidence: |-
-      Live probe of 1.38.0 on 2026-12-21 negotiated **2025-11-25** with `initialize` (clientInfo `factory-cli`), the same as 1.29.0 on 2026-12-08 and 1.23.0 on 2026-11-30.
+      Live probe of 1.42.0 on 2026-12-28 negotiated **2025-11-25** with `initialize` (clientInfo `factory-cli`), the same as 1.38.0 on 2026-12-21 and 1.29.0 on 2026-12-08.
 
       - The 1.38.0 binary still bundles an SDK that can speak 2026-07-28 (`server/discover`, `subscriptions/listen`), behind flag `mcp_2026_07_28` ("MCP 2026-07-28 Protocol Negotiation"), which the probe shows is **not on** by default.
       - Nothing in the release notes through 2026-12-12 turns it on.
-    checked: 2026-12-21
+    checked: 2026-12-28
   code_mode:
     value: p
     method: source
-    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.38.0
+    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.42.0
     evidence: |-
       Source: the `Script` tool calls MCP tools from JavaScript, but as traced in the [1.29.0 binary](https://registry.npmjs.org/@factory/cli-linux-x64/1.29.0) it is **off unless the model is listed** server-side or a hidden exec flag forces it.
 
       - `Script` calls tools as `tools.<server>.<tool>`.
       - The execution mode is `direct_only` unless the model is in the `script_tool_models` remote config (default empty list); `--tool-execution-mode script-only` overrides it.
       - The logic is the same as in the 1.12.1 and 1.6.0 binaries.
-      - The 1.38.0 binary (the cited source) still has `script_tool_models`, the `direct_only` and `script_only` modes and the `--tool-execution-mode` flag, with no `programmaticToolCalling` or `run_program` identifier.
+      - The 1.42.0 binary (the cited source) still has `script_tool_models`, the `direct_only` and `script_only` modes and the `--tool-execution-mode` flag, with no `programmaticToolCalling` or `run_program` identifier; its default could *not* be retraced from the compiled code.
+      - `Script` first ships in the [0.194.0 package](https://registry.npmjs.org/@factory/cli-linux-x64/0.194.0) (2026-08-12), behind the `script_tools` feature flag (off by default) and mapping MCP tools into `tools`; 0.193.0 has neither.
       - Release notes mention Script from CLI v0.233.0 (October 3, 2026, Script output trimming), but the MCP docs do not.
-    checked: 2026-12-21
+    checked: 2026-12-28
+    since:
+      date: 2026-08-12
+      version: "0.194.0"
+      source: https://registry.npmjs.org/@factory/cli-linux-x64/0.194.0
   tool_search:
     value: y
     label: Keyword
@@ -55,9 +60,9 @@ cells:
   apps:
     value: na
     method: source
-    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.38.0
-    evidence: "**0 hits** for `io.modelcontextprotocol/ui` or `ui://` in the 1.38.0 binary, and the live probe declared no extensions."
-    checked: 2026-12-21
+    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.42.0
+    evidence: "**0 hits** for `io.modelcontextprotocol/ui` or `ui://` in the 1.42.0 binary, and the live probe of 1.38.0 declared no extensions."
+    checked: 2026-12-28
   tasks:
     value: n
     method: probe
@@ -70,12 +75,12 @@ cells:
   events:
     value: n
     method: source
-    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.38.0
+    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.42.0
     evidence: |-
-      **0 hits** for `io.modelcontextprotocol/events`, `events/list`, `events/subscribe`, `events/poll` or `notifications/events` in the 1.38.0 binary.
+      **0 hits** for `io.modelcontextprotocol/events`, `events/list`, `events/subscribe`, `events/poll` or `notifications/events` in the 1.42.0 binary.
 
-      - The release notes through 2026-12-12 mention no MCP events.
-    checked: 2026-12-21
+      - The release notes through 2026-12-25 mention no MCP events.
+    checked: 2026-12-28
   skills:
     value: n
     method: docs
@@ -83,16 +88,16 @@ cells:
     evidence: |-
       Docs: the Droid MCP docs **do not mention** `skills/list`, `skill://` or the skills extension.
 
-      - The 1.38.0 binary has **0 hits** for `skills/list`, `skill://` and `io.modelcontextprotocol/skills`, and the live probe declared no extensions.
+      - The 1.42.0 binary has **0 hits** for `skills/list`, `skill://` and `io.modelcontextprotocol/skills`, and the live probe of 1.38.0 declared no extensions.
       - The Factory-AI/factory issue search for MCP skills finds no request.
-    checked: 2026-12-21
+    checked: 2026-12-28
   cimd:
     value: y
     method: docs
     source: https://docs.factory.com/harness/mcp
     evidence: |-
-      Docs: Droid uses Factory's published client metadata when the server supports **Client ID Metadata Documents (CIMD)**, and the `clientMetadataUrl` setting overrides it. The 1.29.0 binary still validates and passes `clientMetadataUrl`.
-    checked: 2026-12-08
+      Docs: Droid uses Factory's published client metadata when the server supports **Client ID Metadata Documents (CIMD)**, and the `clientMetadataUrl` setting overrides it. The 1.42.0 binary still carries `clientMetadataUrl`.
+    checked: 2026-12-28
     since:
       date: 2026-06-12
       version: "0.147.0"
@@ -100,9 +105,9 @@ cells:
   id_jag:
     value: n
     method: source
-    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.38.0
-    evidence: "Only a bundled SDK schema for the ID-JAG token exchange (`urn:ietf:params:oauth:token-type:id-jag`, one hit) in the 1.38.0 binary, with **no product wiring**: `enterpriseManaged` has 0 hits and the `jwt-bearer` hits are unrelated sign-in code."
-    checked: 2026-12-21
+    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.42.0
+    evidence: "Only a bundled SDK schema for the ID-JAG token exchange (`urn:ietf:params:oauth:token-type:id-jag`, one hit) in the 1.42.0 binary, with **no product wiring**: `enterpriseManaged` has 0 hits and the `jwt-bearer` hits are unrelated sign-in code."
+    checked: 2026-12-28
   elicitation:
     value: n
     method: probe
@@ -122,8 +127,9 @@ cells:
 
       - The handler logs `Received ToolListChanged`, clears that server's tool cache and calls `handleToolsListChanged` to refresh and broadcast the new tool set.
       - On a 2026-07-28 connection it also opens a `subscriptions/listen` stream when the server declares `tools.listChanged`.
+      - The 1.42.0 binary still carries `notifications/tools/list_changed`, `handleToolsListChanged` and `subscriptions/listen` (strings only).
       - The 1.29.0 probe stops at sign-in, so its `relisted: false` is unconfirmed; the 1.12.1 probe on 2026-11-16 did send a fresh `tools/list` after the notice.
-    checked: 2026-12-08
+    checked: 2026-12-28
   admin_policy:
     value: y
     method: docs
@@ -134,7 +140,7 @@ cells:
       - With `enabled: true`, a server runs only when an allowlist entry matches its hostname (wildcards like `*.example.com` work) or its stdio command or arguments, never its configured name.
       - Servers the policy blocks stay in `mcp.json` but are filtered out and shown as disabled in `/mcp`.
       - Enterprise plan feature; the policy is off until an admin enables it. Release notes date it to CLI v0.76.0 (March 16, 2026), *MCP server allowlist*.
-    checked: 2026-12-08
+    checked: 2026-12-28
     since:
       date: 2026-03-16
       version: "0.76.0"
@@ -142,14 +148,19 @@ cells:
   project_trust:
     value: p
     method: source
-    source: https://www.npmjs.com/package/@factory/cli-linux-x64/v/1.38.0
+    source: https://registry.npmjs.org/@factory/cli-linux-x64/1.42.0
     evidence: |-
-      Source (1.38.0 binary strings): the terminal UI asks "Trust this folder?" before loading a project's hooks and MCP servers, but `droid exec` does **not ask unless `--require-folder-trust` is passed**.
+      Source (1.42.0 binary strings): the terminal UI asks "Trust this folder?" before loading a project's hooks and MCP servers, but `droid exec` does **not ask unless `--require-folder-trust` is passed**.
 
       - The prompt says Droid will "load any project configuration it defines, including hooks and MCP servers that can execute commands on your machine"; the choices are Trust this folder or exit.
       - `--require-folder-trust` (or `FACTORY_REQUIRE_FOLDER_TRUST`, or the `requireFolderTrust` setting) skips an untrusted folder's own hooks, MCP servers, skills, droids and `AGENTS.md`; folders are saved in `trustedFolders` in `~/.factory/settings.json`.
       - Docs say the terminal UI asks for folder trust and runs no hooks until you trust it, while `droid exec` does not ask and runs project hooks in an untrusted repository.
+      - The folder trust prompt naming MCP servers first ships in the [0.148.0 package](https://registry.npmjs.org/@factory/cli-linux-x64/0.148.0) (2026-06-15); 0.147.0 has no `folderTrust` or `trustedFolders`.
       - The MCP docs page for `.factory/mcp.json` does not mention trust; its persistent approvals cover tool calls bound to a server's command or URL.
     summary: The terminal app asks you to trust a folder before loading its project servers; headless runs skip that unless you opt in.
     summary_for: p
-    checked: 2026-12-21
+    checked: 2026-12-28
+    since:
+      date: 2026-06-15
+      version: "0.148.0"
+      source: https://registry.npmjs.org/@factory/cli-linux-x64/0.148.0

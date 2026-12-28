@@ -1,12 +1,12 @@
 # Qwen Code. Field reference: data/README.md. After editing, run npm run build.
 name: Qwen Code
 group: cli
-tier: B
+tier: A
 logo: gh-QwenLM.png
 website: https://qwenlm.github.io/qwen-code-docs/
 docs: https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/
 repo: https://github.com/QwenLM/qwen-code
-version_checked: "0.30.9"
+version_checked: "0.33.1"
 npm: "@qwen-code/qwen-code"
 tracker:
   repo: QwenLM/qwen-code
@@ -15,25 +15,25 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/packages/core/package.json#L114
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/packages/core/package.json#L114
     evidence: |-
-      Source: v0.30.9 bundles `@modelcontextprotocol/client` 2.6.0, whose core `LATEST_PROTOCOL_VERSION` is **2025-11-25**.
+      Source: v0.33.1 bundles `@modelcontextprotocol/client` 2.6.0, whose core `LATEST_PROTOCOL_VERSION` is **2025-11-25**.
 
-      - `versionNegotiation` defaults to `"legacy"`, the legacy `initialize` handshake (`mcpVersionNegotiationFor`, `mcp-client.ts:477-505`; `docs/users/features/mcp.md:291`).
-      - It negotiates the **2026-07-28** modern revision only for servers that opt in with `versionNegotiation: auto`: stdio servers, and Streamable HTTP (`httpUrl`) servers, which are probed with `server/discover` first and fall back to the legacy handshake (`docs/users/features/mcp.md:535`).
+      - `versionNegotiation` defaults to `"legacy"`, the legacy `initialize` handshake (`mcpVersionNegotiationFor`, `mcp-client.ts:480-508`; `docs/users/features/mcp.md:606`).
+      - It negotiates the **2026-07-28** modern revision only for servers that opt in with `versionNegotiation: auto`: stdio servers, and Streamable HTTP (`httpUrl`) servers, which are probed with `server/discover` first and fall back to the legacy handshake (`docs/users/features/mcp.md:324`).
       - SSE, TCP and internal servers stay on legacy.
-    checked: 2026-12-21
+    checked: 2026-12-28
   code_mode:
     value: y
     method: docs
-    source: https://github.com/QwenLM/qwen-code/blob/ada0d5da8ef283a62dc403b99ef5d7cbebd47ad5/docs/users/configuration/settings.md?plain=1#L408-L418
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/docs/users/configuration/settings.md?plain=1#L412-L422
     evidence: |-
       Settings doc: **Tool Mode** (`tools.mode`) selects `code_mode`, where the model invokes tools through an `exec` script, and the setting is documented in `/settings` with *no experimental label*, so y.
 
       - `direct` stays the default; `code_mode` and `repl` need a restart.
       - Deferred and MCP tools are discovered in `exec` (`ALL_TOOLS`, `tool_search`) and called from the script.
       - v0.29.5 ([PR #18997](https://github.com/QwenLM/qwen-code/pull/18997)) replaced `Code Mode Only (Experimental)` (`tools.codeModeOnly`, still read as `code_mode`) with this setting; the v0.29.4 schema still carries the Experimental label.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-09-14
       version: "0.23.4"
@@ -43,14 +43,14 @@ cells:
     label: Keyword
     quality: strong
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/99fcf89892f1a3a8027c75468546c7e7be906245/packages/cli/src/config/settingsSchema.ts#L3231
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/packages/settings/src/config/settingsSchema.ts#L3395-L3400
     evidence: |-
-      Source: `tools.toolSearch.enabled` **defaults to true** and defers MCP tools behind a `tool_search` plus `tool_call` bridge.
+      Source at v0.33.1: `tools.toolSearch.enabled` **defaults to true** and defers MCP tools behind a `tool_search` plus `tool_call` bridge.
 
       - Preload threshold 0.
       - `tool-search.ts` supports `select:` lookups and weighted keyword scoring over name, description and search hint.
       - No BM25 or embeddings.
-    checked: 2026-11-22
+    checked: 2026-12-28
     since:
       date: 2026-05-10
       version: "0.15.10"
@@ -58,13 +58,13 @@ cells:
   apps:
     value: p
     method: docs
-    source: https://github.com/QwenLM/qwen-code/blob/ada0d5da8ef283a62dc403b99ef5d7cbebd47ad5/docs/users/features/mcp.md?plain=1#L553
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/docs/users/features/mcp.md?plain=1#L648
     evidence: |-
       Docs: App HTML is mounted *only* in a **daemon-backed WebShell session** and in transcript replay.
 
-      - The client declares `io.modelcontextprotocol/ui` (`mcp-client.ts` L109, L485-L491).
+      - The client declares `io.modelcontextprotocol/ui` (`mcp-client.ts` L136 and L535 at v0.33.1).
       - Terminal and headless sessions show the fallback text.
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-08-26
       version: "0.22.2"
@@ -72,88 +72,98 @@ cells:
   tasks:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/packages/core/src/tools/mcp-client.ts#L507-L530
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/packages/core/src/tools/mcp-client.ts#L510-L543
     evidence: |-
-      Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension and **no tasks capability**.
+      Source: `createMcpClient` declares the `io.modelcontextprotocol/ui` extension, adds an events extension on opt-in, and declares **no tasks capability**.
 
-      - Searched `packages/core/src`, `packages/cli/src` and `docs` at v0.30.9 (commit `07cb75e`) for `io.modelcontextprotocol/tasks`, `tasks/get` and `tasks/result`: the only `tasks/get` hits are design notes on Qwen's own managed-agent tasks, not MCP.
-    checked: 2026-12-21
+      - Searched `packages/core/src`, `packages/cli/src` and `docs` at v0.33.1 (commit `ea451e9`) for `io.modelcontextprotocol/tasks`, `tasks/get` and `tasks/result`: the only `tasks/get` hits are design notes on Qwen's own managed-agent tasks, not MCP.
+    checked: 2026-12-28
   events:
-    value: n
+    value: p
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/packages/core/src/tools/mcp-client.ts#L507-L530
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/docs/users/features/mcp.md#L239-L272
     evidence: |-
-      Source: `createMcpClient` declares only the `io.modelcontextprotocol/ui` extension and registers **no server-event handler**.
+      Source: MCP events are **experimental and off by default**, turned on with `experimental.mcpEvents`.
 
-      - Searched `packages/core/src`, `packages/cli/src` and `docs` at v0.30.9 (commit `07cb75e`) for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe`: no hits.
-      - `subscriptions/listen` appears only in the 2026-12-19 design notes and the listen stream that carries list-changed notices (`McpListenKeeper`), not an events subscription.
-    checked: 2026-12-21
+      - `createMcpClient` takes the SDK's `EventsClientExtension` from `@modelcontextprotocol/client/ext/events`, and `packages/core/src/mcp/events` registers the `mcp_events` and `subscribe_mcp_event` tools.
+      - The server needs the 2026-07-28 protocol, so stdio and `httpUrl` servers also need `versionNegotiation: auto`.
+      - It works in the interactive terminal UI and ACP sessions, not in headless or SDK runs, and the user approves every subscription.
+      - First in v0.31.0 ([PR #21630](https://github.com/QwenLM/qwen-code/pull/21630)), interactive terminal only there.
+    checked: 2026-12-28
+    since:
+      date: 2026-12-22
+      version: "0.31.0"
+      source: https://github.com/QwenLM/qwen-code/releases/tag/v0.31.0
   skills:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/tree/07cb75e1f5f832789a375628bdbe96a836738a66
-    evidence: "Repo search at v0.30.9 (commit `07cb75e`): **no match for `skills/list`, `skill://` or `io.modelcontextprotocol/skills`** in `packages/core/src`, `packages/cli/src` or `docs`, and no issue or PR about skills served by MCP servers. The MCP docs page covers `prompts/list` and `resources/list` only."
-    checked: 2026-12-21
+    source: https://github.com/QwenLM/qwen-code/tree/ea451e9a4d78835b7e04b0a1653037cbdb75519f
+    evidence: "Repo search at v0.33.1 (commit `ea451e9`): **no match for `skills/list`, `skill://` or `io.modelcontextprotocol/skills`** in `packages/core/src`, `packages/cli/src` or `docs`,. The MCP docs page covers `prompts/list` and `resources/list` only."
+    checked: 2026-12-28
   cimd:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/packages/core/src/mcp/oauth-provider.ts#L593
-    evidence: "Source: the MCP OAuth provider has **no Client ID Metadata Document path**. It takes a configured `clientId` or registers dynamically (`registerClient`, `oauth-provider.ts:593`); `clientMetadataUrl` and `client_id_metadata` have no hits in `packages/core/src/mcp` at v0.30.9 (commit `07cb75e`)."
-    checked: 2026-12-21
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/packages/core/src/mcp/oauth-provider.ts#L593
+    evidence: "Source: the MCP OAuth provider has **no Client ID Metadata Document path**. It takes a configured `clientId` or registers dynamically (`registerClient`, `oauth-provider.ts:593`); `clientMetadataUrl` and `client_id_metadata` have no hits in `packages/core/src/mcp` at v0.33.1 (commit `ea451e9`)."
+    checked: 2026-12-28
   id_jag:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/tree/07cb75e1f5f832789a375628bdbe96a836738a66
-    evidence: "Source: **no enterprise-managed authorization (ID-JAG) code**. `id-jag`, `enterpriseManaged` and `jwt-bearer` have no hits in `packages/core/src`, `packages/cli/src` or `docs` at v0.30.9 (commit `07cb75e`), and the MCP docs list OAuth, Google credentials and service account impersonation as auth providers."
-    checked: 2026-12-21
+    source: https://github.com/QwenLM/qwen-code/tree/ea451e9a4d78835b7e04b0a1653037cbdb75519f
+    evidence: "Source: **no enterprise-managed authorization (ID-JAG) code**. `id-jag`, `enterpriseManaged` and `jwt-bearer` have no hits in `packages/core/src`, `packages/cli/src` or `docs` at v0.33.1 (commit `ea451e9`), and the MCP docs list OAuth, Google credentials and service account impersonation as auth providers."
+    checked: 2026-12-28
   elicitation:
     value: n
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/packages/core/src/tools/mcp-client.ts#L507-L530
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/packages/core/src/tools/mcp-client.ts#L529-L533
     evidence: |-
-      Source: `createMcpClient` declares **no elicitation capability** and `ElicitRequestSchema` has no hits in `packages/core/src` at v0.30.9 (commit `07cb75e`).
+      Source: the shipped client **neither declares nor answers elicitation**; only unused plumbing exists.
 
-      - Issue [#17316](https://github.com/QwenLM/qwen-code/issues/17316) 'support the elicitation capability in the MCP client' is still open.
-      - PR [#17358](https://github.com/QwenLM/qwen-code/pull/17358), now titled 'add opt-in elicitation plumbing and keep it off until the prompt is wired', is still open (updated 2026-12-20).
-    checked: 2026-12-21
+      - `createMcpClient` adds `elicitation` only when a caller passes `declareElicitation`, and the comment says "No caller opts in yet" (v0.33.1, `ea451e9`).
+      - `registerMcpClientHandlers`, which declines `elicitation/create`, is not wired into `McpClient`.
+      - [PR #17358](https://github.com/QwenLM/qwen-code/pull/17358) added that plumbing, kept off, and merged 2026-12-25.
+    checked: 2026-12-28
   list_changed:
     value: y
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/packages/core/src/tools/mcp-client.ts#L660-L663
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/packages/core/src/tools/mcp-client.ts#L723
     evidence: |-
       Source: the MCP client registers a `notifications/tools/list_changed` handler that **re-lists the server's tools** and updates them without reconnecting.
 
-      - `McpClient` sets the handler (`mcp-client.ts:660-663`) and `McpToolsRefresh` (`mcp-tools-refresh.ts`) runs the listing again with the server's `trust` and tool filters; if the listing fails, the previous tools stay.
-      - The [docs](https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/docs/users/features/mcp.md?plain=1#L322-L331) describe it under *When a server changes its tools*.
+      - `McpClient` sets the handler (`mcp-client.ts:723`) and `McpToolsRefresh` (`mcp-tools-refresh.ts`) runs the listing again with the server's `trust` and tool filters; if the listing fails, the previous tools stay.
+      - The [docs](https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/docs/users/features/mcp.md?plain=1#L362-L371) describe it under *When a server changes its tools*.
       - [PR #21407](https://github.com/QwenLM/qwen-code/pull/21407) merged 2026-12-19 and is first in v0.30.8 (v0.30.6 diverged, v0.30.8 and v0.30.9 contain it). Issue #13632 is still open.
       - Prompts and resources list changes are not handled.
-    checked: 2026-12-21
+    checked: 2026-12-28
   admin_policy:
     value: p
     method: docs
-    source: https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/docs/users/configuration/settings.md?plain=1#L673-L683
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/docs/users/configuration/settings.md?plain=1#L674-L684
     evidence: |-
       Qwen Code documents `mcp.allowed` and `mcp.excluded` lists in a system settings file, but its own docs call them **not airtight**.
 
-      - `mcp.allowed` and `mcp.excluded` take names and globs, and `excluded` wins (`settings.md:673-674`); the system settings file at `/etc/qwen-code/settings.json` overrides user and project files (`settings.md:39`).
-      - `settings.md:683` says the settings use simple string matching on server names "which can be modified", and points administrators to `mcpServers` at the system settings level.
-      - At v0.30.9 `recomputeMcpGating` (`packages/cli/src/config/hot-reload.ts:96-117`) intersects `mcp.allowed` with the `--allowed-mcp-server-names` flag instead of replacing it, so the bypass noted at v0.29.6 (`config.ts:2225-2228`) is no longer shown there; the boot path was not re-traced.
-      - No release note dates the settings, so `since` is left out.
-    checked: 2026-12-21
+      - `mcp.allowed` and `mcp.excluded` take names and globs, and `excluded` wins (`settings.md:674-675`); the system settings file at `/etc/qwen-code/settings.json` overrides user and project files (`settings.md:39`).
+      - `settings.md:684` says the settings use simple string matching on server names "which can be modified", and points administrators to `mcpServers` at the system settings level.
+      - First in [v0.0.4](https://github.com/QwenLM/qwen-code/releases/tag/v0.0.4), whose code reads `allowMCPServers` and `excludeMCPServers` next to the system settings file.
+    checked: 2026-12-28
+    since:
+      date: 2025-08-03
+      version: "0.0.4"
+      source: https://github.com/QwenLM/qwen-code/releases/tag/v0.0.4
   project_trust:
     value: y
     method: source
-    source: https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/packages/core/src/config/mcp-server-config.ts#L47
+    source: https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/packages/core/src/config/mcp-server-config.ts#L54
     evidence: |-
-      Source at v0.30.9 (`07cb75e`): servers from a project's `.mcp.json` and workspace `.qwen/settings.json` **are held behind a pending-approval gate** until the user approves them.
+      Source at v0.33.1 (`ea451e9`): servers from a project's `.mcp.json` and workspace `.qwen/settings.json` **are held behind a pending-approval gate** until the user approves them.
 
       - `isGatedMcpScope` gates the `project` and `workspace` scopes; user, system, extension and `--mcp-config` servers are never gated.
       - Approve or reject from a shell with `qwen mcp approve <name>` or `qwen mcp reject <name>` (`--all` covers every server), or use the approval prompt in an interactive session.
-      - [Docs](https://github.com/QwenLM/qwen-code/blob/07cb75e1f5f832789a375628bdbe96a836738a66/docs/users/features/mcp.md?plain=1#L52-L60): an untrusted folder skips MCP connections entirely, and `--bare` and `--safe-mode` ignore project servers.
+      - [Docs](https://github.com/QwenLM/qwen-code/blob/ea451e9a4d78835b7e04b0a1653037cbdb75519f/docs/users/features/mcp.md?plain=1#L52-L72): an untrusted folder skips MCP connections entirely, and `--bare` and `--safe-mode` ignore project servers.
       - The separate folder trust setting `security.folderTrust.enabled` is off by default, but the server approval applies either way.
     summary: Servers defined in a repository's own config stay pending until you approve them, by prompt or an approve command; untrusted folders connect to none.
     summary_for: y
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-06-15
       version: "0.18.1"

@@ -1,0 +1,173 @@
+name: Open Interpreter
+group: cli
+tier: A
+logo: icon-open-interpreter.svg
+website: https://www.openinterpreter.com
+docs: https://www.openinterpreter.com/docs/terminal/mcp
+repo: https://github.com/openinterpreter/openinterpreter
+version_checked: "0.0.71"
+tracker:
+  repo: openinterpreter/openinterpreter
+  mcp_in_title: true
+cells:
+  protocol:
+    value: 2025-06-18
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/codex-mcp/src/rmcp_client.rs#L1114-L1118
+    evidence: |-
+      At rust-v0.0.71 (commit cc09c2e) the client asks for **2025-06-18** by default.
+
+      - `mcp_initialize_request_params` sets `ProtocolVersion::V_2025_06_18`; the locked MCP SDK is `rmcp` 3.2.0.
+      - 2026-07-28 needs the `mcp_2026_07_28` feature, **under development and off by default** ([`lib.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/features/src/lib.rs#L1360-L1365)); stdio servers must also set `CODEX_MCP_PROTOCOL_VERSION` ([`protocol_mode.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/rmcp-client/src/protocol_mode.rs#L18-L35)).
+    checked: 2026-12-28
+  code_mode:
+    value: p
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/features/src/lib.rs#L1056-L1061
+    evidence: |-
+      `features.code_mode` is **under development and off by default** at rust-v0.0.71.
+
+      - Bundled catalog entries for GPT-5.6 and later set `tool_mode` to `code_mode_only` ([`models.json`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/models-manager/models.json#L190)), which overrides the flag for those models ([`tools/mod.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/tools/mod.rs#L72-L82)).
+      - Other models, including the open models the project targets, need the flag unless their metadata asks for code mode.
+    checked: 2026-12-28
+    since:
+      date: 2026-06-20
+      version: "0.0.16"
+      source: https://github.com/openinterpreter/openinterpreter/releases/tag/rust-v0.0.16
+  tool_search:
+    value: y
+    label: BM25
+    quality: strong
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/tools/handlers/tool_search.rs#L158
+    evidence: |-
+      MCP tools are deferred behind `tool_search`, ranked with **BM25**, when the model's metadata supports it.
+
+      - The gate is `supports_search_tool` plus a provider with namespace tools ([`spec_plan.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/tools/spec_plan.rs#L632-L634)); otherwise MCP tools are listed directly ([`mcp_tool_exposure.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/mcp_tool_exposure.rs#L90-L94)).
+      - Fallback metadata for an unknown model sets it to **false** ([`model_info.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/models-manager/src/model_info.rs#L142)).
+      - A non-native harness can drop it: `claude-code`, the default for Claude models, sends no `ToolSearch` tool ([`claude_code.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/harness/claude_code.rs#L1654-L1664)).
+      - 0.0.16 already had the BM25 tool, deferring MCP tools only from 100 tools up.
+    checked: 2026-12-28
+    since:
+      date: 2026-06-20
+      version: "0.0.16"
+      source: https://github.com/openinterpreter/openinterpreter/releases/tag/rust-v0.0.16
+  apps:
+    value: na
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/features/src/lib.rs#L1354-L1359
+    evidence: |-
+      A terminal CLI with **no web view** to render server UI.
+
+      - `enable_mcp_apps` is under development and off by default.
+    checked: 2026-12-28
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/codex-mcp/src/rmcp_client.rs#L1095-L1118
+    evidence: |-
+      **No MCP Tasks client support** at rust-v0.0.71 (commit cc09c2e).
+
+      - A search of `codex-rs` for `io.modelcontextprotocol/tasks` and `capabilities.tasks` finds nothing.
+      - The only `tasks/get` is in Open Interpreter's own MCP *server*, which rejects it as unsupported.
+    checked: 2026-12-28
+  events:
+    value: n
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/codex-mcp/src/resource_client.rs#L358-L364
+    evidence: |-
+      `events/list` and `events/stream` go **only to the built-in `codex_apps` hosted server**, not to servers a user configures.
+
+      - `events/list` is sent to `CODEX_APPS_MCP_SERVER_NAME`, and the event stream opener builds its client for the same name ([`event_stream.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/codex-mcp/src/event_stream.rs#L81-L82)).
+      - A search for `io.modelcontextprotocol/events` and `events/subscribe` finds nothing at commit cc09c2e.
+    checked: 2026-12-28
+  skills:
+    value: n
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/ext/skills/src/provider/orchestrator.rs#L81
+    evidence: |-
+      **No MCP Skills extension**: skills are read over MCP resources only from the built-in `codex_apps` server.
+
+      - The orchestrator skill provider calls `list_resources` and `read_resource` on `CODEX_APPS_MCP_SERVER_NAME` only.
+      - A search of `codex-rs` at commit cc09c2e for `io.modelcontextprotocol/skills` and `skills/get` finds nothing.
+    checked: 2026-12-28
+  cimd:
+    value: y
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/rmcp-client/src/oauth_client_registration.rs#L89-L125
+    evidence: |-
+      MCP OAuth login **offers CIMD** when the authorization server advertises `client_id_metadata_document_supported`.
+
+      - The default `Auto` registration also needs `none` token endpoint auth and a loopback callback, and otherwise falls back to DCR.
+      - The fork still sends Codex's metadata document, `https://chatgpt.com/oauth/codex/client.json`, so the server sees the client name `Codex`.
+    checked: 2026-12-28
+    since:
+      date: 2026-08-20
+      version: "0.0.40"
+      source: https://github.com/openinterpreter/openinterpreter/releases/tag/rust-v0.0.40
+  id_jag:
+    value: p
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/features/src/lib.rs#L1378-L1383
+    evidence: |-
+      Enterprise-managed authorization runs only with `use_xaa`, **under development and off by default** at rust-v0.0.71.
+
+      - It also needs an enterprise-managed auth config ([`config/mod.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/config/mod.rs#L1742-L1746)).
+      - The `id-jag` exchange is in `rmcp-client` ([`ema_claims.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/rmcp-client/src/ema_claims.rs#L18)).
+    checked: 2026-12-28
+    since:
+      date: 2026-09-30
+      version: "0.0.54"
+      source: https://github.com/openinterpreter/openinterpreter/releases/tag/rust-v0.0.54
+  elicitation:
+    value: y
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/config/mod.rs#L1833-L1837
+    evidence: |-
+      The client declares **form and URL** elicitation by default.
+
+      - `auth_elicitation`, which adds both, is stable and on ([`lib.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/features/src/lib.rs#L1720-L1725)).
+      - 0.0.16 declared form only by default.
+    checked: 2026-12-28
+    since:
+      date: 2026-06-20
+      version: "0.0.16"
+      source: https://github.com/openinterpreter/openinterpreter/releases/tag/rust-v0.0.16
+  list_changed:
+    value: n
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/rmcp-client/src/logging_client_handler.rs#L86-L88
+    evidence: |-
+      The tool list change notification is **only logged**, so tools are not listed again because of it.
+
+      - `on_tool_list_changed` writes one `info!` line and does nothing else.
+      - A search of `codex-rs` at commit cc09c2e for `subscriptions/listen` finds nothing.
+    checked: 2026-12-28
+  admin_policy:
+    value: y
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/config/mod.rs#L2141-L2163
+    evidence: |-
+      An admin `mcp_servers` list in `requirements.toml` **disables every server that does not match it**.
+
+      - Entries match by name and `identity` (command or URL), applied when config loads ([`config/mod.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/core/src/config/mod.rs#L4086)).
+      - The fork keeps Codex's system path, `/etc/codex/requirements.toml` on Unix ([`loader/mod.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/config/src/loader/mod.rs#L722-L724)).
+    checked: 2026-12-28
+    since:
+      date: 2026-06-20
+      version: "0.0.16"
+      source: https://github.com/openinterpreter/openinterpreter/releases/tag/rust-v0.0.16
+  project_trust:
+    value: y
+    method: source
+    source: https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/config/src/loader/local.rs#L214-L217
+    evidence: |-
+      A repository's `.openinterpreter/config.toml` is **skipped until the folder is trusted**, so its `mcp_servers` do not load.
+
+      - Untrusted and undecided folders both set a `disabled_reason` ([`loader/mod.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/config/src/loader/mod.rs#L1084-L1105)), and the TUI shows a trust screen when no decision exists ([`tui/src/lib.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/tui/src/lib.rs#L2099-L2101)).
+      - An app-server thread that sets a folder and can write to it marks an undecided folder trusted ([`thread_processor.rs`](https://github.com/openinterpreter/openinterpreter/blob/cc09c2e27612fd23e3247d7e390d53a3a4bcb4d9/codex-rs/app-server/src/request_processors/thread_processor.rs#L1360-L1388)).
+    checked: 2026-12-28
+    since:
+      date: 2026-06-20
+      version: "0.0.16"
+      source: https://github.com/openinterpreter/openinterpreter/releases/tag/rust-v0.0.16

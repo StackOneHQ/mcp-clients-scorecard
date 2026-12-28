@@ -7,7 +7,7 @@ logo: gh-stencil-hq.png
 website: https://omp.sh
 docs: https://omp.sh/docs/mcp
 repo: https://github.com/can1357/oh-my-pi
-version_checked: "19.8.6"
+version_checked: "19.8.15"
 npm: "@oh-my-pi/pi-coding-agent"
 tracker:
   repo: can1357/oh-my-pi
@@ -65,8 +65,9 @@ cells:
     value: na
     method: source
     source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/protocol.ts#L62-L71
-    evidence: "Source at v19.8.6 (`d2bc257`): omp is a terminal client with no web view, and its MCP client declares only `roots` and form `elicitation`. A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/ui`, `ui://` and `text/html;profile=mcp-app` finds nothing."
-    checked: 2026-12-21
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): omp is a terminal client with no web view, and its MCP client declares only `roots` and form `elicitation`. A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/ui`, `ui://` and `text/html;profile=mcp-app` finds nothing. Searched again at v19.8.15 (`104132a`) for `io.modelcontextprotocol/ui` and `profile=mcp-app`: no MCP hit.
+    checked: 2026-12-28
   tasks:
     value: n
     method: source
@@ -76,13 +77,15 @@ cells:
 
       - A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` finds nothing.
       - The only hit is the `taskSupport` field in the tool type (`mcp/types.ts:240`), which nothing acts on.
-    checked: 2026-12-21
+      - Searched again at v19.8.15 (`104132a`) for `io.modelcontextprotocol/tasks`, `tasks/get` and `tasks/result`: no MCP hit.
+    checked: 2026-12-28
   events:
     value: n
     method: source
     source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/protocol.ts#L62-L71
-    evidence: "Source at v19.8.6 (`d2bc257`): **no MCP events support**. A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` finds nothing; `subscriptions/listen` is used only for list changes and resource updates."
-    checked: 2026-12-21
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): **no MCP events support**. A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe` finds nothing; `subscriptions/listen` is used only for list changes and resource updates. Searched again at v19.8.15 (`104132a`) for `io.modelcontextprotocol/events`, `events/list` and `events/subscribe`: no MCP hit.
+    checked: 2026-12-28
   skills:
     value: n
     method: source
@@ -92,30 +95,33 @@ cells:
 
       - `docs/skills.md:238` says a `skill://` read that no loaded skill owns is served from the MCP resource advertised under exactly that URI.
       - A search of `docs` and `packages/coding-agent` for `io.modelcontextprotocol/skills`, `skills/list` and `skills/get` finds nothing, so served skills never join the skill list.
-    checked: 2026-12-21
+      - Searched again at v19.8.15 (`104132a`) for `io.modelcontextprotocol/skills`, `skills/list` and `skills/get`: no MCP hit.
+    checked: 2026-12-28
   cimd:
     value: n
     method: source
     source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/oauth-flow.ts#L666-L686
-    evidence: "Source at v19.8.6 (`d2bc257`): MCP OAuth uses a configured `oauth.clientId` or **dynamic client registration** (`#tryRegisterClient`). A search of `docs` and `packages/coding-agent` for `client_id_metadata_document_supported`, `clientMetadataUrl` and client ID metadata document finds nothing."
-    checked: 2026-12-21
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): MCP OAuth uses a configured `oauth.clientId` or **dynamic client registration** (`#tryRegisterClient`). A search of `docs` and `packages/coding-agent` for `client_id_metadata_document_supported`, `clientMetadataUrl` and client ID metadata document finds nothing. Searched again at v19.8.15 (`104132a`) for `client_id_metadata_document_supported` and `clientMetadataUrl`: no MCP hit.
+    checked: 2026-12-28
   id_jag:
     value: n
     method: source
     source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/oauth-flow.ts#L666-L686
-    evidence: "Source at v19.8.6 (`d2bc257`): **no enterprise-managed authorization**. A search of `docs` and `packages/coding-agent` for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag`, `jwt-bearer` and `enterpriseManaged` finds nothing."
-    checked: 2026-12-21
+    evidence: |-
+      Source at v19.8.6 (`d2bc257`): **no enterprise-managed authorization**. A search of `docs` and `packages/coding-agent` for `urn:ietf:params:oauth:token-type:id-jag`, `id-jag`, `jwt-bearer` and `enterpriseManaged` finds nothing. Searched again at v19.8.15 (`104132a`) for `id-jag` and `enterpriseManaged`: no MCP hit.
+    checked: 2026-12-28
   elicitation:
     value: p
     method: source
-    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/mcp/protocol.ts#L62-L65
+    source: https://github.com/can1357/oh-my-pi/blob/104132af441ab8eeff2c08f724d4a9b84228667e/packages/coding-agent/src/mcp/protocol.ts#L62-L65
     evidence: |-
-      Source at v19.8.6 (`d2bc257`): **form elicitation only**; URL mode is never declared.
+      Source at v19.8.15 (`104132a`): **form elicitation only**; URL mode is never declared.
 
       - `MCP_ASK_CAPABILITIES` maps `elicitation/create` to `{ elicitation: { form: {} } }` (`mcp/protocol.ts:64`).
-      - `elicitRequestOf` rejects a URL-mode ask as "never declared" (`mcp/client.ts:616-619`).
+      - `elicitRequestOf` rejects a URL-mode ask as "never declared" (`mcp/client.ts:618-624`).
       - Forms show only in sessions with a UI; print, JSON and plain RPC modes declare no elicitation (`mcp/elicitation.ts:48-60`).
-    checked: 2026-12-21
+    checked: 2026-12-28
     since:
       date: 2026-12-01
       version: "19.4.1"
@@ -140,17 +146,19 @@ cells:
       - Settings precedence is environment, runtime, `--config` overlays, project and `~/.omp/agent/config.yml`, with no system or managed file.
       - `mcp.allowedServers` and `--only-mcp` scope one session, and `disabledServers` and `enabledServers` are user lists (`docs/mcp-config.md:84-93`, `:511-519`).
       - A search of `docs` and `packages/coding-agent` for managed settings, `allowedMcpServers`, `deniedMcpServers`, `/etc/omp` and admin finds no enforced policy.
-    checked: 2026-12-21
+      - Searched again at v19.8.15 (`104132a`) for `allowedMcpServers`, `deniedMcpServers` and managed settings: no MCP hit.
+    checked: 2026-12-28
   project_trust:
     value: n
     method: source
-    source: https://github.com/can1357/oh-my-pi/blob/d2bc257862d32a378efb5d776714949235aa3153/packages/coding-agent/src/extensibility/extensions/types.ts#L1111-L1116
+    source: https://github.com/can1357/oh-my-pi/blob/104132af441ab8eeff2c08f724d4a9b84228667e/packages/coding-agent/src/extensibility/extensions/types.ts#L1111-L1117
     evidence: |-
       Source at v19.8.6 (`d2bc257`): the code says omp **performs no project-trust gating**, so project settings and extensions load unconditionally.
 
       - The `isProjectTrusted()` doc comment in `extensions/types.ts` says "project-level settings and extensions load unconditionally", and the runner and agent session return `true`.
       - Project MCP files are read as discovered: `.omp/mcp.json`, a root `mcp.json` or `.mcp.json` (`discovery/mcp-json.ts:178-180`), and other tools' project configs (`.claude/`, `.codex/`, `opencode.json`).
       - A search of the MCP manager, config, loader and discovery code for `trust`, `approv`, `untrusted` and `consent` finds no step before a project server starts; the approval mode in the docs covers tool calls only.
+      - v19.8.15 adds an opt-in `--untrusted-project` flag that ignores all project configuration; **without it project servers still start unasked**, and the code still has no approval step (`104132a`).
     summary: Starts MCP servers from a repository's config without asking; the code states there is no project trust step.
     summary_for: n
-    checked: 2026-12-21
+    checked: 2026-12-28
