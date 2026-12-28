@@ -976,8 +976,8 @@ const cardFoot = data => `<div class="foot mono">${new URL(SITE).host} · ${form
 function indexCard(data) {
   const rows = TIERS.map(t => `<div class="t" style="background:${TIER_COLOR[t]}">${t}</div><div class="r">${data.clients.filter(c => c.tier === t).map(c => `<div class="lg"><img src="${logo(c.logo)}"></div>`).join('')}</div>`).join('');
   return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${cardCss}
-h1{font-size:46px;line-height:1.1;letter-spacing:-.5px;margin:28px 0 24px;max-width:720px}.b{display:grid;grid-template-columns:56px 1fr;gap:6px;width:720px}
-.t{color:#222121;font-size:28px;display:flex;align-items:center;justify-content:center;height:46px;border-radius:10px}.r{background:#242424;border-radius:10px;display:flex;gap:8px;align-items:center;padding:0 8px}.r .lg{width:36px;height:36px;border-radius:9px}
+h1{font-size:46px;line-height:1.1;letter-spacing:-.5px;margin:28px 0 24px;max-width:720px}.b{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px;width:720px}
+.t{color:#222121;font-size:28px;display:flex;align-items:center;justify-content:center;height:46px;border-radius:10px}.r{background:#242424;border-radius:10px;display:flex;gap:4px;align-items:center;padding:0 8px;min-width:0}.r .lg{flex:0 1 36px;min-width:0;aspect-ratio:1;border-radius:9px}
 .side{position:absolute;right:64px;top:176px;width:320px;display:grid;gap:28px}.side b{display:block;font-size:56px;font-weight:500;line-height:1}.side span{color:#A19F9E;font-size:22px}
 </style></head><body>${brand}<h1>Which MCP clients actually support MCP?</h1><div class="b">${rows}</div>
 <div class="side"><div><b class="mono">${data.clients.length}</b><span>clients ranked S to D</span></div><div><b class="mono">${COLUMNS.length}</b><span>checks, each with a dated source</span></div></div>

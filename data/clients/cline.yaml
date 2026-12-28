@@ -94,14 +94,15 @@ cells:
       - A grep of `apps` and `sdk` at commit 9989d14 for `elicit`, `elicitation/create` and `capabilities.elicitation` finds no handler.
     checked: 2026-12-21
   list_changed:
-    value: y
+    value: p
     method: source
     source: https://github.com/cline/cline/blob/v4.1.30/apps/vscode/src/services/mcp/McpHub.ts#L770
     evidence: |-
-      At tag v4.1.30, McpHub registers a `ToolListChangedNotificationSchema` handler that **lists tools again**.
+      The VS Code extension **lists tools again** on a list-changed notice and the Cline CLI does not, so it is partly supported.
 
+      - At tag v4.1.30, `McpHub` registers a `ToolListChangedNotificationSchema` handler.
       - `sdk-mcp-coordinator` restarts the session with the new tools, keeping its messages.
-      - This covers the VS Code extension; the Cline CLI has *no* handler.
+      - The Cline CLI has *no* handler.
     checked: 2026-12-21
   admin_policy:
     value: y

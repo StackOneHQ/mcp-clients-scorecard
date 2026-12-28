@@ -2,7 +2,7 @@
 name: Crush
 group: cli
 tier: C
-note: Crush v1.1.0 (2026-12-17), read from source at a pinned commit and not probed live.
+note: Crush v1.2.1, read from source at a pinned commit and not probed live.
 logo: gh-charmbracelet.png
 website: https://charm.land/crush/
 docs: https://crush.charm.land/integrations/mcps

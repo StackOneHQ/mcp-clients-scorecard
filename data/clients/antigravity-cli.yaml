@@ -20,7 +20,7 @@ cells:
       - The request carried `io.modelcontextprotocol/protocolVersion` 2026-07-28 and `clientInfo` `antigravity-client`.
       - It then sent `tools/list` and `subscriptions/listen` on 2026-07-28.
       - Docs and changelog name no revision.
-    checked: 2026-12-21
+    checked: 2026-12-28
   code_mode:
     value: n
     method: docs

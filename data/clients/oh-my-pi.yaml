@@ -153,7 +153,7 @@ cells:
     method: source
     source: https://github.com/can1357/oh-my-pi/blob/104132af441ab8eeff2c08f724d4a9b84228667e/packages/coding-agent/src/extensibility/extensions/types.ts#L1111-L1117
     evidence: |-
-      Source at v19.8.6 (`d2bc257`): the code says omp **performs no project-trust gating**, so project settings and extensions load unconditionally.
+      Source at v19.8.15 (`104132a`): the code says omp **performs no project-trust gating**, so project settings and extensions load unconditionally.
 
       - The `isProjectTrusted()` doc comment in `extensions/types.ts` says "project-level settings and extensions load unconditionally", and the runner and agent session return `true`.
       - Project MCP files are read as discovered: `.omp/mcp.json`, a root `mcp.json` or `.mcp.json` (`discovery/mcp-json.ts:178-180`), and other tools' project configs (`.claude/`, `.codex/`, `opencode.json`).

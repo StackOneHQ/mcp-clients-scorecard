@@ -15,9 +15,13 @@ cells:
   protocol:
     value: 2026-07-28
     method: probe
-    source: https://registry.npmjs.org/@github/copilot-linux-x64/1.0.129
+    source: https://www.npmjs.com/package/@github/copilot/v/1.0.123
     evidence: |-
-      Live probe of [1.0.123](https://www.npmjs.com/package/@github/copilot/v/1.0.123) on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted. Changelog 1.0.81 ships MCP 2026-07-28 support. The `copilot-linux-x64` 1.0.129 package (the cited source) holds a `runtime.node` that still carries `server/discover` and `subscriptions/listen`; the 2026-12-21 probe could not connect, so the live handshake was not re-run.
+      Live probe of [1.0.123](https://www.npmjs.com/package/@github/copilot/v/1.0.123) on 2026-12-08: `server/discover` requests and negotiates **2026-07-28**, with no downgrade accepted.
+
+      - Changelog 1.0.81 ships MCP 2026-07-28 support.
+      - The [`copilot-linux-x64` 1.0.129 package](https://registry.npmjs.org/@github/copilot-linux-x64/1.0.129) holds a `runtime.node` that still carries `server/discover` and `subscriptions/listen`.
+      - The 2026-12-21 probe could not connect, so the live handshake was *not* re-run.
     checked: 2026-12-21
   code_mode:
     value: y

@@ -97,7 +97,7 @@ cells:
     evidence: |-
       Source: Raycast offers its own **client ID metadata document** to authorization servers that support it.
 
-      - In Raycast AI 2.18.1 the default `clientMetadataUrl` is `https://www.raycast.com/.well-known/oauth-client-metadata/raycast-mcp.json`, used except with the HTTPS web redirect.
+      - In Raycast AI 2.18.1 the default `clientMetadataUrl` is `https://www.raycast.com/.well-known/oauth-client-metadata/raycast-mcp.json`, used with the loopback redirect Raycast tries first. The HTTPS web redirect, its fallback, does not use it.
       - Raycast Agents 0.13.0 carries its own `oauth-client-metadata/raycast.json` URL.
       - [Changelog 0.66](https://www.raycast.com/changelog/macos/0-66) reads "MCP: Add support for CIMD".
       - The manual only mentions Dynamic Client Registration and static credentials.

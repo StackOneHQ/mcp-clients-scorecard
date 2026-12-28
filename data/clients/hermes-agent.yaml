@@ -1,7 +1,7 @@
 # Hermes Agent. Field reference: data/README.md. After editing, run npm run build.
 name: Hermes Agent
 group: cli
-tier: B
+tier: A
 note: At v1.1.2 the default tries 2026-07-28 server/discover first and falls back to the 2025-11-25 handshake, and the config reference says the same.
 logo: gh-NousResearch.png
 website: https://hermes-agent.nousresearch.com
@@ -143,18 +143,21 @@ cells:
       - Prompts and resources list_changed are ignored (`connection.py:269-274` at v1.1.2).
     checked: 2026-12-28
   admin_policy:
-    value: n
+    value: p
     method: docs
-    source: https://github.com/NousResearch/hermes-agent/blob/d8778557d325ba4ad5c7da02ec9717c7e7b72e66/apps/docs/content/en/user-guide/managed-scope.md
+    source: https://github.com/NousResearch/hermes-agent/blob/d8778557d325ba4ad5c7da02ec9717c7e7b72e66/apps/docs/content/en/user-guide/security.md?plain=1#L215-L238
     evidence: |-
-      Hermes has an admin-pinned config layer but **no MCP allowlist, denylist or managed server list**, so an admin cannot pick which servers users run.
+      An administrator can **deny a server's MCP tools for every user** through managed config, but there is no server allowlist, so it is partly supported.
 
-      - Managed scope (`/etc/hermes/config.yaml` and `.env`, root-owned) pins the keys it names and users cannot override them (`managed-scope.md:8-17`); "everything else stays fully user-controlled".
-      - The page never mentions MCP, and users can still add `mcp_servers` entries of their own; enforcement is filesystem permissions only (`:156-160`).
-      - `trust: untrusted` is a per-user approval tier and `tools/mcp/mcp_security.py` is a local IOC check, not an admin policy.
-      - Searched the MCP docs, managed-scope page and release notes for allowlist, denylist, managed, policy and enterprise; found nothing MCP-specific.
-      - v1.1.0 added [`approvals.tools`](https://github.com/NousResearch/hermes-agent/blob/d8778557d325ba4ad5c7da02ec9717c7e7b72e66/apps/docs/content/en/user-guide/security.md?plain=1#L215-L238) `deny` rules that cover MCP tool names; neither page describes them as an admin control over which servers run.
+      - `approvals.tools` takes `allow`, `ask` or `deny` rules over tool names, MCP tools included, with globs such as `mcp__gmail__*`, and the strictest match wins.
+      - [Managed scope](https://github.com/NousResearch/hermes-agent/blob/d8778557d325ba4ad5c7da02ec9717c7e7b72e66/apps/docs/content/en/user-guide/managed-scope.md) (`/etc/hermes/config.yaml`, root-owned) pins the keys it names, and users cannot override them.
+      - Users can still add `mcp_servers` entries of their own, and such a server still starts.
+      - Searched the MCP docs, the managed-scope page and release notes for an allowlist, denylist or managed server list and found none.
     checked: 2026-12-28
+    since:
+      date: 2026-12-23
+      version: "1.1.0"
+      source: https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.0
   project_trust:
     value: n
     method: docs

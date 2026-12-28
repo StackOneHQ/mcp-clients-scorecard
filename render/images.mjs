@@ -29,11 +29,11 @@ const tierLines = ({ data }) => TIERS.map(t => Math.max(1, ...GROUPS.map(([g]) =
 export const tiersHeight = model => Math.max(1350, 380 + tierLines(model).reduce((a, b) => a + b, 0) * 172);
 
 export function tiersHtml({ data }) {
-  // Long names drop a size so they wrap in two lines, not three
-  const item = c => `<div class="it"><div class="chip"><img src="${logo(c.logo)}"${logoClass(c.logo)}></div><span${(c.name.length > 14 || (!c.name.includes(' ') && c.name.length > 8)) ? ' class="long"' : ''}>${esc(c.name)}</span></div>`;
+  // Long names, long words and four-across cells drop a size, so labels stay inside their column
+  const item = c => `<div class="it"><div class="chip"><img src="${logo(c.logo)}"${logoClass(c.logo)}></div><span${(c.name.length > 14 || c.name.split(' ').some(w => w.length > 8)) ? ' class="long"' : ''}>${esc(c.name)}</span></div>`;
   const cell = (g, t) => {
     const list = data.clients.filter(c => c.group === g && c.tier === t);
-    return `<div class="items${list.length > 4 ? ' wrap' : ''}">${list.map(item).join('')}</div>`;
+    return `<div class="items${list.length > 4 ? ' wrap' : list.length === 4 ? ' four' : ''}">${list.map(item).join('')}</div>`;
   };
   const rows = TIERS.map(t => `<div class="tier" style="background:${TIER_COLOR[t]}">${t}</div>${cell('cli', t)}<div class="bar"></div>${cell('app', t)}`).join('');
   const lines = tierLines({ data });
@@ -49,7 +49,7 @@ h1{font-size:60px;font-weight:800;letter-spacing:-1.5px;margin:0 0 34px 12px}
 .it{flex:0 1 149px;min-width:0;height:156px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px}
 .chip{width:88px;height:88px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .chip img{width:58px;height:58px;object-fit:contain}.chip img.png{width:78px;height:78px;filter:brightness(1.08) contrast(1.25)}.chip img.av{width:84px;height:84px}
-.it span{font-size:30px;font-weight:500;color:#EDEDED;text-align:center;line-height:1.1}.it span.long{font-size:22px}.wrap .it{flex:0 0 149px}
+.it span{font-size:30px;font-weight:500;color:#EDEDED;text-align:center;line-height:1.1}.it span.long,.four .it span{font-size:22px}.wrap .it{flex:0 0 149px}
 .foot{margin:20px 0 0 12px;font-size:40px;color:#8A8A85}
 </style></head><body>${WORDMARK}<h1>MCP clients: tier list</h1>
 <div class="board"><div></div><div class="hd">${GROUPS[0][1]}</div><div class="bar"></div><div class="hd">${GROUPS[1][1]}</div>${rows}</div>

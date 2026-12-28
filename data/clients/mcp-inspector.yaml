@@ -1,7 +1,7 @@
 # MCP Inspector. Field reference: data/README.md. After editing, run npm run build.
 name: MCP Inspector
 group: app
-tier: A
+tier: S
 note: Official MCP debugging client (web, CLI and TUI in one package), read from source at a pinned commit. It connects on the legacy era (2025-11-25) by default; the 2026-07-28 era is a per-server setting.
 logo: gh-modelcontextprotocol.png
 website: https://modelcontextprotocol.io/docs/tools/inspector
@@ -142,13 +142,13 @@ cells:
       version: "0.16.2"
       source: https://github.com/modelcontextprotocol/inspector/releases/tag/0.16.2
   list_changed:
-    value: p
+    value: y
     method: source
     source: https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/core/mcp/serverList.ts#L690
     evidence: |-
-      Source: a changed tool list is re-fetched *only* when the **Auto Refresh on List Changed Notifications** setting is on, which is **off by default**.
+      A documented server setting **re-fetches a changed tool list**; it is *off* until you turn it on.
 
-      - `serverList.ts:690` defaults `autoRefreshOnListChanged` to `false`.
+      - `autoRefreshOnListChanged` defaults to `false` (`serverList.ts:690`) and is listed in `docs/mcp-server-configuration.md`.
       - With it off, `state/managedListState.ts` lights a list-changed indicator and the user refreshes by hand.
     checked: 2026-12-28
   admin_policy:

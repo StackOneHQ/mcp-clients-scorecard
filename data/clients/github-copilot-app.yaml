@@ -59,7 +59,7 @@ cells:
   apps:
     value: y
     method: changelog
-    source: https://github.com/github/app/blob/be5ef32f6f3f19b8e813af04f66c569fc94ff2ff/changelog.md#L5726
+    source: https://github.com/github/app/releases/tag/v1.8.0
     evidence: |-
       Changelog v0.2.20 turns MCP Apps **on for all users**, and app 1.8.0 turns them **on by default**, rendering SEP-1865 UI resources inline in the conversation.
 

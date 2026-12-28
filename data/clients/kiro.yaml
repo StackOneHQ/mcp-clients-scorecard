@@ -14,16 +14,16 @@ cells:
   protocol:
     value: 2026-07-28
     method: source
-    source: https://desktop-release.q.us-east-1.amazonaws.com/3.13.0/kirocli-x86_64-linux.zip
+    source: https://desktop-release.q.us-east-1.amazonaws.com/3.14.0/kirocli-x86_64-linux.zip
     evidence: |-
-      Binary: the Kiro CLI 3.13.0 MCP SDK carries a `server/discover` lifecycle with **2026-07-28** and legacy fallback strings.
+      Binary: the Kiro CLI 3.14.0 MCP SDK carries a `server/discover` lifecycle with **2026-07-28** and legacy fallback strings.
 
-      - Binary is `kirocli/bin/kiro-cli` (BUILD_DATE 2026-12-18, sha256 checked against the release manifest).
+      - Binary is `kirocli/bin/kiro-cli`, from a zip whose sha256 matches the release manifest.
       - Strings include "server/discover rejected with HTTP", `NoCompatibleProtocolVersion` and `LegacyFallbackFailed`.
       - The protocol list in the SDK runs `2024-11-05` to `2026-07-28`.
       - Docs name no revision.
       - The live handshake could not be run: `kiro-cli mcp add` and `mcp status` answer "You are not logged in" before they start a server. The IDE build was not inspected.
-    checked: 2026-12-21
+    checked: 2026-12-28
   code_mode:
     value: n
     method: docs

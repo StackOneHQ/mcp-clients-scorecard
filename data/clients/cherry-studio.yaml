@@ -166,10 +166,10 @@ cells:
     method: source
     source: https://github.com/CherryHQ/cherry-studio/blob/947ccd131c09475d56b60d5c42ef23fd3d114d59/src/main/ai/runtime/claudeCode/LocalClaudeConnection.ts#L266
     evidence: |-
-      Code: **no project-scoped MCP config**. Cherry Studio keeps its MCP servers in the app's own settings, so no repository file starts one and no approval step exists.
+      Code: **no project-scoped MCP config of its own**. Cherry Studio keeps its MCP servers in the app's own settings, so no repository file starts one and no approval step exists.
 
       - Searched v2.2.12 (commit `947ccd131c09`) for `.mcp.json`, `enabledMcpjsonServers`, `enableAllProjectMcpServers`, `trustedFolders`, `Workspace Trust`, `isWorkspaceTrusted` and `trust this folder`: none in the MCP runtime under `src/main/ai/mcp`; the `.mcp.json` hits are in installed plugin packages (`features/plugins`), the Code CLI config editor targets, tests and notes.
       - *Caveat*: agent sessions that run the *user's own* Claude Code install start it with **`settingSources: ['user', 'project', 'local']`** and `allowDangerouslySkipPermissions`, so that CLI may read a project `.mcp.json`. How it approves those servers was not tested; the other Claude agent path passes `strictMcpConfig: true` (`settingsBuilder.ts:412`).
     checked: 2026-12-28
-    summary: Cherry Studio keeps MCP servers in its own settings and reads no repository MCP file, so there is nothing to approve.
+    summary: Cherry Studio keeps MCP servers in its own settings and has no approval step of its own for a repository's MCP file.
     summary_for: n

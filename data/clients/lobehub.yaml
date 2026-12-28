@@ -1,7 +1,7 @@
 # LobeHub (formerly LobeChat). Field reference: data/README.md. After editing, run npm run build.
 name: LobeHub
 group: app
-tier: A
+tier: B
 note: Formerly LobeChat. The repository moved from lobehub/lobe-chat to lobehub/lobehub.
 logo: gh-lobehub.png
 website: https://lobehub.com
@@ -55,15 +55,17 @@ cells:
       version: "2.3.6"
       source: https://github.com/lobehub/lobehub/releases/tag/v2.3.6
   apps:
-    value: y
+    value: p
     method: source
     source: https://github.com/lobehub/lobehub/blob/326ed0c86e57784419516e01acfe9a60325da962/src/libs/mcp/client.ts#L255
     evidence: |-
-      The client advertises `io.modelcontextprotocol/ui` and renders the server's `ui://` view in a sandboxed iframe, behind the documented flag `mcp_apps`, which is **off by default**.
+      The client advertises `io.modelcontextprotocol/ui` and renders the server's `ui://` view in a sandboxed iframe, behind the feature flag `mcp_apps`, which is **off by default**, so it is partly supported.
 
       - `client.ts:255` adds `MCP_APPS_CLIENT_CAPABILITIES.extensions` (`mimeTypes` `text/html;profile=mcp-app`) only when the flag is on.
       - The [feature flags guide](https://lobehub.com/docs/self-hosting/advanced/feature-flags) documents `mcp_apps` as Disabled by default; set `FEATURE_FLAGS="+mcp_apps"` to turn it on. The Cloud rollout state is not published.
       - Release v2.3.2 (2026-11-06) lists "MCP Apps in conversations" (PR 21231).
+    summary: Shows MCP Apps in the chat only when the mcp_apps feature flag is on, and it is off by default.
+    summary_for: p
     checked: 2026-12-28
     since:
       date: 2026-11-06
@@ -81,17 +83,17 @@ cells:
       - The [Connectors guide](https://lobehub.com/docs/usage/agent/connectors) and the repo issues (search `MCP tasks`) show no request for it.
     checked: 2026-12-28
   events:
-    value: y
+    value: p
     method: source
     source: https://github.com/lobehub/lobehub/blob/326ed0c86e57784419516e01acfe9a60325da962/src/libs/mcp/client.ts#L505
     evidence: |-
-      Source: an agent [subscribes](https://lobehub.com/docs/usage/agent/connectors#event-subscriptions) to a remote MCP server's events and runs in the original topic when one arrives, enabled on self-hosted deployments by the documented flag `webhook`.
+      Source: an agent [subscribes](https://lobehub.com/docs/usage/agent/connectors#event-subscriptions) to a remote MCP server's events and runs in the original topic when one arrives, behind the feature flag `webhook`, **off by default** on self-hosted deployments, so it is partly supported.
 
       - The client declares `io.modelcontextprotocol/events` and sends `events/subscribe` (`client.ts:256`, `client.ts:505`), on 2026-07-28 connections only (`events/capability.ts`).
       - The [feature flags guide](https://lobehub.com/docs/self-hosting/advanced/feature-flags) lists `webhook` as Disabled by default and needs a public `APP_URL` and an authenticated server that offers SEP-3415 webhook events.
       - Release v2.3.4 (2026-11-18) lists "subscribe to webhook events" (PR 22991).
-    summary: 'Agents subscribe to a server''s events and run when one arrives, delivered by webhook; self-hosted deployments must turn on the webhook flag.'
-    summary_for: y
+    summary: Agents can run when a server's event arrives by webhook, behind a feature flag that is off by default when you host it yourself.
+    summary_for: p
     checked: 2026-12-28
     since:
       date: 2026-11-18

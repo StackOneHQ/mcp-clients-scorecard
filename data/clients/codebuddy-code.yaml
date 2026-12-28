@@ -1,7 +1,7 @@
 # CodeBuddy Code. Field reference: data/README.md. After editing, run npm run build.
 name: CodeBuddy Code
 group: cli
-tier: A
+tier: B
 logo: gh-Tencent.png
 website: https://www.codebuddy.ai/cli
 docs: https://www.codebuddy.ai/docs/cli/mcp
@@ -57,17 +57,17 @@ cells:
       version: "2.45.0"
       source: https://www.codebuddy.ai/docs/cli/release-notes/v2.45.0
   apps:
-    value: y
+    value: p
     method: docs
     source: https://www.codebuddy.ai/docs/cli/mcp-apps
     evidence: |-
-      Docs: the **built-in Web UI renders MCP Apps** widgets in a sandboxed iframe, and the terminal UI and print mode fall back to text.
+      Docs: the **built-in Web UI renders MCP Apps** widgets in a sandboxed iframe, and the terminal UI and print mode fall back to text. It is partly supported because the client does **not declare the extension**.
 
       - The Web UI runs with `--serve`, and widgets can call tools on their server after the user approves.
       - The 2.192.0 package reads `_meta.ui.resourceUri` and the `text/html;profile=mcp-app` resource.
       - Its MCP client does *not* declare the `io.modelcontextprotocol/ui` extension, so a server that waits for it will not offer its UI.
-    summary: The built-in web interface shows MCP Apps; the terminal shows text instead.
-    summary_for: y
+    summary: The built-in web interface shows MCP Apps only from servers that offer them without asking whether the client supports them.
+    summary_for: p
     checked: 2026-12-28
     since:
       date: 2026-06-12
