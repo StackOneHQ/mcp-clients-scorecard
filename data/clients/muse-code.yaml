@@ -6,7 +6,7 @@ logo: si-meta.svg
 website: https://dev.meta.ai/docs/muse-code
 docs: https://dev.meta.ai/docs/muse-code/extending
 repo: null
-version_checked: "1.4.25"
+version_checked: "1.5.0"
 tracker: null
 cells:
   protocol:
@@ -16,72 +16,81 @@ cells:
     evidence: |-
       Changelog 1.2.1: the MCP handshake advertises protocol **2025-06-18** on both transports.
 
-      - No later entry through 1.4.25 changes it.
-      - The vendor's `muse-stable` channel still serves **1.4.25** on 2026-12-08, so no newer release exists.
+      - No later entry through **1.5.0** (2026-12-16) changes it.
+      - The vendor's [`muse-stable` channel](https://api.meta.ai/muse-code/channels/muse-stable) serves **1.5.1** on 2026-12-21, but the changelog has no entry or release note for it, so no documented change moves a cell; the 1.5.1 build itself was not inspected.
       - Not probed: the CLI is not on npm.
-    checked: 2026-12-08
+    checked: 2026-12-21
   code_mode:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Docs: the extending docs expose MCP tools to the model directly, with **no mode** that runs model-written code against them."
-    checked: 2026-11-30
+    evidence: |-
+      Docs: the extending docs expose MCP tools to the model directly, with **no mode** that runs model-written code against them.
+
+      - Searched the docs and changelog through 1.5.0 for `code mode`, `run_program`, `execute_code` and programmatic tool calling.
+      - [Changelog 1.4.28](https://dev.meta.ai/docs/muse-code/changelog#v1-4-28) names a "code-mode profile" among the context statements `prompt.surfaces` can turn off, but no docs page describes a code mode, so it is not counted.
+      - Workflows are JavaScript scripts that orchestrate agents, with no documented call to MCP tools.
+    checked: 2026-12-21
   tool_search:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Docs and [changelog](https://dev.meta.ai/docs/muse-code/changelog): **no deferred loading or search** over MCP tools through 1.4.25. The tool search page on dev.meta.ai is a Meta model API feature, not part of Muse Code's MCP client."
-    checked: 2026-11-30
+    evidence: "Docs and [changelog](https://dev.meta.ai/docs/muse-code/changelog): **no deferred loading or search** over MCP tools through 1.5.0 (searched `tool_search`, `defer_loading`, `search_tools`). The tool search page on dev.meta.ai is a Meta model API feature, not part of Muse Code's MCP client."
+    checked: 2026-12-21
   apps:
     value: na
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Terminal client: the docs and the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25 do not mention **MCP Apps** or `ui://` resources."
-    checked: 2026-11-30
+    evidence: "Terminal client: the docs and the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.5.0 do not mention **MCP Apps** or `ui://` resources."
+    checked: 2026-12-21
   tasks:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Docs: **no MCP tasks support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
-    checked: 2026-11-30
+    evidence: "Docs: **no MCP tasks support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.5.0 (searched `tasks/get`, `io.modelcontextprotocol/tasks`). Its `task/list` is Muse's own background-task list over the session protocol."
+    checked: 2026-12-21
   events:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Docs: **no MCP events support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
-    checked: 2026-11-30
+    evidence: "Docs: **no MCP events support** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.5.0 (searched `io.modelcontextprotocol/events`, `events/subscribe`)."
+    checked: 2026-12-21
   skills:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: |-
       Docs: the extending page treats MCP as tool connections and skills as separate local, plugin or built-in sources, with **no skills over MCP** mentioned.
-    checked: 2026-11-30
+
+      - The docs and the changelog through 1.5.0 never mention `io.modelcontextprotocol/skills`, `skills/list` or `skill://`.
+    checked: 2026-12-21
   cimd:
     value: n
     method: changelog
     source: https://dev.meta.ai/docs/muse-code/changelog#v1-1-1
-    evidence: "Changelog 1.1.1: `muse mcp login` uses **dynamic client registration**; Client ID Metadata Documents are *not* mentioned. OAuth 2.1 with dynamic client registration is the default (`mcp_oauth_dynamic_client_registration`)."
-    checked: 2026-11-30
+    evidence: "Changelog 1.1.1: `muse mcp login` uses **dynamic client registration**; Client ID Metadata Documents are *not* mentioned. OAuth 2.1 with dynamic client registration is the default (`mcp_oauth_dynamic_client_registration`). No entry through 1.5.0 mentions `client_id_metadata_document_supported`."
+    checked: 2026-12-21
   id_jag:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
-    evidence: "Docs: **no enterprise-managed authorization or ID-JAG token exchange** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.4.25."
-    checked: 2026-11-30
+    evidence: "Docs: **no enterprise-managed authorization or ID-JAG token exchange** in the docs or the [changelog](https://dev.meta.ai/docs/muse-code/changelog) through 1.5.0 (searched `id-jag`, `enterpriseManaged`)."
+    checked: 2026-12-21
   elicitation:
     value: n
     method: docs
     source: https://dev.meta.ai/docs/muse-code/extending
     evidence: |-
       Docs: **no MCP `elicitation/create` handler** is documented; user-input dialogs belong to Muse Code's own session protocol. The 2025-06-18 version it advertises defines elicitation.
-    checked: 2026-11-30
+
+      - The docs and the changelog through 1.5.0 never mention `elicitation/create` or `capabilities.elicitation`.
+    checked: 2026-12-21
   list_changed:
     value: n
     method: changelog
     source: https://dev.meta.ai/docs/muse-code/changelog#v1-1-1
-    evidence: "Changelog: **no entry through 1.4.25** says tools are listed again on `notifications/tools/list_changed`. Changelog 1.1.1 mentions live refreshes of the server list."
-    checked: 2026-11-30
+    evidence: "Changelog: **no entry through 1.5.0** says tools are listed again on `notifications/tools/list_changed`. Changelog 1.1.1 mentions live refreshes of the server list."
+    checked: 2026-12-21
 
   admin_policy:
     value: y
@@ -92,5 +101,19 @@ cells:
 
       - The same entry covers a *required* MCP server that fails to start.
       - The configuration docs add `muse config validate --plane policy` and `muse config status` for enterprise administrators.
-      - No docs page describes the MCP policy keys, and no entry dates the first release, so `since` is left out.
-    checked: 2026-12-08
+      - No docs page describes the MCP policy keys. The changelog dates only 1.4.28 (2026-12-08) and 1.5.0 (2026-12-16), so no entry dates 1.4.8 and `since` is left out.
+    checked: 2026-12-21
+  project_trust:
+    value: y
+    method: changelog
+    source: https://dev.meta.ai/docs/muse-code/changelog#v1-4-15
+    evidence: |-
+      Changelog 1.4.15: sessions in untrusted workspaces **start no MCP servers**, and a project `.mcp.json` loads only once you trust the workspace.
+
+      - 1.4.15 (security): startup withholds every configured server, shows one notice with the withheld count, and `/mcp` marks each as "withheld: workspace untrusted"; trusting the workspace starts them on the next session.
+      - 1.4.0 lists "Trusted project `.mcp.json` files now load MCP servers and override user settings", and 1.4.22 makes `muse exec` and `muse mcp list` say, in an untrusted folder, that project servers in `.mcp.json` were not loaded and how to load them.
+      - [Permissions docs](https://dev.meta.ai/docs/muse-code/permissions): "The first time you open a workspace, Muse Code asks whether to trust it"; a first run with no terminal stops with a message naming `--trust-workspace` (changelog 1.4.0).
+      - The changelog dates only 1.4.28 and 1.5.0, so no entry dates 1.4.0 or 1.4.15 and `since` is left out.
+    summary: A session in an untrusted workspace starts no MCP servers, and a project MCP file loads only after the user trusts the workspace.
+    summary_for: y
+    checked: 2026-12-21

@@ -17,45 +17,50 @@ cells:
 
       - Only `STDIO`, Streamable HTTP and legacy SSE transports are listed.
       - The client is closed source.
-    checked: 2026-11-22
+      - Re-read on 2026-12-21: the 2026.3 docs are unchanged. Plugin 263.9005.85 (2026-12-17) is current, and its page says AI Assistant will be deprecated after 2027-01-08 in favour of Air.
+    checked: 2026-12-21
   code_mode:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
-    evidence: "Docs: tools are invoked automatically by the chat or manually with a `/` command, with **no script-calls-tools mode**; not documented."
-    checked: 2026-11-22
+    evidence: "Docs: tools are invoked automatically by the chat or manually with a `/` command, with **no script-calls-tools mode**; not documented. Re-read on 2026-12-21: unchanged."
+    checked: 2026-12-21
   tool_search:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: |-
       Docs: the connected server's tools are listed in the Status column and exposed to the chat directly, with **no on-demand tool loading** documented. The router-only option on the page is for the IDE's own MCP server, not this client.
-    checked: 2026-11-22
+
+      Re-read on 2026-12-21: unchanged.
+    checked: 2026-12-21
   apps:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
-    evidence: "Docs mention tools only and no rendering of server-returned UI; **MCP Apps not documented**."
-    checked: 2026-11-22
+    evidence: "Docs mention tools only and no rendering of server-returned UI; **MCP Apps not documented**. Re-read on 2026-12-21: unchanged."
+    checked: 2026-12-21
   tasks:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
-    evidence: "Docs mention tool calls only; the **Tasks extension is not documented**."
-    checked: 2026-11-22
+    evidence: "Docs mention tool calls only; the **Tasks extension is not documented**. Re-read on 2026-12-21: unchanged."
+    checked: 2026-12-21
   events:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
-    evidence: "Docs mention no server-pushed events; **not documented**."
-    checked: 2026-11-22
+    evidence: "Docs mention no server-pushed events; **not documented**. Re-read on 2026-12-21: unchanged."
+    checked: 2026-12-21
   skills:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: |-
       Docs: the AI Assistant MCP page **does not mention skills served by MCP servers** (no `skills/list`, `skill://` or SEP-2640).
-    checked: 2026-11-26
+
+      Re-read on 2026-12-21: unchanged. The skills the page does mention are bundled IDE skills installed into other agents for the IDE's own MCP server, not skills served to this client.
+    checked: 2026-12-21
   cimd:
     value: n
     method: issue
@@ -63,24 +68,26 @@ cells:
     evidence: |-
       Issue: an **open bug** shows AI Assistant MCP has no OAuth or HTTP authentication flow, so no client registration of any kind exists here.
 
-      - State is Open on 2026-12-08, assignee set.
+      - State is Open on 2026-12-21 (re-read through the YouTrack API), assignee set.
       - A 401 from a server only shows "Expected status code 200 but was 401".
       - The reporter notes Junie MCP works.
-      - [`LLM-25012`](https://youtrack.jetbrains.com/issue/LLM-25012) (OAuth2 authentication for MCP server connections) is also still open.
-    checked: 2026-12-08
+      - [`LLM-25012`](https://youtrack.jetbrains.com/issue/LLM-25012) (OAuth2 authentication for MCP server connections) is also still open (Feature, Critical, no fix version) on 2026-12-21.
+    checked: 2026-12-21
   id_jag:
     value: n
     method: issue
     source: https://youtrack.jetbrains.com/issue/LLM-24541
-    evidence: "Issue: the same **open bug** means AI Assistant MCP cannot authenticate to servers that need OAuth, so enterprise-managed authorization is not available."
-    checked: 2026-11-22
+    evidence: "Issue: the same **open bug** means AI Assistant MCP cannot authenticate to servers that need OAuth, so enterprise-managed authorization is not available. Re-read on 2026-12-21: LLM-24541 and LLM-25012 are both still Open."
+    checked: 2026-12-21
   elicitation:
     value: n
     method: docs
     source: https://www.jetbrains.com/help/ai-assistant/mcp.html
     evidence: |-
-      Docs do not mention elicitation (**not documented**). The elicitation work in YouTrack (`LLM-31540`) is about ACP agents in AI Chat, not MCP servers.
-    checked: 2026-11-22
+      Docs do not mention elicitation (**not documented**). The elicitation work in YouTrack (`LLM-31540`) is about ACP agents in AI Chat, not MCP servers (still Open on 2026-12-21).
+
+      Re-read on 2026-12-21: the 2026.3 MCP docs still do not mention elicitation.
+    checked: 2026-12-21
   list_changed:
     value: n
     method: docs
@@ -90,7 +97,8 @@ cells:
 
       - The docs describe a manual Reconnect button.
       - They also describe an `Automatically enable new and changed MCP servers` setting (for config changes).
-    checked: 2026-11-22
+      - Re-read on 2026-12-21: unchanged.
+    checked: 2026-12-21
 
   admin_policy:
     value: y
@@ -102,4 +110,23 @@ cells:
       - The profile list draws on servers set at the organization level in MCP Settings.
       - The *Allow adding MCP servers in IDE by users* option turns off user-added servers, and an organization-level off cannot be re-enabled per profile.
       - The [AI Assistant MCP page](https://www.jetbrains.com/help/ai-assistant/mcp.html) says an administrator can preconfigure the servers and control whether users add their own.
-    checked: 2026-12-08
+      - The IDE Services 2025.6.3 release notes (build 2025.6.3.6703, released 2026-02-10) list "Added settings for Model Context Protocol" under AI Enterprise. The 2025.6, 2025.6.1 and 2025.6.2 notes do not mention MCP, which dates the control. The version is IDE Services' own, not the plugin's.
+    checked: 2026-12-21
+    since:
+      date: 2026-02-10
+      version: "2025.6.3"
+      source: https://www.jetbrains.com/help/ide-services/2025-6-3.html
+  project_trust:
+    value: n
+    method: docs
+    source: https://www.jetbrains.com/help/ai-assistant/mcp.html
+    evidence: |-
+      Docs: **no approval or trust step for project-level MCP servers is documented**; a server can be set to the current project, but the docs name no repository file and no trust dialog.
+
+      - The `Level` column makes a server available globally or only in the current project.
+      - The setting `Automatically enable new and changed MCP servers` starts new or changed servers on its own; the docs do not give its default.
+      - Junie has `.junie/mcp/mcp.json` and a project trust prompt in its CLI, but keeps a separate MCP list and is not covered here.
+      - Closed source, not run. Re-read on 2026-12-21 with the settings reference page: no trust text.
+    checked: 2026-12-21
+    summary: The docs let you scope a server to the current project but describe no approval or folder-trust step before project servers start.
+    summary_for: n
