@@ -154,5 +154,5 @@ cells:
       date: 2026-07-29
       version: "3.6.22"
       source: https://docs.devin.ai/desktop/changelog
-    summary: Windsurf opens unfamiliar folders in Restricted Mode, which disables its agents, so a repository's MCP servers are not used until you trust the folder.
+    summary: In Restricted Mode Windsurf disables its agents, so a repository's MCP servers are not used until you trust the folder.
     summary_for: y
