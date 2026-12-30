@@ -4,7 +4,7 @@ How every cell in the [scorecard](../README.md) is graded, where the evidence co
 
 ## What is graded
 
-Each client gets twelve cells, one per entry in [data/features.yaml](../data/features.yaml):
+Each client gets thirteen cells, one per entry in [data/features.yaml](../data/features.yaml):
 
 | Column | Graded as | Where it is defined |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Each client gets twelve cells, one per entry in [data/features.yaml](../data/fea
 | Code mode | `y`, `p` or `n` | Client feature, not in the spec ([Anthropic](https://www.anthropic.com/engineering/code-execution-with-mcp), [Cloudflare](https://blog.cloudflare.com/code-mode/)) |
 | Tool search | `y`, `p` or `n`, plus a label for how it searches | Client feature, not in the spec ([Anthropic](https://www.anthropic.com/engineering/advanced-tool-use)) |
 | Admin policy | `y`, `p` or `n` | Client feature, not in the spec ([Claude Code managed MCP](https://code.claude.com/docs/en/managed-mcp)): an organization admin can allow, block or pre-approve MCP servers for every user, and the client enforces it |
+| Project trust | `y`, `p` or `n` | Client feature, not in the spec ([Claude Code MCP](https://code.claude.com/docs/en/mcp)): the client does not start an MCP server that a repository's own config file defines until the user approves that server or trusts the folder. `n` when the repository can start servers unasked, and also when the client has no repository-level MCP config at all |
 | MCP Apps | `y`, `p` or `n`; `na` for a terminal CLI | [MCP Apps extension](https://modelcontextprotocol.io/extensions/apps/overview) |
 | Tasks | `y`, `p` or `n` | [Tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview), experimental in the 2025-11-25 spec |
 | Events | `y`, `p` or `n` | [Events extension](https://modelcontextprotocol.io/extensions/events/overview), official Beta since 2026-11-19 |
@@ -73,6 +74,7 @@ A search names what it looked for. An `n` from code lists the identifiers search
 | Elicitation | `elicitation/create`, `capabilities.elicitation`, URL mode |
 | Live tool lists | `notifications/tools/list_changed`, `listChanged`, `subscriptions/listen` |
 | Admin policy | managed settings, `allowedMcpServers`, `deniedMcpServers`, policy |
+| Project trust | workspace trust, folder trust, `trusted_folders`, `enableAllProjectMcpServers`, `enabledMcpjsonServers`, project MCP approval |
 
 Each check also looks at the client's own list of settings and flags (`copilot help config`, `--help`), which the probe saves to `data/cli-settings.json`. A new setting there is a lead to test, as `programmaticToolCalling` was in Copilot CLI 1.0.123.
 
@@ -100,7 +102,7 @@ Below 20 issues after removing duplicates the rate is not shown. The counts live
 
 ## Tiers
 
-Tiers come from the feature score (`y` = 1, `p` = 0.5 across the eleven feature columns, and -0.5 for each spec feature marked `n` once it has been in the spec or an official extension for two months, see [Overdue features](RUBRIC.md#overdue-features)), the spec grade and the fix rate. The rules are in [RUBRIC.md](RUBRIC.md) and in `rubricTier` in [render/data.mjs](../render/data.mjs). A client can sit in another tier only with a written `tier_note`, and the build fails on any other mismatch.
+Tiers come from the feature score (`y` = 1, `p` = 0.5 across the twelve feature columns, and -0.5 for each spec feature marked `n` once it has been in the spec or an official extension for two months, see [Overdue features](RUBRIC.md#overdue-features)), the spec grade and the fix rate. The rules are in [RUBRIC.md](RUBRIC.md) and in `rubricTier` in [render/data.mjs](../render/data.mjs). A client can sit in another tier only with a written `tier_note`, and the build fails on any other mismatch.
 
 ## Dating support
 
@@ -128,7 +130,7 @@ The history snapshots in [data/history/](../data/history/) are a second record. 
 
 `npm run check` runs in CI on every pull request ([.github/workflows/check.yml](../.github/workflows/check.yml)) and fails when:
 
-- a client file is missing a required field (`name`, `group`, `tier`, `logo`, `website`, all twelve cells), its file name does not match its name, or it carries an unknown key;
+- a client file is missing a required field (`name`, `group`, `tier`, `logo`, `website`, all thirteen cells), its file name does not match its name, or it carries an unknown key;
 - a `y` or `p` cell lacks a known `method`, an https `source`, `evidence`, or a `checked` date in YYYY-MM-DD form;
 - a `since` block has a date after `as_of` or a source that is not https;
 - a client's tier differs from the rubric without a `tier_note`;

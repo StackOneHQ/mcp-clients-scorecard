@@ -1,0 +1,138 @@
+# Visual Studio, Microsoft's IDE (MCP through GitHub Copilot agent mode), not VS Code. Field reference: data/README.md. After editing, run npm run build.
+name: Visual Studio
+group: app
+tier: C
+logo: icon-visual-studio.svg
+website: https://visualstudio.microsoft.com/vs/
+docs: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers
+repo: null
+version_checked: "18.13.2"
+tracker: null
+cells:
+  protocol:
+    value: not published
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers
+    evidence: |-
+      Docs: the Visual Studio MCP page names **no protocol revision**.
+
+      - Its authorization link points at the unversioned `draft` spec.
+      - The [2026](https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes) and [2022](https://learn.microsoft.com/en-us/visualstudio/releases/2022/release-notes) release notes name none of 2025-03-26, 2025-06-18, 2025-11-25 or 2026-07-28.
+      - The client is closed source.
+    checked: 2026-12-28
+  code_mode:
+    value: n
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers
+    evidence: |-
+      Docs: the MCP page describes tool calls with per-tool confirmation and **no mode where a script calls tools**.
+
+      - A search of the docs and release notes for code mode, programmatic tool calling, `run_program` and `execute_code` found nothing.
+      - Since 18.12 [Copilot Chat runs on the Copilot SDK](https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-github-copilot-chat), shared with Copilot CLI, but no Visual Studio page says code mode came with it.
+    checked: 2026-12-28
+  tool_search:
+    value: n
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers
+    evidence: |-
+      Docs: tools are listed and switched on or off in the tool picker, with **no on-demand tool loading** documented.
+
+      - A search of the docs and release notes for tool search, `tool_search` and deferred tools found nothing.
+      - Since 18.12 [Copilot Chat runs on the Copilot SDK](https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-github-copilot-chat), but no Visual Studio page says tool search came with it.
+    checked: 2026-12-28
+  apps:
+    value: n
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers
+    evidence: "Docs cover tools, prompts, resources and sampling, with no rendering of server UI. A search of them and the release notes for MCP Apps, `ui://` and `io.modelcontextprotocol/ui` found **nothing**."
+    checked: 2026-12-28
+  tasks:
+    value: n
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers
+    evidence: "Docs describe tool calls only. A search of them and the release notes for MCP tasks, `tasks/get` and the Tasks extension found **nothing**."
+    checked: 2026-12-28
+  events:
+    value: n
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers
+    evidence: "Docs name `notifications/tools/list_changed` and no event subscription. A search of them and the release notes for `events/list`, `events/subscribe` and MCP events found **nothing**."
+    checked: 2026-12-28
+  skills:
+    value: n
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/copilot-agent-skills#skill-locations
+    evidence: |-
+      Docs: custom skills are discovered from **local folders**, and no MCP server is listed as a source.
+
+      - Locations are folders such as `.github/skills/` in the repository and `~/.copilot/skills/` in the user profile.
+      - A search of the docs and release notes for `skills/list`, `skill://`, Skills over MCP and SEP-2640 found nothing.
+    checked: 2026-12-28
+  cimd:
+    value: n
+    method: issue
+    source: https://developercommunity.visualstudio.com/t/Client-ID-Metadata-Documents-CIMD-for/11039001
+    evidence: |-
+      Issue: Microsoft's own request *Client ID Metadata Documents (CIMD) for MCP*, filed 2026-02-04, **still shows New**.
+
+      - It asks for Visual Studio to implement CIMD per the MCP spec.
+      - The stable release notes do not mention CIMD.
+      - The [Insiders notes](https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes-insiders) say a configured `oauth.clientId` takes precedence over "client-ID metadata discovery", which is a preview build and not graded here.
+    checked: 2026-12-28
+  id_jag:
+    value: n
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers#manage-authorization
+    evidence: "Docs describe OAuth with any provider through a browser sign-in. A search of them and the release notes for ID-JAG and enterprise-managed MCP authorization found **nothing**."
+    checked: 2026-12-28
+  elicitation:
+    value: p
+    method: changelog
+    source: https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes#answer-mcp-forms-in-chat
+    evidence: |-
+      Release notes 18.13: the new Copilot Chat experience shows MCP forms, but **declines URL-based prompts**.
+
+      - "Unattended sessions, URL-based prompts, and unsupported form schemas decline without displaying a form."
+      - The new experience is the default for eligible accounts since 18.12.
+      - Release notes 18.1.0 first added elicitation, with requests answered in the chat window.
+    checked: 2026-12-28
+    since:
+      date: 2025-12-09
+      version: "18.1.0"
+      source: https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes#december-update-1810
+    summary: Servers can ask for input through a form in chat, but the new chat experience declines requests that send you to a web page.
+    summary_for: p
+  list_changed:
+    value: y
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers#tool-lifecycle
+    evidence: |-
+      Docs: Visual Studio **refetches the tool list** when `notifications/tools/list_changed` fires and updates the UI live.
+
+      It also resets earlier tool approvals for that server.
+    checked: 2026-12-28
+  admin_policy:
+    value: y
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-github-copilot-admin#how-the-mcp-server-allow-list-works
+    evidence: |-
+      Docs: admins set a **GitHub Copilot MCP allow list**, and Visual Studio blocks a server that is not on it.
+
+      - Set for an enterprise or organization under AI Controls, MCP.
+      - Release notes 18.3.0 announce that Visual Studio respects these allow list policies.
+    checked: 2026-12-28
+    since:
+      date: 2026-02-10
+      version: "18.3.0"
+      source: https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes#february-update-1830
+  project_trust:
+    value: n
+    method: docs
+    source: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers#mcp-server-trust-dialog
+    evidence: |-
+      Docs: a server seen for the first time gets **no trust dialog**, and no page says a repository's server waits for approval.
+
+      - Under [Tool lifecycle](https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers#tool-lifecycle), as soon as Visual Studio discovers a server it runs the handshake and queries the tools; the tools stay disabled until you enable them.
+      - It reads `<SOLUTIONDIR>\.mcp.json`, saves a trust baseline on first sight, and the trust dialog added in 18.7 asks only when a server changes.
+      - [Release notes 18.13](https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes#use-tools-from-trusted-paths) enable servers under Copilot trusted paths without a separate enabled-server entry, but do not say that other repository servers are kept from starting.
+    checked: 2026-12-28

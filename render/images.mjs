@@ -29,11 +29,11 @@ const tierLines = ({ data }) => TIERS.map(t => Math.max(1, ...GROUPS.map(([g]) =
 export const tiersHeight = model => Math.max(1350, 380 + tierLines(model).reduce((a, b) => a + b, 0) * 172);
 
 export function tiersHtml({ data }) {
-  // Long names drop a size so they wrap in two lines, not three
-  const item = c => `<div class="it"><div class="chip"><img src="${logo(c.logo)}"${logoClass(c.logo)}></div><span${(c.name.length > 14 || (!c.name.includes(' ') && c.name.length > 8)) ? ' class="long"' : ''}>${esc(c.name)}</span></div>`;
+  // Long names, long words and four-across cells drop a size, so labels stay inside their column
+  const item = c => `<div class="it"><div class="chip"><img src="${logo(c.logo)}"${logoClass(c.logo)}></div><span${(c.name.length > 14 || c.name.split(' ').some(w => w.length > 8)) ? ' class="long"' : ''}>${esc(c.name)}</span></div>`;
   const cell = (g, t) => {
     const list = data.clients.filter(c => c.group === g && c.tier === t);
-    return `<div class="items${list.length > 4 ? ' wrap' : ''}">${list.map(item).join('')}</div>`;
+    return `<div class="items${list.length > 4 ? ' wrap' : list.length === 4 ? ' four' : ''}">${list.map(item).join('')}</div>`;
   };
   const rows = TIERS.map(t => `<div class="tier" style="background:${TIER_COLOR[t]}">${t}</div>${cell('cli', t)}<div class="bar"></div>${cell('app', t)}`).join('');
   const lines = tierLines({ data });
@@ -49,7 +49,7 @@ h1{font-size:60px;font-weight:800;letter-spacing:-1.5px;margin:0 0 34px 12px}
 .it{flex:0 1 149px;min-width:0;height:156px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px}
 .chip{width:88px;height:88px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .chip img{width:58px;height:58px;object-fit:contain}.chip img.png{width:78px;height:78px;filter:brightness(1.08) contrast(1.25)}.chip img.av{width:84px;height:84px}
-.it span{font-size:30px;font-weight:500;color:#EDEDED;text-align:center;line-height:1.1}.it span.long{font-size:22px}.wrap .it{flex:0 0 149px}
+.it span{font-size:30px;font-weight:500;color:#EDEDED;text-align:center;line-height:1.1}.it span.long,.four .it span{font-size:22px}.wrap .it{flex:0 0 149px}
 .foot{margin:20px 0 0 12px;font-size:40px;color:#8A8A85}
 </style></head><body>${WORDMARK}<h1>MCP clients: tier list</h1>
 <div class="board"><div></div><div class="hd">${GROUPS[0][1]}</div><div class="bar"></div><div class="hd">${GROUPS[1][1]}</div>${rows}</div>
@@ -68,7 +68,7 @@ const rateClass = r => (r >= 0.4 ? 'g' : r >= 0.15 ? 'a' : 'rd');
 // A divider track goes before the first harness column, so spec and harness columns read as two groups
 const SPEC_COLS = COLUMNS.filter(([k]) => !HARNESS.has(k)), HARNESS_COLS = COLUMNS.filter(([k]) => HARNESS.has(k));
 const withDivider = (list, divider) => [...SPEC_COLS.map(list), ...(HARNESS_COLS.length ? [divider] : []), ...HARNESS_COLS.map(list)];
-const MATRIX_COL = { protocol: ['Spec<br>version', '108px'], code_mode: ['Code<br>mode', '58px'], tool_search: ['Tool<br>search', '126px'], apps: ['MCP<br>Apps'], elicitation: ['Elicit'], admin_policy: ['Admin<br>policy', '64px'] };
+const MATRIX_COL = { protocol: ['Spec<br>version', '100px'], code_mode: ['Code<br>mode', '58px'], tool_search: ['Tool<br>search', '114px'], apps: ['MCP<br>Apps'], elicitation: ['Elicit'], admin_policy: ['Admin<br>policy', '60px'], project_trust: ['Project<br>trust', '60px'] };
 
 // Rows keep a readable height: past about 19 clients the image grows taller instead of squeezing them
 export const matrixHeight = ({ data }) => Math.max(1350, 480 + (data.image_note ? 60 : 0) + data.clients.length * 46);
@@ -94,7 +94,7 @@ export function matrixHtml({ data }) {
     }
   }
   const heads = ['MCP bugs<br>fixed', ...withDivider(([k, l]) => MATRIX_COL[k]?.[0] ?? esc(l), '')];
-  const tracks = `248px 92px ${withDivider(([k]) => MATRIX_COL[k]?.[1] ?? '1fr', '12px').join(' ')}`;
+  const tracks = `240px 84px ${withDivider(([k]) => MATRIX_COL[k]?.[1] ?? '1fr', '12px').join(' ')}`;
   // Group labels over the spec and harness columns; the client and bugs columns take the first two tracks
   const groupRow = HARNESS_COLS.length ? `<div class="gh"><div style="grid-column:3 / span ${SPEC_COLS.length}">MCP spec</div><div class="hz" style="grid-column:${SPEC_COLS.length + 4} / span ${HARNESS_COLS.length}">Harness</div></div>` : '';
   return `<!doctype html><html><head><meta charset="utf-8"><title>MCP clients: the receipts</title>${FONT}
@@ -116,9 +116,9 @@ h1{font-size:52px;font-weight:800;letter-spacing:-1.5px;color:#fff;margin:0 0 26
 .tb{flex:none;width:30px;height:30px;border-radius:6px;color:#1a1a17;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
 .lg{flex:none;width:44px;height:44px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center}
 .lg img{width:30px;height:30px;object-fit:contain}.lg img.png{width:42px;height:42px;filter:brightness(1.08) contrast(1.25)}
-.name span{font-size:22px;font-weight:600;color:#fff;white-space:nowrap}.name span.long{font-size:18px;white-space:normal;line-height:1.1;max-width:150px}
-.m{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.m svg{width:26px;height:26px}
+.name span{font-size:21px;font-weight:600;color:#fff;white-space:nowrap}.name span.long{font-size:18px;white-space:normal;line-height:1.1;max-width:150px}
+.m{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.m svg{width:23px;height:23px}
 .m.y{background:#4ADE80}.m.p{background:#FBBF24}.m.n{background:#F87171}.m.na{background:#55554F}
 .pill{white-space:nowrap;font-size:16px;font-weight:700;padding:7px 10px;border-radius:999px;color:#0B0B0A}
 .pill.g{background:#4ADE80}.pill.a{background:#FBBF24}

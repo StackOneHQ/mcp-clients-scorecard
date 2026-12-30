@@ -1,0 +1,143 @@
+name: Kimi Code
+group: cli
+tier: C
+logo: gh-MoonshotAI.png
+website: https://www.kimi.com/code
+docs: https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp.html
+repo: https://github.com/MoonshotAI/kimi-code
+version_checked: "2.11.1"
+tracker: { repo: MoonshotAI/kimi-code, mcp_in_title: true }
+npm: "@moonshot-ai/kimi-code"
+cells:
+  protocol:
+    value: 2025-11-25
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/pnpm-lock.yaml#L3436
+    evidence: |-
+      Code at 2.11.1 locks `@modelcontextprotocol/sdk` **1.29.0** and sets no protocol version of its own.
+
+      - That SDK sets [`LATEST_PROTOCOL_VERSION`](https://github.com/modelcontextprotocol/typescript-sdk/blob/v1.29.0/src/types.ts#L4) to `2025-11-25`.
+      - The stdio, HTTP and SSE clients pass only a name and version to `new Client`.
+    checked: 2026-12-28
+  code_mode:
+    value: n
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/features/toolSelect/toolSelectFeature.ts
+    evidence: |-
+      Code at 2.11.1 has **no mode that runs model-written code to call MCP tools**.
+
+      - Searched `packages/*/src` and `apps/*/src` for `run_program`, `execute_code`, `code_mode`, `programmaticToolCalling` and `code_execution`, with no hit.
+      - The on-demand tool feature only declares tools for direct calls.
+    checked: 2026-12-28
+  tool_search:
+    value: y
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/features/toolSelect/tools/select-tools/selectToolsTool.ts#L105
+    label: By name
+    quality: basic
+    evidence: |-
+      MCP tools **load on demand by default**: the model sees names and loads schemas with `select_tools`.
+
+      - `select_tools` loads exact announced names and [cannot search for capabilities](https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/features/toolSelect/tools/select-tools/selectToolsTool.ts#L105).
+      - Needs a model with the `dynamically_loaded_tools` capability ([gate](https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/features/toolSelect/toolSelectService.ts#L135)).
+      - `[mcp] default_deferred` defaults to `true` ([default](https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/connection-manager.ts#L239)).
+    checked: 2026-12-28
+    since:
+      date: 2026-07-06
+      version: "0.23.0"
+      source: https://github.com/MoonshotAI/kimi-code/releases/tag/%40moonshot-ai%2Fkimi-code%400.23.0
+  apps:
+    value: n
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/client-http.ts#L56
+    evidence: |-
+      Code at 2.11.1 declares **no UI extension** on its MCP client.
+
+      - Searched `packages/*/src` and `apps/*/src` for `io.modelcontextprotocol/ui`, `ui://` and `profile=mcp-app`, with no hit.
+      - Kimi Code ships web and desktop interfaces, so the cell is `n` and not `na`.
+    checked: 2026-12-28
+  tasks:
+    value: n
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/client-http.ts#L56
+    evidence: Code at 2.11.1 has **no hit** for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result`, `capabilities.tasks` or `callToolStream`.
+    checked: 2026-12-28
+  events:
+    value: n
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/client-http.ts#L56
+    evidence: Code at 2.11.1 has **no hit** for `io.modelcontextprotocol/events`, `events/list` or `events/subscribe`.
+    checked: 2026-12-28
+  skills:
+    value: n
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/client-http.ts#L56
+    evidence: |-
+      Code at 2.11.1 does **not read skills from MCP servers**.
+
+      - Searched `packages/*/src` and `apps/*/src` for `io.modelcontextprotocol/skills`, `skills/list`, `skills/get` and `skill://`, with no hit.
+      - Its own file-based Agent Skills are a separate feature.
+    checked: 2026-12-28
+  cimd:
+    value: n
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/oauth/provider.ts#L149
+    evidence: |-
+      The OAuth provider registers with a redirect URI and client name and offers **no client ID metadata URL**.
+
+      - Searched for `client_id_metadata_document` and `clientMetadataUrl`, with no hit.
+    checked: 2026-12-28
+  id_jag:
+    value: n
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/oauth/provider.ts#L149
+    evidence: Code at 2.11.1 has **no hit** for `id-jag`, `token-type:id-jag` or `enterpriseManaged`.
+    checked: 2026-12-28
+  elicitation:
+    value: n
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/client-http.ts#L56
+    evidence: |-
+      The MCP clients declare **no capabilities** and register no elicitation handler.
+
+      - The `elicitation` hits are in `packages/acp-server`, which sends the agent's own questions to an editor over ACP.
+    checked: 2026-12-28
+  list_changed:
+    value: y
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/connection-manager.ts#L814
+    evidence: |-
+      A `tools/list_changed` notification makes the connection manager **list the server's tools again**.
+
+      - The client [registers the handler](https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/client-shared.ts#L31) and the manager [requests a refresh](https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/mcpCore/connection-manager.ts#L814).
+      - Models without dynamic tool loading only get a reminder until a new session, per the [MCP docs](https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/docs/en/customization/mcp.md).
+    checked: 2026-12-28
+  admin_policy:
+    value: y
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/app/managedPolicy/managedPolicy.ts#L171
+    evidence: |-
+      An OS-level managed directory can **allow, deny or pin MCP servers**, enforced before any server starts.
+
+      - `policy.toml` `[mcp]` takes `allow_managed_only`, `allowed_servers` and `denied_servers` ([docs](https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/docs/en/configuration/managed-policy.md#L191)).
+      - A managed `mcp.json` adds servers users cannot disable or override.
+    checked: 2026-12-28
+    since:
+      date: 2026-12-03
+      version: "2.9.0"
+      source: https://github.com/MoonshotAI/kimi-code/releases/tag/%40moonshot-ai%2Fkimi-code%402.9.0
+  project_trust:
+    value: y
+    method: source
+    source: https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/packages/agent-core-v2/src/project/projectMcpConfig/projectMcpConfigService.ts#L171
+    evidence: |-
+      Project `.mcp.json` and `.kimi-code/mcp.json` load **only in a trusted workspace**.
+
+      - The loader passes `includeProject: trusted`.
+      - Headless runs keep project servers off unless `KIMI_CODE_TRUST_WORKSPACE=1` ([docs](https://github.com/MoonshotAI/kimi-code/blob/bb7aaadbc5bc666ec0753274acc8097ed8203462/docs/en/customization/mcp.md#L83)).
+      - `[workspace] require_trust = false` turns the check off.
+    checked: 2026-12-28
+    since:
+      date: 2026-08-05
+      version: "0.33.0"
+      source: https://github.com/MoonshotAI/kimi-code/releases/tag/%40moonshot-ai%2Fkimi-code%400.33.0

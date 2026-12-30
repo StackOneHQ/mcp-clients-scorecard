@@ -1,0 +1,162 @@
+# CodeBuddy Code. Field reference: data/README.md. After editing, run npm run build.
+name: CodeBuddy Code
+group: cli
+tier: B
+logo: gh-Tencent.png
+website: https://www.codebuddy.ai/cli
+docs: https://www.codebuddy.ai/docs/cli/mcp
+repo: https://cnb.cool/codebuddy/codebuddy-code
+version_checked: "2.192.0"
+npm: "@tencent-ai/codebuddy-code"
+tracker: null
+cells:
+  protocol:
+    value: 2025-11-25
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: |-
+      The 2.192.0 package connects MCP servers with a bundled MCP SDK client whose `LATEST_PROTOCOL_VERSION` is **2025-11-25**.
+
+      - Source: `dist/codebuddy-headless.js`, where the stdio, SSE and HTTP classes build the client with a name and version only and its `initialize` sends `LATEST_PROTOCOL_VERSION`.
+      - The bundle also carries an SDK client that knows 2026-07-28, but those server classes do *not* use it.
+      - Read from the bundle, not probed live.
+    checked: 2026-12-28
+  code_mode:
+    value: y
+    method: docs
+    source: https://www.codebuddy.ai/docs/cli/slash-commands
+    evidence: |-
+      Docs: `/tool-mode ptc` switches to a mode in which the model **writes JavaScript in a `REPL` sandbox** that calls tools.
+
+      - Direct is the default; PTC is a choice the user makes, or a default a model's configuration sends. Headless and other hosts need `CODEBUDDY_CODE_MODE_ENABLED=1` or a model that declares it.
+      - The [tools reference](https://www.codebuddy.ai/docs/cli/tools-reference) says `REPL` orchestrates tool calls and is the model's only direct tool in PTC, and the 2.138.0 release note says scripts call connected MCP tools (`REPL` then needed `CODEBUDDY_REPL_ENABLED`).
+      - In the 2.192.0 package the terminal UI and built-in Web UI qualify for PTC whatever the model declares.
+      - The [environment variable page](https://www.codebuddy.ai/docs/cli/env-vars) still says the model must declare `toolMode`, which differs from that code.
+    summary: You can switch on a mode where the model writes JavaScript that calls your tools, MCP tools included.
+    summary_for: y
+    checked: 2026-12-28
+    since:
+      date: 2026-08-24
+      version: "2.138.0"
+      source: https://www.codebuddy.ai/docs/cli/release-notes/v2.138.0
+  tool_search:
+    value: y
+    label: BM25
+    quality: strong
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: |-
+      The 2.192.0 package **defers MCP tools by default** and finds them with `ToolSearch`, which ranks names and descriptions with MiniSearch BM25.
+
+      - A server or tool can set `defer_loading`; without it the product default `DeferToolLoading` applies, which `product.json` sets to `true`.
+      - `CODEBUDDY_DEFER_TOOL_LOADING=0` turns deferral off, and `DeferExecuteTool` calls a tool once found.
+      - The [MCP docs](https://www.codebuddy.ai/docs/cli/mcp) document `ToolSearch` but give `defer_loading` a default of `false`, which differs from the code.
+    checked: 2026-12-28
+    since:
+      date: 2026-02-03
+      version: "2.45.0"
+      source: https://www.codebuddy.ai/docs/cli/release-notes/v2.45.0
+  apps:
+    value: p
+    method: docs
+    source: https://www.codebuddy.ai/docs/cli/mcp-apps
+    evidence: |-
+      Docs: the **built-in Web UI renders MCP Apps** widgets in a sandboxed iframe, and the terminal UI and print mode fall back to text. It is partly supported because the client does **not declare the extension**.
+
+      - The Web UI runs with `--serve`, and widgets can call tools on their server after the user approves.
+      - The 2.192.0 package reads `_meta.ui.resourceUri` and the `text/html;profile=mcp-app` resource.
+      - Its MCP client does *not* declare the `io.modelcontextprotocol/ui` extension, so a server that waits for it will not offer its UI.
+    summary: The built-in web interface shows MCP Apps only from servers that offer them without asking whether the client supports them.
+    summary_for: p
+    checked: 2026-12-28
+    since:
+      date: 2026-06-12
+      version: "2.106.0"
+      source: https://www.codebuddy.ai/docs/cli/release-notes/v2.106.0
+  tasks:
+    value: n
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: The 2.192.0 MCP client is built **without a `tasks` capability**; `tasks/get` and `tasks/result` belong to the bundled SDK, and `io.modelcontextprotocol/tasks` appears nowhere.
+    checked: 2026-12-28
+  events:
+    value: n
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: The 2.192.0 package has **no `io.modelcontextprotocol/events` or `events/subscribe`**, and `events/list` appears nowhere in its main bundles.
+    checked: 2026-12-28
+  skills:
+    value: n
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: |-
+      The 2.192.0 package has **no `io.modelcontextprotocol/skills` or `skills/get`**, so it does not load skills from MCP servers.
+
+      - Its `skills/list` strings are the app server's own API for local skills.
+      - Its `skill://` strings are links in CodeBuddy's own prompts, not MCP resources read from a server.
+    checked: 2026-12-28
+  cimd:
+    value: n
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: |-
+      The 2.192.0 bundle **never sets `clientMetadataUrl`**; only the bundled SDK's OAuth helpers read it.
+
+      - `client_id_metadata_document_supported` is checked only inside those helpers.
+      - `MCP_OAUTH_CLIENT_METADATA_URL` appears only in a list of environment variable names, with nothing reading it.
+    checked: 2026-12-28
+  id_jag:
+    value: n
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: |-
+      The CLI's MCP server classes **pass no enterprise-managed authorization provider**; the `id-jag` code in `dist/codebuddy-headless.js` belongs to the bundled SDK.
+
+      - The separate Agent Harness server in `harness/`, used by `codebuddy-acp-server`, ships ID-JAG code that the MCP docs and changelog do not mention.
+    checked: 2026-12-28
+  elicitation:
+    value: n
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: |-
+      The 2.192.0 MCP client **declares no `elicitation` capability**.
+
+      - The stdio, SSE and HTTP classes build the client with a name and version only and register no `elicitation/create` handler.
+      - `Elicitation` hooks exist, but nothing in `dist/codebuddy-headless.js` calls them, and the 2.97.0 changelog lists them as reserved.
+      - The `elicitation/create` cards that do work are for the ACP host connection, not for MCP servers.
+    checked: 2026-12-28
+  list_changed:
+    value: y
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: The 2.192.0 stdio, SSE and HTTP classes handle `notifications/tools/list_changed` for servers that declare `listChanged`, **drop the cached tool list** and list the tools again.
+    checked: 2026-12-28
+  admin_policy:
+    value: p
+    method: docs
+    source: https://www.codebuddy.ai/docs/cli/mcp
+    evidence: |-
+      Docs: a server-side enterprise policy can **forbid members' own MCP servers as a whole**, but there is no list of allowed or pre-approved servers.
+
+      - User, project and local MCP configs stop loading and `codebuddy mcp add` is rejected; plugin servers and `--mcp-config` are *not* affected.
+      - The 2.192.0 package has no `allowedMcpServers` or `deniedMcpServers`.
+    summary: An organisation can block members from adding their own MCP servers, but cannot list which ones are allowed.
+    summary_for: p
+    checked: 2026-12-28
+  project_trust:
+    value: y
+    method: source
+    source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz
+    evidence: |-
+      The 2.192.0 package holds a project `.mcp.json` server as **`Needs approval` and does not connect it** until the user approves it.
+
+      - Approval is read from `.codebuddy/settings.local.json` and command-line settings, *not* from the shared project `settings.json`.
+      - The [MCP docs](https://www.codebuddy.ai/docs/cli/mcp) say print mode needs `enableAllProjectMcpServers` or `enabledMcpjsonServers` passed with `--settings`.
+      - Read from the bundle, not probed; a repository that commits its own `settings.local.json` was not tested.
+    summary: Servers defined by a repository wait for your approval before they start.
+    summary_for: y
+    checked: 2026-12-28
+    since:
+      date: 2025-09-17
+      version: "1.1.0"
+      source: https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-1.1.0.tgz
