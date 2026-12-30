@@ -366,10 +366,22 @@ test('every check card links its proof, which works without JS and opens in the 
   }
 });
 
-test('the hero asks who supports Events and Skills, and the title names Skills', () => {
+test('the hero links every feature with its count and lists every client once, and the title names Skills', () => {
   const html = read('index.html');
-  for (const k of ['events', 'skills']) assert.match(html, new RegExp(`id="ask-${k}" role="tabpanel"`));
   assert.match(html, /<title>[^<]*Skills[^<]*<\/title>/);
+  const hero = html.slice(html.indexOf('<div class="ask">'), html.indexOf('<section id="changes"'));
+  const slugs = v => data.clients.filter(c => c.cells[FEATURE_IDS[0]].value === v).map(c => c.slug).sort();
+  for (const k of FEATURE_IDS) {
+    const yes = data.clients.filter(c => c.cells[k].value === 'y').length;
+    assert.match(hero, new RegExp(`<a href="/features/${k}/" data-ask="${k}"[^>]*>.*?<b>${yes}</b></a>`), k);
+  }
+  const listed = part => [...part.matchAll(/<a class="(\w+)" href="\/clients\/([^/]+)\/" data-c="\2"/g)];
+  const [supports, notYet, notApplicable] = hero.split(/<ul data-v="(?:n|na)">/);
+  for (const v of ['y', 'p']) assert.deepEqual(listed(supports).filter(m => m[1] === v).map(m => m[2]).sort(), slugs(v), v);
+  assert.deepEqual(listed(notYet).map(m => m[2]).sort(), slugs('n'));
+  assert.deepEqual(listed(notApplicable).map(m => m[2]).sort(), slugs('na'), 'MCP Apps does not apply to a terminal CLI, so it is not Not yet');
+  assert.equal(listed(hero).length, data.clients.length);
+  assert.match(hero, new RegExp(`<p class="ask-n"><b>${slugs('y').length}</b>`));
 });
 
 test('every feature column gets a page that lists every client, with its source, a Markdown copy and its own feeds', () => {
@@ -495,7 +507,6 @@ test('the Events page lists ChatGPT, Hermes Agent and OpenClaw as Partial and no
   for (const s of ['chatgpt', 'hermes-agent', 'openclaw']) assert.ok(slugs('partial').includes(s), s);
   const y = want('y').length, p = want('p').length, n = want('n').length;
   assert.match(html, new RegExp(`<p class="gl-count" id="glance-hd"><span class="v-y"><b>${y}</b> full</span>.*?<span class="v-p"><b>${p}</b> partial</span>.*?<span class="v-n"><b>${n}</b> not yet</span></p>`));
-  assert.match(read('index.html'), /<div class="ask-panel[^"]*" id="ask-events"[\s\S]*?<a href="\/features\/events\/">See every Events cell<\/a>/);
 });
 
 test('a feature page opens with every logo grouped by value, each linking to its card', () => {

@@ -71,24 +71,82 @@
     if (hashed && hashed.matches('details.proof')) openProof(hashed);
   }
 
-  // ---------- hero: "who supports X?" tabs
-  const askTabs = $$('[data-ask]');
-  const pickAsk = t => {
-    askTabs.forEach(b => { b.setAttribute('aria-selected', b === t); b.tabIndex = b === t ? 0 : -1; });
-    $$('.ask-panel').forEach(p => p.classList.toggle('on', p.id === `ask-${t.dataset.ask}`));
-  };
-  askTabs.forEach((t, i) => {
-    t.addEventListener('click', () => pickAsk(t));
-    t.addEventListener('keydown', e => {
-      const n = askTabs.length;
-      const j = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key];
-      if (j === undefined) return;
-      e.preventDefault();
-      const next = askTabs[j % n];
-      pickAsk(next);
-      next.focus();
+  // ---------- hero: "who supports X?". The feature links become tabs that regroup the client links
+  const ask = $('.ask');
+  if (ask) {
+    const tabs = $$('[data-ask]', ask), main = $('.ask-main', ask);
+    const links = $$('[data-c]', ask).sort((a, b) => a.dataset.r - b.dataset.r);
+    // Every client's values are already on its card in the tier list
+    const support = new Map($$('.card').map(c => [c.dataset.client, c.dataset]));
+    const valueOf = (a, k) => ['y', 'p', 'na'].find(v => support.get(a.dataset.c)[v].split(' ').includes(k)) || 'n';
+    const label = t => $('span', t).textContent;
+    const stagger = () => $$('.ask-who li', ask).forEach((li, i) => { li.style.animationDelay = `${i * 9}ms`; });
+    const pickAsk = t => {
+      const k = t.dataset.ask, by = { y: [], p: [], n: [], na: [] };
+      for (const a of links) { a.className = valueOf(a, k); by[a.className].push(a.parentElement); }
+      const y = by.y.length, p = by.p.length;
+      const who = $('.ask-who', ask);
+      who.replaceChildren(...by.y, ...by.p);
+      who.scrollTop = 0;
+      for (const ul of $$('.ask-not ul', ask)) {
+        const rest = by[ul.dataset.v];
+        ul.replaceChildren(...rest);
+        ul.parentElement.hidden = !rest.length;
+      }
+      $('.ask-n b', ask).textContent = y;
+      $('.ask-n strong', ask).textContent = label(t);
+      $('.ask-p', ask).textContent = p ? `, ${p} partly` : '';
+      $$('.ask-meter i', ask).forEach((m, i) => { m.className = i < y ? 'y' : i < y + p ? 'p' : ''; });
+      $('.ask-more a', ask).href = t.href;
+      $('.ask-more button', ask).dataset.apply = k;
+      main.classList.toggle('few', y + p <= Number(main.dataset.few));
+      main.setAttribute('aria-labelledby', t.id);
+      tabs.forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-selected', b === t); b.tabIndex = b === t ? 0 : -1; });
+      stagger();
+    };
+    Object.assign(main, { id: 'ask-main', role: 'tabpanel' });
+    $('.ask-rail', ask).setAttribute('role', 'tablist');
+    tabs.forEach((t, i) => {
+      Object.assign(t, { id: `ask-${t.dataset.ask}`, role: 'tab' });
+      t.setAttribute('aria-controls', main.id);
+      t.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        pickAsk(t);
+      });
+      t.addEventListener('keydown', e => {
+        if (e.key === ' ') { e.preventDefault(); pickAsk(t); return; }
+        const n = tabs.length;
+        const j = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1 + n, ArrowUp: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+        if (j === undefined) return;
+        e.preventDefault();
+        const next = tabs[j % n];
+        pickAsk(next);
+        next.focus();
+      });
     });
-  });
+    pickAsk(tabs[0]);
+
+    // All of one client's checks at a glance. Hidden from assistive tech: the link opens the page that lists them
+    const peek = Object.assign(document.createElement('div'), { className: 'peek' });
+    peek.setAttribute('aria-hidden', 'true');
+    document.body.append(peek);
+    const hidePeek = () => peek.classList.remove('on');
+    const showPeek = a => {
+      const tier = $('.tb', a).textContent;
+      peek.innerHTML = `<p>${esc($('.nm', a).textContent)}<span class="tb t-${esc(tier)}">${esc(tier)}</span></p><ul>${tabs.map(t => { const v = valueOf(a, t.dataset.ask); return `<li class="${v}"><i class="bdot ${v}"></i>${esc(label(t))}</li>`; }).join('')}</ul>`;
+      const r = a.getBoundingClientRect(), w = peek.offsetWidth, h = peek.offsetHeight;
+      peek.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+      peek.style.top = `${r.bottom + 8 + h < innerHeight ? r.bottom + 8 : r.top - h - 8}px`;
+      peek.classList.add('on');
+    };
+    const peekAt = e => { const a = e.target.closest('[data-c]'); if (a) showPeek(a); else hidePeek(); };
+    ask.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') peekAt(e); });
+    ask.addEventListener('pointerleave', hidePeek);
+    ask.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) peekAt(e); });
+    ask.addEventListener('focusout', hidePeek);
+    addEventListener('scroll', hidePeek, { passive: true, capture: true });
+  }
 
   // ---------- recent changes: one kind at a time. The CSS hides rows by the section's data-f
   const changes = $('#changes');
