@@ -1,7 +1,7 @@
 # Codewhale (terminal agent; desktop app and web UI share the same Rust runtime). Field reference: data/README.md. After editing, run npm run build.
 name: Codewhale
 group: cli
-tier: C
+tier: B
 note: Terminal agent with a desktop app and web UI; MCP Apps render in Desktop and web only, and the TUI has no UI view.
 logo: gh-codewhale-hq.png
 website: https://codewhale.net/
@@ -24,7 +24,7 @@ cells:
       - Rust grants `server/discover` on every connection except legacy SSE (`extension_host/mcp.rs:983-992`) and stamps `io.modelcontextprotocol/protocolVersion` 2026-07-28 on modern requests (`:80-86`).
       - The legacy handshake offers the first legacy entry, 2025-06-18, and accepts a reply of 2025-11-25, 2025-03-26 or 2024-11-05 (`crates/engine/src/mcp.rs:81-93`).
       - `mcp_backend = "host"` is the default; `crates/engine/extension-host/package.json:24` pins `@modelcontextprotocol/client` 2.4.0. The `rmcp` 3.11.0 crate in `Cargo.lock` serves OAuth and `codewhale serve --mcp`, not outbound connections.
-    checked: 2026-12-14
+    checked: 2026-12-21
     fallback: 2025-06-18
   code_mode:
     value: p
@@ -36,7 +36,7 @@ cells:
       - `features.rs:247-256` sets `Feature::CodeMode` to `Stage::Experimental` with `default_enabled: true`, and `[features] code_mode = false` turns it off.
       - The [tool surface doc](https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/docs/TOOL_SURFACE.md#L178-L190) says the program calls `tools.call(name, args)` and is the default way to compose MCP and plugin tools, with every nested call passing the approval gate.
       - The 0.10.1 changelog says "Code mode composes MCP and plugin tools and is on by default"; 0.10.0 shipped it as default-off and read-only.
-    checked: 2026-12-14
+    checked: 2026-12-21
     since:
       date: 2026-09-22
       version: "0.10.0"
@@ -53,7 +53,7 @@ cells:
       - The [tool surface doc](https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/docs/TOOL_SURFACE.md#L164) says "MCP and plugin tools are normally deferred".
       - With code mode on, `tool_search` leaves the wire and the same search runs as `tools.search` inside `execute_tools`; `code_mode = false` brings `tool_search` back.
       - The `bm25` matcher (`discover_tools_with_bm25_like_in`, `tool_catalog.rs:1500`) is an integer-weighted term scorer with synonym expansion, not the textbook BM25 formula.
-    checked: 2026-12-14
+    checked: 2026-12-21
   apps:
     value: p
     method: docs
@@ -64,7 +64,11 @@ cells:
       - The docs describe a sandboxed `allow-scripts` iframe (`mcp-app-host.html`) and app-initiated `tools/call` through `POST /v1/apps/mcp/servers/{name}/tools/call`; the engine checks the MIME type and `ui://` scheme (`crates/engine/src/mcp.rs:1128`).
       - Both handshakes send empty client capabilities (`builtin/mcp.ts:301`, `extension_host/mcp.rs:80-86`), so a server that gates its UI on that extension holds it back.
       - The terminal UI has no view for it, and the Desktop and web front end is not in the repository, so rendering is taken from the docs.
-    checked: 2026-12-14
+    checked: 2026-12-21
+    since:
+      date: 2026-12-09
+      version: "0.10.5"
+      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.5
   tasks:
     value: n
     method: source
@@ -72,9 +76,9 @@ cells:
     evidence: |-
       Source: searching `crates` and `docs` at v0.10.5 (`fbfb047`) finds **no** tasks support, and the client declares no capabilities.
 
-      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks`: no match.
+      - Searched `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks`: no match outside the generated SDK bundle `crates/engine/extension-host/dist/builtin/mcp.mjs`, which only holds the SDK's generic schemas.
       - `builtin/mcp.ts:301` passes `capabilities: {}` and `extension_host/mcp.rs:84` sends `io.modelcontextprotocol/clientCapabilities` as `{}`.
-    checked: 2026-12-14
+    checked: 2026-12-21
   events:
     value: n
     method: source
@@ -84,7 +88,7 @@ cells:
 
       - Searched `io.modelcontextprotocol/events`, `events/list`, `events/subscribe` and `notifications/events`: no MCP match. The only `events/subscribe` hit is Codewhale's own `runtime/events/subscribe` runtime API.
       - The client declares empty capabilities, so no extension is offered.
-    checked: 2026-12-14
+    checked: 2026-12-21
   skills:
     value: n
     method: source
@@ -95,7 +99,7 @@ cells:
       - It keys on `capabilities.extensions["io.modelcontextprotocol/skills"]` (`crates/engine/src/mcp.rs:1670` and `:2751-2755`) and lists kept skills in `list_mcp_resources`.
       - The docs say "MCP skills are not yet merged into the native skill catalog, `/skills` or skill activation", and a read is refused unless size and `sha256` match.
       - The 0.10.3 changelog entry says the same: "MCP skills do not yet join `/skills`".
-    checked: 2026-12-14
+    checked: 2026-12-21
   cimd:
     value: p
     method: source
@@ -105,7 +109,11 @@ cells:
 
       - `oauth.rs:2213-2237` validates the HTTPS URL and passes it with `with_client_metadata_url`; rmcp uses it when the server advertises `client_id_metadata_document_supported`.
       - The [MCP doc](https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/docs/MCP.md#L371-L380) says "No Codewhale-hosted metadata document is supplied by this setting", and a pre-registered `oauth.client_id` takes priority.
-    checked: 2026-12-14
+    checked: 2026-12-21
+    since:
+      date: 2026-11-22
+      version: "0.10.3"
+      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.3
   id_jag:
     value: n
     method: source
@@ -113,9 +121,9 @@ cells:
     evidence: |-
       Source: searching `crates` and `docs` at v0.10.5 (`fbfb047`) finds **no** enterprise-managed authorization for MCP servers.
 
-      - Searched `urn:ietf:params:oauth:token-type:id-jag`, `id-jag`, `id_jag`, `jwt-bearer` and `token-exchange`: no match.
+      - Searched `urn:ietf:params:oauth:token-type:id-jag`, `id-jag`, `id_jag`, `jwt-bearer` and `token-exchange`: no match outside the generated SDK bundle `dist/builtin/mcp.mjs`, which only holds the SDK's generic schemas.
       - The one `enterpriseManaged` hit (`app-server-protocol/src/v2.rs:797`) is a config-layer source in the Codex-compatible app server protocol, not MCP authorization.
-    checked: 2026-12-14
+    checked: 2026-12-21
   elicitation:
     value: n
     method: source
@@ -125,8 +133,8 @@ cells:
 
       - `builtin/mcp.ts:301` sets `capabilities: {}` and `inputRequired: { autoFulfill: false }`; `extension_host/mcp.rs:84` sends empty `clientCapabilities` on modern requests.
       - `mcp.rs:1930-1938` fails any result whose `resultType` is not `complete` without replaying the request.
-      - Searched `elicitation/create`, `capabilities.elicitation` and URL mode: the only hit is `mcpServer/elicitation/request`, marked undecided and handled as method not found in the app server protocol (`METHODS.md`).
-    checked: 2026-12-14
+      - Searched `elicitation/create`, `capabilities.elicitation` and URL mode: outside the generated SDK bundle `dist/builtin/mcp.mjs` (generic schemas only), the only hit is `mcpServer/elicitation/request`, marked undecided and handled as method not found in the app server protocol (`METHODS.md`).
+    checked: 2026-12-21
   list_changed:
     value: p
     method: source
@@ -137,7 +145,7 @@ cells:
       - `mcp.rs:2047-2054` recognises the notice and `catalog_needs_revalidation` (`:2872`) lists the catalog again on the five-second sweep, refusing a call made on the old catalog.
       - The docs say "The 2026-07-28 `subscriptions/listen` stream and `resources/subscribe` are not opened; modern servers are kept fresh through their required `ttlMs`".
       - Notices are read only while a reply is awaited, so an idle stdio server's notice is acted on after the next request.
-    checked: 2026-12-14
+    checked: 2026-12-21
   admin_policy:
     value: n
     method: source
@@ -148,4 +156,21 @@ cells:
       - `RequirementsFile` holds only `allowed_approval_policies` and `allowed_sandbox_modes` (`config.rs:2996-3001`).
       - The [Managed Configuration docs](https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/docs/CONFIGURATION.md#L4093) describe the same two requirements; searched `allowedMcpServers`, `deniedMcpServers` and managed MCP policy: no match.
       - `enabled_tools` and `disabled_tools` are per-server settings in each user's `mcp.json`, not an admin control.
-    checked: 2026-12-14
+    checked: 2026-12-21
+  project_trust:
+    value: y
+    method: source
+    source: https://github.com/codewhale-hq/Codewhale/blob/fbfb04730783a5ba2242b3307939c3cda58a951e/crates/engine/src/mcp/project_authority.rs#L62
+    evidence: |-
+      Source: a project `.codewhale/mcp.json` loads **only after the workspace is trusted in user config and you approve the file's exact contents**.
+
+      - `project_mcp_status` returns `Untrusted` while `is_workspace_trusted` is false and `Unapproved` until a stored SHA-256 digest matches the file (`project_authority.rs:62`); any later change loads none of its servers until you approve again.
+      - Docs: `/mcp review` shows the file and digest, and `/mcp approve <digest>` records it in user config, never in the repository (`docs/MCP.md:510-519`).
+      - Per-file approval shipped in [0.10.3](https://github.com/codewhale-hq/Codewhale/releases/tag/v0.10.3) (changelog "Project MCP approvals"); the workspace-trust gate alone dates from 0.8.54 (commit `c36e4d7`: "project MCP is ignored until workspace trust is recorded in user-owned config").
+    summary: A repository's MCP file loads only after the folder is trusted and the user approves the file's exact contents; any change needs approval again.
+    summary_for: y
+    checked: 2026-12-21
+    since:
+      date: 2026-06-08
+      version: "0.8.54"
+      source: https://github.com/codewhale-hq/Codewhale/releases/tag/v0.8.54

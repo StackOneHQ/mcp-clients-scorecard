@@ -6,7 +6,7 @@ logo: icon-codex.svg
 website: https://openai.com/codex/
 docs: https://developers.openai.com/codex
 repo: https://github.com/openai/codex
-version_checked: 0.174.0
+version_checked: 0.179.0
 npm: "@openai/codex"
 tracker:
   repo: openai/codex
@@ -23,14 +23,19 @@ cells:
       - Eligible stdio servers then use `McpProtocolMode::DiscoverLocalStdio`, which prefers 2026-07-28 and keeps 2025-06-18 as `legacy_version` ([`protocol_mode.rs`](https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/rmcp-client/src/protocol_mode.rs#L28-L36)). A server that answers method not found or an empty reply gets a legacy `initialize`.
       - **Streamable HTTP servers stay on 2025-06-18**: the `mcp_2026_07_28` feature is still `Stage::UnderDevelopment` and off by default at rust-v0.174.0 ([`features/src/lib.rs`](https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/features/src/lib.rs#L1889-L1894)), and `mcp_protocol_mode()` returns `Legacy` without it.
       - At 0.172.0 the same flag was under development, which is why the earlier probe saw 2025-06-18.
-    checked: 2026-12-08
+      - Re-read at rust-v0.179.0 (commit def35dc): `mcp_connection_sharing` is still stable and on, `mcp_2026_07_28` still `Stage::UnderDevelopment` and off, and `McpProtocolMode` is unchanged (`protocol_mode.rs`). The 0.179.0 probe could not connect (not logged in).
+    checked: 2026-12-21
     fallback: 2025-06-18
   code_mode:
     value: p
-    method: docs
-    source: https://developers.openai.com/codex/config-reference
-    evidence: "`features.code_mode` is **under development and off by default**. The config reference still says so on 2026-12-08, and `features/src/lib.rs` at rust-v0.174.0 has it as `Stage::UnderDevelopment` with `default_enabled` false (key `code_mode`, [`lib.rs#L1425-L1430`](https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/features/src/lib.rs#L1425-L1430))."
-    checked: 2026-12-08
+    method: source
+    source: https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/features/src/lib.rs#L1477-L1481
+    evidence: |-
+      `features.code_mode` is **under development and off by default**: `features/src/lib.rs` at rust-v0.179.0 (commit def35dc) has it as `Stage::UnderDevelopment` with `default_enabled` false (key `code_mode`, [`lib.rs#L1477-L1481`](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/features/src/lib.rs#L1477-L1481)).
+
+      - The [config reference](https://developers.openai.com/codex/config-reference) still said so on 2026-12-08.
+      - A search for `programmaticToolCalling` and `run_program` finds nothing; the code lives in the `code-mode` crates.
+    checked: 2026-12-21
     since:
       date: 2026-03-11
       version: "0.114.0"
@@ -63,29 +68,37 @@ cells:
     checked: 2026-12-08
   tasks:
     value: n
-    method: probe
-    source: https://github.com/openai/codex/issues/48617
-    evidence: "Live probe of 0.174.0 declares no tasks capability, and the feature request (issue 48617) is **still open**"
-    checked: 2026-12-08
+    method: source
+    source: https://github.com/openai/codex/tree/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/rmcp-client/src
+    evidence: |-
+      Source: a search of `codex-rs` at rust-v0.179.0 (commit def35dc) for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` finds **nothing**, and the feature request (issue 48617) is **still open**.
+
+      - The live probe of 0.174.0 declared no tasks capability. The 0.179.0 probe on 2026-12-21 could not connect (not logged in), so it adds nothing.
+    checked: 2026-12-21
   events:
     value: n
     method: source
-    source: https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/codex-mcp/src/resource_client.rs#L372
-    evidence: "`events/list` and `events/stream` are sent **only to the built-in `codex_apps` hosted server**, not to user-configured MCP servers. Re-read at rust-v0.174.0. Issue 49665 about event subscriptions is **still open**."
+    source: https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/codex-mcp/src/event_stream.rs#L83
+    evidence: |-
+      `events/list` and `events/stream` are sent **only to the built-in `codex_apps` hosted server**, not to user-configured MCP servers.
+
+      - Re-read at rust-v0.179.0 (commit def35dc): `McpEventStreamOpener::open` builds its client from `CODEX_APPS_MCP_SERVER_NAME` (`event_stream.rs:83`), and `events/list` is sent from `resource_client.rs:372`. A search for `io.modelcontextprotocol/events` finds nothing.
+      - Issue 49665 about event subscriptions in Chat and Work is **still open**.
     summary: Only the built-in hosted apps server gets events; MCP servers you add do not.
     summary_for: n
-    checked: 2026-12-08
+    checked: 2026-12-21
   skills:
     value: n
     method: issue
     source: https://github.com/openai/codex/issues/48000
     evidence: |-
-      Issue #48000 "support SEP-2640: Skills Extension" is **still open** (created 2026-09-25, newest comment 2026-12-04) with no linked PR.
+      Issue #48000 "support SEP-2640: Skills Extension" is **still open** (created 2026-09-25, newest comment 2026-12-19) with no linked PR.
 
-      - A code search of `openai/codex` for `io.modelcontextprotocol/skills` returns no file.
-      - The live probe of 0.174.0 declares only `codex/connection-lease` under `extensions`, no skills extension.
+      - A code search of `codex-rs` at rust-v0.179.0 (commit def35dc) for `io.modelcontextprotocol/skills` finds no file, and `skill://` appears only in Codex's own local and cloud skill code.
+      - The 0.174.0 probe declared only `codex/connection-lease` under `extensions`, no skills extension. The 0.179.0 probe could not connect (not logged in).
       - The `skills/list` in the repo is Codex's own app-server method for local skills.
-    checked: 2026-12-08
+      - Release notes 0.175.0 to 0.179.0 mention no MCP skills.
+    checked: 2026-12-21
   cimd:
     value: y
     method: docs
@@ -99,13 +112,14 @@ cells:
   id_jag:
     value: p
     method: source
-    source: https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/features/src/lib.rs#L1943-L1948
+    source: https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/features/src/lib.rs#L2037-L2041
     evidence: |-
-      Enterprise-managed authorization (PR 55334) runs only with `use_xaa`, which is **under development and off by default** at rust-v0.174.0.
+      Enterprise-managed authorization (PR 55334) runs only with `use_xaa`, which is **under development and off by default** at rust-v0.179.0.
 
       - It needs an enterprise-managed auth config on the server.
       - `connection_manager.rs` then forces the 2026-07-28 protocol for that server.
-    checked: 2026-12-08
+      - The `id-jag` code is in `rmcp-client/src/ema_auth.rs`.
+    checked: 2026-12-21
     since:
       date: 2026-10-23
       version: "0.164.0"
@@ -123,13 +137,13 @@ cells:
   list_changed:
     value: p
     method: source
-    source: https://github.com/openai/codex/blob/2d42293d1d32079068f1e4ed8aa70fdbf146ec01/codex-rs/features/src/lib.rs#L1895-L1900
+    source: https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/features/src/lib.rs#L1989-L1993
     evidence: |-
-      Re-listing on the notification sits behind the feature flag `mcp_tool_list_changed`, still `Stage::UnderDevelopment` with `default_enabled` **false** at rust-v0.174.0. Without the flag the notification is *only* logged.
+      Re-listing on the notification sits behind the feature flag `mcp_tool_list_changed`, still `Stage::UnderDevelopment` with `default_enabled` **false** at rust-v0.179.0. Without the flag the notification is *only* logged.
 
-      - Live probe of 0.174.0 negotiated 2026-07-28 and sent **no `subscriptions/listen`**, so it never asked for the notice and never relisted, even though the stdio handshake now defaults to 2026-07-28.
+      - Live probe of 0.174.0 negotiated 2026-07-28 and sent **no `subscriptions/listen`**, so it never asked for the notice and never relisted, even though the stdio handshake now defaults to 2026-07-28. A search of `codex-rs` at rust-v0.179.0 for `subscriptions/listen` finds nothing.
       - Issue 62681 (open) reports the same with the flag on over Streamable HTTP: no `subscriptions/listen` request.
-    checked: 2026-12-08
+    checked: 2026-12-21
   admin_policy:
     value: y
     method: docs
@@ -145,3 +159,20 @@ cells:
       date: 2026-01-14
       version: "0.81.0"
       source: https://github.com/openai/codex/releases/tag/rust-v0.81.0
+  project_trust:
+    value: y
+    method: source
+    source: https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/config/src/loader/local.rs#L262
+    evidence: |-
+      Source at rust-v0.179.0 (`def35dc`): Codex **skips a project's `.codex/config.toml` layer unless the project is trusted**, so `mcp_servers` defined there do not load from an untrusted or unknown folder.
+
+      - `append_project_layers` skips every layer with a `disabled_reason`, and the loader documents project layers as "loaded but disabled when untrusted" (`loader/mod.rs` L173 to L175).
+      - A folder with no recorded decision is also skipped (test `project_layers_disabled_when_untrusted_or_unknown`); trust is stored as `trust_level` under `[projects]` in the user `config.toml`.
+      - [Docs](https://developers.openai.com/codex/config-basic): Codex loads project `.codex/` layers only when you trust the project; user and system config still load.
+    summary: Does not load MCP servers from a repository's own config until you trust the folder; untrusted and undecided folders are skipped.
+    summary_for: y
+    checked: 2026-12-21
+    since:
+      date: 2026-01-21
+      version: "0.88.0"
+      source: https://github.com/openai/codex/releases/tag/rust-v0.88.0

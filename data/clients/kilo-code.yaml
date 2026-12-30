@@ -6,7 +6,7 @@ logo: gh-Kilo-Org.png
 website: https://kilo.ai
 docs: https://kilo.ai/docs/automate/mcp/using-in-kilo-code
 repo: https://github.com/Kilo-Org/kilocode
-version_checked: 7.8.44
+version_checked: 7.10.0
 tracker:
   repo: Kilo-Org/kilocode
   mcp_in_title: true
@@ -14,24 +14,25 @@ cells:
   protocol:
     value: 2025-11-25
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/c0b44ac0b63b4c8354db3b36ac0ed19a552ccc56/bun.lock#L1954
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/bun.lock#L1951
     evidence: |-
       Source: the pinned MCP SDK 1.32.1 defaults to protocol **2025-11-25**.
 
-      - `packages/opencode/package.json:109` pins `@modelcontextprotocol/sdk` 1.32.1 (`bun.lock:1954`).
+      - `packages/opencode/package.json:109` pins `@modelcontextprotocol/sdk` 1.32.1 (`bun.lock:1951`), checked at v7.10.0 (commit e615748).
       - Its `LATEST_PROTOCOL_VERSION` is 2025-11-25 (`dist/esm/types.js:2` in that package).
       - The patch in `patches/` only adds `determineScope` to auth.
-    checked: 2026-12-08
+    checked: 2026-12-21
   code_mode:
     value: p
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/2aa002cc0ab69d89f591f8174631152efa720877/packages/opencode/src/effect/runtime-flags.ts#L58
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/opencode/src/effect/runtime-flags.ts#L58
     evidence: |-
       Source: code mode is **experimental and off by default**, behind `KILO_EXPERIMENTAL_CODE_MODE`.
 
       - The `KILO_EXPERIMENTAL` umbrella or `experimental.code_mode` in config also turns it on.
-      - When on, `session/tools.ts:471` stops exposing MCP tools directly and `tool/code-mode.ts` routes them through a script runtime.
-    checked: 2026-11-22
+      - When on, `session/tools.ts:518` (`KiloCodeMode.wanted`) stops exposing MCP tools directly and `kilocode/tool/code-mode.ts` routes them through a script runtime.
+      - Still behind the same flag at v7.10.0 (commit e615748, `runtime-flags.ts:58`); 7.10.0 also applies organization MCP permissions to code mode scripts ([#17299](https://github.com/Kilo-Org/kilocode/pull/17299)).
+    checked: 2026-12-21
     since:
       date: 2026-08-13
       version: "7.4.22"
@@ -39,13 +40,14 @@ cells:
   tool_search:
     value: p
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/2aa002cc0ab69d89f591f8174631152efa720877/packages/codemode/src/tool-runtime.ts#L386
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/codemode/src/tool-runtime.ts#L386
     evidence: |-
       Source: tool search exists only **inside the experimental code mode**, and is not available with code mode off.
 
       - A budgeted catalog points the model to a search tool.
       - It scores path, description and parameter text by substring weights: exact path 20, path substring 8, description 4, other text 2.
-    checked: 2026-11-22
+      - At v7.10.0 (commit e615748) `packages/codemode/src/tool-runtime.ts` still holds it (`makeSearchTool`), and a search of `packages/opencode/src` for `tool_search`, `defer_loading` and `search_tools` finds no other tool search.
+    checked: 2026-12-21
     label: Keyword
     quality: basic
     since:
@@ -55,28 +57,30 @@ cells:
   apps:
     value: n
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/c0b44ac0b63b4c8354db3b36ac0ed19a552ccc56/packages/opencode/src/mcp/index.ts#L56-L66
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/opencode/src/mcp/index.ts#L59-L70
     evidence: |-
       Source: **no released client renders MCP Apps**; `CLIENT_OPTIONS` declares only `roots` and the `io.modelcontextprotocol/ui` extension is not advertised.
 
       - Only server plumbing exists, **experimental and off by default**: `KILO_EXPERIMENTAL_MCP_APPS` adds `mcpApp` metadata to tool calls whose tool has `_meta.ui.resourceUri`, and two `/experimental` HTTP endpoints read a UI resource and call a tool ([PR #13271](https://github.com/Kilo-Org/kilocode/pull/13271), merged 2026-08-20).
-      - No host draws it: no `AppBridge`, `mcpApp` or `ui://` handling in `kilo-vscode`, `kilo-ui`, `session-ui`, `tui`, `kilo-web-ui` or `kilo-jetbrains` at v7.8.44.
+      - No host draws it: no `AppBridge`, `mcpApp`, `MCP_APPS` or `ui://` handling in `kilo-vscode`, `kilo-ui`, `ui`, `session-ui`, `tui`, `kilo-web-ui`, `kilo-console` or `kilo-jetbrains` at v7.10.0 (commit e615748). The only non-test hits are `kilocode/mcp/apps.ts`, `session/tools.ts` and `runtime-flags.ts`.
       - Sampling, elicitation and tasks are commented out.
-    checked: 2026-12-08
+    checked: 2026-12-21
   tasks:
     value: n
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/2aa002cc0ab69d89f591f8174631152efa720877/packages/opencode/src/mcp/index.ts#L56-L66
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/opencode/src/mcp/index.ts#L59-L70
     evidence: |-
       Source: **no tasks capability** is declared; `// tasks: {}` is commented out in `CLIENT_OPTIONS`. The comment points to upstream issue `anomalyco/opencode#28567`.
-    checked: 2026-11-22
+
+      A search of `packages/opencode/src`, `packages/codemode` and `packages/kilo-vscode/src` at v7.10.0 (commit e615748) for `io.modelcontextprotocol/tasks`, `tasks/get`, `tasks/result` and `capabilities.tasks` finds nothing.
+    checked: 2026-12-21
   events:
     value: n
     method: source
-    source: https://github.com/Kilo-Org/kilocode/tree/2aa002cc0ab69d89f591f8174631152efa720877/packages/opencode/src/mcp
+    source: https://github.com/Kilo-Org/kilocode/tree/e615748f03952a2213477a7607a0aa1fb99e405d/packages/opencode/src/mcp
     evidence: |-
-      Source: **no events support**; grep for `notifications/events`, `events/subscribe` and `subscriptions/listen` finds nothing in `packages/opencode/src` or `kilo-vscode/src`. Only `roots` is declared.
-    checked: 2026-11-22
+      Source: **no events support**; grep at v7.10.0 (commit e615748) for `io.modelcontextprotocol/events`, `events/list`, `events/subscribe`, `notifications/events` and `subscriptions/listen` finds nothing in `packages/opencode/src` or `kilo-vscode/src`. Only `roots` is declared.
+    checked: 2026-12-21
   skills:
     value: n
     method: issue
@@ -84,19 +88,20 @@ cells:
     evidence: |-
       Issue: **client support for SEP-2640 is requested in issue #15733 (open, no comments)**; no implementing PR found.
 
-      - Kilo v7.8.44 has no `skills/list`, `skill://`, `io.modelcontextprotocol/skills` or `mcp_skills` in `packages/opencode`, `packages/codemode`, `packages/kilo-vscode/src` or `packages/kilo-docs`.
+      - Kilo v7.10.0 (commit e615748, released 2026-12-18) has no `skills/list`, `skills/get`, `skill://`, `io.modelcontextprotocol/skills` or `mcp_skills` in `packages/opencode`, `packages/codemode`, `packages/kilo-vscode/src` or `packages/kilo-docs`.
+      - Issue #15733 is still open with no comments on 2026-12-21, and a search of Kilo PRs for SEP-2640 and skills over MCP finds none.
       - Upstream OpenCode merged [load skills from MCP servers](https://github.com/anomalyco/opencode/pull/66201) on 2026-11-25 behind an `mcp_skills` flag that is *off in releases*, and [PR #69563](https://github.com/anomalyco/opencode/pull/69563) removes that flag on 2026-12-10; Kilo has taken neither.
-    checked: 2026-12-14
+    checked: 2026-12-21
   cimd:
     value: y
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/2aa002cc0ab69d89f591f8174631152efa720877/packages/opencode/src/mcp/oauth-provider.ts#L56-L63
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/opencode/src/mcp/oauth-provider.ts#L56-L63
     evidence: |-
       Source: the OAuth provider returns a **`clientMetadataUrl`** for the default callback when no client credentials are configured.
 
       - The URL is a [hosted document](https://kilo.ai/docs/oauth/kilo/client.json) (200).
       - Otherwise it falls back to dynamic registration or static credentials.
-    checked: 2026-11-22
+    checked: 2026-12-21
     since:
       date: 2026-09-24
       version: "7.7.12"
@@ -108,35 +113,54 @@ cells:
     evidence: |-
       Source: **no `id-jag` code** in the client.
 
-      - No `token-exchange`, `requested_token_type` or `id-jag` code in `packages/opencode/src/mcp` or `kilo-vscode/src`.
+      - No `token-exchange`, `requested_token_type`, `id-jag` or `enterpriseManaged` code in `packages/opencode/src` or `kilo-vscode/src` at v7.10.0 (commit e615748).
       - The MCP docs page lists OAuth only as an automatic flow with dynamic registration.
-    checked: 2026-11-22
+    checked: 2026-12-21
   elicitation:
     value: n
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/2aa002cc0ab69d89f591f8174631152efa720877/packages/opencode/src/mcp/index.ts#L56-L66
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/opencode/src/mcp/index.ts#L59-L70
     evidence: |-
       Source: elicitation is **not declared**; `// elicitation: {}` is commented out in `CLIENT_OPTIONS`. The comment points to upstream issue `anomalyco/opencode#23066`.
-    checked: 2026-11-22
+
+      A search of `packages/opencode/src`, `packages/codemode` and `packages/kilo-vscode/src` at v7.10.0 (commit e615748) for `elicitation/create`, `capabilities.elicitation` and `ElicitRequest` finds no handler.
+    checked: 2026-12-21
   list_changed:
     value: y
     method: source
-    source: https://github.com/Kilo-Org/kilocode/blob/2aa002cc0ab69d89f591f8174631152efa720877/packages/opencode/src/mcp/index.ts#L576-L585
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/opencode/src/mcp/index.ts#L589-L592
     evidence: |-
       Source: the client **registers a `ToolListChangedNotification` handler** that re-lists tools.
 
       - It calls `McpCatalog.defs` to list tools again and stores the new definitions.
       - It then publishes a `ToolsChanged` event.
-    checked: 2026-11-22
+    checked: 2026-12-21
 
   admin_policy:
-    value: n
-    method: docs
-    source: https://kilo.ai/docs/contributing/features/enterprise-mcp-controls
+    value: p
+    method: source
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/kilo-gateway/src/permission-policy.ts#L66
     evidence: |-
-      Docs: **no organization MCP policy ships**; the Enterprise MCP Controls page is a design marked "Proposal - no matching organization MCP allowlist implementation exists yet".
+      Source: partly, because the policy governs calls after a server connects and **no server allowlist ships**. Enterprise organization admins set **managed permission policies with an `mcp_tools` block** (allow, ask or deny rules, optionally scoped to a server URL, plus a fallback), and the client enforces them on MCP tool and resource calls.
 
-      - The Enterprise docs list SSO, groups, audit logs and model access controls, and no MCP control.
-      - MCP tool permissions are per-user `allow`, `ask` and `deny` rules in config.
-      - Lead to re-check: v7.8.44 code carries an organization permission policy that is checked before tool calls (`permission/managed.ts`, PR #16791 merged 2026-12-03), but no doc describes it as an MCP server allowlist.
-    checked: 2026-12-08
+      - `permission-policy.ts:66` defines `mcp_tools` with `fallback` and `rules` (each rule can name a `server: { url }`); `kilocode/permission/managed-tools.ts` builds the `mcp` policy tool for each connected server.
+      - Docs: the [Groups / Policies page](https://github.com/Kilo-Org/kilocode/blob/98fbb1b4f/packages/kilo-docs/pages/collaborate/enterprise/groups.md) lists `mcp_tools` under managed permission policies, which are **Enterprise-only**, compose strictest-wins and are enforced fail-closed.
+      - [Release v7.10.0](https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0) (2026-12-18) lists "Enforce organization permissions for MCP tool and resource calls, plugin tools, and project tools" (#17258) and "Apply organization MCP permissions to tool calls made by code-mode scripts" (#17299).
+      - The older "Enterprise MCP Controls" page is still a proposal for a separate server allowlist, which does not ship.
+    checked: 2026-12-21
+    since:
+      date: 2026-12-18
+      version: "7.10.0"
+      source: https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0
+
+  project_trust:
+    value: n
+    method: source
+    source: https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/kilo-docs/pages/getting-started/settings/sandboxing.md#L84
+    evidence: |-
+      Source: **a project `kilo.json` can define MCP servers and Kilo starts them with no approval step**; the docs say "MCP permissions control exposed tool invocations, not local server startup".
+
+      - The [MCP docs](https://github.com/Kilo-Org/kilocode/blob/e615748f03952a2213477a7607a0aa1fb99e405d/packages/kilo-docs/pages/automate/mcp/using-in-kilo-code.md#L32) point to `./kilo.json`, `./kilo.jsonc` or `./.kilo/kilo.json` for project servers, and `mcp/index.ts` builds clients from `cfg.mcp` with no consent check.
+      - Project config is treated as untrusted only for secrets: `{env:}` is rejected, `{file:}` reads are confined to the project root, and variable-bearing MCP headers are dropped (`packages/opencode/src/config/config.ts:420`).
+      - A search of `Kilo-Org/kilocode` at v7.10.0 (`e615748`) for `workspace trust`, `trusted folder`, `untrusted` with project MCP, and MCP server approval finds no approval step for servers; the VS Code `package.json` declares no `untrustedWorkspaces` capability.
+    checked: 2026-12-21
